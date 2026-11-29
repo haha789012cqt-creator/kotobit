@@ -187,3 +187,45 @@ Future anime, drama, or themed vocabulary packs are imported via JSON or ZIP (`p
   - `GET /api/packs/export/{deck_id}` -> export deck as `kotobit-pack-v1` JSON
 - **Static Media**:
   - `GET /media/{path}` -> serves cached TTS MP3s and imported clip audio/images with long `Cache-Control` headers.
+
+---
+
+## 6. v2 Multi-User Auth, Data Isolation & Lightweight RBAC
+
+Designed for single-container SQLite with zero external session stores (no Redis).
+
+### 6.1 Authentication
+- **Credentials**: Phone number + password (`hashlib.scrypt` with random 16-byte salt, constant-time verification).
+- **Session**: Opaque 32-byte random token stored as SHA-256 hash in SQLite `sessions` table, delivered via `HttpOnly`, `SameSite=Lax` cookie (`kotobit_session`, 30-day TTL).
+- **Pre-seeded Admin**: Configured via `.env` (`ADMIN_PHONE`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY_NAME`) and upserted on startup (never hardcoded in git).
+- **Self-Registration**: `POST /api/auth/register` creates a new user assigned to system role `user` (default permissions: `[]`, default `daily_ai_quota: 0`, waiting for admin approval/configuration).
+
+### 6.2 Roles, Permissions & Quotas
+- **Permission Keys**:
+  - `vocab.read`: View public & personal decks/words, search examples, play TTS, Japanese NLP furigana
+  - `vocab.write`: Manage personal saved deck, custom decks, personal words & examples
+  - `review.use`: Personal FSRS-5 spaced repetition queue, submit & stats
+  - `ai.translate`: AI text translation
+  - `ai.vision`: AI screenshot OCR translation
+  - `ai.correct`: AI expression correction
+  - `ai.story`: AI micro-story generation
+  - `packs.import`: Import JSON/ZIP content packs (admin -> public pack; non-admin -> private pack)
+  - `admin.access`: Access Admin Console (view users, manage roles/permissions & daily AI quotas)
+- **System Roles**:
+  - `admin`: All permissions + unlimited AI quota (`daily_ai_quota = -1`), protected from deletion or removing `admin.access`.
+  - `user`: Default registration role (`permissions = []`, `daily_ai_quota = 0`), customizable by admin at any time.
+- **Custom Roles**: Admin can create/edit/delete additional roles (e.g. `vip`, `member`, `trial`) with arbitrary permission sets and default daily AI quotas, and optionally override individual user quotas or permissions.
+
+### 6.3 Data Isolation Boundary
+- **Shared Public Layer** (`owner_user_id IS NULL`): Seed decks, admin-imported anime/drama packs, TTS disk cache, media clip assets. Read-only for non-admin users.
+- **User Private Layer** (`owner_user_id = user.id` / `user_id = user.id`):
+  - Personal saved deck (`saved-u{user_id}`) and user-created decks/words
+  - Per-user FSRS progress (`user_review_states`) and review history (`user_review_logs`)
+  - Per-user daily AI consumption (`ai_usage_logs`) enforced against effective `daily_ai_quota` (`-1` unlimited, `0` blocked, `>0` daily UTC-day or Asia/Shanghai-day cap; use Asia/Shanghai local day so Chinese users see midnight reset cleanly!).
+
+### 6.4 Auth & Admin API Contract
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- `GET /api/admin/permissions`
+- `GET /api/admin/roles`, `POST /api/admin/roles`, `PATCH /api/admin/roles/{role_id}`, `DELETE /api/admin/roles/{role_id}`
+- `GET /api/admin/users`, `POST /api/admin/users`, `PATCH /api/admin/users/{user_id}`
+
