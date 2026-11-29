@@ -96,9 +96,9 @@ test('transient TTS failure uses browser speech and stops its loop on cancel', a
   assert.equal(utterances.length, 2);
 });
 
-test('image translation uploads JPEG with its longest side capped at 1280px', async () => {
+test('image translation uploads JPEG with its longest side capped at 1280px and a 320px thumbnail', async () => {
   const { ai } = await load('api');
-  let size;
+  const sizes = [];
   globalThis.Image = class {
     naturalWidth = 1440;
     naturalHeight = 2560;
@@ -106,14 +106,15 @@ test('image translation uploads JPEG with its longest side capped at 1280px', as
   };
   globalThis.document = { createElement: () => ({
     getContext: () => ({ fillRect() {}, drawImage() {} }),
-    toBlob(callback, type) { size = [this.width, this.height]; callback(new Blob(['image'], { type })); },
+    toBlob(callback, type) { sizes.push([this.width, this.height]); callback(new Blob(['image'], { type })); },
   }) };
   globalThis.fetch = async (url, options) => {
     assert.equal(url, '/api/ai/translate-image');
     assert.equal(options.body.get('image').type, 'image/jpeg');
+    assert.equal(options.body.get('thumbnail').type, 'image/jpeg');
     assert.equal(options.body.get('target_lang'), 'ja');
     return Response.json({ detected_lang: 'en' });
   };
   assert.deepEqual(await ai.translateImage(new File(['image'], 'portrait.png', { type: 'image/png' }), 'ja'), { detected_lang: 'en' });
-  assert.deepEqual(size, [720, 1280]);
+  assert.deepEqual(sizes, [[720, 1280], [180, 320]]);
 });

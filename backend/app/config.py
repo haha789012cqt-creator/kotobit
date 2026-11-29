@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     @property
     def media_dir(self) -> Path:
         path = self.DATA_DIR / "media"
-        for subdir in ("tts", "clips"):
+        for subdir in ("tts", "clips", "history"):
             (path / subdir).mkdir(parents=True, exist_ok=True)
         return path
 

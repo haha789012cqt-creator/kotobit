@@ -126,6 +126,18 @@ CREATE TABLE IF NOT EXISTS user_review_logs (
     rating INTEGER NOT NULL CHECK(rating IN (1, 2, 3, 4)),
     reviewed_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ai_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK(kind IN ('translate', 'image', 'correct')),
+    input_text TEXT NOT NULL DEFAULT '',
+    target_lang TEXT NOT NULL DEFAULT 'zh',
+    thumbnail_path TEXT NOT NULL DEFAULT '',
+    result_json TEXT NOT NULL,
+    starred INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ai_history_by_user ON ai_history(user_id, id DESC);
 CREATE INDEX IF NOT EXISTS deck_words_by_word ON deck_words(word_id);
 CREATE INDEX IF NOT EXISTS examples_by_sentence ON examples(word_id, sentence);
 CREATE UNIQUE INDEX IF NOT EXISTS examples_by_key

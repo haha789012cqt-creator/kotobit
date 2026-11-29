@@ -3,15 +3,15 @@ from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal
 
 from anyio import CancelScope
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Response, UploadFile
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from .. import llm
-from ..auth import User, check_and_record_ai_quota, finish_ai_usage, require_permission
+from .. import ai_history, llm
+from ..auth import User, check_and_record_ai_quota, finish_ai_usage, get_current_user, require_permission
 from ..catalog import VISIBLE_WORD, JsonObject
 from ..schemas import MAX_SQLITE_INTEGER, Lang, LongText, ShortText
-from . import Db
+from . import Db, PageLimit, PageOffset
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -19,10 +19,14 @@ TargetLanguage = Literal["zh", "en", "ja"]
 StoryWordId = Annotated[int, Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)]
 IMAGE_TYPES = frozenset({"image/png", "image/jpeg", "image/webp", "image/gif"})
 MAX_IMAGE_BYTES = 8 * 1024**2
+MAX_THUMBNAIL_BYTES = 300 * 1024
+THUMBNAIL_EXTENSIONS = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 Translator = Annotated[User, Depends(require_permission("ai.translate"))]
 VisionUser = Annotated[User, Depends(require_permission("ai.vision"))]
 CorrectionUser = Annotated[User, Depends(require_permission("ai.correct"))]
 StoryUser = Annotated[User, Depends(require_permission("ai.story"))]
+HistoryUser = Annotated[User, Depends(get_current_user)]
+HistoryId = Annotated[int, Path(gt=0, le=MAX_SQLITE_INTEGER)]
 
 
 class TranslateRequest(BaseModel):
@@ -41,6 +45,10 @@ class MicroStoryRequest(BaseModel):
     word_ids: list[StoryWordId] = Field(min_length=1, max_length=15)
     lang: Lang | None = None
     level: ShortText = "intermediate"
+
+
+class HistoryPatch(BaseModel):
+    starred: bool
 
 
 async def _from_llm[Result](
@@ -63,14 +71,36 @@ async def _from_llm[Result](
 
 @router.post("/translate")
 async def translate(payload: TranslateRequest, conn: Db, user: Translator) -> llm.Translation:
-    return await _from_llm(conn, user, "translate",
-                           lambda: llm.translate_text(payload.text, payload.target_lang, payload.include_vocab))
+    result = await _from_llm(conn, user, "translate",
+                             lambda: llm.translate_text(payload.text, payload.target_lang, payload.include_vocab))
+    await run_in_threadpool(ai_history.record, conn, user.id, "translate", payload.text, payload.target_lang, result)
+    return result
+
+
+async def _read_thumbnail(upload: UploadFile) -> tuple[bytes, str]:
+    extension = THUMBNAIL_EXTENSIONS.get(upload.content_type or "")
+    if extension is None:
+        raise HTTPException(400, "Thumbnail must be PNG, JPEG, or WebP")
+    if upload.size is not None and upload.size > MAX_THUMBNAIL_BYTES:
+        raise HTTPException(413, "Thumbnail exceeds 300 KiB")
+    data = await upload.read(MAX_THUMBNAIL_BYTES + 1)
+    if len(data) > MAX_THUMBNAIL_BYTES:
+        raise HTTPException(413, "Thumbnail exceeds 300 KiB")
+    matches_type = {
+        "png": data.startswith(b"\x89PNG\r\n\x1a\n"),
+        "jpg": data.startswith(b"\xff\xd8\xff"),
+        "webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP",
+    }
+    if not matches_type[extension]:
+        raise HTTPException(400, "Thumbnail does not match its image format")
+    return data, extension
 
 
 @router.post("/translate-image")
 async def translate_image(
     image: Annotated[UploadFile, File()], conn: Db, user: VisionUser,
     target_lang: Annotated[TargetLanguage, Form()] = "zh",
+    thumbnail: Annotated[UploadFile | None, File()] = None,
 ) -> llm.ImageTranslation:
     mime_type = image.content_type
     if mime_type is None or mime_type not in IMAGE_TYPES:
@@ -82,13 +112,48 @@ async def translate_image(
         raise HTTPException(413, "Image exceeds 8 MiB")
     if not data:
         raise HTTPException(400, "Image is empty")
-    return await _from_llm(conn, user, "vision", lambda: llm.translate_image(data, mime_type, target_lang))
+    thumbnail_data = await _read_thumbnail(thumbnail) if thumbnail is not None else None
+    result = await _from_llm(conn, user, "vision", lambda: llm.translate_image(data, mime_type, target_lang))
+    await run_in_threadpool(ai_history.record, conn, user.id, "image", result["original_text"], target_lang,
+                            result, thumbnail_data)
+    return result
 
 
 @router.post("/correct")
 async def correct(payload: CorrectRequest, conn: Db, user: CorrectionUser) -> llm.Correction:
-    return await _from_llm(conn, user, "correct",
-                           lambda: llm.correct_expression(payload.text, payload.lang, payload.context))
+    result = await _from_llm(conn, user, "correct",
+                             lambda: llm.correct_expression(payload.text, payload.lang, payload.context))
+    await run_in_threadpool(ai_history.record, conn, user.id, "correct", payload.text, payload.lang, result)
+    return result
+
+
+@router.get("/history")
+def list_history(
+    conn: Db, user: HistoryUser, kind: ai_history.HistoryKind | None = None, q: str = "",
+    starred: bool | None = None, limit: PageLimit = 50, offset: PageOffset = 0,
+) -> ai_history.HistoryPage:
+    return ai_history.list_entries(conn, user.id, kind=kind, query=q, starred=starred, limit=limit, offset=offset)
+
+
+@router.patch("/history/{history_id}")
+def star_history(history_id: HistoryId, payload: HistoryPatch, conn: Db, user: HistoryUser) -> ai_history.HistoryItem:
+    item = ai_history.set_starred(conn, user.id, history_id, payload.starred)
+    if item is None:
+        raise HTTPException(404, "History entry not found")
+    return item
+
+
+@router.delete("/history/{history_id}", status_code=204)
+def delete_history(history_id: HistoryId, conn: Db, user: HistoryUser) -> Response:
+    if not ai_history.delete_entry(conn, user.id, history_id):
+        raise HTTPException(404, "History entry not found")
+    return Response(status_code=204)
+
+
+@router.delete("/history", status_code=204)
+def clear_history(conn: Db, user: HistoryUser, include_starred: bool = False) -> Response:
+    ai_history.clear_entries(conn, user.id, include_starred)
+    return Response(status_code=204)
 
 
 def _story_words(conn: sqlite3.Connection, ids: list[StoryWordId], user_id: int) -> list[JsonObject]:

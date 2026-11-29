@@ -32,15 +32,21 @@ class Health(TypedDict):
 class MediaFiles(StaticFiles):
     async def get_response(self, path: str, scope: Scope) -> Response:
         media_path = PurePosixPath(path)
-        if media_path.suffix == ".tmp":
+        if media_path.suffix.casefold() == ".tmp":
             raise HTTPException(404)
         parts = media_path.parts
-        if parts and parts[0].casefold() == "private-clips":
+        root = parts[0].casefold() if parts else ""
+        if root in {"private-clips", "history"}:
+            is_history = root == "history"
+            if len(parts) < (3 if is_history else 4):
+                raise HTTPException(404)
             token = Request(scope).cookies.get(SESSION_COOKIE)
-            if len(parts) < 4 or not await run_in_threadpool(self._allows_private_clip, token, parts[1]):
+            if not await run_in_threadpool(self._allows_private_media, token, parts[1], is_history):
                 raise HTTPException(404)
             response = await super().get_response(path, scope)
             response.headers["Cache-Control"] = "private, no-store"
+            if is_history:
+                response.headers["X-Content-Type-Options"] = "nosniff"
             return response
         response = await super().get_response(path, scope)
         max_age = "31536000, immutable" if path.startswith("tts/") else "604800"
@@ -48,12 +54,12 @@ class MediaFiles(StaticFiles):
         return response
 
     @staticmethod
-    def _allows_private_clip(token: str | None, owner_id: str) -> bool:
+    def _allows_private_media(token: str | None, owner: str, history: bool) -> bool:
         if not token:
             return False
         with connect() as conn:
             user = session_user(conn, token)
-            return user is not None and str(user["id"]) == owner_id
+            return user is not None and owner == (f"u{user['id']}" if history else str(user["id"]))
 
 
 class FrontendFiles(StaticFiles):

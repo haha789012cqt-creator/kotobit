@@ -75,7 +75,7 @@ def test_translate_uses_fenced_content_not_reasoning(client: TestClient, mock_ga
     assert response.status_code == 200, response.text
     assert response.json() == TRANSLATION
     request = calls[0]
-    assert (request["model"], request["max_tokens"]) == ("unit-text", 2400)
+    assert (request["model"], request["max_tokens"]) == ("unit-text", 4096)
     assert "only" in request["messages"][0]["content"].lower()
     assert "Watch the outtake." in request["messages"][1]["content"]
     response = client.post("/api/ai/translate", json={"text": "Watch the outtake.", "include_vocab": False})
@@ -101,7 +101,7 @@ def test_translate_image_sends_data_uri(client: TestClient, mock_gateway: Callab
     assert response.status_code == 200, response.text
     assert response.json() == result
     request = calls[0]
-    assert (request["model"], request["max_tokens"]) == ("unit-vision", 2800)
+    assert (request["model"], request["max_tokens"]) == ("unit-vision", 6000)
     message = request["messages"][1]["content"]
     assert any(part["type"] == "text" and "ja" in part["text"] for part in message)
     assert any(part.get("image_url", {}).get("url") == "data:image/png;base64," + base64.b64encode(PNG).decode()

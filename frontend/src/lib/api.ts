@@ -150,6 +150,18 @@ export interface Correction {
   alternatives: { style: string; sentence: string; translation_zh: string }[];
 }
 export interface MicroStory { title: string; lang: Lang; story: string; translation_zh: string; used_words: string[] }
+export type AiHistoryKind = 'translate' | 'image' | 'correct';
+export interface AiHistoryItem {
+  id: number;
+  kind: AiHistoryKind;
+  input_text: string;
+  target_lang: string;
+  thumbnail_url: string | null;
+  result: Translation | ImageTranslation | Correction;
+  starred: boolean;
+  created_at: string;
+}
+export interface AiHistoryPage { items: AiHistoryItem[]; total: number }
 export interface PackReport { deck_id: string; words_upserted: number; examples_upserted: number; media_saved: number }
 export interface ContentPack {
   schema: 'kotobit-pack-v1'; deck: DeckCreate & { category?: Category };
@@ -284,14 +296,14 @@ export const nlp = {
   },
 };
 
-export async function compressImage(file: File): Promise<File> {
+async function resizeImage(file: File, maxSide: number, quality: number, name: string): Promise<File> {
   if (!file.size) throw new Error('图片为空，请重新选择。');
   const source = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = source;
     try { await image.decode(); } catch { throw new Error('无法读取图片，请试试 PNG、JPEG、WebP 或 GIF。'); }
-    const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -300,22 +312,38 @@ export async function compressImage(file: File): Promise<File> {
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
     if (!blob) throw new Error('图片压缩失败，请换一张图片重试。');
-    return new File([blob], 'screenshot.jpg', { type: blob.type });
+    return new File([blob], name, { type: blob.type });
   } finally { URL.revokeObjectURL(source); }
+}
+
+export async function compressImage(file: File): Promise<File> {
+  return resizeImage(file, 1280, 0.9, 'screenshot.jpg');
 }
 
 export const ai = {
   translate: (data: { text: string; target_lang?: TargetLang; include_vocab?: boolean }, signal?: AbortSignal) => request<Translation>('/ai/translate', json('POST', data, signal)),
   async translateImage(file: File, target_lang: TargetLang = 'zh', signal?: AbortSignal) {
     const body = new FormData();
-    body.set('image', await compressImage(file));
+    const compressed = await compressImage(file);
+    body.set('image', compressed);
     body.set('target_lang', target_lang);
+    try {
+      const thumb = await resizeImage(compressed, 320, 0.72, 'thumb.jpg');
+      if (thumb.size <= 280 * 1024) body.set('thumbnail', thumb);
+    } catch { /* optional thumbnail */ }
     return request<ImageTranslation>('/ai/translate-image', { method: 'POST', body, signal });
   },
   correct: (data: { text: string; lang: Lang; context?: string }, signal?: AbortSignal) => request<Correction>('/ai/correct', json('POST', data, signal)),
   microStory: (data: { word_ids: number[]; lang?: Lang | null; level?: string }, signal?: AbortSignal) => request<MicroStory>('/ai/micro-story', json('POST', data, signal)),
+  history: {
+    list: (filters?: { kind?: AiHistoryKind; q?: string; starred?: boolean; limit?: number; offset?: number }, signal?: AbortSignal) =>
+      request<AiHistoryPage>(`/ai/history${query(filters)}`, { signal }),
+    star: (id: number, starred: boolean) => request<AiHistoryItem>(`/ai/history/${id}`, json('PATCH', { starred })),
+    remove: (id: number) => request<void>(`/ai/history/${id}`, { method: 'DELETE' }),
+    clear: (includeStarred = false) => request<void>(`/ai/history${query({ include_starred: includeStarred })}`, { method: 'DELETE' }),
+  },
 };
 export const packs = {
   importPack(file: File) {
