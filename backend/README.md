@@ -25,7 +25,20 @@ Settings load from the repository `.env` and then the working-directory `.env`; 
 - Review statistics use UTC calendar days. Due counts exclude new words; mastered means a review card with at least 21 days of FSRS stability. Preview intervals are deterministic and use a single 10-minute learning/relearning step.
 - Example search uses a literal, case-insensitive FTS5 trigram query for three or more characters and falls back to a substring scan for shorter queries.
 - The AI workbench (`/api/ai`) uses the configured text and vision models. Set `LLM_BASE_URL` and `LLM_API_KEY`; missing credentials return 503. Screenshot uploads accept PNG, JPEG, WebP, or GIF up to 8 MiB.
+- `GET /api/reading` accepts `source_kind=ai` or `source_kind=curated` alongside the existing visibility filters. AI generation supports the `extra_long` reading length in English and Japanese.
 - `POST /api/packs/import` accepts a multipart `file` containing a `kotobit-pack-v1` JSON or ZIP, up to 50 MiB. ZIPs may contain up to 2,000 entries and 60 MiB uncompressed, using stored or deflated entries. Admin imports are public; other imports and their clips are private to the owner. Only referenced media is saved. `GET /api/packs/export/{deck_id}` emits JSON with media paths but without the media files; a JSON-only import does not install media.
+
+## Import curated reading passages
+
+From the repository root, point the importer at the same `DATA_DIR` as the running app. The database must already have a user; the earliest admin is used for new passages, or the earliest user if there is no admin.
+
+```sh
+DATA_DIR="$PWD/data" PYTHONPATH=backend /tmp/kotobit-venv/bin/python -m app.import_reading passages1.json passages2.json
+```
+
+Each UTF-8 JSON file contains a passage array or an object with a `passages` array. Passages require `slug`, `lang`, `style`, `length`, `difficulty`, `source_label`, `title`, `title_zh`, `segments`, `questions`, and `target_words`. The `deck_id`, `deck_name`, and `topic` fields are optional. Segments and questions use the existing reading schemas; target words can be text strings or objects with `text` and optional `reading` and `meaning_zh`.
+
+Imports publish passages under `scope=public&source_kind=curated`. Reusing a slug updates the passage without changing its ID, owner, or creation time. Target words link only to matching public catalog entries in the passage language; unmatched terms are skipped.
 
 ## Build a clip pack
 

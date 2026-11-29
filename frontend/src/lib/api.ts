@@ -165,7 +165,8 @@ export interface Correction {
 }
 export interface MicroStory { title: string; lang: Lang; story: string; translation_zh: string; used_words: string[] }
 export type ReadingStyle = 'dialogue' | 'anime_dialogue' | 'story' | 'daily_article';
-export type ReadingLength = 'short' | 'medium' | 'long';
+export type ReadingLength = 'short' | 'medium' | 'long' | 'extra_long';
+export type ReadingSourceKind = 'ai' | 'curated';
 export type ReadingQuestionType = 'cloze' | 'vocab_context' | 'comprehension' | 'true_false';
 export interface ReadingSegment {
   index: number;
@@ -198,6 +199,8 @@ export interface ReadingPassageSummary {
   deck_name: string;
   style: ReadingStyle;
   length?: ReadingLength;
+  source_kind?: ReadingSourceKind;
+  source_label?: string;
   difficulty: string;
   topic: string;
   title: string;
@@ -456,7 +459,7 @@ export const packs = {
 
 export const reading = {
   generate: (data: ReadingGenerateRequest, signal?: AbortSignal) => request<ReadingPassageDetail>('/reading/generate', json('POST', data, signal)),
-  list: (filters?: { lang?: Lang; deck_id?: string; scope?: 'all' | 'mine' | 'public'; limit?: number; offset?: number }, signal?: AbortSignal) =>
+  list: (filters?: { lang?: Lang; deck_id?: string; scope?: 'all' | 'mine' | 'public'; source_kind?: ReadingSourceKind; limit?: number; offset?: number }, signal?: AbortSignal) =>
     request<ReadingPage>(`/reading${query(filters)}`, { signal }),
   get: (id: number, signal?: AbortSignal) => request<ReadingPassageDetail>(`/reading/${id}`, { signal }),
   submit: (id: number, answers: Record<string, number>) => request<ReadingSubmitResponse>(`/reading/${id}/submit`, json('POST', { answers })),

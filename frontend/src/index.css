@@ -752,8 +752,11 @@ kbd { font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; bord
 .range-inputs { margin-top: 4px; }
 .range-num { width: 84px; text-align: center; }
 .style-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.length-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.length-card { padding: 13px 15px; }
+.length-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.length-card { padding: 13px 14px; }
+.badge-curated { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid #f59e0b55; }
+.badge-ai { background: var(--blue-soft); color: var(--blue-dark); }
+.badge-extra { background: var(--plum-soft); color: var(--plum); }
 .filter-tier-group { row-gap: 8px; }
 .deck-count {
   display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;

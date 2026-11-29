@@ -1,11 +1,15 @@
 import json
+import subprocess
+import sys
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
 from pydantic import SecretStr
 
 from app.auth import seed_auth
+from app.config import BACKEND_DIR, Settings
 from app.db import AUTH_SCHEMA, SCHEMA, connect, init_db, utc_timestamp
 from app.fsrs import LEARNING, NEW, RELEARNING, REVIEW
 from test_auth_rbac import patch_user, register
@@ -136,12 +140,27 @@ def generate(session, **changes):
     return response.json()
 
 
-@pytest.mark.parametrize("length", ["short", "medium", "long", None])
-def test_generation_length_controls_gateway_calls_and_persists(readers, word_scope, gateway, length):
+def test_default_llm_timeout_is_120_seconds(monkeypatch):
+    monkeypatch.delenv("LLM_TIMEOUT_SECONDS", raising=False)
+    assert Settings(_env_file=None).LLM_TIMEOUT_SECONDS == 120
+
+
+@pytest.mark.parametrize(("length", "lang"), [
+    ("short", "en"), ("medium", "en"), ("long", "en"), (None, "en"),
+    ("extra_long", "en"), ("extra_long", "ja"),
+])
+def test_generation_length_controls_gateway_calls_and_persists(readers, word_scope, gateway, length, lang):
     owner, *_ = readers
-    detail = generate(owner, **({"length": length} if length else {}))
+    detail = generate(owner, lang=lang, deck_id=DECK if lang == "en" else None,
+                      **({"length": length} if length else {}))
     assert detail["length"] == (length or "medium")
-    assert owner.get(READING).json()["items"][0]["length"] == detail["length"]
+    summary = owner.get(READING).json()["items"][0]
+    assert summary["length"] == detail["length"]
+    assert summary["source_kind"] == detail["source_kind"] == "ai"
+    assert summary["source_label"] == detail["source_label"] == ""
+    with connect() as conn:
+        stored = conn.execute("SELECT length, source_kind FROM reading_passages WHERE id = ?", (detail["id"],))
+        assert tuple(stored.fetchone()) == (detail["length"], "ai")
     assert owner.get(f"{READING}/{detail['id']}").json() == detail
     calls, _ = gateway
     if length == "short":
@@ -150,8 +169,14 @@ def test_generation_length_controls_gateway_calls_and_persists(readers, word_sco
         assert inputs["question_count"] == 4 and "passage" not in inputs
     else:
         (stage_one, passage_input), (stage_two, question_input) = calls
-        assert [stage_one["max_tokens"], stage_two["max_tokens"]] == [8000, 6000]
+        expected_tokens = [14000, 7000] if length == "extra_long" else [8000, 6000]
+        assert [stage_one["max_tokens"], stage_two["max_tokens"]] == expected_tokens
         assert stage_one["reasoning_effort"] == stage_two["reasoning_effort"] == "low"
+        if length == "extra_long":
+            instruction = stage_one["messages"][0]["content"]
+            expected = {"en": "650 to 850 English word", "ja": "1200 to 1500 Japanese character"}
+            assert expected[lang] in instruction
+            assert expected["ja" if lang == "en" else "en"] not in instruction
         assert "question_types" not in passage_input and "question_count" not in passage_input
         assert question_input["words"] == passage_input["words"]
         assert question_input["question_count"] == 4
@@ -200,6 +225,147 @@ def test_reading_length_migration_defaults_existing_passages_to_short(settings):
     with connect() as conn:
         row = conn.execute("SELECT title, length FROM reading_passages").fetchone()
         assert tuple(row) == ("Legacy passage", "short")
+
+
+def test_reading_source_migration_defaults_existing_passages_to_ai(settings):
+    source_columns = ("    source_kind ", "    source_label ", "    slug ")
+    legacy_schema = "\n".join(line for line in SCHEMA.splitlines() if not line.startswith(source_columns))
+    with connect() as conn:
+        conn.executescript(AUTH_SCHEMA + legacy_schema)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(reading_passages)")}
+        assert columns.isdisjoint({"source_kind", "source_label", "slug"})
+        user_id = seed_auth(conn)
+        now = utc_timestamp()
+        conn.execute("INSERT INTO reading_passages (user_id, lang, title, created_at, updated_at) "
+                     "VALUES (?, 'en', 'Legacy passage', ?, ?), (?, 'ja', 'Another passage', ?, ?)",
+                     (user_id, now, now, user_id, now, now))
+
+    init_db()
+    init_db()
+    with connect() as conn:
+        rows = conn.execute("SELECT title, source_kind, source_label, slug FROM reading_passages ORDER BY id")
+        assert [tuple(row) for row in rows] == [("Legacy passage", "ai", "", ""), ("Another passage", "ai", "", "")]
+
+
+def test_list_filters_by_source_kind(client, readers, word_scope, gateway):
+    owner, owner_info, visitor, _ = readers
+    ai_passage = generate(owner)
+    now = utc_timestamp()
+    with connect() as conn:
+        curated_id = conn.execute(
+            """INSERT INTO reading_passages (user_id, lang, title, source_kind, source_label, is_public,
+                                              created_at, updated_at)
+               VALUES (?, 'en', 'Curated passage', 'curated', 'Lab collection', 1, ?, ?)""",
+            (owner_info["id"], now, now),
+        ).lastrowid
+
+    assert client.patch(f"{READING}/{ai_passage['id']}", json={"is_public": True}).status_code == 200
+    assert visitor.get(READING, params={"scope": "public"}).json()["total"] == 2
+    for kind, passage_id, label in (("curated", curated_id, "Lab collection"), ("ai", ai_passage["id"], "")):
+        response = visitor.get(READING, params={"scope": "public", "source_kind": kind})
+        assert response.status_code == 200, response.text
+        assert response.json()["total"] == 1
+        [item] = response.json()["items"]
+        assert (item["id"], item["source_kind"], item["source_label"]) == (passage_id, kind, label)
+    assert visitor.get(READING, params={"source_kind": "unknown"}).status_code == 422
+
+
+@pytest.fixture
+def curated_passage():
+    return {
+        "slug": "lantern-hike", "lang": "en", "style": "story", "length": "extra_long",
+        "difficulty": "advanced", "source_label": "精选阅读", "title": "The Lantern Hike", "title_zh": "提灯徒步",
+        "segments": [{"index": 0, "speaker": "", "voice_gender": "female", "text": "We packed a lantern.",
+                      "translation_zh": "我们带了一盏灯。"}],
+        "questions": [
+            {"id": f"q{index}", "type": "comprehension", "prompt": "带了什么？", "segment_index": 0,
+             "target_word": "", "options": ["灯", "椅子", "桌子", "盒子"], "answer_index": 0,
+             "explanation_zh": "原文提到了灯。"}
+            for index in range(1, 4)
+        ],
+        "target_words": ["LANTERN", "missing", "secret", "夜空"],
+    }
+
+
+def run_reading_import(*paths: Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-m", "app.import_reading", *paths], cwd=BACKEND_DIR,
+                          capture_output=True, text=True, timeout=15)
+
+
+def test_import_reading_cli_upserts_and_exposes_curated_passages(client, readers, word_scope, tmp_path, curated_passage):
+    owner, owner_info, visitor, _ = readers
+    first, second = tmp_path / "first.json", tmp_path / "second.json"
+    first.write_text(json.dumps([curated_passage]), encoding="utf-8")
+    second.write_text(json.dumps({"passages": [dict(curated_passage, slug="another-hike")]}), encoding="utf-8")
+    result = run_reading_import(first, second)
+    assert result.returncode == 0, result.stderr
+    assert all(text in result.stdout for text in ("lantern-hike", "another-hike", "Imported 2 curated"))
+
+    filters = {"scope": "public", "source_kind": "curated"}
+    listing = visitor.get(READING, params=filters).json()
+    assert listing["total"] == 2
+    passage = listing["items"][-1]
+    url = f"{READING}/{passage['id']}"
+    detail = visitor.get(url).json()
+    assert detail["user_id"] == client.get("/api/auth/me").json()["id"]
+    assert detail["source_kind"] == "curated" and detail["is_public"] is True
+    assert detail["length"] == "extra_long"
+    assert detail["source_label"] == curated_passage["source_label"]
+    assert detail["target_word_ids"] == [word_scope["new"]]
+    assert detail["target_words"] == [dict(word_id=word_scope["new"], text="lantern", reading="", meaning_zh="词义")]
+
+    with connect() as conn:
+        conn.execute("UPDATE reading_passages SET user_id = ?, is_public = 0 WHERE id = ?",
+                     (owner_info["id"], detail["id"]))
+    revised = dict(curated_passage, title="Revised Hike", source_label="新版精选", deck_id=DECK,
+                   deck_name="Lantern Lab", topic="Hiking", target_words=[{"text": "SIGNAL", "meaning_zh": "unused"}])
+    revised["segments"] = [dict(curated_passage["segments"][0], text="We packed a signal light.")]
+    revised["questions"] = [dict(question, prompt="为什么带灯？") for question in curated_passage["questions"]]
+    first.write_text(json.dumps({"passages": [revised]}), encoding="utf-8")
+    result = run_reading_import(first)
+    assert result.returncode == 0, result.stderr
+    updated = visitor.get(url).json()
+    assert updated["created_at"] == detail["created_at"]
+    assert updated["updated_at"] > detail["updated_at"]
+    assert updated["user_id"] == owner_info["id"]
+    for key in ("title", "source_label", "deck_id", "deck_name", "topic", "segments", "questions"):
+        assert updated[key] == revised[key]
+    assert updated["target_word_ids"] == [word_scope["due"]]
+    assert updated["target_words"][0]["meaning_zh"] == "词义"
+    for reader in (owner, visitor):
+        listing = reader.get(READING, params=filters).json()
+        assert listing["total"] == 2 and listing["items"][-1]["id"] == detail["id"]
+
+
+@pytest.mark.parametrize(("field", "bad_value"), [("segments", []), ("questions", []), ("slug", " ")])
+def test_import_reading_cli_rejects_invalid_passages(client, tmp_path, curated_passage, field, bad_value):
+    path = tmp_path / "invalid.json"
+    path.write_text(json.dumps([curated_passage, dict(curated_passage, **{field: bad_value})]), encoding="utf-8")
+    result = run_reading_import(path)
+    assert result.returncode == 1
+    assert path.name in result.stderr and field in result.stderr and "Traceback" not in result.stderr
+    assert client.get(READING).json()["total"] == 0
+
+
+def test_import_reading_cli_fails_cleanly_without_users(settings, tmp_path, curated_passage):
+    path = tmp_path / "passages.json"
+    path.write_text(json.dumps([curated_passage]), encoding="utf-8")
+    result = run_reading_import(path)
+    assert result.returncode == 1
+    assert "no users" in result.stderr.lower() and "Traceback" not in result.stderr
+
+
+def test_import_reading_cli_uses_first_user_when_no_admin_exists(readers, tmp_path, curated_passage):
+    with connect() as conn:
+        conn.execute("UPDATE users SET role_id = 'user' WHERE role_id = 'admin'")
+        first_user_id = conn.execute("SELECT min(id) FROM users").fetchone()[0]
+    path = tmp_path / "passages.json"
+    path.write_text(json.dumps([curated_passage]), encoding="utf-8")
+    result = run_reading_import(path)
+    assert result.returncode == 0, result.stderr
+    with connect() as conn:
+        row = conn.execute("SELECT user_id FROM reading_passages WHERE slug = ?", (curated_passage["slug"],)).fetchone()
+        assert row["user_id"] == first_user_id
 
 
 def test_smart_picker_prioritizes_own_due_learning_and_lapsed_over_new(readers, word_scope, gateway):

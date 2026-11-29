@@ -147,6 +147,9 @@ CREATE TABLE IF NOT EXISTS reading_passages (
     deck_name TEXT DEFAULT '',
     style TEXT NOT NULL DEFAULT 'dialogue',
     length TEXT NOT NULL DEFAULT 'short',
+    source_kind TEXT NOT NULL DEFAULT 'ai' CHECK(source_kind IN ('ai', 'curated')),
+    source_label TEXT NOT NULL DEFAULT '',
+    slug TEXT NOT NULL DEFAULT '',
     difficulty TEXT NOT NULL DEFAULT 'intermediate',
     topic TEXT DEFAULT '',
     title TEXT NOT NULL,
@@ -280,6 +283,15 @@ def init_db() -> None:
                 _migrate_catalog(conn)
                 if not _has_column(conn, "reading_passages", "length"):
                     conn.execute("ALTER TABLE reading_passages ADD COLUMN length TEXT NOT NULL DEFAULT 'short'")
+                if not _has_column(conn, "reading_passages", "source_kind"):
+                    conn.execute("ALTER TABLE reading_passages ADD COLUMN source_kind TEXT NOT NULL DEFAULT 'ai' "
+                                 "CHECK(source_kind IN ('ai', 'curated'))")
+                if not _has_column(conn, "reading_passages", "source_label"):
+                    conn.execute("ALTER TABLE reading_passages ADD COLUMN source_label TEXT NOT NULL DEFAULT ''")
+                if not _has_column(conn, "reading_passages", "slug"):
+                    conn.execute("ALTER TABLE reading_passages ADD COLUMN slug TEXT NOT NULL DEFAULT ''")
+                conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS reading_passages_slug_unique ON reading_passages(slug) "
+                             "WHERE slug <> ''")
                 conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_public_unique ON words(lang, text) "
                              "WHERE owner_user_id IS NULL")
                 conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_private_unique ON words(owner_user_id, lang, text) "

@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     LLM_API_KEY: SecretStr = SecretStr("")
     LLM_TEXT_MODEL: str = "deepseek-v4-flash"
     LLM_VISION_MODEL: str = "deepseek-v4-flash-vision-exp"
-    LLM_TIMEOUT_SECONDS: float = Field(default=90, gt=0)
+    LLM_TIMEOUT_SECONDS: float = Field(default=120, gt=0)
     TTS_VOICE_EN: str = "en-US-AriaNeural"
     TTS_VOICE_JA: str = "ja-JP-NanamiNeural"
 

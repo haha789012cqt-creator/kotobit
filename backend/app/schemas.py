@@ -5,7 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 Lang = Literal["en", "ja"]
 ReadingStyle = Literal["dialogue", "anime_dialogue", "story", "daily_article"]
-ReadingLength = Literal["short", "medium", "long"]
+ReadingLength = Literal["short", "medium", "long", "extra_long"]
+ReadingSourceKind = Literal["ai", "curated"]
 ReadingQuestionType = Literal["cloze", "vocab_context", "comprehension", "true_false"]
 READING_TRUE_FALSE_OPTIONS = ("正确 (True)", "错误 (False)")
 DeckLang = Literal["en", "ja", "mixed"]
@@ -257,6 +258,8 @@ class ReadingPassageSummary(BaseModel):
     deck_name: str
     style: ReadingStyle
     length: ReadingLength = "short"
+    source_kind: ReadingSourceKind = "ai"
+    source_label: str = ""
     difficulty: str
     topic: str
     title: str

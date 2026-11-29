@@ -1,0 +1,1441 @@
+{
+  "passages": [
+    {
+      "slug": "curated-en-friends-s01e03",
+      "lang": "en",
+      "deck_id": "en-drama-friends",
+      "deck_name": "美剧《老友记 Friends》全 10 季高频词",
+      "style": "dialogue",
+      "length": "medium",
+      "difficulty": "intermediate",
+      "topic": "Dating Subtext & Chi Chi's Farm",
+      "source_label": "《老友记》S01E03 原剧片段",
+      "title": "Friends S01E03: Dating Language & Chi Chi's Farm",
+      "title_zh": "《老友记》第一季第 3 集：约会潜台词与狗狗奇奇的农场",
+      "target_words": [
+        "subway",
+        "loosely",
+        "translate",
+        "dating",
+        "language",
+        "complain",
+        "cushion",
+        "blow",
+        "farm",
+        "unbelievable",
+        "chase"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "Phoebe",
+          "voice_gender": "female",
+          "text": "Hi guys!",
+          "translation_zh": "嗨，大伙儿！"
+        },
+        {
+          "index": 1,
+          "speaker": "Ross",
+          "voice_gender": "male",
+          "text": "Hey, Pheebs! Oh, how'd it go?",
+          "translation_zh": "嘿，菲比！噢，约会怎么样？"
+        },
+        {
+          "index": 2,
+          "speaker": "Phoebe",
+          "voice_gender": "female",
+          "text": "Um, not so good. He walked me to the subway and said, 'We should do this again!'",
+          "translation_zh": "嗯，不太妙。他送我到地铁站，然后说：“我们下次再聚！”"
+        },
+        {
+          "index": 3,
+          "speaker": "Rachel",
+          "voice_gender": "female",
+          "text": "What? He said 'we should do it again'—that's good, right?",
+          "translation_zh": "怎么了？他说“我们下次再聚”，这不是好事吗？"
+        },
+        {
+          "index": 4,
+          "speaker": "Monica",
+          "voice_gender": "female",
+          "text": "Uh, no. Loosely translated, 'We should do this again' means 'You will never see me naked.'",
+          "translation_zh": "呃，不是的。意译一下，“我们下次再聚”的意思其实是“你这辈子别想再见我了（更别提发展关系）”。"
+        },
+        {
+          "index": 5,
+          "speaker": "Rachel",
+          "voice_gender": "female",
+          "text": "Since when?",
+          "translation_zh": "打什么时候起变成这样了？"
+        },
+        {
+          "index": 6,
+          "speaker": "Joey",
+          "voice_gender": "male",
+          "text": "Since always. It's like dating language. You know, like 'It's not you' means 'It is you.'",
+          "translation_zh": "一直如此啊。这就是约会潜台词。懂吧，就像“不是你的问题”其实就是“就是你的问题”。"
+        },
+        {
+          "index": 7,
+          "speaker": "Chandler",
+          "voice_gender": "male",
+          "text": "Or 'You're such a nice guy' means 'I'm gonna be dating leather-wearing alcoholics and complaining about them to you.'",
+          "translation_zh": "再比如“你真是个好人”，翻译过来就是“我会去跟穿皮衣的酒鬼约会，然后再跑来向你吐槽他们”。"
+        },
+        {
+          "index": 8,
+          "speaker": "Phoebe",
+          "voice_gender": "female",
+          "text": "Or, you know, 'I think we should see other people' means 'Ha, ha, I already am.'",
+          "translation_zh": "还有呢，“我觉得我们该各自多接触其他人”意思就是“哈哈，我早就已经这样做了”。"
+        },
+        {
+          "index": 9,
+          "speaker": "Rachel",
+          "voice_gender": "female",
+          "text": "And everybody knows this?",
+          "translation_zh": "而且人人都懂这套潜台词？"
+        },
+        {
+          "index": 10,
+          "speaker": "Joey",
+          "voice_gender": "male",
+          "text": "Yeah. Cushions the blow.",
+          "translation_zh": "是啊，这样能缓和打击。"
+        },
+        {
+          "index": 11,
+          "speaker": "Chandler",
+          "voice_gender": "male",
+          "text": "Yeah, it's like when you're a kid, and your parents put your dog to sleep, and they tell you it went off to live on some farm.",
+          "translation_zh": "对，就像你小时候，爸妈给家里的小狗做了安乐死，却骗你说它被送到某个农场享福去了。"
+        },
+        {
+          "index": 12,
+          "speaker": "Ross",
+          "voice_gender": "male",
+          "text": "That's funny, no, because our parents actually did send our dog off to live on a farm.",
+          "translation_zh": "这挺好笑的，不过不对，因为咱爸妈当年是真的把咱家的狗送到农场生活了啊。"
+        },
+        {
+          "index": 13,
+          "speaker": "Monica",
+          "voice_gender": "female",
+          "text": "Uh, Ross...",
+          "translation_zh": "呃，罗斯……"
+        },
+        {
+          "index": 14,
+          "speaker": "Ross",
+          "voice_gender": "male",
+          "text": "What? Hello? The Millners' farm in Connecticut? The Millners, they had this unbelievable farm, they had horses, and rabbits that he could chase and— Oh my God, Chi Chi!",
+          "translation_zh": "怎么了？喂？康涅狄格州米尔纳家的农场啊？米尔纳家有个超棒的农场，有马，还有兔子可以给它追……天哪，奇奇！"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 2,
+          "target_word": "",
+          "prompt": "Why does Phoebe say her date did not go well?",
+          "options": [
+            "The guy used a polite brush-off phrase at the subway.",
+            "The guy refused to walk her to the subway station.",
+            "She lost her wallet while walking home.",
+            "Rachel interrupted their dinner unexpectedly."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 2–4 段提到男方送她到地铁口说 'We should do this again!'，在美式约会语境里往往是一句委婉的敷衍拒绝。"
+        },
+        {
+          "id": "q2",
+          "type": "vocab_context",
+          "segment_index": 10,
+          "target_word": "blow",
+          "prompt": "第 10 段中 Joey 说的 'Cushions the blow.' 是什么意思？",
+          "options": [
+            "让糟糕的消息听起来不那么扎心、缓和打击",
+            "把门外的冷风挡住",
+            "给朋友准备一个舒适的靠垫",
+            "彻底取消下一次约会计划"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "cushion the blow 是地道英语习语，字面为“缓冲一记重击”，引申为“委婉表达以减轻打击”。"
+        },
+        {
+          "id": "q3",
+          "type": "cloze",
+          "segment_index": 4,
+          "target_word": "loosely",
+          "prompt": "填空：Uh, no. ____ translated, 'We should do this again' means 'You will never see me naked.'",
+          "options": [
+            "loosely",
+            "strictly",
+            "loudly",
+            "barely"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 4 段原句为 Loosely translated（意译来说 / 通俗翻译一下），是口语中非常常用的固定搭配。"
+        },
+        {
+          "id": "q4",
+          "type": "comprehension",
+          "segment_index": 14,
+          "target_word": "",
+          "prompt": "What does Ross suddenly realize at the end of the scene?",
+          "options": [
+            "His childhood dog Chi Chi actually died rather than moving to a farm.",
+            "His parents forgot to invite him to visit the Millners' farm.",
+            "Monica secretly adopted a new rabbit in Connecticut.",
+            "Chandler used to live next door to the Millners."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 11–14 段 Chandler 提到父母常编造“把狗送去农场”来掩饰安乐死，Ross 直到说完“米尔纳家农场”才猛然醒悟童年爱犬 Chi Chi 早已去世。"
+        },
+        {
+          "id": "q5",
+          "type": "true_false",
+          "segment_index": 8,
+          "target_word": "",
+          "prompt": "根据对话内容，Rachel 此前非常熟悉大家说的这些约会潜台词。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 3、5、9 段 Rachel 连续追问 'that's good, right?' / 'Since when?' / 'And everybody knows this?'，可见她此前完全不知道这套潜台词。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-en-gaokao-paper-attention",
+      "lang": "en",
+      "deck_id": "en-coca-01-5000",
+      "deck_name": "COCA 美国当代核心词 1–5000",
+      "style": "daily_article",
+      "length": "medium",
+      "difficulty": "intermediate",
+      "topic": "Paper vs Screen Deep Reading",
+      "source_label": "高考英语 C 篇精读范文",
+      "title": "Why Paper Still Holds Our Attention",
+      "title_zh": "为何纸质阅读依然能留住我们的专注力",
+      "target_words": [
+        "habit",
+        "skim",
+        "memory",
+        "physical",
+        "concentrate",
+        "strategy",
+        "evidence",
+        "advantage"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Walk into any university library today and you will notice an unmistakable shift: glowing tablets and laptops outnumber open paperbacks by a wide margin. Digital texts are portable, searchable, and inexpensive to update, which makes them an obvious choice for busy students.",
+          "translation_zh": "如今走进任何一所大学图书馆，你都会注意到一个明显的变化：发光的平板与笔记本电脑在数量上远远超过翻开的平装书。电子文本便携、可检索且更新成本低，自然成为忙碌学生的首选。"
+        },
+        {
+          "index": 1,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Yet cognitive psychologists have spent the past decade uncovering a surprising advantage of printed pages. When readers study complex nonfiction or long narratives on paper, they consistently score higher on comprehension tests than peers who read the exact same words on a screen.",
+          "translation_zh": "然而，认知心理学家在过去十年间揭示了纸质页面一项出人意料的优势。当读者在纸面上研读复杂的非虚构文本或长篇叙事时，他们在理解测试中的得分始终高于在屏幕上阅读完全相同文字的同龄人。"
+        },
+        {
+          "index": 2,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Part of the explanation lies in how our brains build a physical map of a text. Holding a book lets you feel how much remains in your right hand and recall that a crucial argument appeared near the top of a left-hand page. Continuous scrolling erases those spatial anchors, making long passages harder to organize in memory.",
+          "translation_zh": "部分原因在于大脑如何为文本建立空间地图。手捧书本时，你能从右手感受剩余厚度，并记得某个关键论点曾出现在左手页上方。而屏幕上的连续滚动抹去了这些空间锚点，使长篇内容更难在记忆中形成结构。"
+        },
+        {
+          "index": 3,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Another factor is habit rather than hardware. Because we use screens mainly to scan headlines, answer messages, and jump between notifications, our minds automatically switch into a fast skim mode the moment we look at glass. Even when we genuinely intend to concentrate, that ingrained rhythm encourages shortcuts.",
+          "translation_zh": "另一个因素是习惯而非硬件本身。由于我们平时主要用屏幕浏览标题、回复消息并在各种通知间跳转，目光一落到玻璃屏幕上，大脑就会自动切换进快速略读模式。即便我们真心想专注，这种根深蒂固的节奏也会诱导人抄近路。"
+        },
+        {
+          "index": 4,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "This evidence does not mean we should abandon digital tools altogether. Instead, researchers suggest matching the medium to the task: use screens for quick lookup and light updates, but slow down—or print key chapters—when deep understanding truly matters. Adopting that simple strategy helps readers get the best of both worlds.",
+          "translation_zh": "这些证据并不意味着我们应该彻底放弃数字工具。相反，研究者建议让媒介与任务相匹配：快速查阅与轻量资讯用屏幕，而在真正需要深度理解时放慢速度——或把关键章节打印出来。采纳这一简单策略，便能让读者兼得两者之长。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 2,
+          "target_word": "",
+          "prompt": "According to paragraph 3, why does a printed book help readers remember complex ideas?",
+          "options": [
+            "Its fixed pages provide physical and spatial cues for the brain.",
+            "It always uses larger fonts than tablets and laptops.",
+            "It prevents students from reading too slowly.",
+            "It allows readers to search keywords instantaneously."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 2 段明确指出，纸质书让读者建立文本的“物理空间地图”（spatial anchors），例如记住论点位于左页上方，从而增强记忆。"
+        },
+        {
+          "id": "q2",
+          "type": "vocab_context",
+          "segment_index": 3,
+          "target_word": "skim",
+          "prompt": "第 3 段中 'switch into a fast skim mode' 里的 skim 最贴近哪种阅读方式？",
+          "options": [
+            "快速略读、只扫关键信息而不细究",
+            "逐字大声朗读并背诵",
+            "把文章翻译成母语精读",
+            "反复核查每一个标点符号"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "前文提到 scan headlines（浏览标题）、jump between notifications，因此 skim 在此指“快速略读、浮光掠影地看”。"
+        },
+        {
+          "id": "q3",
+          "type": "cloze",
+          "segment_index": 4,
+          "target_word": "strategy",
+          "prompt": "填空：Adopting that simple ____ helps readers get the best of both worlds.",
+          "options": [
+            "strategy",
+            "accident",
+            "penalty",
+            "obstacle"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 4 段前一句提出“根据任务匹配媒介”的方法，此处 strategy（策略）精准呼应前文建议。"
+        },
+        {
+          "id": "q4",
+          "type": "comprehension",
+          "segment_index": 4,
+          "target_word": "",
+          "prompt": "What is the author's attitude toward digital reading devices?",
+          "options": [
+            "Balanced: useful for quick tasks, though less ideal for deep reading.",
+            "Completely negative: they should be banned from university libraries.",
+            "Uncertain: psychologists have found no evidence either way.",
+            "Unconditionally enthusiastic: paper books are now obsolete."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "文章首段肯定了数字设备便携可检索的优势，末段强调不应彻底抛弃，而是按任务匹配媒介，态度客观平衡。"
+        },
+        {
+          "id": "q5",
+          "type": "true_false",
+          "segment_index": 3,
+          "target_word": "",
+          "prompt": "文章认为屏幕影响深度阅读的原因完全是屏幕亮度太刺眼，与日常使用习惯无关。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 3 段明确写道 Another factor is habit rather than hardware，指出日常刷消息和通知养成的略读习惯才是重要诱因。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-en-cet6-urban-shade",
+      "lang": "en",
+      "deck_id": "en-coca-02-10000",
+      "deck_name": "COCA 美国当代进阶词 5001–10000",
+      "style": "daily_article",
+      "length": "long",
+      "difficulty": "advanced",
+      "topic": "Urban Heat & Shade Infrastructure",
+      "source_label": "CET-6 / 考研精读范文",
+      "title": "The Hidden Economics of Urban Shade",
+      "title_zh": "城市树荫背后的隐性经济学",
+      "target_words": [
+        "infrastructure",
+        "inequality",
+        "budget",
+        "absorb",
+        "neglect",
+        "priority",
+        "vulnerable",
+        "investment"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "For most of the twentieth century, city planners treated street trees as cosmetic decoration—pleasant additions to be planted after roads, transit lines, and commercial plazas were finished. As summer heatwaves grow longer and more intense across major metropolitan areas, however, urban economists are rethinking shade as vital public infrastructure rather than a visual luxury.",
+          "translation_zh": "在二十世纪的大部分时间里，城市规划者只把行道树视为装饰点缀——是在道路、公交线路和商业广场完工后才顺手添上的风景。然而，随着各大都市区的夏季热浪愈发漫长而酷烈，城市经济学家正重新将绿荫视作至关重要的公共基础设施，而非视觉奢侈品。"
+        },
+        {
+          "index": 1,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "Dark asphalt roads and concrete rooftops absorb solar radiation throughout the day and release it slowly after sunset, creating what scientists call the urban heat island effect. On a clear July afternoon, an unshaded boulevard can register temperatures up to seven degrees Celsius higher than a tree-lined street just ten minutes away.",
+          "translation_zh": "深色沥青路面和混凝土屋顶在白天持续吸收太阳辐射，并于日落后缓慢释放，形成科学家所说的城市热岛效应。在七月晴朗的午后，一条毫无遮蔽的大道气温可能比仅十分钟路程外的林荫街道高出足足七摄氏度。"
+        },
+        {
+          "index": 2,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "Crucially, this thermal burden rarely falls evenly. Satellite maps of dozens of cities reveal a stark pattern of inequality: wealthier residential districts almost always enjoy dense tree canopies, while lower-income neighborhoods—often home to outdoor workers and elderly residents without reliable air conditioning—suffer the sharpest spikes in heat.",
+          "translation_zh": "关键在于，这种高温负担很少均匀分布。几十座城市的卫星热力图揭示了明显的不平等格局：富裕住宅区几乎总享有茂密树冠，而低收入社区——往往住着户外劳动者以及缺乏可靠空调的老年居民——却承受着最剧烈的升温峰值。"
+        },
+        {
+          "index": 3,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "When city councils face tight annual budgets, planting and watering mature trees is frequently delayed because its returns appear slow compared with visible construction projects. Yet long-term fiscal studies tell a different story. Strategic shade lowers peak electricity demand, reduces emergency hospital admissions during heatwaves, and extends the lifespan of road surfaces that otherwise crack under extreme heat.",
+          "translation_zh": "每当市政议会面临紧张的年度预算时，栽种与养护树木往往会被推迟，因为与立竿见影的基建工程相比，它的回报看起来太慢。但长期财政研究却讲述了截然不同的故事：有规划的遮荫能压低高峰用电负荷、减少热浪期间的急诊入院量，还能延长原本会在极端高温下开裂的路面寿命。"
+        },
+        {
+          "index": 4,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "Even so, experts warn that trees alone cannot solve every urban climate challenge. Narrow historic alleys and utility-packed sidewalks leave little underground space for roots, and newly planted saplings require years of careful maintenance before offering meaningful relief. Cities that neglect watering during droughts often end up losing half of their young trees within three summers.",
+          "translation_zh": "即便如此，专家也警告，单靠种树并不能解决所有城市气候难题。狭窄的老街巷和密布管线的人行道留给树根的地下空间寥寥无几，而新栽幼苗需要数年的精心养护才能提供实质降温。在干旱季疏于灌溉的城市，往往在三个夏天内就损失掉一半新树。"
+        },
+        {
+          "index": 5,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "Forward-looking municipalities therefore combine living canopies with architectural shade—covered bus shelters, fabric awnings over markets, and lighter reflective pavements—directing early investment toward the most vulnerable blocks first. Reframing shade as an urgent public priority turns a modest green policy into one of the most cost-effective defenses against a warming century.",
+          "translation_zh": "因此，有远见的市政部门将自然树冠与建筑遮荫结合起来——例如带顶棚的公交站、集市上方的遮阳布以及浅色反光路面——并优先将早期投入投向最脆弱的街区。把遮荫重新定位为紧迫的公共优先事项，能将一项温和的绿化政策转化为应对变暖世纪最具性价比的防线之一。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 0,
+          "target_word": "",
+          "prompt": "How has urban planners' view of street trees changed in recent years?",
+          "options": [
+            "From decorative extras to essential public infrastructure.",
+            "From affordable heat barriers to unnecessary luxury expenses.",
+            "From commercial plaza fixtures to private residential assets.",
+            "From rapid cooling solutions to outdated twentieth-century design."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 0 段明确对比过去把行道树当成 cosmetic decoration（装饰品），如今重新视作 vital public infrastructure（关键公共基础设施）。"
+        },
+        {
+          "id": "q2",
+          "type": "comprehension",
+          "segment_index": 3,
+          "target_word": "",
+          "prompt": "Why do city councils often postpone tree-planting programs?",
+          "options": [
+            "Their economic benefits take longer to become visible under tight budgets.",
+            "Long-term fiscal studies show trees increase peak electricity demand.",
+            "Tree roots routinely damage hospital emergency facilities.",
+            "Voters generally oppose shaded streets in commercial districts."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 3 段指出在预算紧张时，由于树木回报相较显性建筑工程显得较慢，常被议会推迟。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 4,
+          "target_word": "neglect",
+          "prompt": "第 4 段中 'Cities that neglect watering during droughts' 里的 neglect 意为：",
+          "options": [
+            "疏忽、未尽照料职责",
+            "刻意禁止他人参与",
+            "大规模扩充经费",
+            "提前完成规划"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "结合语境“在干旱期间 neglect 浇水，导致三个夏天损失一半幼苗”，neglect 意为“疏于照料、忽视”。"
+        },
+        {
+          "id": "q4",
+          "type": "cloze",
+          "segment_index": 5,
+          "target_word": "vulnerable",
+          "prompt": "填空：directing early investment toward the most ____ blocks first.",
+          "options": [
+            "vulnerable",
+            "prosperous",
+            "isolated",
+            "permanent"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "结合第 2 段低收入社区和缺乏空调的老年群体受热浪冲击最严重，此处应优先投向最“脆弱、易受伤害的”（vulnerable）街区。"
+        },
+        {
+          "id": "q5",
+          "type": "comprehension",
+          "segment_index": 4,
+          "target_word": "",
+          "prompt": "Why do progressive cities combine trees with awnings and shaded shelters?",
+          "options": [
+            "Trees cannot fit everywhere and take years to mature into effective shade.",
+            "Fabric awnings absorb more carbon dioxide than mature tree canopies.",
+            "Architectural shade completely eliminates the need for road repair.",
+            "Trees are legally prohibited near bus stations and markets."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 4–5 段说明老街巷地下管线多难以种树，且幼苗成荫需要数年，因此结合建筑遮荫能更快覆盖脆弱区域。"
+        },
+        {
+          "id": "q6",
+          "type": "true_false",
+          "segment_index": 2,
+          "target_word": "",
+          "prompt": "卫星地图显示，城市内部不同收入街区的树荫覆盖率基本一致，热岛效应影响均等。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 2 段明确指出热负担极不均衡（stark pattern of inequality），富裕区树冠茂密而低收入社区升温最剧烈。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-en-ielts-right-to-repair",
+      "lang": "en",
+      "deck_id": "en-oxford-5000",
+      "deck_name": "牛津核心 5000 词（Oxford 5000）",
+      "style": "daily_article",
+      "length": "extra_long",
+      "difficulty": "advanced",
+      "topic": "Planned Obsolescence & Right to Repair",
+      "source_label": "雅思学术 / 托福超长范文",
+      "title": "Repairing the Throwaway Economy",
+      "title_zh": "修补“一次性经济”：从计划性报废到维修权之争",
+      "target_words": [
+        "durable",
+        "obsolete",
+        "consumer",
+        "component",
+        "legislation",
+        "manufacturer",
+        "innovation",
+        "compromise",
+        "sustainable",
+        "incentive"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "When a household radio stopped working in the 1950s, few families considered throwing it away. Inside the wooden cabinet sat a printed circuit diagram tucked neatly against the wall, specifically included so a local technician—or a curious owner—could diagnose a blown tube and swap it out in half an hour. Durability was not merely an engineering ideal; it was a cornerstone of brand reputation.",
+          "translation_zh": "在二十世纪五十年代，家中收音机一旦失灵，几乎没有家庭会想到直接扔掉。木质机壳内壁往往贴心地附有一张电路图，专门方便当地维修师傅——或者爱琢磨的机主——排查烧毁的电子管，半小时内就能替换修好。耐用性不仅是工程理想，更是品牌声誉的基石。"
+        },
+        {
+          "index": 1,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Over the following decades, however, mass manufacturing transformed the economics of ownership. As factories automated assembly and global supply chains drove unit prices down, replacing an entire appliance frequently became cheaper than paying a skilled worker to open it. Alongside this shift emerged a more controversial commercial practice known as planned obsolescence: designing goods with limited lifespans so buyers return to the market sooner.",
+          "translation_zh": "然而在随后的几十年里，大规模制造改写了消费品的经济逻辑。随着工厂装配自动化和全球供应链拉低单件售价，更换整台电器往往比请熟练技工拆机维修更便宜。伴随着这一转变，一种更具争议的商业做法浮出水面，即“计划性报废”：有意设计有限寿命的产品，促使消费者更早回到市场复购。"
+        },
+        {
+          "index": 2,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "In modern electronics, barriers to repair rarely require a product to break outright; subtle design choices achieve the same outcome. Glued batteries, proprietary screws, and software locks that reject third-party replacement parts turn a minor component failure into a dead end. Even when a smartphone screen or laptop hinge costs only a fraction of the retail price, restricted access to manuals and spare parts nudges the average consumer toward buying a brand-new model.",
+          "translation_zh": "在现代电子产品中，阻碍维修并不需要产品彻底损坏，微妙的设计选择就能达到同样效果。胶粘电池、专用异形螺丝以及拒绝第三方配件的软件锁，会把一个微小的零部件故障变成死胡同。即便一块手机屏幕或笔记本转轴的价格仅占零售价一小部分，维修手册和备件的受限也会把普通消费者推向购买全新机型。"
+        },
+        {
+          "index": 3,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "The environmental toll of this cycle is now impossible to ignore. Global electronic waste has climbed past sixty million metric tons a year, making it the fastest-growing stream of domestic refuse. Precious metals such as cobalt, gold, and palladium—extracted at immense ecological cost—are routinely buried in landfills or shipped to informal recycling yards where only a small fraction is safely recovered.",
+          "translation_zh": "这种循环带来的环境代价如今已无法忽视。全球电子垃圾年产量已突破六千万公吨，成为增速最快的生活废弃物流。钴、金、钯等以巨大生态代价开采出来的贵金属，常常被掩埋进垃圾填埋场，或运往非正规拆解场，真正安全回收的比例微乎其微。"
+        },
+        {
+          "index": 4,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "In response, a broad coalition of independent repair shops, environmental advocates, and farmers frustrated by locked tractor software has rallied behind the 'Right to Repair' movement. Their central demand is straightforward: whoever owns a device should be legally entitled to fix it—or hire an independent shop to do so—using fair-priced parts and standard diagnostic tools.",
+          "translation_zh": "作为回应，独立维修店、环保倡导者以及因农机软件锁死而苦不堪言的农场主结成广泛联盟，共同推动“维修权”运动。他们的核心诉求十分直接：谁拥有设备，就应当依法有权用合理价格的配件和标准诊断工具自行修理，或委托独立维修店修理。"
+        },
+        {
+          "index": 5,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Major technology firms, however, argue that the issue is far more complex than corporate greed. From an engineering standpoint, sealing a phone tightly with adhesive allows slimmer profiles, superior water resistance, and denser internal layouts. Manufacturers also warn that opening diagnostic software and unverified parts to third parties could expose devices to cybersecurity breaches or battery fires.",
+          "translation_zh": "不过，大型科技企业辩称，这个问题远非“企业贪婪”那么简单。从工程角度看，用粘合剂严密封装手机可以实现更轻薄的机身、更强的防水性能以及更紧凑的内部布局。制造商同时警告，向第三方开放诊断软件与未经认证的配件，可能会让设备面临网络安全漏洞或电池起火风险。"
+        },
+        {
+          "index": 6,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Critics acknowledge the legitimate trade-offs around safety and waterproofing, yet they question whether strict control is truly motivated by consumer protection. Independent engineers point to modular laptops and smartphones already on the market that achieve solid performance while allowing users to swap batteries or ports with an ordinary screwdriver. Such examples suggest that repairability and innovation need not stand in direct opposition.",
+          "translation_zh": "批评者承认安全与防水确实存在合理权衡，但他们质疑严苛控制是否真的出于保护消费者。独立工程师指出，市面上已有模块化笔记本电脑和智能手机，既能提供稳健性能，又允许用户用普通螺丝刀更换电池或接口。这类范例表明，可维修性与技术创新并不必然针锋相对。"
+        },
+        {
+          "index": 7,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Over the past five years, lawmakers in Europe and several American states have moved from debate to binding legislation. France introduced a mandatory repairability score displayed beside price tags on electronics, immediately prompting several brands to redesign fasteners so their products would not look obsolete next to rivals. Meanwhile, new European directives require manufacturers of household appliances and phones to supply spare parts for up to seven to ten years after a model leaves store shelves.",
+          "translation_zh": "过去五年间，欧洲和美国多个州的立法者已从辩论迈向具有约束力的立法。法国强制在电子产品价签旁展示可维修性评分，立刻促使多个品牌重新设计紧固件，以免自家产品在竞争对手旁边显得落伍。与此同时，新的欧洲指令要求家电和手机制造商在机型下架后仍需提供长达七至十年的备件供应。"
+        },
+        {
+          "index": 8,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Still, regulation alone cannot rebuild a culture of repair if economic incentives remain skewed. Even when spare parts are available, many consumers hesitate to spend a third of a device's value fixing a three-year-old machine when monthly financing plans make a shiny upgrade feel effortless. Changing that calculus may require tax breaks for repair services, clear warranty extensions, and wider resale markets that reward durable engineering.",
+          "translation_zh": "尽管如此，如果经济激励机制依然失衡，单靠监管无法重建维修文化。即便备件触手可及，当分期付款让换一台崭新设备显得轻而易举时，许多消费者仍不愿花掉设备三分之一的价格去修一台用了三年的机器。要扭转这种心理账，或许需要对维修服务减税、明确延保政策，以及建立更成熟的二手转售市场来奖赏耐用设计。"
+        },
+        {
+          "index": 9,
+          "speaker": "",
+          "voice_gender": "female",
+          "text": "Ultimately, the Right to Repair debate asks a deeper question about what progress looks like in a sustainable economy. Reaching a workable compromise between sleek design, user safety, and long-lasting utility will take effort from engineers, regulators, and buyers alike. Yet the payoff is substantial: a world where owning an object once again means having the freedom to care for it rather than merely waiting to discard it.",
+          "translation_zh": "归根结底，维修权之争触及了一个更深层的问题：在可持续经济中，进步究竟应该是什么模样。在轻薄设计、用户安全与长久实用之间找到可行折中方案，需要工程师、监管者与消费者共同努力。但回报同样丰厚：在一个崭新的世界里，拥有一件物品将再次意味着有权悉心照料它，而不仅仅是等待着丢弃它。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 0,
+          "target_word": "",
+          "prompt": "Why does the author mention 1950s household radios in the opening paragraph?",
+          "options": [
+            "To illustrate an era when products were intentionally built to be repaired.",
+            "To prove that modern radios are technically inferior to wooden ones.",
+            "To argue that consumers today know more about circuits than in the past.",
+            "To show that technicians used to charge far more than manufacturers."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "首段以五十年代收音机内置电路图为例，与后文现代电子产品的胶粘与软件锁形成鲜明对比，引出“耐用与可维修性”主题。"
+        },
+        {
+          "id": "q2",
+          "type": "comprehension",
+          "segment_index": 5,
+          "target_word": "",
+          "prompt": "Which argument do major technology manufacturers raise against unrestricted third-party repair?",
+          "options": [
+            "Tightly sealed designs improve water resistance, and unverified repairs pose safety or security risks.",
+            "Modular electronics are illegal under current European trade directives.",
+            "Independent repair shops refuse to purchase standard diagnostic tools.",
+            "Replacing whole devices generates less electronic waste than repairing parts."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 5 段指出大厂从工程与安全两方面辩护：胶封结构有助轻薄防水，开放第三方配件和软件可能带来安全漏洞或电池起火风险。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 7,
+          "target_word": "obsolete",
+          "prompt": "第 7 段中 'so their products would not look obsolete next to rivals' 里的 obsolete 最准确的意思是：",
+          "options": [
+            "过时、落伍的",
+            "极其昂贵的",
+            "结构过于简单的",
+            "难以防水的"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "法国强制标出可维修性评分后，厂商连忙改进设计以免产品在竞品面前显得落后淘汰（obsolete）。"
+        },
+        {
+          "id": "q4",
+          "type": "cloze",
+          "segment_index": 8,
+          "target_word": "incentive",
+          "prompt": "填空：Still, regulation alone cannot rebuild a culture of repair if economic ____s remain skewed.",
+          "options": [
+            "incentive",
+            "symptom",
+            "heritage",
+            "rumor"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 8 段讨论消费者在“花三分之一钱修旧机”和“分期买新机”之间的经济账，因此 economic incentives（经济激励）最契合语境。"
+        },
+        {
+          "id": "q5",
+          "type": "comprehension",
+          "segment_index": 8,
+          "target_word": "",
+          "prompt": "What limitation of legislation alone does the author highlight in paragraph 9 (segment 8)?",
+          "options": [
+            "Easy financing for new devices can still make consumers choose replacement over repair.",
+            "France's repairability score failed to influence any electronics brands.",
+            "Farmers are excluded from European spare-part directives.",
+            "Spare parts always cost more than a brand-new appliance."
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 8 段指出即使立法提供备件，宽松的分期付款依然让换新显得轻而易举，因此还需配合税收减免、延保和二手市场等经济激励。"
+        },
+        {
+          "id": "q6",
+          "type": "true_false",
+          "segment_index": 6,
+          "target_word": "",
+          "prompt": "文章认为可维修性与技术创新本质上不可调和，任何模块化产品都必然牺牲基本性能。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 6 段明确指出市面上已有性能稳健的模块化笔电和手机，说明 repairability and innovation need not stand in direct opposition。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-kusuriya-oshiroi",
+      "lang": "ja",
+      "deck_id": "anime-kusuriya",
+      "deck_name": "《药屋少女的呢喃》日语核心词库",
+      "style": "anime_dialogue",
+      "length": "long",
+      "difficulty": "N4-N3",
+      "topic": "後宮の白粉と毒味の謎",
+      "source_label": "《药屋少女的呢喃》精选剧场",
+      "title": "白粉の香りと後宮の小さな真実",
+      "title_zh": "白粉之香与后宫深处的微小真相",
+      "target_words": [
+        "後宮",
+        "毒",
+        "手がかり",
+        "怪しい",
+        "見抜く",
+        "真相",
+        "慎重",
+        "企む",
+        "薬草",
+        "誤魔化す"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "壬氏",
+          "voice_gender": "male",
+          "text": "おい、薬屋。例の件だが、先ほど医局から新しい報告が届いた。上級の妃がたに贈られた白粉の箱に、やはり怪しい点が見つかったらしい。",
+          "translation_zh": "喂，药屋丫头。关于之前那件事，刚才医局送来了新报告。据说送给上级妃嫔们的白粉盒子里，果然发现了可疑之处。"
+        },
+        {
+          "index": 1,
+          "speaker": "猫猫",
+          "voice_gender": "female",
+          "text": "ほう、それは興味深いですね。ただ、噂だけで騒ぎ立てるのは危険です。毒なのか、それとも単なる粗悪品なのか、実物を確かめなければ何も言えません。",
+          "translation_zh": "哦，那可真有意思。不过，单凭传言就大惊小怪是很危险的。究竟是毒，还是单纯的劣质品，不亲眼核实实物的话什么也说不准。"
+        },
+        {
+          "index": 2,
+          "speaker": "壬氏",
+          "voice_gender": "male",
+          "text": "分かっている。だからこそ、お前を呼んだのだ。後宮ではほんの些細な噂でも、誰かの命や立場を揺るがしかねないからな。",
+          "translation_zh": "我知道。正因如此才把你叫来。在后宫里，哪怕是最微不足道的谣言，都可能动摇某人的性命与立场。"
+        },
+        {
+          "index": 3,
+          "speaker": "猫猫",
+          "voice_gender": "female",
+          "text": "なるほど、壬氏さまもずいぶん慎重でいらっしゃいますね。では失礼して、少しだけ香りと手触りを見させていただきます。",
+          "translation_zh": "原来如此，壬氏大人还真是相当谨慎呢。那我就失礼了，稍微检查一下气味和手感。"
+        },
+        {
+          "index": 4,
+          "speaker": "壬氏",
+          "voice_gender": "male",
+          "text": "待て、まさかそのまま舐める気ではないだろうな！　前に毒味のときも、顔色ひとつ変えず口にしていたではないか。",
+          "translation_zh": "等等，你该不会打算直接舔一口吧！之前试毒的时候，你不也面不改色就往嘴里送吗！"
+        },
+        {
+          "index": 5,
+          "speaker": "猫猫",
+          "voice_gender": "female",
+          "text": "心配なさらずとも、鉛の混じった粉をわざわざ味見したりはしませんよ。ほら、この妙な重みと甘い香り――これが一番の手がかりです。",
+          "translation_zh": "不必担心，我可不会特意去品尝掺了铅的粉末。您看，这种微妙的沉重感和甜香——这就是最关键的线索。"
+        },
+        {
+          "index": 6,
+          "speaker": "壬氏",
+          "voice_gender": "male",
+          "text": "甘い香り……？　ただの上等な白粉と、そう違わないように思えるが。お前はいったい何を見抜いたのだ。",
+          "translation_zh": "甜香……？在我看来和普通上等白粉没什么两样。你究竟看穿了什么？"
+        },
+        {
+          "index": 7,
+          "speaker": "猫猫",
+          "voice_gender": "female",
+          "text": "おやじから教わったのですが、古い製法の鉛白粉は、肌を白く見せる力が強い反面、長く使うと体力を奪います。しかも、独特の匂いを誤魔化すために高価な花と薬草の香油を混ぜてあるのです。",
+          "translation_zh": "老爹教过我，古法制成的含铅白粉虽然显白效果极强，但长期使用会掏空体力。而且为了掩盖那股独特气味，里面还混入了昂贵的花草药香油。"
+        },
+        {
+          "index": 8,
+          "speaker": "壬氏",
+          "voice_gender": "male",
+          "text": "つまり、誰かが悪意をもって毒を仕込んだというより、禁じられた古い品が知らぬ間に紛れ込んだ可能性もあるというわけか。",
+          "translation_zh": "也就是说，与其说是有人怀着恶意下毒，也有可能是被禁止的旧货在不知情的情况下混了进来？"
+        },
+        {
+          "index": 9,
+          "speaker": "猫猫",
+          "voice_gender": "female",
+          "text": "半分当たりで、半分外れですね。箱の底に押された商人の印をご覧ください。すでに廃業したはずの工房の名が残っています。偶然にしては出来すぎていますよ。",
+          "translation_zh": "猜对了一半，猜错了一半呢。请看盒底印着的商号落款，上面留着一家早就该歇业的作坊名字。要说是巧合，也未免太凑巧了。"
+        },
+        {
+          "index": 10,
+          "speaker": "壬氏",
+          "voice_gender": "male",
+          "text": "……なるほど。無知な侍女に責任を押しつけながら、裏で何かを企む者がいるかもしれない、と。",
+          "translation_zh": "……原来如此。你的意思是，背后或许有人企图一边把责任推给不知情的侍女，一边暗中谋划着什么。"
+        },
+        {
+          "index": 11,
+          "speaker": "猫猫",
+          "voice_gender": "female",
+          "text": "あくまで推測です。私のような下女が勝手に真相を決めつけるわけにはいきませんから。ただ、まずは侍女たち全員に今すぐ使用を止めさせるのが先決でしょうね。",
+          "translation_zh": "这终究只是推测。像我这样的下女可不能擅自断定真相。不过，当务之急还是立刻让所有侍女停止使用吧。"
+        },
+        {
+          "index": 12,
+          "speaker": "壬氏",
+          "voice_gender": "male",
+          "text": "分かった。直ちに各宮へ通達を出そう。……それにしても、お前は本当に、毒や薬の話になると目が輝くのだな。",
+          "translation_zh": "明白了，我立刻向各宫发布通告。……话说回来，你这家伙一聊到毒和药，眼睛还真是亮得吓人啊。"
+        },
+        {
+          "index": 13,
+          "speaker": "猫猫",
+          "voice_gender": "female",
+          "text": "とんでもありません、ただの職務です。それより、この残りの白粉と薬草の包み、研究のために少しだけ頂いてもよろしいでしょうか？",
+          "translation_zh": "不敢当，分内之事罢了。比起这个，剩下的这点白粉和药草包，能分我一点拿回去做研究吗？"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 5,
+          "target_word": "",
+          "prompt": "猫猫是通过哪两个特征第一时间察觉白粉有问题的？",
+          "options": [
+            "异常的沉重感与用来掩盖气味的甜香",
+            "盒盖上明显的划痕与刺鼻的酸味",
+            "她直接舔了一口尝出苦味",
+            "侍女主动向她坦白了来源"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 5 段猫猫明确指出「この妙な重みと甘い香り――これが一番の手がかりです」，且她并没有直接舔尝含铅粉末。"
+        },
+        {
+          "id": "q2",
+          "type": "vocab_context",
+          "segment_index": 7,
+          "target_word": "誤魔化す",
+          "prompt": "第 7 段中「独特の匂いを誤魔化すために」里的「誤魔化す」在句中是什么意思？",
+          "options": [
+            "掩饰、蒙混遮盖",
+            "彻底提纯并放大",
+            "仔细记录下来",
+            "无偿赠送给他人"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "誤魔化す（ごまかす）常表示“糊弄、掩盖”，此处指掺入昂贵花草香油来掩盖含铅白粉本身的气味。"
+        },
+        {
+          "id": "q3",
+          "type": "cloze",
+          "segment_index": 11,
+          "target_word": "真相",
+          "prompt": "填空：私のような下女が勝手に____を決めつけるわけにはいきませんから。",
+          "options": [
+            "真相",
+            "風景",
+            "季節",
+            "天気"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 11 段猫猫谨慎表示自己只是推测，不敢擅自断定“真相”（しんそう）。"
+        },
+        {
+          "id": "q4",
+          "type": "comprehension",
+          "segment_index": 9,
+          "target_word": "",
+          "prompt": "为什么猫猫认为这批白粉不太可能只是“无意间混入”？",
+          "options": [
+            "盒底印着早已歇业的作坊商号，巧合得过于刻意。",
+            "白粉是在御膳房的茶壶里被发现的。",
+            "医局的太医亲眼看见有人半夜调包。",
+            "白粉盒子上写着壬氏的私人印章。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 9 段猫猫指出盒底留有已废业工房的商号印记，绝非简单巧合。"
+        },
+        {
+          "id": "q5",
+          "type": "comprehension",
+          "segment_index": 11,
+          "target_word": "",
+          "prompt": "猫猫认为当下最优先该采取什么措施？",
+          "options": [
+            "立刻通告各宫让侍女们停止使用该白粉。",
+            "先封锁整个后宫三天三夜审讯所有宫女。",
+            "马上把所有白粉全部烧毁不留样品。",
+            "隐瞒消息以免惊动上级妃嫔。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 11–12 段猫猫提出当务之急是立刻叫停使用（使用を止めさせるのが先決），壬氏随即同意发通告。"
+        },
+        {
+          "id": "q6",
+          "type": "true_false",
+          "segment_index": 4,
+          "target_word": "",
+          "prompt": "在这段对话中，猫猫当着壬氏的面直接舔了一口含铅白粉来试毒。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 4–5 段壬氏担心她要舔，猫猫明确回答「鉛の混じった粉をわざわざ味見したりはしませんよ」，并没有舔。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-frieren-rainy-inn",
+      "lang": "ja",
+      "deck_id": "anime-frieren-s1",
+      "deck_name": "《葬送的芙莉莲》日语核心词库",
+      "style": "anime_dialogue",
+      "length": "long",
+      "difficulty": "N4-N3",
+      "topic": "雨の宿屋と十年間の記憶",
+      "source_label": "《葬送的芙莉莲》精选剧场",
+      "title": "雨の宿屋で思い出す、たった十年の旅",
+      "title_zh": "雨夜旅馆中忆起的，仅仅十年的旅途",
+      "target_words": [
+        "寿命",
+        "思い出",
+        "気づく",
+        "きっと",
+        "伝わる",
+        "信じる",
+        "旅立つ",
+        "受け継ぐ"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "フェルン",
+          "voice_gender": "female",
+          "text": "フリーレン様、外はすっかり本降りになってしまいましたね。今日はこの宿屋でゆっくり休んで、明日また出発しましょう。",
+          "translation_zh": "芙莉莲大人，外面彻底下起大雨了呢。今天就在这家旅馆好好休息，明天再出发吧。"
+        },
+        {
+          "index": 1,
+          "speaker": "フリーレン",
+          "voice_gender": "female",
+          "text": "そうだね。……そういえば、昔ヒンメルたちと魔王城へ向かっていたときも、ちょうどこんな雨の夜に小さな宿屋で足止めされたっけ。",
+          "translation_zh": "是啊。……说起来，以前和辛美尔他们前往魔王城的时候，也正好在这样一个雨夜被困在一家小旅馆里呢。"
+        },
+        {
+          "index": 2,
+          "speaker": "シュタルク",
+          "voice_gender": "male",
+          "text": "へえ、勇者パーティーにもそんな暇な夜があったのかよ。てっきり毎日休まず魔物と戦ってたのかと思ってたぜ。",
+          "translation_zh": "嘿，勇者小队居然也有那样闲下来的夜晚啊。我还以为你们每天都在马不停蹄地跟魔物战斗呢。"
+        },
+        {
+          "index": 3,
+          "speaker": "フリーレン",
+          "voice_gender": "female",
+          "text": "むしろ退屈な日の方が多かったよ。雨音を聞きながらくだらない話をして、ハイターが安酒を飲みすぎて翌朝動けなくなったりしてね。",
+          "translation_zh": "倒不如说无聊的日子更多呢。听着雨声聊些无聊的话题，海塔喝太多廉价酒结果第二天早上爬不起来之类的。"
+        },
+        {
+          "index": 4,
+          "speaker": "フェルン",
+          "voice_gender": "female",
+          "text": "ハイター様らしいですね。でもフリーレン様、その頃の思い出を話すとき、いつも少しだけ嬉しそうな顔をなさいますね。",
+          "translation_zh": "真像是海塔大人的风格呢。不过芙莉莲大人，您聊起那时的回忆时，脸上总是会带着一点开心的神情呢。"
+        },
+        {
+          "index": 5,
+          "speaker": "フリーレン",
+          "voice_gender": "female",
+          "text": "そうかな。昔の私は、人間の寿命があまりに短いから、わざわざ深く知ろうとしなくてもいいと思っていたんだ。十年なんて、私にとってはほんの一瞬だったからね。",
+          "translation_zh": "是吗。以前的我总觉得人类的寿命太过短暂，没必要特意去深入了解。毕竟十年对我而言，不过是一眨眼的工夫。"
+        },
+        {
+          "index": 6,
+          "speaker": "シュタルク",
+          "voice_gender": "male",
+          "text": "……そりゃ、千年以上生きるエルフから見たらそうかもしれねえけどさ。俺たち人間にとっちゃ、十年って人生のすごく大きな時間なんだぜ。",
+          "translation_zh": "……话是这么说，在能活一千多年的精灵眼里或许如此吧。但对我们人类来说，十年可是人生里非常漫长的一段时光啊。"
+        },
+        {
+          "index": 7,
+          "speaker": "フリーレン",
+          "voice_gender": "female",
+          "text": "うん、今ではよく分かる。ヒンメルが旅立つ前に「僕たちの旅を忘れないでほしい」と言った意味に、いなくなってからようやく気づくなんて、本当に遅かったね。",
+          "translation_zh": "嗯，现在我非常明白了。辛美尔临别前说“希望你不要忘记我们的旅途”，直到他不在了以后我才终于明白那句话的含义，真是太迟了呢。"
+        },
+        {
+          "index": 8,
+          "speaker": "フェルン",
+          "voice_gender": "female",
+          "text": "遅くなんかありませんよ。こうして今、フリーレン様が私たちと一緒に歩いて、くだらない話や魔法を少しずつ受け継いでくださっているんですから。",
+          "translation_zh": "一点都不迟哦。因为现在芙莉莲大人正和我们走在一起，把那些琐碎的故事和魔法一点一点传承给了我们呀。"
+        },
+        {
+          "index": 9,
+          "speaker": "シュタルク",
+          "voice_gender": "male",
+          "text": "そうそう！　いつか俺たちがじいさんやばあさんになっても、この旅のこともきっと誰かに伝わるはずだ。だからあんまり落ち込むなって。",
+          "translation_zh": "对对！就算将来我们成了老头子老太婆，这段旅途的事也一定会流传给别人的。所以别太沮丧啦。"
+        },
+        {
+          "index": 10,
+          "speaker": "フリーレン",
+          "voice_gender": "female",
+          "text": "……ありがとう、二人とも。そう信じることにするよ。さて、雨が止んだら明日は北の町で評判の甘いパイでも食べに行こうか。",
+          "translation_zh": "……谢谢你们俩。那我就这么相信吧。好了，要是明天雨停了，我们就去北边镇上吃那家口碑很好的甜派吧。"
+        },
+        {
+          "index": 11,
+          "speaker": "フェルン",
+          "voice_gender": "female",
+          "text": "そのためにはまず、明日の朝ちゃんと早起きしていただかないといけませんね。フリーレン様、今夜は魔導書を読みふけらないで早く寝てください。",
+          "translation_zh": "要实现这个计划，首先得请您明天早上乖乖早起呢。芙莉莲大人，今晚可别沉迷魔导书了，早点睡吧。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 5,
+          "target_word": "",
+          "prompt": "以前的芙莉莲为什么没有主动去深入了解人类伙伴？",
+          "options": [
+            "因为她觉得人类寿命太短，十年在自己漫长生命里只是一瞬。",
+            "因为勇者小队成员之间经常发生激烈争吵。",
+            "因为精灵族有禁止与人类交谈的古老戒律。",
+            "因为她当时失去了所有关于过去的记忆。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 5 段芙莉莲坦言：过去觉得人类寿命太短、十年只是一瞬，所以觉得没必要特意深入理解。"
+        },
+        {
+          "id": "q2",
+          "type": "vocab_context",
+          "segment_index": 8,
+          "target_word": "受け継ぐ",
+          "prompt": "第 8 段中「くだらない話や魔法を少しずつ受け継いでくださっている」里的「受け継ぐ」表示什么意思？",
+          "options": [
+            "传承、接续下去",
+            "彻底忘却、抛弃",
+            "高价出售给他人",
+            "独自秘密隐藏"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "受け継ぐ（うけつぐ）意为“继承、传承”，菲伦借此安慰芙莉莲：过去旅途的点滴与魔法正在新一辈身上延续。"
+        },
+        {
+          "id": "q3",
+          "type": "cloze",
+          "segment_index": 9,
+          "target_word": "きっと",
+          "prompt": "填空：この旅のことも____誰かに伝わるはずだ。",
+          "options": [
+            "きっと",
+            "けっして",
+            "めったに",
+            "ちっとも"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "后文接「伝わるはずだ」（肯定推测），因此需填表示强烈肯定推测的副词「きっと」（一定）。其余三项多用于否定句。"
+        },
+        {
+          "id": "q4",
+          "type": "comprehension",
+          "segment_index": 11,
+          "target_word": "",
+          "prompt": "对话最后菲伦为什么叮嘱芙莉莲早点睡觉？",
+          "options": [
+            "担心她熬夜看魔导书，明天早上起不来去吃甜派。",
+            "因为旅馆规定晚上八点必须熄灯。",
+            "因为明天凌晨有魔物袭击城镇。",
+            "因为修塔尔克想借她的魔导书看。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 10–11 段芙莉莲说要去吃甜派，菲伦提醒她别熬夜沉迷魔导书，明早得好好早起。"
+        },
+        {
+          "id": "q5",
+          "type": "true_false",
+          "segment_index": 3,
+          "target_word": "",
+          "prompt": "根据芙莉莲的回忆，勇者小队当年的旅途每天都在紧张战斗，几乎没有闲暇无聊的日子。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 3 段芙莉莲说「むしろ退屈な日の方が多かったよ」，说明平淡无聊的日常反而更多。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-jlpt-n2-silence",
+      "lang": "ja",
+      "deck_id": "ja-jlpt-n2",
+      "deck_name": "JLPT N2 进阶核心词",
+      "style": "daily_article",
+      "length": "long",
+      "difficulty": "N2",
+      "topic": "会話の中の「間」と信頼",
+      "source_label": "JLPT N2 长文精读范文",
+      "title": "会話の中の「間」が伝えるもの",
+      "title_zh": "交谈中的“留白”所传达之物",
+      "target_words": [
+        "沈黙",
+        "気まずい",
+        "余裕",
+        "整理",
+        "信頼",
+        "反応",
+        "意識",
+        "印象"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "誰かと話していて、ふと言葉が途切れた瞬間に「何か話さなければ」と焦った経験はないだろうか。特に親しくなり始めたばかりの相手だと、数秒の沈黙さえ気まずいものに感じられ、つい天気の話や当たり障りのない話題で空白を埋めようとしてしまう。",
+          "translation_zh": "和人聊天时，在话语突然中断的瞬间，你是否曾有过“必须说点什么”的焦虑感？尤其是面对刚开始熟悉起来的对象，哪怕几秒钟的沉默都会令人感到尴尬，于是总忍不住用天气或无关痛痒的话题去填满空白。"
+        },
+        {
+          "index": 1,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "現代のコミュニケーションでは、この傾向がさらに強まっているように思われる。メッセージアプリでは既読から数分で返信するのが礼儀とみなされ、動画や音声コンテンツでもわずかな無音部分が編集で削られる。言葉が途切れなく流れ続ける状態に慣れるほど、私たちは「間」を欠陥や失敗のように受け止めやすくなる。",
+          "translation_zh": "在现代沟通中，这种倾向似乎愈发明显。即时通讯软件里，已读几分钟内回复被视作礼节；视频和音频内容里，哪怕极短的停顿也会被剪辑掉。越是习惯言语不间断流淌的状态，我们就越容易把“留白”当成缺陷或失误。"
+        },
+        {
+          "index": 2,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "しかし、本当に心地よい対話を振り返ってみると、必ずしも途切れなく話し続けているわけではないことに気づく。相手の言葉を聞いたあと、すぐさま反射的に答えを返すのではなく、一拍おいて自分の考えを整理する時間があるからこそ、会話は表面的なやり取りを超えて深まっていく。",
+          "translation_zh": "然而，回想那些真正令人舒适的对话，我们会发现双方并非一直在马不停蹄地说话。正因为在听完对方的话之后，不是立刻条件反射般抛出回答，而是留出一拍来整理思绪，对话才能超越浮于表面的寒暄，走向深入。"
+        },
+        {
+          "index": 3,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "たとえば、相談を受けた場面を想像してほしい。話し手が悩みの一部を口にした途端、聞き手が「それはこうすればいい」と即座に解決策を並べてしまうと、話し手は「本当に気持ちを受け止めてくれたのだろうか」と物足りなさを覚えることがある。",
+          "translation_zh": "不妨想象一下倾听他人倾诉的场景。如果倾诉者刚吐露一点烦恼，倾听者就立刻连珠炮似地列出“这事只要这么办就行”的解决方案，倾诉者反而会隐隐觉得“对方真的接住我的情绪了吗”，从而感到有所欠缺。"
+        },
+        {
+          "index": 4,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "一方、聞き手がゆっくりとうなずき、数秒の静けさを恐れずに待ってくれると、話し手は安心して言葉の続きを探せる。急かされていないという感覚が、心の奥にある本音を引き出す余裕を生むのである。このとき沈黙は会話の停止ではなく、相手の思考を支える器として働いている。",
+          "translation_zh": "相反，如果倾听者缓缓点头，不惧怕那几秒钟的宁静并静静等待，倾诉者就能安心寻找接下来的措辞。这种“不被催促”的感觉，会催生出吐露心底真话的从容。此时，沉默并非对话的停滞，而是托住对方思绪的容器。"
+        },
+        {
+          "index": 5,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "もちろん、相手の問いかけにまったく反応せず黙り込んでしまえば、無関心だという印象を与えてしまう。大切なのは、視線や表情で「きちんと聞いている」という合図を送りつつ、言葉を発する前のわずかな間を許容することだ。",
+          "translation_zh": "当然，如果对别人的提问毫无反应、一味闷不作声，就会给人留下冷漠无心的印象。重要的是，一边通过眼神和表情传递出“我有认真在听”的信号，一边允许开口之前存在片刻的停顿。"
+        },
+        {
+          "index": 6,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "言葉を重ねることで生まれる親しさもあるが、言葉を置かない時間を共有できる関係には、また別の確かな信頼が宿る。次に誰かとの会話でふと静けさが訪れたときは、急いで空白を埋める前に、その間が運んでくる余韻を少しだけ味わってみてはどうだろうか。",
+          "translation_zh": "诚然，频繁交谈能拉近距离，但能够共享无言时光的关系里，寄宿着另一种笃定的信任。下次与他人交谈时若忽然迎来片刻宁静，在急着填补空白之前，不妨稍微品味一下那段留白所带来的余韵。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 1,
+          "target_word": "",
+          "prompt": "作者认为现代人为什么越来越容易把对话中的“沉默”看作缺陷？",
+          "options": [
+            "即时回复与剪去停顿的音视频习惯，让人适应了言语不断流淌的状态。",
+            "现代人普遍对天气等日常话题失去了兴趣。",
+            "学校教育要求学生在两秒内回答所有问题。",
+            "人们比过去更少使用文字聊天软件。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 1 段指出即时通讯软件追求秒回、视频剪掉无声停顿，使人们习惯不间断的言语流动，因而容易把“间”当成失误。"
+        },
+        {
+          "id": "q2",
+          "type": "comprehension",
+          "segment_index": 4,
+          "target_word": "",
+          "prompt": "第 4 段中，作者将倾诉场景下不急于打断的“沉默”比喻成了什么？",
+          "options": [
+            "承托对方思考的容器（器）",
+            "阻断沟通的一堵高墙",
+            "无法修补的对话裂痕",
+            "测试对方耐心的考题"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 4 段末句明确写道「沈黙は会話の停止ではなく、相手の思考を支える器として働いている」。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 4,
+          "target_word": "余裕",
+          "prompt": "第 4 段中「本音を引き出す余裕を生む」里的「余裕」最恰当的理解是：",
+          "options": [
+            "从容的心境与心理空间",
+            "多余的金钱预算",
+            "傲慢轻视的态度",
+            "时间紧迫的焦虑"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "余裕（よゆう）在此指“不被催促而产生的从容空间”，让对方能安心说出真心话。"
+        },
+        {
+          "id": "q4",
+          "type": "cloze",
+          "segment_index": 5,
+          "target_word": "印象",
+          "prompt": "填空：相手の問いかけにまったく反応せず黙り込んでしまえば、無関心だという____を与えてしまう。",
+          "options": [
+            "印象",
+            "規則",
+            "予算",
+            "症状"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "「印象を与える」是 JLPT N2 核心搭配，意为“给人留下……的印象”。"
+        },
+        {
+          "id": "q5",
+          "type": "comprehension",
+          "segment_index": 6,
+          "target_word": "",
+          "prompt": "这篇文章最核心的主张是什么？",
+          "options": [
+            "不必急着填补对话空白，恰当的留白与等待能让沟通更深入并滋养信任。",
+            "在聊天中尽量少说话，完全保持沉默才能显得成熟。",
+            "听到别人烦恼时应当立刻给出最理性的解决方案。",
+            "为了提高沟通效率，现实聊天也应像短视频一样消除停顿。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "全文围绕“留白（間）”的价值展开，既反对焦虑填白，也提醒配合眼神表情避免冷漠，核心在于肯定恰当留白带来的深度与信任。"
+        },
+        {
+          "id": "q6",
+          "type": "true_false",
+          "segment_index": 5,
+          "target_word": "",
+          "prompt": "作者主张在倾听他人时不仅不要说话，也不要有任何眼神或表情反应。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 5 段明确指出毫无反应会显得冷漠，关键在于用眼神与表情传递“认真倾听”的信号，同时容许开口前的短暂停顿。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-jlpt-n1-forgetting",
+      "lang": "ja",
+      "deck_id": "ja-jlpt-n1",
+      "deck_name": "JLPT N1 高级核心词",
+      "style": "daily_article",
+      "length": "extra_long",
+      "difficulty": "N2",
+      "topic": "記録の時代と忘却の意味",
+      "source_label": "JLPT N1 超长论说范文",
+      "title": "すべてが記録される時代に、忘却は何を守るのか",
+      "title_zh": "在一切皆被记录的时代，遗忘守护着什么",
+      "target_words": [
+        "記録",
+        "忘却",
+        "膨大",
+        "保存",
+        "過ち",
+        "変化",
+        "再解釈",
+        "価値",
+        "蓄積",
+        "余裕"
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "かつて人類にとって、記憶の最大の敵は忘却であった。文字の発明から印刷術の普及、さらには図書館や公文書館の整備に至るまで、文明の歴史は「いかにして消えゆく知識や経験を確実に残すか」という挑戦の連続だったと言える。",
+          "translation_zh": "对过去的人类而言，记忆最大的敌人曾是遗忘。从文字的发明、印刷术的普及，到图书馆与档案馆的建立，文明史可以说就是一部“如何将消逝的知识与经验确切留存下来”的持续挑战史。"
+        },
+        {
+          "index": 1,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "ところが今日、その前提は根底から覆りつつある。私たちが日々交わす短い言葉、訪れた場所の位置情報、検索した語句、そして何気ない写真に至るまで、膨大な断片が意識せずとも電子空間に半永久的に保存されるようになった。忘れることが当たり前だった時代から、むしろ「忘れることの方が難しい」時代へと移行したのである。",
+          "translation_zh": "然而今天，这一前提正从根本上被颠覆。我们日常脱口而出的只言片语、到访过的位置轨迹、检索过的词条乃至随手拍下的照片，海量碎片甚至无需刻意留存，便已在数字空间中被半永久地保存下来。我们已从遗忘理所当然的时代，步入了“遗忘反而更加困难”的时代。"
+        },
+        {
+          "index": 2,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "もちろん、完全に近い記録の蓄積がもたらす恩恵は計り知れない。科学の検証や歴史研究の精度は飛躍的に高まり、個人にとっても失われた写真や大切なメモを瞬時に呼び戻せる利便性は手放しがたい。それでもなお、近年になって心理学や法学の領域から「忘却の役割」を問い直す声が強まっているのはなぜだろうか。",
+          "translation_zh": "诚然，近乎完整的记录积累带来了无可估量的益处。科学验证与历史研究的精度大幅提升，对个人而言，瞬间找回遗失照片与重要笔记的便利也难以割舍。即便如此，近年来心理学与法学领域却不断响起重新审视“遗忘之作用”的呼声，这究竟是为什么呢？"
+        },
+        {
+          "index": 3,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "第一に挙げられるのは、人間の思考そのものが選択的な忘却によって支えられているという事実である。もし過去の細部が一字一句の誤差もなく常に鮮明に蘇り続けたとすれば、脳は些末な情報に圧倒され、目の前の状況から本質を抽象化する力を失ってしまう。細部をほどよく手放すからこそ、経験は生きた知恵へと整理される。",
+          "translation_zh": "首先在于，人类思维本身正是依靠选择性遗忘才得以维系。如果过去的细节一字不差、始终清晰地反复涌现，大脑就会被琐碎信息淹没，丧失从眼前情境中抽象出本质的能力。正因为适度放手细枝末节，经验才能沉淀为鲜活的智慧。"
+        },
+        {
+          "index": 4,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "第二に、忘却は人が過去から変化し、やり直すための余白を保証してきた。若い頃の未熟な発言や一度の過ちが、何十年経っても検索ひとつで現在と同じ鮮度で突きつけられる社会では、人は失敗を極度に恐れ、新しい挑戦に踏み出しにくくなる。",
+          "translation_zh": "其次，遗忘一直保障着人脱离过去、重新来过的回旋余地。在一个年轻时的稚嫩发言或一次过错，隔了几十年仍能靠一次搜索以与当下同等鲜活的姿态被翻出来的社会里，人们会极度畏惧犯错，从而难以迈出新尝试的步伐。"
+        },
+        {
+          "index": 5,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "法学の世界で「忘れられる権利」が議論される背景にも、単なるプライバシー保護以上の問いがある。それは、他者に対して「かつてのあなたではなく、今のあなたとして向き合う」という社会的な寛容さを、デジタル環境の中でどう維持するかという課題にほかならない。",
+          "translation_zh": "法学界探讨“被遗忘权”的背后，也蕴含着超越单纯隐私保护的追问——那无非是在数字环境中，如何维系“不以过去的你、而以当下的你相待”的这份社会宽容。"
+        },
+        {
+          "index": 6,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "さらに興味深いのは、創造性との関係である。私たちが過去の出来事を語るとき、記憶は単なる再生装置ではなく、現在の視点から意味を編み直す再解釈の場となっている。細部が曖昧になることで生じるわずかな揺らぎが、異なる記憶同士を結びつけ、思いがけない発想や物語を生み出すことも少なくない。",
+          "translation_zh": "更耐人寻味的是遗忘与创造力的关系。当我们讲述往事时，记忆并非单纯的回放机器，而是从当下视角重新编织意义的再诠释之场。细节变得模糊所产生的微妙松动，常常让彼此疏离的记忆重新牵连，催生出意想不到的灵感与故事。"
+        },
+        {
+          "index": 7,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "むろん、忘却を無条件に礼賛すべきではない。社会全体が共有すべき歴史の教訓や、二度と繰り返してはならない災害や戦争の記録は、意図的な努力をもって次世代へ継承されねばならない。忘れるべきものと、忘れ去ってはならないものの線引きは、決して機械に委ねられるものではない。",
+          "translation_zh": "当然，我们也不该无条件地歌颂遗忘。全社会应当共同铭记的历史教训，以及绝不可重演的灾难与战争记录，必须依靠有意识的努力传承给下一代。哪些该淡忘、哪些绝不能遗忘，这条界线绝不能交由机器代劳。"
+        },
+        {
+          "index": 8,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "したがって、これからの時代に求められるのは、記録技術を退行させることではなく、記録と忘却の均衡を設計する知恵であろう。データの保存期限をあらかじめ設ける仕組みや、過去の記録を文脈とともに読み解くリテラシーの育成など、意図的に「風化の余裕」を組み込む試みが重要になる。",
+          "translation_zh": "因此，未来时代所需要的并非让记录技术倒退，而是设计记录与遗忘之间平衡的智慧。例如预先设定数据保存期限的机制，或是培养结合语境解读过往记录的媒介素养，有意识地为系统留出“风化的余地”正变得愈发重要。"
+        },
+        {
+          "index": 9,
+          "speaker": "",
+          "voice_gender": "male",
+          "text": "記憶が私たちに足場を与えるとすれば、忘却は前に進むための軽やかさを与えてくれる。すべてを残せるようになったからこそ、あえて何を手放し、何を抱えて歩くのかを選ぶ力が、人間の成熟を測る新たな価値になりつつある。",
+          "translation_zh": "如果说记忆赋予了我们立足之基，那么遗忘则赋予了我们继续前行的轻盈。正因为我们已经能够留存一切，敢于抉择放下什么、又携带着什么前行，这份能力正逐渐成为衡量人类成熟度的新价值。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 3,
+          "target_word": "",
+          "prompt": "根据第 3 段，为什么作者说“选择性遗忘”反而支撑着人类的思考？",
+          "options": [
+            "适度舍弃琐碎细节，才能避免被信息淹没并从经验中提炼出本质智慧。",
+            "彻底忘掉过去就能让大脑存储速度提高十倍。",
+            "人类大脑本身无法记住任何文字或图像细节。",
+            "遗忘可以让科学验证不再需要实验记录。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 3 段指出若细节分毫不差地不断涌现，大脑会被琐碎信息压垮而失去抽象本质的能力，适度舍弃才能整理成智慧。"
+        },
+        {
+          "id": "q2",
+          "type": "comprehension",
+          "segment_index": 5,
+          "target_word": "",
+          "prompt": "第 5 段中，作者认为法学界讨论“被遗忘权”背后更深层的社会课题是什么？",
+          "options": [
+            "如何在数字时代保持“以当下的你而非过去的过错相待”的社会宽容。",
+            "如何向搜索引擎公司征收更高的档案存储税。",
+            "如何禁止所有年轻人使用社交媒体发表观点。",
+            "如何用人工智能自动删除所有历史档案。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 5 段明确指出「かつてのあなたではなく、今のあなたとして向き合う」という社会的な寛容さをどう維持するかが核心课题。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 6,
+          "target_word": "再解釈",
+          "prompt": "第 6 段中「現在の視点から意味を編み直す再解釈の場」里的「再解釈」强调记忆的什么特性？",
+          "options": [
+            "从当下视角重新审视并赋予往事新意义",
+            "像录像机一样逐帧完全照搬原始画面",
+            "把外语文献逐字翻译成现代日语",
+            "刻意捏造从未发生过的虚假历史"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "前文写明记忆并非单纯的再生装置，而是从现在视角重新编织意义的“再诠释”（再解釈）之场。"
+        },
+        {
+          "id": "q4",
+          "type": "cloze",
+          "segment_index": 4,
+          "target_word": "過ち",
+          "prompt": "填空：若い頃の未熟な発言や一度の____が、何十年経っても検索ひとつで突きつけられる社会では…",
+          "options": [
+            "過ち",
+            "景色",
+            "約束",
+            "拍手"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "与「未熟な発言」（幼稚发言）并列且呼应后文「失敗を極度に恐れ」，应选「過ち」（过错、失误）。"
+        },
+        {
+          "id": "q5",
+          "type": "comprehension",
+          "segment_index": 8,
+          "target_word": "",
+          "prompt": "面对“一切皆被记录”的时代，作者提出的解决方向是什么？",
+          "options": [
+            "不是倒退记录技术，而是通过保存期限与媒介素养主动设计记录与遗忘的平衡。",
+            "全面废除电子存档，重新回归纯纸质图书馆时代。",
+            "把决定哪些内容该删除的权力完全交给算法自动处理。",
+            "鼓励社会忘却所有战争与灾害记录以减轻心理负担。"
+          ],
+          "answer_index": 0,
+          "explanation_zh": "第 7–8 段一方面强调历史教训绝不可遗忘、界线不能交由机器，另一方面主张主动设计“记录与遗忘的均衡”。"
+        },
+        {
+          "id": "q6",
+          "type": "true_false",
+          "segment_index": 7,
+          "target_word": "",
+          "prompt": "作者主张无条件地赞美遗忘，认为历史灾害和战争的记录也应当随时间自然消失。",
+          "options": [
+            "正确 (True)",
+            "错误 (False)"
+          ],
+          "answer_index": 1,
+          "explanation_zh": "第 7 段明确反驳无条件礼赞遗忘，强调历史教训、灾害与战争记录必须刻意传承给下一代。"
+        }
+      ]
+    }
+  ]
+}

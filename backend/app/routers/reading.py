@@ -12,8 +12,8 @@ from ..db import utc_timestamp
 from ..fsrs import LEARNING, NEW, RELEARNING
 from ..schemas import (
     MAX_SQLITE_INTEGER, Lang, ReadingContent, ReadingGenerateRequest, ReadingPassageDetail, ReadingPassagePage,
-    ReadingPassageSummary, ReadingPatchRequest, ReadingQuestion, ReadingQuestionResult, ReadingSubmitRequest,
-    ReadingSubmitResult, ReadingTargetWord,
+    ReadingPassageSummary, ReadingPatchRequest, ReadingQuestion, ReadingQuestionResult, ReadingSourceKind,
+    ReadingSubmitRequest, ReadingSubmitResult, ReadingTargetWord,
 )
 from . import Db, PageLimit, PageOffset
 from .ai import _from_llm
@@ -25,7 +25,8 @@ PassageId = Annotated[int, Path(gt=0, le=MAX_SQLITE_INTEGER)]
 PassageScope = Literal["all", "mine", "public"]
 PASSAGE_VISIBILITY = "(user_id = ? OR is_public = 1)"
 SUMMARY_FIELDS = """id, user_id, lang, deck_id, deck_name, style, length, difficulty, topic, title, title_zh,
-                    target_words_json, last_score, last_total, is_public, created_at, updated_at"""
+                    source_kind, source_label, target_words_json, last_score, last_total, is_public,
+                    created_at, updated_at"""
 
 
 def _pick_words(
@@ -117,8 +118,9 @@ def _save_passage(
         row = conn.execute(
             """INSERT INTO reading_passages (
                 user_id, lang, deck_id, deck_name, style, length, difficulty, topic, title, title_zh,
-                target_word_ids_json, target_words_json, segments_json, questions_json, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *""",
+                target_word_ids_json, target_words_json, segments_json, questions_json, source_kind, source_label,
+                created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ai', '', ?, ?) RETURNING *""",
             (user_id, payload.lang, payload.deck_id or "", deck_name, payload.style, payload.length, payload.difficulty,
              payload.topic, content.title, content.title_zh, json.dumps([word.word_id for word in words]),
              json.dumps([word.model_dump() for word in words], ensure_ascii=False),
@@ -142,7 +144,8 @@ async def generate(payload: ReadingGenerateRequest, conn: Db, user: Reader) -> R
 @router.get("")
 def list_passages(
     conn: Db, user: Reader, lang: Lang | None = None, deck_id: str | None = None,
-    scope: PassageScope = "all", limit: PageLimit = 30, offset: PageOffset = 0,
+    scope: PassageScope = "all", source_kind: ReadingSourceKind | None = None,
+    limit: PageLimit = 30, offset: PageOffset = 0,
 ) -> ReadingPassagePage:
     filters = {"all": PASSAGE_VISIBILITY, "mine": "user_id = ?", "public": "is_public = 1"}[scope]
     params: list[str | int] = [] if scope == "public" else [user.id]
@@ -152,6 +155,9 @@ def list_passages(
     if deck_id is not None:
         filters += " AND deck_id = ?"
         params.append(deck_id)
+    if source_kind is not None:
+        filters += " AND source_kind = ?"
+        params.append(source_kind)
     conn.execute("BEGIN")
     total = conn.execute(f"SELECT count(*) FROM reading_passages WHERE {filters}", params).fetchone()[0]
     items = []

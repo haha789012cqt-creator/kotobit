@@ -8,7 +8,7 @@ import type { FormEvent } from 'react';
 import { errorMessage, reading, review } from '../lib/api';
 import type {
   Lang, ReadingLength, ReadingPassageDetail, ReadingPassageSummary, ReadingQuestionType,
-  ReadingSegment, ReadingStyle, ReadingSubmitResponse,
+  ReadingSegment, ReadingSourceKind, ReadingStyle, ReadingSubmitResponse,
 } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
@@ -36,13 +36,15 @@ const styleLabels: Record<ReadingStyle, string> = {
 const lengthOptions: { id: ReadingLength; label: string; badge: string; descJa: string; descEn: string }[] = [
   { id: 'short', label: '短篇速练', badge: '短篇', descJa: '约 200–350 字（4–6 段），15 秒快出', descEn: '约 120–180 词（4–6 段），15 秒快出' },
   { id: 'medium', label: '中篇精读', badge: '中篇', descJa: '约 480–700 字（接近 JLPT N3 阅读）', descEn: '约 260–360 词（接近高考 / 四级阅读）' },
-  { id: 'long', label: '长篇深度', badge: '长篇', descJa: '约 850–1200 字（接近 JLPT N2–N1 长文）', descEn: '约 420–560 词（接近六级 / 雅思阅读）' },
+  { id: 'long', label: '长篇深度', badge: '长篇', descJa: '约 850–1200 字（接近 JLPT N2 阅读）', descEn: '约 420–560 词（接近六级 / 考研阅读）' },
+  { id: 'extra_long', label: '超长考试级', badge: '超长', descJa: '约 1200–1500 字（JLPT N1 长文/长对话）', descEn: '约 650–850 词（雅思学术 / 托福长文）' },
 ];
 
 const lengthLabels: Record<ReadingLength, string> = {
   short: '短篇',
   medium: '中篇精读',
   long: '长篇深度',
+  extra_long: '超长考试级',
 };
 
 const questionTypeOptions: { id: ReadingQuestionType; label: string; desc: string }[] = [
@@ -253,16 +255,18 @@ function PassageReader({
         </button>
         <div className="inline-wrap">
           <LangBadge lang={passage.lang} full />
+          {passage.source_kind === 'curated'
+            ? <span className="badge badge-curated"><Globe2 size={11} />{passage.source_label || '精选真题'}</span>
+            : <span className="badge badge-ai"><Sparkles size={11} />AI 生成</span>}
           <span className={`badge ${passage.style === 'anime_dialogue' ? 'scene-anime' : 'neutral'}`}>{styleLabels[passage.style]}</span>
-          {passage.length && <span className={`badge ${passage.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[passage.length]}</span>}
+          {passage.length && <span className={`badge ${passage.length === 'extra_long' ? 'badge-extra' : passage.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[passage.length]}</span>}
           {passage.deck_name && <span className="badge neutral">{passage.deck_name}</span>}
           <span className="badge neutral">{passage.difficulty}</span>
-          {passage.is_public && <span className="badge scene-real_life"><Globe2 size={11} />精选范文</span>}
         </div>
         <div className="inline-wrap reading-top-actions">
           {isAdmin && (
             <button type="button" className="btn small" disabled={actionBusy} onClick={() => void togglePublic()}>
-              <Globe2 size={14} />{passage.is_public ? '取消精选' : '设为全站精选'}
+              <Globe2 size={14} />{passage.is_public ? '取消公开' : '公开给全站'}
             </button>
           )}
           {(isOwner || isAdmin) && (
@@ -581,7 +585,7 @@ export default function ReadingView() {
   const [lang, setLang] = useState<Lang>('ja');
   const [deckId, setDeckId] = useState<string>('');
   const [selectionMode, setSelectionMode] = useState<'smart' | 'deck_random' | 'range'>('smart');
-  const [wordCount, setWordCount] = useState<6 | 8 | 10>(8);
+  const [wordCount, setWordCount] = useState<6 | 8 | 10 | 12>(8);
   const [rangeStart, setRangeStart] = useState('1');
   const [rangeEnd, setRangeEnd] = useState('50');
   const [style, setStyle] = useState<ReadingStyle>('anime_dialogue');
@@ -589,12 +593,13 @@ export default function ReadingView() {
   const [difficulty, setDifficulty] = useState('N4-N3');
   const [topic, setTopic] = useState('');
   const [qTypes, setQTypes] = useState<ReadingQuestionType[]>(['cloze', 'vocab_context', 'comprehension', 'true_false']);
-  const [qCount, setQCount] = useState<4 | 5 | 6>(5);
+  const [qCount, setQCount] = useState<4 | 5 | 6 | 8>(5);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState('');
 
   // Library state
   const [libLang, setLibLang] = useState<Lang | ''>('');
+  const [libSource, setLibSource] = useState<ReadingSourceKind | ''>('');
   const [libScope, setLibScope] = useState<'all' | 'mine' | 'public'>('all');
   const [library, setLibrary] = useState<ReadingPassageSummary[]>([]);
   const [libTotal, setLibTotal] = useState(0);
@@ -608,7 +613,12 @@ export default function ReadingView() {
     setLibLoading(true);
     setLibError('');
     try {
-      const page = await reading.list({ lang: libLang || undefined, scope: libScope, limit: 40 });
+      const page = await reading.list({
+        lang: libLang || undefined,
+        scope: libScope,
+        source_kind: libSource || undefined,
+        limit: 40,
+      });
       setLibrary(page.items);
       setLibTotal(page.total);
     } catch (failure) {
@@ -616,7 +626,7 @@ export default function ReadingView() {
     } finally {
       setLibLoading(false);
     }
-  }, [libLang, libScope]);
+  }, [libLang, libScope, libSource]);
 
   useEffect(() => { void loadLibrary(); }, [loadLibrary]);
 
@@ -773,7 +783,7 @@ export default function ReadingView() {
                 <button type="button" aria-pressed={selectionMode === 'range'} onClick={() => setSelectionMode('range')}>指定词序区间</button>
               </div>
               <div className="segments">
-                {([6, 8, 10] as const).map(n => (
+                {([6, 8, 10, 12] as const).map(n => (
                   <button key={n} type="button" aria-pressed={wordCount === n} onClick={() => setWordCount(n)}>{n} 个词</button>
                 ))}
               </div>
@@ -839,7 +849,7 @@ export default function ReadingView() {
             <div className="section-row">
               <p className="field-caption" style={{ margin: 0 }}>第 4 步 · 自由勾选题型与题量</p>
               <div className="segments">
-                {([4, 5, 6] as const).map(n => (
+                {([4, 5, 6, 8] as const).map(n => (
                   <button key={n} type="button" aria-pressed={qCount === n} onClick={() => setQCount(n)}>{n} 道题</button>
                 ))}
               </div>
@@ -868,22 +878,29 @@ export default function ReadingView() {
           <div className="launchpad-cta">
             <span className="muted small-copy">生成完成后自动存入你的个人阅读文库，支持反复整文听读、盲听和刷题。</span>
             <button className="btn primary launch-btn" disabled={generating || llmDisabled || quotaExhausted}>
-              {generating ? <><LoaderCircle size={17} className="spinner" />{length === 'short' ? '正在创作文章与题目（约 15–20 秒）…' : '正在两阶段精编长文与题目（约 30–45 秒）…'}</> : <><Sparkles size={17} />生成专属阅读理解</>}
+              {generating ? <><LoaderCircle size={17} className="spinner" />{length === 'short' ? '正在创作文章与题目（约 15–20 秒）…' : length === 'extra_long' ? '正在精编超长考试级文章与题目（约 50–75 秒）…' : '正在两阶段精编长文与题目（约 30–45 秒）…'}</> : <><Sparkles size={17} />生成专属阅读理解</>}
             </button>
           </div>
         </form>
       ) : (
         <section className="stack">
           <div className="card library-toolbar">
-            <div className="segments">
-              <button type="button" aria-pressed={libLang === ''} onClick={() => setLibLang('')}>全部语言</button>
-              <button type="button" aria-pressed={libLang === 'ja'} onClick={() => setLibLang('ja')}>日语 JA</button>
-              <button type="button" aria-pressed={libLang === 'en'} onClick={() => setLibLang('en')}>英语 EN</button>
+            <div className="inline-wrap">
+              <div className="segments" aria-label="文章来源筛选">
+                <button type="button" aria-pressed={libSource === ''} onClick={() => setLibSource('')}>全部来源</button>
+                <button type="button" aria-pressed={libSource === 'curated'} onClick={() => setLibSource('curated')}>精选文库（真题·原著）</button>
+                <button type="button" aria-pressed={libSource === 'ai'} onClick={() => setLibSource('ai')}>AI 生成</button>
+              </div>
+              <div className="segments" aria-label="文章语言筛选">
+                <button type="button" aria-pressed={libLang === ''} onClick={() => setLibLang('')}>全部语言</button>
+                <button type="button" aria-pressed={libLang === 'ja'} onClick={() => setLibLang('ja')}>日语 JA</button>
+                <button type="button" aria-pressed={libLang === 'en'} onClick={() => setLibLang('en')}>英语 EN</button>
+              </div>
             </div>
-            <div className="segments">
+            <div className="segments" aria-label="可见范围筛选">
               <button type="button" aria-pressed={libScope === 'all'} onClick={() => setLibScope('all')}>全部可见</button>
               <button type="button" aria-pressed={libScope === 'mine'} onClick={() => setLibScope('mine')}>我生成的</button>
-              <button type="button" aria-pressed={libScope === 'public'} onClick={() => setLibScope('public')}>全站精选</button>
+              <button type="button" aria-pressed={libScope === 'public'} onClick={() => setLibScope('public')}>公开可见</button>
             </div>
           </div>
 
@@ -913,9 +930,11 @@ export default function ReadingView() {
                   <div className="section-row">
                     <div className="inline-wrap">
                       <LangBadge lang={item.lang} />
+                      {item.source_kind === 'curated'
+                        ? <span className="badge badge-curated"><Globe2 size={11} />{item.source_label || '精选真题'}</span>
+                        : <span className="badge badge-ai"><Sparkles size={11} />AI 生成</span>}
                       <span className={`badge ${item.style === 'anime_dialogue' ? 'scene-anime' : 'neutral'}`}>{styleLabels[item.style]}</span>
-                      {item.length && <span className={`badge ${item.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[item.length]}</span>}
-                      {item.is_public && <span className="badge scene-real_life"><Globe2 size={11} />精选</span>}
+                      {item.length && <span className={`badge ${item.length === 'extra_long' ? 'badge-extra' : item.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[item.length]}</span>}
                     </div>
                     <span className={`badge ${item.last_score !== null ? (item.last_score === item.last_total ? 'scene-real_life' : 'lang-en') : 'neutral'}`}>
                       {item.last_score !== null ? `${item.last_score}/${item.last_total} 分` : `${item.question_count} 题未做`}
