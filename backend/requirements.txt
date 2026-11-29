@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+edge-tts
+fugashi
+unidic-lite
+httpx
+python-multipart
+pytest

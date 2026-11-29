@@ -1,0 +1,105 @@
+{
+  "schema": "kotobit-pack-v1",
+  "deck": {
+    "id": "ja-core-starter", "name": "日语高频语境核心词", "lang": "ja", "category": "basic",
+    "description": "24 个实用词与表达，标注东京式声调，在日常、原创动画和影视语境中练习。"
+  },
+  "words": [
+    {"lang":"ja","text":"大丈夫","reading":"だいじょうぶ","pitch_or_pos":"形動 [3]","meaning_zh":"没事；没问题；不要紧","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"洒了咖啡","sentence":"大丈夫です。コートにはかかっていませんよ。","translation_zh":"没事，没洒到大衣上。"},
+      {"source_type":"anime","source_title":"第一场比赛（原创）","sentence":"大丈夫。ミスしたら、次の一本で取り返そう。","translation_zh":"没问题。失误了，就靠下一球赢回来。"}
+    ]},
+    {"lang":"ja","text":"懐かしい","reading":"なつかしい","pitch_or_pos":"形 [4]","meaning_zh":"令人怀念的；让人想起过去的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"商店街重游","sentence":"懐かしいな。この店でよくラムネを買ったよ。","translation_zh":"真怀念啊。我以前常在这家店买波子汽水。"},
+      {"source_type":"drama","source_title":"老房子的声音（原创）","sentence":"この床がきしむ音、なんだか懐かしいね。","translation_zh":"这地板吱呀响的声音，莫名让人怀念啊。"}
+    ]},
+    {"lang":"ja","text":"せっかく","reading":"せっかく","pitch_or_pos":"副 [0]","meaning_zh":"好不容易；难得（有这个机会）","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"雨天赏花","sentence":"せっかく早起きしたんだから、雨でも桜を見に行こう。","translation_zh":"难得起这么早，就算下雨也去看樱花吧。"},
+      {"source_type":"anime","source_title":"屋顶的望远镜（原创）","sentence":"せっかく望遠鏡を持ってきたのに、雲ばっかりだ。","translation_zh":"好不容易把望远镜带来了，结果满天都是云。"}
+    ]},
+    {"lang":"ja","text":"やっぱり","reading":"やっぱり","pitch_or_pos":"副 [3]","meaning_zh":"果然；还是（重新考虑后的选择）","register_tag":"casual","examples":[
+      {"source_type":"real_life","source_title":"菜单前犹豫","sentence":"カレーにするつもりだったけど、やっぱりうどんにする。","translation_zh":"本来打算吃咖喱的，我还是点乌冬面吧。"},
+      {"source_type":"drama","source_title":"消失的留言（原创）","sentence":"やっぱり君だったんだ。あの字を見てすぐ分かったよ。","translation_zh":"果然是你啊。一看到那字迹我就认出来了。"}
+    ]},
+    {"lang":"ja","text":"微妙","reading":"びみょう","pitch_or_pos":"形動 [0]","meaning_zh":"微妙的；（口语）不太理想、难说","register_tag":"casual","examples":[
+      {"source_type":"real_life","source_title":"试衣间","sentence":"色は好きだけど、この丈はちょっと微妙だな。","translation_zh":"颜色我喜欢，但这个长度有点不合适。"},
+      {"source_type":"anime","source_title":"社团试音（原创）","sentence":"二人とも同じ音を出してるはずなのに、微妙にずれて聞こえる。","translation_zh":"两个人明明应该在奏同一个音，听起来却有点没对上。"}
+    ]},
+    {"lang":"ja","text":"気にする","reading":"きにする","pitch_or_pos":"動句（する：[0]）","meaning_zh":"在意；放在心上","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"写错称呼","sentence":"名前の漢字、間違えても気にしないで。よくあることだから。","translation_zh":"名字的汉字写错了也别在意，这种事很常见。"},
+      {"source_type":"drama","source_title":"邻居的窗（原创）","sentence":"人の目を気にして、やりたいことまで諦めるの？","translation_zh":"因为在意别人的眼光，连自己想做的事也要放弃吗？"}
+    ]},
+    {"lang":"ja","text":"間に合う","reading":"まにあう","pitch_or_pos":"動 [3]","meaning_zh":"赶得上；来得及；够用","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"赶新干线","sentence":"今すぐ出れば、八時の新幹線に間に合うよ。","translation_zh":"现在就出门，还赶得上八点的新干线。"},
+      {"source_type":"anime","source_title":"文化祭前夜（原创）","sentence":"看板がまだ乾いてない。明日の開場までに間に合うかな。","translation_zh":"招牌还没干呢。不知道能不能赶在明天开场之前弄好。"}
+    ]},
+    {"lang":"ja","text":"雰囲気","reading":"ふんいき","pitch_or_pos":"名 [3]","meaning_zh":"气氛；氛围；给人的感觉","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"街角喫茶店","sentence":"この喫茶店、照明が落ち着いていて雰囲気がいいね。","translation_zh":"这家咖啡店灯光柔和，气氛真不错。"},
+      {"source_type":"drama","source_title":"大家都没说话（原创）","sentence":"冗談を言える雰囲気じゃなかったから、黙っていた。","translation_zh":"当时气氛不适合开玩笑，所以我没说话。"}
+    ]},
+    {"lang":"ja","text":"仕方ない","reading":"しかたない","pitch_or_pos":"形 [4]","meaning_zh":"没办法；也只能接受","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"临时停运","sentence":"台風じゃ仕方ないね。今日は家で映画でも見よう。","translation_zh":"遇上台风也没办法。今天就在家看部电影什么的吧。"},
+      {"source_type":"anime","source_title":"最后一棒（原创）","sentence":"靴ひもが切れたなら仕方ない。僕の予備を使って。","translation_zh":"鞋带断了也没办法。用我的备用鞋带吧。"}
+    ]},
+    {"lang":"ja","text":"こだわる","reading":"こだわる","pitch_or_pos":"動 [3]","meaning_zh":"讲究；坚持重视某一点；执着于","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"开了二十年的面包店","sentence":"この店は小麦粉だけじゃなく、水にもこだわっている。","translation_zh":"这家店不光讲究面粉，连水也很讲究。"},
+      {"source_type":"drama","source_title":"深夜剪辑室（原创）","sentence":"その一秒にこだわる理由を、聞かせてくれないか。","translation_zh":"能不能告诉我，你为什么这么执着于那一秒？"}
+    ]},
+    {"lang":"ja","text":"とりあえず","reading":"とりあえず","pitch_or_pos":"副 [3]","meaning_zh":"总之先……；暂且","register_tag":"casual","examples":[
+      {"source_type":"real_life","source_title":"找不到预订","sentence":"予約が見つからないなら、とりあえず外で待っていようか。","translation_zh":"如果找不到预约，我们先在外面等一会儿吧？"},
+      {"source_type":"anime","source_title":"停电的活动室（原创）","sentence":"とりあえずスマホのライトをつけて。足元にケーブルがある。","translation_zh":"先把手机手电打开。脚下有电缆。"}
+    ]},
+    {"lang":"ja","text":"なるほど","reading":"なるほど","pitch_or_pos":"副・感 [0]","meaning_zh":"原来如此；有道理","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"学做饭团","sentence":"なるほど、手をぬらせばご飯がくっつかないんですね。","translation_zh":"原来如此，把手打湿，米饭就不会粘手了。"},
+      {"source_type":"drama","source_title":"错开的钟（原创）","sentence":"なるほど。この時計だけ五分進んでいたんだ。","translation_zh":"原来如此。只有这只钟快了五分钟。"}
+    ]},
+    {"lang":"ja","text":"さすが","reading":"さすが","pitch_or_pos":"副 [0]","meaning_zh":"不愧是；果然名不虚传","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"修好拉链","sentence":"さすがだね。あんなに固かったファスナーがもう動く。","translation_zh":"真有你的！那么卡的拉链已经能拉动了。"},
+      {"source_type":"anime","source_title":"放学后合奏（原创）","sentence":"さすが先輩。一回聞いただけで弾けるなんて。","translation_zh":"不愧是学姐，才听了一遍就能弹出来。"}
+    ]},
+    {"lang":"ja","text":"もったいない","reading":"もったいない","pitch_or_pos":"形 [5]","meaning_zh":"可惜的；浪费的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"冰箱剩菜","sentence":"捨てるのはもったいないから、明日のスープに入れよう。","translation_zh":"扔掉太可惜了，放进明天的汤里吧。"},
+      {"source_type":"drama","source_title":"没寄出的画（原创）","sentence":"こんないい絵、引き出しにしまったままじゃもったいないよ。","translation_zh":"这么好的画，一直收在抽屉里太可惜了。"}
+    ]},
+    {"lang":"ja","text":"余裕","reading":"よゆう","pitch_or_pos":"名 [0]","meaning_zh":"余裕；充足的时间、金钱或精力","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"出发前","sentence":"まだ時間に余裕があるから、駅で朝ごはんを買えるよ。","translation_zh":"时间还很充裕，可以在车站买早饭。"},
+      {"source_type":"anime","source_title":"同桌的练习本（原创）","sentence":"ごめん、今は人に教える余裕がない。自分の宿題もまだなんだ。","translation_zh":"抱歉，我现在没余力教别人。自己的作业还没做完呢。"}
+    ]},
+    {"lang":"ja","text":"面倒","reading":"めんどう","pitch_or_pos":"名・形動 [3]","meaning_zh":"麻烦；照料（面倒を見る）","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"网购退货","sentence":"返品の手続きが面倒で、箱をまだ開けていない。","translation_zh":"退货手续太麻烦，我连箱子都还没打开。"},
+      {"source_type":"drama","source_title":"留一盏灯（原创）","sentence":"今夜だけ、弟の面倒を見てもらえない？","translation_zh":"就今晚，能帮我照看一下弟弟吗？"}
+    ]},
+    {"lang":"ja","text":"約束","reading":"やくそく","pitch_or_pos":"名・サ変 [0]","meaning_zh":"约定；承诺","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"调换值班","sentence":"土曜は友達と映画を見る約束があるんです。","translation_zh":"周六我约了朋友一起看电影。"},
+      {"source_type":"anime","source_title":"雪停以后（原创）","sentence":"雪がやんだら、またここで会おう。約束だよ。","translation_zh":"雪停了，我们就在这里再见。说好了哦。"}
+    ]},
+    {"lang":"ja","text":"迷う","reading":"まよう","pitch_or_pos":"動 [2]","meaning_zh":"犹豫；迷路","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"午间套餐","sentence":"焼き魚定食と親子丼、どっちにするか迷うな。","translation_zh":"烤鱼套餐和亲子盖饭，真不知道选哪个。"},
+      {"source_type":"drama","source_title":"巷子尽头（原创）","sentence":"道に迷ったら、赤い看板の前で待ってて。迎えに行くから。","translation_zh":"要是迷路了，就在红色招牌前等着。我来接你。"}
+    ]},
+    {"lang":"ja","text":"助かる","reading":"たすかる","pitch_or_pos":"動 [3]","meaning_zh":"得到帮助；得救；帮了大忙","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"工作交接","sentence":"今日中に資料を送ってもらえると助かります。","translation_zh":"如果您能今天之内把资料发过来，那就帮大忙了。"},
+      {"source_type":"anime","source_title":"球场门口（原创）","sentence":"鍵を持ってきてくれたの？ 助かった！","translation_zh":"你把钥匙带来了？真是救了我！"}
+    ]},
+    {"lang":"ja","text":"急に","reading":"きゅうに","pitch_or_pos":"副 [0]","meaning_zh":"突然；猝不及防地","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"临时改期","sentence":"急に予定が入って、今夜の集まりに行けなくなった。","translation_zh":"突然有了别的安排，今晚的聚会去不了了。"},
+      {"source_type":"drama","source_title":"公寓门铃（原创）","sentence":"どうしたの、こんな夜遅くに急に来るなんて。","translation_zh":"怎么回事，这么晚突然过来了？"}
+    ]},
+    {"lang":"ja","text":"見直す","reading":"みなおす","pitch_or_pos":"動 [0]","meaning_zh":"重新审视；复查；刮目相看","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"生活账单","sentence":"電気代が上がったから、契約を見直そうと思う。","translation_zh":"电费涨了，我想重新看看用电合同。"},
+      {"source_type":"drama","source_title":"临时登台（原创）","sentence":"あの場で最後まで話し切った君を見直したよ。","translation_zh":"你在那种场合坚持把话说完，让我对你刮目相看。"}
+    ]},
+    {"lang":"ja","text":"気まずい","reading":"きまずい","pitch_or_pos":"形 [3]","meaning_zh":"尴尬的；气氛僵硬的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"无意中撞见","sentence":"昨日断った誘いの相手と電車で会って、ちょっと気まずかった。","translation_zh":"昨天婉拒了人家的邀请，今天就在电车上遇见，有点尴尬。"},
+      {"source_type":"drama","source_title":"两杯凉茶（原创）","sentence":"気まずい沈黙を破ったのは、台所から聞こえたタイマーの音だった。","translation_zh":"打破尴尬沉默的，是厨房传来的定时器声。"}
+    ]},
+    {"lang":"ja","text":"承知","reading":"しょうち","pitch_or_pos":"名・サ変 [0]","meaning_zh":"知悉；同意（承知しました：明白了）","register_tag":"polite","examples":[
+      {"source_type":"real_life","source_title":"确认送货时间","sentence":"承知しました。それでは午後二時にお届けします。","translation_zh":"明白了。那我们下午两点送到。"},
+      {"source_type":"drama","source_title":"后台交涉（原创）","sentence":"時間がないのは承知しています。でも、一度だけ確認させてください。","translation_zh":"我知道时间不多，但请让我确认一次。"}
+    ]},
+    {"lang":"ja","text":"頼む","reading":"たのむ","pitch_or_pos":"動 [2]","meaning_zh":"请求；拜托；点（餐）","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"午餐追加","sentence":"すみません、さっき頼んだコーヒーをアイスにできますか。","translation_zh":"不好意思，刚才点的咖啡能改成冰的吗？"},
+      {"source_type":"anime","source_title":"接力区（原创）","sentence":"あとは頼んだぞ。前だけ見て走れ！","translation_zh":"接下来就拜托你了。看着前面跑！"}
+    ]}
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "kotobit-pack-v1",
+  "deck": {
+    "id": "en-core-starter", "name": "英语高频语境核心词", "lang": "en", "category": "basic",
+    "description": "24 个实用词与短语；用日常和原创影视场景学会自然表达。"
+  },
+  "words": [
+    {"lang":"en","text":"figure out","reading":"/ˈfɪɡjər aʊt/","pitch_or_pos":"phr. v.","meaning_zh":"弄明白；想出办法","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"租房维修","sentence":"Can you help me figure out why the heater only works at night?","translation_zh":"你能帮我弄清楚暖气为什么只在晚上开得起来吗？"},
+      {"source_type":"drama","source_title":"末班车（原创）","sentence":"We have six minutes to figure out which train she got on.","translation_zh":"我们只有六分钟弄清她上了哪趟车。"}
+    ]},
+    {"lang":"en","text":"overwhelmed","reading":"/ˌoʊvərˈwelmd/","pitch_or_pos":"adj.","meaning_zh":"不堪重负的；被强烈情绪淹没的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"新工作第一天","sentence":"I felt overwhelmed when I opened my inbox and saw 146 unread emails.","translation_zh":"打开收件箱看到146封未读邮件时，我感觉简直应付不过来。"},
+      {"source_type":"drama","source_title":"医院走廊（原创）","sentence":"If you're overwhelmed, just hold my hand. You don't have to say anything.","translation_zh":"如果你觉得撑不住，就握住我的手。不用说话。"}
+    ]},
+    {"lang":"en","text":"take for granted","reading":"/teɪk fər ˈɡræntɪd/","pitch_or_pos":"v. phr.","meaning_zh":"把……视为理所当然；不知珍惜","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"停水那天","sentence":"You take hot showers for granted until your building shuts off the water.","translation_zh":"直到楼里停水，你才意识到能洗热水澡并不是理所当然。"},
+      {"source_type":"drama","source_title":"搬家前夜（原创）","sentence":"I took it for granted that you'd always pick up when I called.","translation_zh":"我一直以为，无论什么时候打给你，你都会接。"}
+    ]},
+    {"lang":"en","text":"subtle","reading":"/ˈsʌtəl/","pitch_or_pos":"adj.","meaning_zh":"细微的；不易察觉的；含蓄的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"咖啡试喝","sentence":"There's a subtle orange flavor, but it's easier to taste once the coffee cools.","translation_zh":"有一点淡淡的橙味，咖啡凉一些就更容易尝出来。"},
+      {"source_type":"drama","source_title":"玻璃会议室（原创）","sentence":"She gave me a subtle nod, and I knew it was time to leave.","translation_zh":"她不动声色地点了点头，我就知道该走了。"}
+    ]},
+    {"lang":"en","text":"reluctant","reading":"/rɪˈlʌktənt/","pitch_or_pos":"adj.","meaning_zh":"不情愿的；有所顾虑的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"签租约","sentence":"I'm reluctant to sign the lease before I've seen the apartment in daylight.","translation_zh":"没在白天看过这套房子之前，我不太愿意签租约。"},
+      {"source_type":"drama","source_title":"旧信箱（原创）","sentence":"He was reluctant to open the letter. He already knew whose handwriting it was.","translation_zh":"他不太愿意拆开那封信。他已经认出了是谁的笔迹。"}
+    ]},
+    {"lang":"en","text":"catch up","reading":"/kætʃ ʌp/","pitch_or_pos":"phr. v.","meaning_zh":"赶上进度；叙旧、聊近况","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"周末约饭","sentence":"Want to grab lunch on Sunday and catch up?","translation_zh":"周日要不要一起吃午饭，聊聊近况？"},
+      {"source_type":"drama","source_title":"新来的搭档（原创）","sentence":"You've missed two briefings. I'll help you catch up on the drive over.","translation_zh":"你错过了两场简报。我开车过去的路上给你补一补。"}
+    ]},
+    {"lang":"en","text":"resilient","reading":"/rɪˈzɪliənt/","pitch_or_pos":"adj.","meaning_zh":"有韧性的；能从挫折中恢复的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"阳台种植","sentence":"Mint is pretty resilient. Mine came back after a week without water.","translation_zh":"薄荷生命力挺强。我那盆一周没浇水，后来还缓过来了。"},
+      {"source_type":"drama","source_title":"关店以后（原创）","sentence":"Everyone says I'm resilient, but right now I just need a night off.","translation_zh":"人人都说我能扛，可现在我只想休息一晚。"}
+    ]},
+    {"lang":"en","text":"spontaneous","reading":"/spɑːnˈteɪniəs/","pitch_or_pos":"adj.","meaning_zh":"自发的；临时起意的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"临时出游","sentence":"It was a spontaneous trip. We booked the train while we were eating breakfast.","translation_zh":"这趟旅行是临时起意的。我们吃早饭时才订的火车票。"},
+      {"source_type":"drama","source_title":"惊喜晚餐（原创）","sentence":"You booked this table three months ago and called it a spontaneous dinner?","translation_zh":"你三个月前就订了这张桌子，还说是临时起意来吃顿饭？"}
+    ]},
+    {"lang":"en","text":"bring up","reading":"/brɪŋ ʌp/","pitch_or_pos":"phr. v.","meaning_zh":"提起（话题）；养育","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"合租讨论","sentence":"Could you bring up the broken lock at our house meeting tonight?","translation_zh":"今晚开合租会议时，你能提一下门锁坏了的事吗？"},
+      {"source_type":"drama","source_title":"家庭餐桌（原创）","sentence":"Please don't bring up the wedding while Dad's cutting the cake.","translation_zh":"拜托，爸切蛋糕的时候别提婚礼。"}
+    ]},
+    {"lang":"en","text":"run into","reading":"/rʌn ˈɪntuː/","pitch_or_pos":"phr. v.","meaning_zh":"偶遇；碰到（麻烦）","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"周末采购","sentence":"I ran into my old math teacher in the frozen food aisle.","translation_zh":"我在冷冻食品区碰到了以前的数学老师。"},
+      {"source_type":"drama","source_title":"片场变故（原创）","sentence":"We ran into a problem: the street is closed until noon.","translation_zh":"我们遇到麻烦了：这条街要封到中午。"}
+    ]},
+    {"lang":"en","text":"put off","reading":"/pʊt ɔːf/","pitch_or_pos":"phr. v.","meaning_zh":"推迟；拖延","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"牙医预约","sentence":"I've been putting off that dentist appointment since April.","translation_zh":"我从四月起就一直拖着没约牙医。"},
+      {"source_type":"drama","source_title":"关灯前（原创）","sentence":"We can put off the announcement, but people will notice the empty office.","translation_zh":"我们可以推迟公布消息，可大家会注意到办公室空了。"}
+    ]},
+    {"lang":"en","text":"turn out","reading":"/tɜːrn aʊt/","pitch_or_pos":"phr. v.","meaning_zh":"结果是；到头来发现","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"包裹乌龙","sentence":"It turns out the package was at the bakery next door the whole time.","translation_zh":"原来包裹一直都在隔壁面包店。"},
+      {"source_type":"drama","source_title":"门牌号（原创）","sentence":"If it turns out we have the wrong address, I'm blaming your handwriting.","translation_zh":"要是最后发现地址不对，我就怪你的字太难认。"}
+    ]},
+    {"lang":"en","text":"make up for","reading":"/meɪk ʌp fər/","pitch_or_pos":"phr. v.","meaning_zh":"弥补；补偿","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"迟到的朋友","sentence":"I'll buy you coffee to make up for keeping you waiting in the rain.","translation_zh":"让你在雨里等了这么久，我请你喝咖啡赔个不是。"},
+      {"source_type":"drama","source_title":"生日蜡烛（原创）","sentence":"One expensive gift won't make up for all the birthdays you missed.","translation_zh":"一件昂贵的礼物弥补不了你缺席的那些生日。"}
+    ]},
+    {"lang":"en","text":"take a rain check","reading":"/teɪk ə ˈreɪn tʃek/","pitch_or_pos":"idiom","meaning_zh":"这次先算了，改天再约","register_tag":"casual","examples":[
+      {"source_type":"real_life","source_title":"下班邀约","sentence":"Can I take a rain check on dinner? The plumber is finally coming tonight.","translation_zh":"晚饭能改天约吗？修水管的人今晚终于要来了。"},
+      {"source_type":"drama","source_title":"放映厅门口（原创）","sentence":"I'll take a rain check. My sister just called, and she needs me home.","translation_zh":"我们改天吧。我姐刚来电话，要我回家一趟。"}
+    ]},
+    {"lang":"en","text":"get the hang of","reading":"/ɡet ðə hæŋ əv/","pitch_or_pos":"idiom","meaning_zh":"掌握诀窍；逐渐上手","register_tag":"casual","examples":[
+      {"source_type":"real_life","source_title":"学骑车","sentence":"Once you get the hang of balancing, try pedaling a little faster.","translation_zh":"等你掌握了平衡的诀窍，就试着骑快一点。"},
+      {"source_type":"drama","source_title":"咖啡馆试工（原创）","sentence":"You'll get the hang of the espresso machine. You're only on your second shift.","translation_zh":"你会用熟这台咖啡机的。你这才上第二个班。"}
+    ]},
+    {"lang":"en","text":"follow through","reading":"/ˈfɑːloʊ θruː/","pitch_or_pos":"phr. v.","meaning_zh":"把承诺或计划贯彻到底","register_tag":"business","examples":[
+      {"source_type":"real_life","source_title":"装修进度","sentence":"She promised to send the quote by Friday and actually followed through.","translation_zh":"她答应周五前发报价，果然做到了。"},
+      {"source_type":"drama","source_title":"市政听证会（原创）","sentence":"If the council won't follow through on its promise, we'll be back here next month.","translation_zh":"如果市议会不兑现承诺，我们下个月还会来这里。"}
+    ]},
+    {"lang":"en","text":"awkward","reading":"/ˈɔːkwərd/","pitch_or_pos":"adj.","meaning_zh":"尴尬的；笨拙的；不便操作的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"公司电梯","sentence":"It got awkward when I asked my boss how the job interview went.","translation_zh":"我问老板面试怎么样的时候，气氛一下就尴尬了。"},
+      {"source_type":"drama","source_title":"同学聚会（原创）","sentence":"This is awkward. You two used to date, didn't you?","translation_zh":"这就尴尬了。你们俩以前交往过，对吧？"}
+    ]},
+    {"lang":"en","text":"worthwhile","reading":"/ˌwɜːrθˈwaɪl/","pitch_or_pos":"adj.","meaning_zh":"值得付出时间或精力的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"清晨徒步","sentence":"Seeing the sunrise from the ridge made the early start worthwhile.","translation_zh":"在山脊上看到日出，觉得这趟早起值了。"},
+      {"source_type":"drama","source_title":"旧影院（原创）","sentence":"Even if only ten people come, fixing that screen will have been worthwhile.","translation_zh":"就算只来十个人，把那块银幕修好也值得。"}
+    ]},
+    {"lang":"en","text":"afford","reading":"/əˈfɔːrd/","pitch_or_pos":"v.","meaning_zh":"负担得起；承担得了（后果）","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"月度预算","sentence":"We can afford the sofa if we move it ourselves and skip the delivery fee.","translation_zh":"如果自己搬、省下送货费，我们就买得起那张沙发。"},
+      {"source_type":"drama","source_title":"首演倒计时（原创）","sentence":"We can't afford another rehearsal with the lights out.","translation_zh":"我们可经不起再来一次不开灯的彩排了。"}
+    ]},
+    {"lang":"en","text":"assume","reading":"/əˈsuːm/","pitch_or_pos":"v.","meaning_zh":"假定；想当然地认为","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"预订确认","sentence":"I assumed breakfast was included, but it's an extra fifteen dollars.","translation_zh":"我原以为包含早餐，结果得另外付十五美元。"},
+      {"source_type":"drama","source_title":"雨中的车站（原创）","sentence":"Don't assume I left because I was angry. I left because I was scared.","translation_zh":"别以为我是生气才走的。我是因为害怕才走的。"}
+    ]},
+    {"lang":"en","text":"reasonable","reading":"/ˈriːzənəbəl/","pitch_or_pos":"adj.","meaning_zh":"合理的；公道的；不过分的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"二手自行车","sentence":"Eighty dollars seems reasonable if the brakes are in good shape.","translation_zh":"如果刹车没问题，八十美元算公道。"},
+      {"source_type":"drama","source_title":"签字之前（原创）","sentence":"Asking for one night to read the contract sounds reasonable to me.","translation_zh":"在我看来，要求留一晚看看合同很合理。"}
+    ]},
+    {"lang":"en","text":"reliable","reading":"/rɪˈlaɪəbəl/","pitch_or_pos":"adj.","meaning_zh":"可靠的；值得信赖的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"通勤选择","sentence":"The bus is cheaper, but it isn't reliable in heavy snow.","translation_zh":"公交车更便宜，但下大雪时不太靠谱。"},
+      {"source_type":"drama","source_title":"临时托付（原创）","sentence":"Maya's reliable. If she offered to open the shop at six, she'll be there.","translation_zh":"玛雅办事可靠。她要是答应六点开店，就一定会到。"}
+    ]},
+    {"lang":"en","text":"straightforward","reading":"/ˌstreɪtˈfɔːrwərd/","pitch_or_pos":"adj.","meaning_zh":"简单明了的；直截了当的","register_tag":"daily","examples":[
+      {"source_type":"real_life","source_title":"退货流程","sentence":"The return process is straightforward: scan the code and drop the box off.","translation_zh":"退货流程很简单：扫一下码，把箱子送过去就行。"},
+      {"source_type":"drama","source_title":"面对面（原创）","sentence":"I thought I'd ask one straightforward question: why didn't you tell me?","translation_zh":"我就直截了当地问一句：你为什么不告诉我？"}
+    ]},
+    {"lang":"en","text":"on the fence","reading":"/ɑːn ðə fens/","pitch_or_pos":"idiom","meaning_zh":"犹豫不决；尚未选边","register_tag":"casual","examples":[
+      {"source_type":"real_life","source_title":"旅行群聊","sentence":"I'm on the fence about camping. The forecast says rain all weekend.","translation_zh":"我还在犹豫要不要露营。天气预报说整个周末都下雨。"},
+      {"source_type":"drama","source_title":"投票前十分钟（原创）","sentence":"Two board members are still on the fence. We need to show them the numbers.","translation_zh":"还有两位董事没拿定主意。我们得把数据给他们看。"}
+    ]}
+  ]
+}
