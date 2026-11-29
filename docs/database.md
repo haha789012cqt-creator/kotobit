@@ -1,0 +1,59 @@
+# Kotobit 数据库设计文档
+
+Kotobit 使用 **SQLite 3** 单文件数据库（默认路径 `/data/kotobit.db`），启动时自动开启 `PRAGMA journal_mode = WAL`、`PRAGMA foreign_keys = ON` 与 `PRAGMA busy_timeout = 5000`，所有建表与幂等迁移逻辑位于 [backend/app/db.py](../backend/app/db.py)。
+
+---
+
+## 1. 数据隔离核心原则
+
+Kotobit 通过两类字段实现「公共资源全站共享、个人数据彻底隔离」：
+- **目录级隔离（`owner_user_id`）**：`decks` 与 `words` 中 `owner_user_id IS NULL` 表示全站公共词库/词条（如 24 套预置词库，共 60,740 词）；非空则仅创建者本人可见可写。每位用户注册后自动获得专属个人词库 `saved-u{user_id}`（「我的生词本」）。
+- **用户态隔离（`user_id`）**：复习进度（`user_review_states`）、复习流水（`user_review_logs`）、每日学习计划（`user_study_plans`）、AI 工作台历史（`ai_history`）、阅读理解记录（`reading_passages`）与每日 AI 额度消耗（`ai_usage_logs`）全部强绑定 `user_id`。
+
+---
+
+## 2. 表结构总览（14 张实体业务表 + 2 张 FTS5 虚拟表）
+
+### 2.1 用户、角色与鉴权（4 张）
+| 表名 | 主键 / 唯一约束 | 核心字段 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `roles` | `id` (TEXT PK) | `name`, `description`, `permissions_json`, `daily_ai_quota`, `is_system` | RBAC 角色定义；`-1` 表示不限每日 AI 额度 |
+| `users` | `id` (PK), `phone` (UNIQUE) | `password_hash`, `display_name`, `role_id`, `permissions_override_json`, `daily_ai_quota_override`, `is_active`, `created_at`, `last_login_at` | 手机号+密码账号，支持按人单独覆写权限与额度 |
+| `sessions` | `token_hash` (TEXT PK) | `user_id`, `expires_at` | 服务端会话表，Cookie 存明文随机 Token，库中仅存 SHA-256 哈希 |
+| `ai_usage_logs` | `id` (PK) | `user_id`, `feature`, `created_at`, `pending` | 每日 AI 额度计数；调用前以 `pending=1` 事务占位，成功置 `0`，失败回滚删除 |
+
+### 2.2 词库、词条与语境例句（5 张 + 2 张 FTS5 虚拟表）
+| 表名 | 主键 / 唯一约束 | 核心字段 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `decks` | `id` (TEXT PK) | `name`, `description`, `lang`(`en`/`ja`/`mixed`), `category`(`basic`/`real_life`/`anime`/`drama`/`custom`), `owner_user_id`, `meta_json` | 词库主表；公共词库 `owner_user_id IS NULL` |
+| `words` | `id` (PK)；公共词 `(lang, text)` 唯一；私有词 `(owner_user_id, lang, text)` 唯一 | `lang`, `text`, `reading`, `pitch_or_pos`, `meaning_zh`, `meaning_en`, `register_tag`, `notes`, `tags_json`, `owner_user_id`, `mnemonic_json` | 词条主表；`mnemonic_json` 缓存全站共享的 AI 记忆卡片，避免重复消费额度 |
+| `deck_words` | `(deck_id, word_id)` (复合 PK) | `sort_order` | 词库-词条多对多关联表；同一词条可挂入多本词书及个人生词本，零重复存储 |
+| `media_assets` | `id` (TEXT PK) | `audio_path`, `image_path`, `duration_ms`, `mime_audio` | 音视频切片等导入包附带的媒体元数据 |
+| `examples` | `id` (PK)；`(word_id, external_key)` 局部唯一 | `word_id`, `lang`, `source_type`, `sentence`, `reading_sentence`, `translation_zh`, `source_title`, `source_meta_json`, `media_id` | 语境例句表，区分 `real_life` / `anime` / `drama` / `ai` / `text` |
+| `words_fts` *(FTS5)* | 外部内容表 `content='words'` | `text`, `reading`, `meaning_zh`, `meaning_en` (`tokenize='trigram'`) | 词条三元组全文检索索引，3 字符以上检索耗时 `< 40ms` |
+| `examples_fts` *(FTS5)* | 外部内容表 `content='examples'` | `sentence`, `translation_zh`, `source_title` (`tokenize='trigram'`) | 例句三元组全文检索索引，通过触发器自动同步 |
+
+### 2.3 FSRS 间隔记忆与学习计划（3 张）
+| 表名 | 主键 | 核心字段 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `user_review_states` | `(user_id, word_id)` | `state`(0新/1学/2复/3重), `stability`, `difficulty`, `reps`, `lapses`, `last_review_at`, `due_at` | FSRS-5 记忆状态；「一键斩词标熟」将 `stability` 置为 3650 天；`lapses >= 1` 汇总入顽固错题本 |
+| `user_review_logs` | `id` (PK) | `user_id`, `word_id`, `rating`(1–4), `reviewed_at` | 每次复习评分流水，支撑今日复习统计、连续打卡天数与 90 天热力图 |
+| `user_study_plans` | `user_id` (PK) | `active_deck_id`, `daily_new_goal`, `daily_review_goal`, `updated_at` | 每位用户的每日学习计划与主攻词书配置 |
+
+### 2.4 AI 历史与阅读理解（2 张）
+| 表名 | 主键 / 唯一约束 | 核心字段 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `ai_history` | `id` (PK) | `user_id`, `kind`(`translate`/`image`/`correct`), `input_text`, `target_lang`, `thumbnail_path`, `result_json`, `starred`, `created_at` | 按用户隔离的 AI 工作台翻译/识图/纠错历史与 320px 私有缩略图路径 |
+| `reading_passages` | `id` (PK)；`slug` 非空局部唯一 | `user_id`, `lang`, `deck_id`, `deck_name`, `style`, `length`(`short`/`medium`/`long`/`extra_long`), `source_kind`(`ai`/`curated`/`custom`), `source_label`, `slug`, `difficulty`, `topic`, `title`, `title_zh`, `target_word_ids_json`, `target_words_json`, `segments_json`, `questions_json`, `last_answers_json`, `last_score`, `last_total`, `is_public` | 存储静态精选文章、AI 现场生成文章与用户自定义粘贴精读文章 |
+
+---
+
+## 3. 容量与性能基准（线上实测）
+
+- **60,740 词 + 94,592 词库关联 + 11,273 例句 + 双 FTS5 索引**：`kotobit.db` 体积约 **69 MB**（均值约 1.1 KB/词）。
+- **关键索引**：
+  - `words_by_lang_owner(lang, owner_user_id, id)`
+  - `deck_words_by_deck_order(deck_id, sort_order, word_id)` & `deck_words_by_word(word_id)`
+  - `user_review_logs_by_user_time(user_id, reviewed_at)`
+  - `reading_passages_by_user(user_id, id DESC)` & `reading_passages_public(is_public, id DESC)`
+- **实测延迟**：FTS 词条检索 ~34 ms、15 词批量出题（含 3 干扰项）~51 ms、健康检查 ~32 ms。

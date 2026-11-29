@@ -166,8 +166,66 @@ export interface Correction {
 export interface MicroStory { title: string; lang: Lang; story: string; translation_zh: string; used_words: string[] }
 export type ReadingStyle = 'dialogue' | 'anime_dialogue' | 'story' | 'daily_article';
 export type ReadingLength = 'short' | 'medium' | 'long' | 'extra_long';
-export type ReadingSourceKind = 'ai' | 'curated';
+export type ReadingSourceKind = 'ai' | 'curated' | 'custom';
 export type ReadingQuestionType = 'cloze' | 'vocab_context' | 'comprehension' | 'true_false';
+export type MasteryStatus = 'mastered' | 'learning' | 'new';
+export interface WordSummary {
+  id: number;
+  lang: Lang;
+  text: string;
+  reading: string;
+  pitch_or_pos: string;
+  meaning_zh: string;
+}
+export interface WordLookupResult {
+  found: boolean;
+  word: Word | null;
+  in_saved_deck: boolean;
+  candidates: WordSummary[];
+}
+export interface MasteryBatchResponse {
+  statuses: Record<string, MasteryStatus>;
+  word_ids: Record<string, number>;
+}
+export interface SaveWordResult {
+  word_id: number;
+  saved: boolean;
+  deck_id: string;
+}
+export interface DeckProgress {
+  deck_id: string;
+  name: string;
+  lang: DeckLang;
+  category: Category;
+  total_words: number;
+  mastered_count: number;
+  learning_count: number;
+  new_count: number;
+  due_count: number;
+  estimated_days_left?: number | null;
+}
+export interface StudyPlanDetail {
+  active_deck_id: string;
+  daily_new_goal: number;
+  daily_review_goal: number;
+  today_reviewed: number;
+  today_new_learned: number;
+  due_count: number;
+  active_deck: DeckProgress | null;
+}
+export interface ReviewHeatmapDay { date: string; count: number }
+export interface ReviewAnalytics {
+  heatmap: ReviewHeatmapDay[];
+  deck_progress: DeckProgress[];
+  totals: {
+    total_mastered: number;
+    total_learning: number;
+    total_mistakes: number;
+    total_reviews_period: number;
+    streak: number;
+    retention_rate: number;
+  };
+}
 export interface ReadingSegment {
   index: number;
   speaker: string;
@@ -367,6 +425,14 @@ export const words = {
   patch: (id: number, data: WordPatch) => request<Word>(`/words/${id}`, json('PATCH', data)),
   delete: (id: number) => request<void>(`/words/${id}`, { method: 'DELETE' }),
   addExample: (id: number, data: ExampleCreate) => request<Example>(`/words/${id}/examples`, json('POST', data)),
+  lookup: (params: { lang: Lang; q: string; lemma?: string }, signal?: AbortSignal) =>
+    request<WordLookupResult>(`/words/lookup${query(params)}`, { signal }),
+  masteryBatch: (data: { lang: Lang; terms: string[] }, signal?: AbortSignal) =>
+    request<MasteryBatchResponse>('/words/mastery-batch', json('POST', data, signal)),
+  save: (id: number) => request<SaveWordResult>(`/words/${id}/save`, { method: 'POST' }),
+  unsave: (id: number) => request<SaveWordResult>(`/words/${id}/save`, { method: 'DELETE' }),
+  related: (id: number, limit = 12, signal?: AbortSignal) =>
+    request<WordSummary[]>(`/words/${id}/related${query({ limit })}`, { signal }),
 };
 export const searchExamples = (filters: ExampleFilters & { q: string }, signal?: AbortSignal) => request<Example[]>(`/examples/search${query(filters)}`, { signal });
 export const review = {
@@ -374,6 +440,16 @@ export const review = {
   quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
   submit: (data: { word_id: number; rating: Rating }) => request<ReviewResult>('/review/submit', json('POST', data)),
   stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
+  master: (word_id: number) => request<ReviewState>('/review/master', json('POST', { word_id })),
+  unmaster: (word_id: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id })),
+  mistakes: (filters?: { lang?: Lang; deck_id?: string; limit?: number; offset?: number }, signal?: AbortSignal) =>
+    request<WordPage>(`/review/mistakes${query(filters)}`, { signal }),
+  plan: {
+    get: (signal?: AbortSignal) => request<StudyPlanDetail>('/review/plan', { signal }),
+    patch: (data: { active_deck_id?: string; daily_new_goal?: number; daily_review_goal?: number }) =>
+      request<StudyPlanDetail>('/review/plan', json('PATCH', data)),
+  },
+  analytics: (days = 90, signal?: AbortSignal) => request<ReviewAnalytics>(`/review/analytics${query({ days })}`, { signal }),
 };
 export const tts = {
   synthesize: (data: { text: string; lang: Lang; voice?: string | null }, signal?: AbortSignal) => request<Speech>('/tts', json('POST', data, signal)),
@@ -459,6 +535,10 @@ export const packs = {
 
 export const reading = {
   generate: (data: ReadingGenerateRequest, signal?: AbortSignal) => request<ReadingPassageDetail>('/reading/generate', json('POST', data, signal)),
+  importText: (data: { lang: Lang; title: string; title_zh?: string; text: string; source_label?: string; style?: ReadingStyle }) =>
+    request<ReadingPassageDetail>('/reading/import-text', json('POST', data)),
+  generateQuestions: (id: number, data: { question_types?: ReadingQuestionType[]; question_count?: number }) =>
+    request<ReadingPassageDetail>(`/reading/${id}/questions`, json('POST', data)),
   list: (filters?: { lang?: Lang; deck_id?: string; scope?: 'all' | 'mine' | 'public'; source_kind?: ReadingSourceKind; limit?: number; offset?: number }, signal?: AbortSignal) =>
     request<ReadingPage>(`/reading${query(filters)}`, { signal }),
   get: (id: number, signal?: AbortSignal) => request<ReadingPassageDetail>(`/reading/${id}`, { signal }),

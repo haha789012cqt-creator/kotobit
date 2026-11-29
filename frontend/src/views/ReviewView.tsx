@@ -1,7 +1,7 @@
 import {
-  ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, Eye, Flame, Headphones,
+  AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Eye, Flame, Headphones,
   HelpCircle, Keyboard, Layers3, ListMusic, Pause, PenLine, Play, Repeat,
-  RotateCcw, Shuffle, SkipBack, SkipForward, Sparkles, Trophy, Volume2, XCircle,
+  RotateCcw, Shuffle, SkipBack, SkipForward, Sparkles, Trophy, Volume2, XCircle, Zap,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -14,6 +14,7 @@ import { InteractiveSentence } from '../components/InteractiveSentence';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
+import { AnalyticsPanel, MistakeBookPanel, StudyPlanBanner } from '../components/StudyInsights';
 import { Empty, ErrorNotice, LangBadge, ViewHeading } from '../components/Ui';
 
 type PracticeMode = 'mix' | 'listen' | 'cloze' | 'type' | 'flashcard' | 'playlist';
@@ -261,6 +262,7 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
 export default function ReviewView() {
   const app = useApp();
   const audioSnap = useAudio();
+  const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>('practice');
   const [deck, setDeck] = useState('');
   const [lang, setLang] = useState<Lang | ''>('');
   const [limit, setLimit] = useState<10 | 15 | 20>(15);
@@ -320,13 +322,20 @@ export default function ReviewView() {
     }
   }, [app.settings.rate, app.settings.voices, speakWord]);
 
-  async function startSession() {
+  async function startSession(override?: { deckId?: string; limit?: number; wordIds?: number[] }) {
     audio.stop();
     story.reset();
     setLoadingQuiz(true);
     setLoadError('');
     try {
-      const cards = await review.quiz({ deck_id: deck || undefined, lang: lang || undefined, limit });
+      const params = override?.wordIds?.length
+        ? { word_ids: override.wordIds.join(',') }
+        : {
+            deck_id: (override?.deckId !== undefined ? override.deckId : deck) || undefined,
+            lang: (override?.deckId !== undefined ? '' : lang) || undefined,
+            limit: override?.limit ?? limit,
+          };
+      const cards = await review.quiz(params);
       if (!cards.length) {
         setLoadError('当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
         return;
@@ -450,6 +459,30 @@ export default function ReviewView() {
     setCursor(c => c + 1);
   }, []);
 
+  const zapMasterCurrent = useCallback(async () => {
+    if (!card || !currentItem || submitting) return;
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await review.master(card.id);
+      if (!currentItem.isRetry && !submittedIds.current.has(card.id)) {
+        submittedIds.current.add(card.id);
+        setFirstPassTotal(n => n + 1);
+        setFirstPassCorrect(n => n + 1);
+      }
+      setStreak(s => {
+        const next = s + 1;
+        setMaxStreak(m => Math.max(m, next));
+        return next;
+      });
+      goNext();
+    } catch (failure) {
+      setSubmitError(errorMessage(failure));
+    } finally {
+      setSubmitting(false);
+    }
+  }, [card, currentItem, goNext, submitting]);
+
   async function submitFlashcardRating(rating: Rating) {
     if (!card || !currentItem || submitting) return;
     setSubmitting(true);
@@ -496,7 +529,18 @@ export default function ReviewView() {
     function onKey(event: KeyboardEvent) {
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
       const inInput = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
-      if (currentItem.kind === 'flashcard') {
+      if (!inInput && (event.key === 'r' || event.key === 'R')) {
+        event.preventDefault();
+        if (currentItem!.kind === 'cloze') speakExample(card!);
+        else speakWord(card!);
+        return;
+      }
+      if (!inInput && (event.key === 'k' || event.key === 'K')) {
+        event.preventDefault();
+        void zapMasterCurrent();
+        return;
+      }
+      if (currentItem!.kind === 'flashcard') {
         if (inInput) return;
         if (event.code === 'Space' && !revealed) {
           event.preventDefault();
@@ -595,6 +639,15 @@ export default function ReviewView() {
             {streak >= 2 && <span className="badge streak-badge"><Flame size={12} /> {streak} 连对</span>}
             {currentItem.isRetry && <span className="badge scene-drama">错题回炉</span>}
             <span className="badge neutral">{kindLabel[currentItem.kind]}</span>
+            <button
+              type="button"
+              className="btn small"
+              disabled={submitting}
+              title="标记为已完全熟悉，不再推送（快捷键 K）"
+              onClick={() => void zapMasterCurrent()}
+            >
+              <Zap size={13} /> 斩词 <kbd>K</kbd>
+            </button>
           </div>
         </div>
 
@@ -816,7 +869,34 @@ export default function ReviewView() {
         description="用听音选义、语境填空、听写与磨耳朵连播把词汇真正刻进长期记忆，自动联动 FSRS 曲线。"
       />
 
-      <div className="launchpad-stats">
+      <div className="card work-tabs">
+        <button type="button" className="btn" aria-pressed={subTab === 'practice'} onClick={() => setSubTab('practice')}>
+          <Shuffle size={15} />今日计划与刷题
+        </button>
+        <button type="button" className="btn" aria-pressed={subTab === 'mistakes'} onClick={() => setSubTab('mistakes')}>
+          <AlertTriangle size={15} />顽固错题本
+        </button>
+        <button type="button" className="btn" aria-pressed={subTab === 'analytics'} onClick={() => setSubTab('analytics')}>
+          <BarChart3 size={15} />90 天热力图与进度
+        </button>
+      </div>
+
+      {subTab === 'mistakes' ? (
+        <MistakeBookPanel
+          decks={app.decks ?? []}
+          canGenerateReading={app.hasPerm('ai.story')}
+          onStartMistakeDrill={ids => { setSubTab('practice'); void startSession({ wordIds: ids }); }}
+        />
+      ) : subTab === 'analytics' ? (
+        <AnalyticsPanel />
+      ) : (
+        <>
+          <StudyPlanBanner
+            decks={app.decks ?? []}
+            onStartPlan={(planDeckId, planLimit) => void startSession({ deckId: planDeckId, limit: planLimit })}
+          />
+
+          <div className="launchpad-stats">
         <div className="mini-stat"><span>今日已练</span><strong>{stats.data?.today_reviewed ?? '—'}</strong></div>
         <div className="mini-stat"><span>待复习</span><strong>{stats.data?.due_count ?? '—'}</strong></div>
         <div className="mini-stat"><span>已掌握</span><strong>{stats.data?.mastered_count ?? '—'}</strong></div>
@@ -907,6 +987,8 @@ export default function ReviewView() {
 
       {stats.error && <ErrorNotice message={stats.error} retry={stats.retry} />}
       {!app.decks?.length && !app.decksError && <Empty title="暂无词库" description="等待管理员导入词库或在词库页添加生词。" />}
+        </>
+      )}
     </div>
   );
 }

@@ -1,43 +1,99 @@
-# Kotobit
+# Kotobit（言葉 + Bit）
 
-**Kotobit**（言葉 + Bit）是一款轻量化的**英语 / 日语双语词汇与语境训练 Web 应用**，单容器 Docker 部署即可运行在 2C2G 云服务器（常驻内存 < 150 MB）。
+> 轻量、克制、以「真实语境 + 点击即听 + 科学抗遗忘」为核心的**英日双语词汇、沉浸阅读与 AI 语言工作室**。  
+> 单 Docker 容器 + SQLite WAL 即可稳定承载 **60,000+ 词汇**、离线日语假名注音、按需语音缓存与多用户隔离，常驻内存仅 **~50–60 MiB**。
+
+---
 
 ## 核心特性
-- **点击即发声（Edge TTS + 磁盘缓存）**：点击单词、例句或句子中的任意词元即可发音；支持英/日多音色、`0.75x / 1.0x / 1.25x` 变速、单句循环与盲听遮罩。
-- **英日差异化体验**：日语离线分词与假名注音（`fugashi + unidic-lite`）一键开关、东京式声调与语体标签；英语 IPA 音标与实用短语搭配。
-- **FSRS-5 间隔复习**：内置标准 FSRS-5 记忆曲线调度、快捷键操作（`Space` 翻面、`1-4` 评分）及学习统计。
-- **AI 双语工作台**：文本小翻译、剪贴板粘贴截图翻译（多模态 OCR + 翻译）、表达纠错润色、基于生词生成阅读微短文，且均支持**一键收藏生词进入复习队列**。
-- **可扩展的影视/动漫词库架构**：标准 `kotobit-pack-v1` 内容包导入导出（`.json` / `.zip`），并附带本地切片打包脚本 [tools/clip_pack_builder.py](./tools/clip_pack_builder.py)，后续随时批量扩展动漫/美剧原声截图词库。
 
-## 本地开发
+- **60,000+ 英日分级、影视与动漫词库**
+  - 内置 24 套公共词库（去重后英语 **35,066 词** + 日语 **25,674 词**），涵盖 **COCA 20000**、**Oxford 5000**、**JLPT N5–N1**、**SUBTLEX-US 欧美影视口语**、**英/日日常口语 7,000 句**、美剧 **《老友记 Friends》**，以及 **《葬送的芙莉莲》**、**《药屋少女的呢喃》**、**《间谍过家家》**、**《你的名字 / 千与千寻》** 等动漫专属词库。
+  - 支持 `语言 → 主题分类 → 词库` 三层精准联动筛选，配合 SQLite **FTS5 三元组索引**实现 6 万词毫秒级模糊检索与例句全文反查。
+- **点词即读、假名可控、全离线日语 NLP**
+  - 集成 `fugashi + unidic-lite` 实现离线日语分词、假名振假名（可全局一键开关）与词元还原；
+  - 集成 **Edge TTS** 与 `SHA-1` 内容寻址磁盘缓存，支持男女多声线与倍速朗读，音频合成一次永久复用。
+- **6 种趣味练习模式 + FSRS-5 间隔记忆**
+  - 支持 **混合闯关 / 听音选义 / 语境填空 / 拼写听写 / 极简闪卡 / 磨耳朵连播**，答错自动本轮回炉并写入按用户隔离的 **FSRS-5** 记忆曲线；
+  - 支持 **每日学习计划**、**一键斩词标熟**、**顽固错题本（Leech 急救箱）**、**90 天学习热力图与词库进度面板**、**同汉字/同词族关联联想**，以及 **AI 共享记忆助记卡片**。
+- **独立「阅读与听力理解实验室」**
+  - **精选文库（真题·原著）与 AI 生成分离维护**：内置高考 / 六级 / 雅思 / JLPT N2–N1 精读范文，以及《老友记》《药屋少女的呢喃》《葬送的芙莉莲》经典剧本对话；
+  - **4 档篇幅按需现场生成**：短篇速练 / 中篇精读 / 长篇深度 / **超长考试级**（两阶段精编引擎，支持英语 650–850 词与日语 1,200–1,500 字稳定输出）；
+  - **自定义外部文本导入（Paste & Read）**：直接粘贴外刊、轻小说或字幕即可离线标假名、整文连播、点词弹窗查 6 万本地词库并一键收生词，还可按需让 AI 出题；
+  - **3 种听读模式**：精读对照 / 看着跟读（0.75x 慢速）/ **纯听力盲听**，支持多角色男女分声线整文连续朗读、答题判分、原文依据段高亮定位与一键同步 FSRS。
+- **AI 语言工作台（带独立历史与截图粘贴）**
+  - 支持文本语境精译、**右键/Ctrl+V 直接粘贴截图识图翻译**、表达地道纠错、词汇提取一键入库，以及按用户隔离的私有历史与缩略图缓存。
+- **轻量多用户隔离与 RBAC 后台**
+  - 手机号 + 密码登录注册（PBKDF2 哈希 + HttpOnly 服务端 Session），支持管理员后台动态创建角色、勾选 9 项细粒度权限、分配每人每日 AI 额度，所有用户的生词本、FSRS 复习进度、AI 历史与阅读记录完全隔离。
+
+---
+
+## 技术栈一览
+
+| 层级 | 选型 | 说明 |
+| :--- | :--- | :--- |
+| **前端** | React 19 + TypeScript + Vite 6 | 轻量 SPA，按视图懒加载，原生 Context + Hash 路由，零重型框架 |
+| **后端** | Python 3.12 + FastAPI + Pydantic v2 | 单进程异步服务，同时托管 `/api/*`、`/media/*` 与前端构建产物 |
+| **数据库** | SQLite 3 (WAL + FTS5 Trigram) | 单文件免运维，6 万词 + 全文索引仅占 **~69 MB** |
+| **语音与分词** | `edge-tts` + `fugashi` (`unidic-lite`) | 离线日语注音 + 按需合成并永久缓存的 MP3 语音 |
+| **AI 接入** | OpenAI 兼容协议（支持 NewAPI / DeepSeek 等） | 文本与视觉模型可独立配置，内置额度占位与失败自动回滚 |
+| **部署** | Docker 单容器（`Dockerfile` / `Dockerfile.prebuilt`） | 2 vCPU / 1.6 GiB RAM 云服务器流畅运行，内存常驻 ~50–60 MiB |
+
+---
+
+## 快速开始
+
+### 1. 环境配置
+复制环境变量模板并填入管理员初始账号及大模型 API 配置：
+
 ```bash
 cp .env.example .env
-# 在 .env 中填入你的 LLM_BASE_URL 与 LLM_API_KEY
+```
 
-# 后端（Python 3.12）
+核心配置项说明（详见 [backend/app/config.py](backend/app/config.py)）：
+- `ADMIN_PHONE` / `ADMIN_PASSWORD`：首次启动自动预置的管理员账号
+- `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_TEXT_MODEL` / `LLM_VISION_MODEL`：OpenAI 兼容大模型网关配置
+- `DATA_DIR`：SQLite 数据库与媒体缓存持久化目录（Docker 中固定映射到 `/data`）
+
+### 2. 本地开发运行
+
+```bash
+# 后端（Python 3.12+）
 pip install -r backend/requirements.txt
 uvicorn app.main:app --app-dir backend --reload --port 8000
 
-# 前端（另一个终端）
+# 前端（Node 20+）
 cd frontend && npm install && npm run dev
 ```
 
-## Docker 单容器部署（80 端口）
+### 3. 生产单容器部署（低内存服务器推荐预构建模式）
+
 ```bash
-cp .env.example .env
-# 编辑 .env 填入真实 LLM_API_KEY
-docker compose up -d --build
+# 本地先构建前端静态资源
+cd frontend && npm run build && cd ..
+
+# 在服务器用预构建 Dockerfile 启动单容器
+docker build -f Dockerfile.prebuilt -t kotobit:latest .
+docker compose up -d --no-build
 ```
 
-跨平台（如 Mac Apple Silicon 构建 `linux/amd64` 并部署到云服务器）：
+### 4. 运行自动化测试
+
 ```bash
-chmod +x scripts/deploy.sh
-./scripts/deploy.sh
+# 后端单元测试与集成测试
+pytest backend/tests -v
+
+# 前端类型检查、构建与契约测试
+cd frontend && npm run build && node --test tests/contracts.test.mjs
 ```
 
-## 制作影视/动漫原声词库扩展包
-```bash
-python3 tools/clip_pack_builder.py --help
-```
+---
 
-详细架构、数据模型与 API 契约见 [ARCHITECTURE.md](./ARCHITECTURE.md)。
+## 项目文档导航（`docs/`）
+
+更详细的架构剖析、数据库设计、词库制作与迭代规划已整理至 `docs/` 目录：
+
+- **[docs/architecture.md](docs/architecture.md)** — 整体系统架构、前后端目录结构、核心类与鉴权/语音/AI 流水线详解
+- **[docs/database.md](docs/database.md)** — SQLite 表结构全览、字段说明、用户数据隔离机制与 FTS5/FSRS 索引设计
+- **[docs/content-packs.md](docs/content-packs.md)** — `kotobit-pack-v1` 词库包规范、6 万词库来源清单、命令行高速导入词库与静态精选阅读文章指南
+- **[docs/roadmap.md](docs/roadmap.md)** — 版本演进记录、对标主流背词软件的产品升级清单与后续规划

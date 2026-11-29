@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Repeat2 } from 'lucide-react';
 import { useState } from 'react';
-import type { Example } from '../lib/api';
+import type { Example, Token } from '../lib/api';
 import { audio, textKey, urlKey } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { registerLabel, sceneLabels } from '../lib/ui';
@@ -10,7 +10,7 @@ import { SpeakButton } from './SpeakButton';
 const masks = ['全显', '藏中文', '盲听'] as const;
 type Mask = typeof masks[number];
 
-export function ExampleCard({ example, initialMask = '全显' }: { example: Example; initialMask?: Mask }) {
+export function ExampleCard({ example, initialMask = '全显', onInspectToken }: { example: Example; initialMask?: Mask; onInspectToken?: (token: Token) => void }) {
   const [mask, setMask] = useState<Mask>(initialMask);
   const [peek, setPeek] = useState(false);
   const [loop, setLoop] = useState(false);
@@ -31,7 +31,7 @@ export function ExampleCard({ example, initialMask = '全显' }: { example: Exam
         <SpeakButton text={example.sentence} lang={example.lang} url={example.audio_url} loop={loop} label="播放例句" filled playIcon />
         <button className="icon-btn loop-btn" aria-label="循环播放" aria-pressed={loop} title="循环播放" onClick={() => { setLoop(!loop); audio.setLoop(key, !loop); }}><Repeat2 size={16} /></button>
       </div><div className="example-text">
-        {mask === '盲听' && !peek ? <div className="masked-line" aria-hidden="true" /> : <InteractiveSentence text={example.sentence} lang={example.lang} className="example-sentence" />}
+        {mask === '盲听' && !peek ? <div className="masked-line" aria-hidden="true" /> : <InteractiveSentence text={example.sentence} lang={example.lang} className="example-sentence" onInspectToken={onInspectToken} />}
         {mask === '全显' || peek ? <p className="translation-line">{example.translation_zh}</p> : null}
         {mask !== '全显' && <button className="text-btn peek" onClick={() => setPeek(!peek)}>{peek ? <EyeOff size={14} /> : <Eye size={14} />}{peek ? '重新隐藏' : mask === '藏中文' ? '查看中文' : '偷看例句和中文'}</button>}
       </div></div>

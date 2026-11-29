@@ -6,8 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 Lang = Literal["en", "ja"]
 ReadingStyle = Literal["dialogue", "anime_dialogue", "story", "daily_article"]
 ReadingLength = Literal["short", "medium", "long", "extra_long"]
-ReadingSourceKind = Literal["ai", "curated"]
+ReadingSourceKind = Literal["ai", "curated", "custom"]
 ReadingQuestionType = Literal["cloze", "vocab_context", "comprehension", "true_false"]
+READING_QUESTION_TYPES: tuple[ReadingQuestionType, ...] = ("cloze", "vocab_context", "comprehension", "true_false")
 READING_TRUE_FALSE_OPTIONS = ("正确 (True)", "错误 (False)")
 DeckLang = Literal["en", "ja", "mixed"]
 Category = Literal["basic", "anime", "drama", "real_life", "custom"]
@@ -147,8 +148,11 @@ class WordCreate(WordInput):
     example: ExampleCreate | None = None
 
 
-class ReviewSubmit(BaseModel):
+class ReviewWordRequest(BaseModel):
     word_id: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
+
+
+class ReviewSubmit(ReviewWordRequest):
     rating: int = Field(strict=True, ge=1, le=4)
 
 
@@ -208,7 +212,7 @@ class ReadingGenerateRequest(BaseModel):
     difficulty: ShortText = "intermediate"
     topic: str = Field(default="", max_length=120)
     question_types: list[ReadingQuestionType] = Field(
-        default_factory=lambda: ["cloze", "vocab_context", "comprehension", "true_false"], min_length=1, max_length=4,
+        default_factory=lambda: list(READING_QUESTION_TYPES), min_length=1, max_length=4,
     )
     question_count: int = Field(default=5, strict=True, ge=3, le=8)
 
@@ -222,6 +226,22 @@ class ReadingGenerateRequest(BaseModel):
                 raise ValueError("custom selection requires 4 to 12 distinct word_ids")
         self.question_types = list(dict.fromkeys(self.question_types))
         return self
+
+
+class ReadingImportTextRequest(BaseModel):
+    lang: Lang
+    title: ShortText
+    title_zh: str = ""
+    text: Annotated[str, StringConstraints(min_length=20, max_length=12000)]
+    source_label: str = "自定义文本"
+    style: ReadingStyle = "daily_article"
+
+
+class ReadingGenerateQuestionsRequest(BaseModel):
+    question_types: list[ReadingQuestionType] = Field(
+        default_factory=lambda: list(READING_QUESTION_TYPES), min_length=1, max_length=4,
+    )
+    question_count: int = Field(default=5, strict=True, ge=3, le=8)
 
 
 class ReadingSubmitRequest(BaseModel):
@@ -311,6 +331,55 @@ class ReviewState(BaseModel):
     due_at: datetime
 
 
+class DeckProgress(BaseModel):
+    deck_id: str
+    name: str
+    lang: DeckLang
+    category: Category
+    total_words: int
+    mastered_count: int
+    learning_count: int
+    new_count: int
+    due_count: int
+    estimated_days_left: int
+
+
+class StudyPlanPatch(BaseModel):
+    active_deck_id: str | None = Field(default=None, max_length=120)
+    daily_new_goal: int | None = Field(default=None, strict=True, ge=1, le=200)
+    daily_review_goal: int | None = Field(default=None, strict=True, ge=5, le=500)
+
+
+class StudyPlanDetail(BaseModel):
+    active_deck_id: str
+    daily_new_goal: int
+    daily_review_goal: int
+    today_reviewed: int
+    today_new_learned: int
+    due_count: int
+    active_deck: DeckProgress | None
+
+
+class ReviewHeatmapDay(BaseModel):
+    date: str
+    count: int
+
+
+class ReviewAnalyticsTotals(BaseModel):
+    total_mastered: int
+    total_learning: int
+    total_mistakes: int
+    total_reviews_period: int
+    streak: int
+    retention_rate: float
+
+
+class ReviewAnalytics(BaseModel):
+    heatmap: list[ReviewHeatmapDay]
+    deck_progress: list[DeckProgress]
+    totals: ReviewAnalyticsTotals
+
+
 class ExampleDetail(ExampleCreate):
     id: int
     word_id: int
@@ -347,6 +416,46 @@ class WordDetail(WordInput):
     examples: list[ExampleDetail]
     review_state: ReviewState
     mnemonic: Mnemonic | None = None
+
+
+class WordSummary(BaseModel):
+    id: int
+    lang: Lang
+    text: str
+    reading: str
+    pitch_or_pos: str
+    meaning_zh: str
+
+
+class WordLookupResult(BaseModel):
+    found: bool
+    word: WordDetail | None
+    in_saved_deck: bool
+    candidates: list[WordSummary]
+
+
+class MasteryBatchRequest(BaseModel):
+    lang: Lang
+    terms: list[str] = Field(max_length=400)
+
+    @model_validator(mode="after")
+    def deduplicate_terms(self) -> Self:
+        self.terms = list(dict.fromkeys(self.terms))
+        return self
+
+
+MasteryStatus = Literal["mastered", "learning", "new"]
+
+
+class MasteryBatchResponse(BaseModel):
+    statuses: dict[str, MasteryStatus]
+    word_ids: dict[str, int]
+
+
+class WordSaveResult(BaseModel):
+    word_id: int
+    saved: bool
+    deck_id: str
 
 
 class WordPage(BaseModel):

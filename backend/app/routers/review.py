@@ -5,18 +5,27 @@ from datetime import UTC, datetime, timedelta
 from string import ascii_lowercase, ascii_uppercase
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..auth import User, require_permission
 from ..catalog import VISIBLE_DECK, VISIBLE_WORD, JsonObject, new_review_state, visible_word, word_details
 from ..db import utc_timestamp
-from ..fsrs import NEW, REVIEW, preview_intervals, schedule_review
-from ..schemas import MAX_SQLITE_INTEGER, Lang, QuizCard, ReviewCard, ReviewSubmit
-from . import Db, PageLimit
+from ..fsrs import MASTERED_STABILITY_DAYS, NEW, RELEARNING, REVIEW, preview_intervals, schedule_review
+from ..schemas import (
+    MAX_SQLITE_INTEGER, DeckProgress, Lang, QuizCard, ReviewAnalytics, ReviewCard, ReviewState, ReviewSubmit,
+    ReviewWordRequest, StudyPlanDetail, StudyPlanPatch, WordPage,
+)
+from . import Db, PageLimit, PageOffset
 
 router = APIRouter(prefix="/review", tags=["review"])
-MASTERED_STABILITY_DAYS = 21
 Reviewer = Annotated[User, Depends(require_permission("review.use"))]
+MASTERED_STATE = f"(r.state = {REVIEW} AND r.stability >= {MASTERED_STABILITY_DAYS})"
+LEARNING_STATE = f"(r.state > {NEW} AND NOT {MASTERED_STATE})"
+MISTAKE_STATE = f"(r.lapses >= 1 OR r.state = {RELEARNING})"
+DUE_STATE = f"(r.state > {NEW} AND r.due_at <= ?)"
+ZAP_DAYS = 3650
+DEFAULT_DAILY_NEW_GOAL = 20
+DEFAULT_DAILY_REVIEW_GOAL = 40
 
 
 def _queue_words(
@@ -205,3 +214,187 @@ def review_stats(conn: Db, user: Reviewer) -> dict[str, int]:
         streak += 1
         current_day -= timedelta(days=1)
     return {"today_reviewed": today_reviewed, "due_count": due, "mastered_count": mastered, "streak": streak}
+
+
+def _deck_progress(
+    conn: sqlite3.Connection, user_id: int, now: datetime, new_goal: int, deck_id: str | None = None,
+) -> list[DeckProgress]:
+    deck_filter = "AND d.id = ?" if deck_id is not None else ""
+    params = (utc_timestamp(now), user_id, user_id, user_id)
+    rows = conn.execute(
+        f"""SELECT d.id AS deck_id, d.name, d.lang, d.category, count(w.id) AS total_words,
+                   count(*) FILTER (WHERE {MASTERED_STATE}) AS mastered_count,
+                   count(*) FILTER (WHERE {LEARNING_STATE}) AS learning_count,
+                   count(*) FILTER (WHERE {DUE_STATE}) AS due_count
+            FROM decks d LEFT JOIN deck_words dw ON dw.deck_id = d.id
+            LEFT JOIN words w ON w.id = dw.word_id AND {VISIBLE_WORD}
+            LEFT JOIN user_review_states r ON r.word_id = w.id AND r.user_id = ?
+            WHERE {VISIBLE_DECK} {deck_filter} GROUP BY d.id
+            ORDER BY (learning_count + mastered_count) DESC, total_words DESC, d.id""",
+        (*params, deck_id) if deck_id is not None else params,
+    )
+    progress = []
+    for row in rows:
+        new_count = row["total_words"] - row["mastered_count"] - row["learning_count"]
+        progress.append(DeckProgress(**dict(row), new_count=new_count,
+                                     estimated_days_left=(new_count + new_goal - 1) // new_goal))
+    return progress
+
+
+def _study_preferences(conn: sqlite3.Connection, user_id: int) -> tuple[str, int, int]:
+    row = conn.execute(
+        "SELECT active_deck_id, daily_new_goal, daily_review_goal FROM user_study_plans WHERE user_id = ?",
+        (user_id,),
+    ).fetchone()
+    if row is None:
+        return "", DEFAULT_DAILY_NEW_GOAL, DEFAULT_DAILY_REVIEW_GOAL
+    return row["active_deck_id"], row["daily_new_goal"], row["daily_review_goal"]
+
+
+def _study_plan(conn: sqlite3.Connection, user_id: int, now: datetime) -> StudyPlanDetail:
+    active_id, new_goal, review_goal = _study_preferences(conn, user_id)
+    decks = _deck_progress(conn, user_id, now, new_goal, active_id) if active_id else []
+    active = decks[0] if decks else None
+    due_count = active.due_count if active else conn.execute(
+        f"""SELECT count(*) FROM user_review_states r JOIN words w ON w.id = r.word_id
+            WHERE r.user_id = ? AND {VISIBLE_WORD} AND {DUE_STATE}""", (user_id, user_id, utc_timestamp(now)),
+    ).fetchone()[0]
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    start, end = utc_timestamp(today), utc_timestamp(today + timedelta(days=1))
+    reviewed, new_learned = conn.execute(
+        """WITH today_words AS (
+               SELECT word_id, count(*) AS reviews FROM user_review_logs
+               WHERE user_id = ? AND reviewed_at >= ? AND reviewed_at < ? GROUP BY word_id
+           )
+           SELECT coalesce(sum(reviews), 0), count(*) FILTER (WHERE NOT EXISTS (
+               SELECT 1 FROM user_review_logs previous
+               WHERE previous.user_id = ? AND previous.word_id = today_words.word_id AND previous.reviewed_at < ?
+           )) FROM today_words""", (user_id, start, end, user_id, start),
+    ).fetchone()
+    return StudyPlanDetail(active_deck_id=active.deck_id if active else "", daily_new_goal=new_goal,
+                           daily_review_goal=review_goal, today_reviewed=reviewed, today_new_learned=new_learned,
+                           due_count=due_count, active_deck=active)
+
+
+@router.get("/plan")
+def get_study_plan(conn: Db, user: Reviewer) -> StudyPlanDetail:
+    conn.execute("BEGIN")
+    return _study_plan(conn, user.id, datetime.now(UTC))
+
+
+@router.patch("/plan")
+def patch_study_plan(payload: StudyPlanPatch, conn: Db, user: Reviewer) -> StudyPlanDetail:
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        active_id, new_goal, review_goal = _study_preferences(conn, user.id)
+        if payload.active_deck_id is not None:
+            active_id = payload.active_deck_id
+            if active_id and conn.execute(f"SELECT 1 FROM decks d WHERE d.id = ? AND {VISIBLE_DECK}",
+                                          (active_id, user.id)).fetchone() is None:
+                raise HTTPException(404, "Deck not found")
+        now = datetime.now(UTC)
+        conn.execute(
+            """INSERT INTO user_study_plans(user_id, active_deck_id, daily_new_goal, daily_review_goal, updated_at)
+               VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET active_deck_id = excluded.active_deck_id,
+               daily_new_goal = excluded.daily_new_goal, daily_review_goal = excluded.daily_review_goal,
+               updated_at = excluded.updated_at""",
+            (user.id, active_id, payload.daily_new_goal or new_goal, payload.daily_review_goal or review_goal,
+             utc_timestamp(now)),
+        )
+        return _study_plan(conn, user.id, now)
+
+
+@router.post("/master")
+def master_word(payload: ReviewWordRequest, conn: Db, user: Reviewer) -> ReviewState:
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if visible_word(conn, payload.word_id, user.id) is None:
+            raise HTTPException(404, "Word not found")
+        now = datetime.now(UTC)
+        row = conn.execute(
+            """INSERT INTO user_review_states(user_id, word_id, state, stability, difficulty, reps, lapses,
+                                               last_review_at, due_at)
+               VALUES (?, ?, ?, ?, 1.0, 1, 0, ?, ?) ON CONFLICT(user_id, word_id) DO UPDATE SET
+                   state = excluded.state, stability = excluded.stability, difficulty = excluded.difficulty,
+                   reps = max(user_review_states.reps, excluded.reps), last_review_at = excluded.last_review_at,
+                   due_at = excluded.due_at RETURNING *""",
+            (user.id, payload.word_id, REVIEW, float(ZAP_DAYS), utc_timestamp(now), utc_timestamp(now + timedelta(days=ZAP_DAYS))),
+        ).fetchone()
+        return ReviewState.model_validate(dict(row))
+
+
+@router.post("/unmaster")
+def unmaster_word(payload: ReviewWordRequest, conn: Db, user: Reviewer) -> ReviewState:
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        word = visible_word(conn, payload.word_id, user.id)
+        if word is None:
+            raise HTTPException(404, "Word not found")
+        conn.execute("DELETE FROM user_review_states WHERE user_id = ? AND word_id = ?", (user.id, payload.word_id))
+        return ReviewState.model_validate(new_review_state(word["created_at"]))
+
+
+@router.get("/mistakes", response_model=WordPage)
+def review_mistakes(
+    conn: Db, user: Reviewer, lang: Lang | None = None, deck_id: str | None = None,
+    limit: PageLimit = 40, offset: PageOffset = 0,
+) -> JsonObject:
+    conn.execute("BEGIN")
+    filters = f"FROM user_review_states r JOIN words w ON w.id = r.word_id WHERE r.user_id = ? AND {VISIBLE_WORD} AND {MISTAKE_STATE}"
+    params: list[int | str] = [user.id, user.id]
+    if deck_id is not None:
+        filters += f""" AND EXISTS (SELECT 1 FROM deck_words dw JOIN decks d ON d.id = dw.deck_id
+                                    WHERE dw.word_id = w.id AND dw.deck_id = ? AND {VISIBLE_DECK})"""
+        params.extend((deck_id, user.id))
+    if lang is not None:
+        filters += " AND w.lang = ?"
+        params.append(lang)
+    total = conn.execute(f"SELECT count(*) {filters}", params).fetchone()[0]
+    rows = conn.execute(f"""SELECT w.* {filters} ORDER BY r.lapses DESC, r.difficulty DESC, r.last_review_at DESC, w.id
+                             LIMIT ? OFFSET ?""", (*params, limit, offset)).fetchall()
+    return dict(items=word_details(conn, rows, user.id), total=total, limit=limit, offset=offset)
+
+
+def _analytics_streak(conn: sqlite3.Connection, user_id: int, now: datetime, end: str) -> int:
+    streak, day = 0, now.date()
+    for row in conn.execute(
+        """SELECT DISTINCT substr(reviewed_at, 1, 10) AS day FROM user_review_logs
+           WHERE user_id = ? AND reviewed_at < ? ORDER BY day DESC""", (user_id, end),
+    ):
+        if not streak and row["day"] != day.isoformat():
+            day -= timedelta(days=1)
+        if row["day"] != day.isoformat():
+            break
+        streak += 1
+        day -= timedelta(days=1)
+    return streak
+
+
+@router.get("/analytics")
+def review_analytics(conn: Db, user: Reviewer, days: Annotated[int, Query(ge=7, le=365)] = 90) -> ReviewAnalytics:
+    now = datetime.now(UTC)
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    start = utc_timestamp(today - timedelta(days=days - 1))
+    end = utc_timestamp(today + timedelta(days=1))
+    conn.execute("BEGIN")
+    heatmap = conn.execute(
+        """SELECT substr(reviewed_at, 1, 10) AS date, count(*) AS count, count(*) FILTER (WHERE rating >= 2) AS retained
+           FROM user_review_logs WHERE user_id = ? AND reviewed_at >= ? AND reviewed_at < ? GROUP BY date ORDER BY date""",
+        (user.id, start, end),
+    ).fetchall()
+    total_reviews = sum(row["count"] for row in heatmap)
+    retained = sum(row["retained"] for row in heatmap)
+    states = conn.execute(
+        f"""SELECT count(*) FILTER (WHERE {MASTERED_STATE}) AS total_mastered,
+                   count(*) FILTER (WHERE {LEARNING_STATE}) AS total_learning,
+                   count(*) FILTER (WHERE {MISTAKE_STATE}) AS total_mistakes
+            FROM user_review_states r JOIN words w ON w.id = r.word_id WHERE r.user_id = ? AND {VISIBLE_WORD}""",
+        (user.id, user.id),
+    ).fetchone()
+    _, new_goal, _ = _study_preferences(conn, user.id)
+    return ReviewAnalytics(
+        heatmap=[dict(date=row["date"], count=row["count"]) for row in heatmap],
+        deck_progress=_deck_progress(conn, user.id, now, new_goal),
+        totals=dict(**dict(states), total_reviews_period=total_reviews, streak=_analytics_streak(conn, user.id, now, end),
+                    retention_rate=100.0 * retained / total_reviews if total_reviews else 0.0),
+    )

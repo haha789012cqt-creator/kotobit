@@ -6,6 +6,7 @@ from math import exp
 from typing import TypedDict
 
 NEW, LEARNING, REVIEW, RELEARNING = range(4)
+MASTERED_STABILITY_DAYS = 21
 AGAIN, HARD, GOOD, EASY = range(1, 5)
 WEIGHTS = (
     0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046,

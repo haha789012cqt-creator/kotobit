@@ -1,5 +1,8 @@
 import json
+import re
 import sqlite3
+from bisect import bisect_right
+from itertools import batched
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Response
@@ -11,9 +14,10 @@ from ..catalog import VISIBLE_DECK, VISIBLE_WORD
 from ..db import utc_timestamp
 from ..fsrs import LEARNING, NEW, RELEARNING
 from ..schemas import (
-    MAX_SQLITE_INTEGER, Lang, ReadingContent, ReadingGenerateRequest, ReadingPassageDetail, ReadingPassagePage,
-    ReadingPassageSummary, ReadingPatchRequest, ReadingQuestion, ReadingQuestionResult, ReadingSourceKind,
-    ReadingSubmitRequest, ReadingSubmitResult, ReadingTargetWord,
+    MAX_SQLITE_INTEGER, Lang, ReadingContent, ReadingGenerateQuestionsRequest, ReadingGenerateRequest,
+    ReadingImportTextRequest, ReadingLength, ReadingPassageDetail, ReadingPassagePage, ReadingPassageSummary,
+    ReadingPatchRequest, ReadingQuestion, ReadingQuestionResult, ReadingSegment, ReadingSourceKind, ReadingSubmitRequest,
+    ReadingSubmitResult, ReadingTargetWord,
 )
 from . import Db, PageLimit, PageOffset
 from .ai import _from_llm
@@ -27,6 +31,12 @@ PASSAGE_VISIBILITY = "(user_id = ? OR is_public = 1)"
 SUMMARY_FIELDS = """id, user_id, lang, deck_id, deck_name, style, length, difficulty, topic, title, title_zh,
                     source_kind, source_label, target_words_json, last_score, last_total, is_public,
                     created_at, updated_at"""
+TTS_SEGMENT_LIMIT = 480
+MAX_IMPORT_SEGMENTS = 40
+ENGLISH_WORD = re.compile(r"[^\W\d_]+(?:['’\-][^\W\d_]+)*")
+COMMON_ENGLISH_WORDS = frozenset("about after also been could first from have into just like more most only other "
+                                 "over said some than that their them then there these they this very want were "
+                                 "what when which will with would your".split())
 
 
 def _pick_words(
@@ -141,6 +151,93 @@ async def generate(payload: ReadingGenerateRequest, conn: Db, user: Reader) -> R
     return await _from_llm(conn, user, "reading", generate_and_save)
 
 
+def _tts_chunks(text: str, *, min_break: int = 1) -> list[str]:
+    boundaries = [match.end() for match in llm.READING_SENTENCE_END.finditer(text)]
+    chunks = []
+    start = 0
+    while len(text) - start > TTS_SEGMENT_LIMIT:
+        end = start + TTS_SEGMENT_LIMIT
+        previous_boundary = bisect_right(boundaries, end) - 1
+        if previous_boundary >= 0 and boundaries[previous_boundary] >= start + min_break:
+            end = boundaries[previous_boundary]
+        else:
+            space = text.rfind(" ", start + min_break, end + 1)
+            if space >= 0:
+                end = space
+        chunks.append(text[start:end])
+        start = end + int(text[end] == " ")
+    if start < len(text):
+        chunks.append(text[start:])
+    return chunks
+
+
+def _import_segments(text: str) -> list[ReadingSegment]:
+    lines = [clean for line in text.splitlines() if (clean := " ".join(line.split()))]
+    chunks = [chunk for line in lines for chunk in _tts_chunks(line)]
+    if len(chunks) > MAX_IMPORT_SEGMENTS:
+        chunks = _tts_chunks(" ".join(lines), min_break=320)
+    return [ReadingSegment(index=index, speaker="", voice_gender="female", text=chunk, translation_zh="")
+            for index, chunk in enumerate(chunks)]
+
+
+def _import_length(lang: Lang, text: str) -> ReadingLength:
+    count = len(ENGLISH_WORD.findall(text)) if lang == "en" else sum(not char.isspace() for char in text)
+    short, medium, long = (180, 360, 560) if lang == "en" else (350, 700, 1200)
+    if count <= short:
+        return "short"
+    if count <= medium:
+        return "medium"
+    return "long" if count <= long else "extra_long"
+
+
+def _import_targets(conn: sqlite3.Connection, user_id: int, lang: Lang, segments: list[ReadingSegment]) -> list[ReadingTargetWord]:
+    text = "\n".join(segment.text for segment in segments)
+    select = f"""SELECT w.id AS word_id, w.text, coalesce(w.reading, '') AS reading, w.meaning_zh
+                 FROM words w WHERE w.lang = ? AND {VISIBLE_WORD}"""
+    if lang == "ja":
+        rows = conn.execute(
+            f"""{select} AND length(w.text) >= 2 AND instr(?, w.text) > 0
+                ORDER BY length(w.text) DESC, w.id""", (lang, user_id, text),
+        )
+    else:
+        tokens = dict.fromkeys(token for token in ENGLISH_WORD.findall(text.lower())
+                               if len(token) >= 4 and token not in COMMON_ENGLISH_WORDS)
+        matches = []
+        for batch in batched(tokens, 400):
+            placeholders = ",".join("?" for _ in batch)
+            matches.extend(conn.execute(f"{select} AND lower(w.text) IN ({placeholders})", (lang, user_id, *batch)))
+        rows = sorted(matches, key=lambda row: (-len(row["text"]), row["word_id"]))
+    targets = {}
+    for row in rows:
+        term = row["text"].lower() if lang == "en" else row["text"]
+        if term not in targets:
+            targets[term] = ReadingTargetWord.model_validate(dict(row))
+        if len(targets) == 12:
+            break
+    return list(targets.values())
+
+
+@router.post("/import-text")
+def import_text(payload: ReadingImportTextRequest, conn: Db, user: Reader) -> ReadingPassageDetail:
+    if len(payload.text.strip()) < 20:
+        raise HTTPException(422, "Text must contain at least 20 characters after trimming")
+    segments = _import_segments(payload.text)
+    length = _import_length(payload.lang, payload.text)
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        words = _import_targets(conn, user.id, payload.lang, segments)
+        now = utc_timestamp()
+        row = conn.execute(
+            """INSERT INTO reading_passages(user_id, lang, title, title_zh, style, length, source_kind, source_label,
+                   target_word_ids_json, target_words_json, segments_json, questions_json, is_public, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, 'custom', ?, ?, ?, ?, '[]', 0, ?, ?) RETURNING *""",
+            (user.id, payload.lang, payload.title, payload.title_zh, payload.style, length, payload.source_label,
+             json.dumps([word.word_id for word in words]), json.dumps([word.model_dump() for word in words], ensure_ascii=False),
+             json.dumps([segment.model_dump() for segment in segments], ensure_ascii=False), now, now),
+        ).fetchone()
+        return _detail(row, user.id)
+
+
 @router.get("")
 def list_passages(
     conn: Db, user: Reader, lang: Lang | None = None, deck_id: str | None = None,
@@ -185,6 +282,46 @@ def _visible_passage(conn: sqlite3.Connection, passage_id: int, user_id: int) ->
 @router.get("/{passage_id}")
 def get_passage(passage_id: PassageId, conn: Db, user: Reader) -> ReadingPassageDetail:
     return _detail(_visible_passage(conn, passage_id, user.id), user.id)
+
+
+def _editable_passage(conn: sqlite3.Connection, passage_id: int, user: User) -> sqlite3.Row:
+    if user.can_admin:
+        row = conn.execute("SELECT * FROM reading_passages WHERE id = ?", (passage_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Passage not found")
+        return row
+    row = _visible_passage(conn, passage_id, user.id)
+    if row["user_id"] != user.id:
+        raise HTTPException(403, "Permission denied")
+    return row
+
+
+def _save_questions(
+    conn: sqlite3.Connection, passage_id: int, user: User, questions: list[ReadingQuestion],
+) -> ReadingPassageDetail:
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        _editable_passage(conn, passage_id, user)
+        row = conn.execute(
+            """UPDATE reading_passages SET questions_json = ?, last_answers_json = NULL, last_score = NULL,
+                   last_total = NULL, updated_at = ? WHERE id = ? RETURNING *""",
+            (json.dumps([question.model_dump() for question in questions], ensure_ascii=False), utc_timestamp(), passage_id),
+        ).fetchone()
+        return _detail(row, user.id)
+
+
+@router.post("/{passage_id}/questions", dependencies=[Depends(require_permission("ai.story"))])
+async def generate_questions(
+    passage_id: PassageId, payload: ReadingGenerateQuestionsRequest, conn: Db, user: Reader,
+) -> ReadingPassageDetail:
+    row = await run_in_threadpool(_editable_passage, conn, passage_id, user)
+    passage = _detail(row, user.id)
+
+    async def generate_and_save() -> ReadingPassageDetail:
+        questions = await llm.generate_reading_questions_for_passage(passage, payload)
+        return await run_in_threadpool(_save_questions, conn, passage_id, user, questions)
+
+    return await _from_llm(conn, user, "reading", generate_and_save)
 
 
 def _grade(passage_id: int, questions: list[ReadingQuestion], answers: dict[str, int]) -> ReadingSubmitResult:

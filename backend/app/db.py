@@ -65,6 +65,33 @@ WORD_COLUMNS = f"""
     mnemonic_json TEXT NOT NULL DEFAULT ''
 """
 REVIEW_FIELDS = "state, stability, difficulty, reps, lapses, last_review_at, due_at"
+READING_SOURCE_COLUMN = "source_kind TEXT NOT NULL DEFAULT 'ai' CHECK(source_kind IN ('ai', 'curated', 'custom'))"
+READING_PASSAGE_COLUMNS = f"""
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    lang TEXT NOT NULL CHECK(lang IN ('en', 'ja')),
+    deck_id TEXT DEFAULT '',
+    deck_name TEXT DEFAULT '',
+    style TEXT NOT NULL DEFAULT 'dialogue',
+    length TEXT NOT NULL DEFAULT 'short',
+    {READING_SOURCE_COLUMN},
+    source_label TEXT NOT NULL DEFAULT '',
+    slug TEXT NOT NULL DEFAULT '',
+    difficulty TEXT NOT NULL DEFAULT 'intermediate',
+    topic TEXT DEFAULT '',
+    title TEXT NOT NULL,
+    title_zh TEXT DEFAULT '',
+    target_word_ids_json TEXT NOT NULL DEFAULT '[]',
+    target_words_json TEXT NOT NULL DEFAULT '[]',
+    segments_json TEXT NOT NULL DEFAULT '[]',
+    questions_json TEXT NOT NULL DEFAULT '[]',
+    last_answers_json TEXT DEFAULT NULL,
+    last_score INTEGER DEFAULT NULL,
+    last_total INTEGER DEFAULT NULL,
+    is_public INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+"""
 
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS decks (
@@ -127,6 +154,13 @@ CREATE TABLE IF NOT EXISTS user_review_logs (
     rating INTEGER NOT NULL CHECK(rating IN (1, 2, 3, 4)),
     reviewed_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS user_study_plans (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    active_deck_id TEXT NOT NULL DEFAULT '',
+    daily_new_goal INTEGER NOT NULL DEFAULT 20 CHECK(daily_new_goal BETWEEN 1 AND 200),
+    daily_review_goal INTEGER NOT NULL DEFAULT 40 CHECK(daily_review_goal BETWEEN 5 AND 500),
+    updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS ai_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -139,32 +173,7 @@ CREATE TABLE IF NOT EXISTS ai_history (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ai_history_by_user ON ai_history(user_id, id DESC);
-CREATE TABLE IF NOT EXISTS reading_passages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    lang TEXT NOT NULL CHECK(lang IN ('en', 'ja')),
-    deck_id TEXT DEFAULT '',
-    deck_name TEXT DEFAULT '',
-    style TEXT NOT NULL DEFAULT 'dialogue',
-    length TEXT NOT NULL DEFAULT 'short',
-    source_kind TEXT NOT NULL DEFAULT 'ai' CHECK(source_kind IN ('ai', 'curated')),
-    source_label TEXT NOT NULL DEFAULT '',
-    slug TEXT NOT NULL DEFAULT '',
-    difficulty TEXT NOT NULL DEFAULT 'intermediate',
-    topic TEXT DEFAULT '',
-    title TEXT NOT NULL,
-    title_zh TEXT DEFAULT '',
-    target_word_ids_json TEXT NOT NULL DEFAULT '[]',
-    target_words_json TEXT NOT NULL DEFAULT '[]',
-    segments_json TEXT NOT NULL DEFAULT '[]',
-    questions_json TEXT NOT NULL DEFAULT '[]',
-    last_answers_json TEXT DEFAULT NULL,
-    last_score INTEGER DEFAULT NULL,
-    last_total INTEGER DEFAULT NULL,
-    is_public INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-);
+CREATE TABLE IF NOT EXISTS reading_passages ({READING_PASSAGE_COLUMNS});
 CREATE INDEX IF NOT EXISTS reading_passages_by_user ON reading_passages(user_id, id DESC);
 CREATE INDEX IF NOT EXISTS reading_passages_public ON reading_passages(is_public, id DESC);
 CREATE INDEX IF NOT EXISTS deck_words_by_word ON deck_words(word_id);
@@ -176,6 +185,7 @@ CREATE INDEX IF NOT EXISTS examples_by_media ON examples(media_id);
 CREATE INDEX IF NOT EXISTS user_review_states_by_word ON user_review_states(word_id);
 CREATE INDEX IF NOT EXISTS user_review_logs_by_word ON user_review_logs(word_id);
 CREATE INDEX IF NOT EXISTS user_review_logs_by_user_time ON user_review_logs(user_id, reviewed_at);
+CREATE INDEX IF NOT EXISTS user_review_logs_by_user_word_time ON user_review_logs(user_id, word_id, reviewed_at);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS examples_fts USING fts5(
     sentence, translation_zh, source_title, content='examples', content_rowid='id', tokenize='trigram'
@@ -272,6 +282,35 @@ def _init_word_search(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO words_fts(words_fts) VALUES('rebuild')")
 
 
+def _migrate_reading(conn: sqlite3.Connection) -> None:
+    columns = {
+        "length": "length TEXT NOT NULL DEFAULT 'short'",
+        "source_kind": READING_SOURCE_COLUMN,
+        "source_label": "source_label TEXT NOT NULL DEFAULT ''",
+        "slug": "slug TEXT NOT NULL DEFAULT ''",
+    }
+    for name, declaration in columns.items():
+        if not _has_column(conn, "reading_passages", name):
+            conn.execute(f"ALTER TABLE reading_passages ADD COLUMN {declaration}")
+    table_sql = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'reading_passages'").fetchone()[0]
+    if "'custom'" not in table_sql:
+        sequence = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = 'reading_passages'").fetchone()
+        indexes = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'reading_passages' "
+                               "AND sql IS NOT NULL").fetchall()
+        conn.execute(f"CREATE TABLE reading_passages_v2 ({READING_PASSAGE_COLUMNS})")
+        fields = ", ".join(row["name"] for row in conn.execute("PRAGMA table_info(reading_passages_v2)"))
+        conn.execute(f"INSERT INTO reading_passages_v2 ({fields}) SELECT {fields} FROM reading_passages")
+        conn.execute("DROP TABLE reading_passages")
+        conn.execute("ALTER TABLE reading_passages_v2 RENAME TO reading_passages")
+        if sequence:
+            conn.execute("DELETE FROM sqlite_sequence WHERE name = 'reading_passages'")
+            conn.execute("INSERT INTO sqlite_sequence(name, seq) VALUES ('reading_passages', ?)", (sequence[0],))
+        for index in indexes:
+            conn.execute(index["sql"])
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS reading_passages_slug_unique ON reading_passages(slug) "
+                 "WHERE slug <> ''")
+
+
 def init_db() -> None:
     get_settings().media_dir
     with connect() as conn:
@@ -281,23 +320,14 @@ def init_db() -> None:
             with conn:
                 conn.executescript(f"BEGIN IMMEDIATE;\n{AUTH_SCHEMA}\n{SCHEMA}")
                 _migrate_catalog(conn)
-                if not _has_column(conn, "reading_passages", "length"):
-                    conn.execute("ALTER TABLE reading_passages ADD COLUMN length TEXT NOT NULL DEFAULT 'short'")
-                if not _has_column(conn, "reading_passages", "source_kind"):
-                    conn.execute("ALTER TABLE reading_passages ADD COLUMN source_kind TEXT NOT NULL DEFAULT 'ai' "
-                                 "CHECK(source_kind IN ('ai', 'curated'))")
-                if not _has_column(conn, "reading_passages", "source_label"):
-                    conn.execute("ALTER TABLE reading_passages ADD COLUMN source_label TEXT NOT NULL DEFAULT ''")
-                if not _has_column(conn, "reading_passages", "slug"):
-                    conn.execute("ALTER TABLE reading_passages ADD COLUMN slug TEXT NOT NULL DEFAULT ''")
-                conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS reading_passages_slug_unique ON reading_passages(slug) "
-                             "WHERE slug <> ''")
+                _migrate_reading(conn)
                 conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_public_unique ON words(lang, text) "
                              "WHERE owner_user_id IS NULL")
                 conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_private_unique ON words(owner_user_id, lang, text) "
                              "WHERE owner_user_id IS NOT NULL")
                 conn.execute("CREATE INDEX IF NOT EXISTS decks_by_owner ON decks(owner_user_id)")
                 conn.execute("CREATE INDEX IF NOT EXISTS words_by_lang_owner ON words(lang, owner_user_id, id)")
+                conn.execute("CREATE INDEX IF NOT EXISTS words_by_lang_lower_text ON words(lang, lower(text))")
                 _init_word_search(conn)
                 if conn.execute("PRAGMA foreign_key_check").fetchone():
                     raise sqlite3.IntegrityError("Foreign key violation during database initialization")

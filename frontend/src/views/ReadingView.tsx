@@ -1,14 +1,14 @@
 import {
   ArrowLeft, AudioLines, BookOpen, BookOpenText, CheckCircle2, Clock, Eye, EyeOff,
-  Globe2, Headphones, Highlighter, ListChecks, LoaderCircle, MapPin, Mic, Pause,
-  Play, RotateCcw, Sparkles, Trash2, Volume2, XCircle,
+  FileText, Globe2, Headphones, Highlighter, ListChecks, LoaderCircle, MapPin, Mic, Pause,
+  Play, RotateCcw, Sparkles, Trash2, Volume2, X, XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { errorMessage, reading, review } from '../lib/api';
+import { errorMessage, nlp, reading, review, words } from '../lib/api';
 import type {
-  Lang, ReadingLength, ReadingPassageDetail, ReadingPassageSummary, ReadingQuestionType,
-  ReadingSegment, ReadingSourceKind, ReadingStyle, ReadingSubmitResponse,
+  Lang, MasteryStatus, ReadingLength, ReadingPassageDetail, ReadingPassageSummary, ReadingQuestionType,
+  ReadingSegment, ReadingSourceKind, ReadingStyle, ReadingSubmitResponse, Token,
 } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
@@ -16,6 +16,7 @@ import { decksForLang, groupDecksByCategory } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, LangBadge, Loading, ViewHeading } from '../components/Ui';
+import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
 type DisplayMode = 'study' | 'shadow' | 'listen_only';
 
@@ -101,7 +102,12 @@ function PassageReader({
   const [displayMode, setDisplayMode] = useState<DisplayMode>('study');
   const [showTranslation, setShowTranslation] = useState(false);
   const [highlightTargets, setHighlightTargets] = useState(true);
+  const [showMastery, setShowMastery] = useState(true);
   const [slowShadow, setSlowShadow] = useState(false);
+  const [masteryMap, setMasteryMap] = useState<Record<string, MasteryStatus>>({});
+  const [lookupToken, setLookupToken] = useState<Token | null>(null);
+  const [genQBusy, setGenQBusy] = useState(false);
+  const [genQError, setGenQError] = useState('');
 
   // Full-passage sequential audio playback
   const [playingAll, setPlayingAll] = useState(false);
@@ -148,6 +154,58 @@ function PassageReader({
   }, []);
 
   useEffect(() => () => { stopAll(); }, [stopAll]);
+
+  // Fetch local 60k-catalog mastery statuses for all unique words/lemmas in the passage
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadMastery() {
+      try {
+        const joined = passage.segments.map(s => s.text).join('\n').slice(0, 4800);
+        const { tokens } = await nlp.analyzeText(joined, passage.lang);
+        if (controller.signal.aborted) return;
+        const terms = new Set<string>();
+        for (const t of tokens) {
+          if (!t.is_word) continue;
+          const surface = passage.lang === 'en' ? t.surface.toLowerCase() : t.surface;
+          const lemma = passage.lang === 'en' ? (t.lemma || '').toLowerCase() : t.lemma;
+          if (surface.length >= (passage.lang === 'en' ? 2 : 1)) terms.add(surface);
+          if (lemma && lemma !== surface) terms.add(lemma);
+          if (terms.size >= 380) break;
+        }
+        if (!terms.size) return;
+        const res = await words.masteryBatch({ lang: passage.lang, terms: [...terms] }, controller.signal);
+        if (!controller.signal.aborted) setMasteryMap(res.statuses);
+      } catch { /* non-blocking enhancement */ }
+    }
+    void loadMastery();
+    return () => controller.abort();
+  }, [passage.id, passage.lang, passage.segments]);
+
+  const masterySummary = useMemo(() => {
+    const vals = Object.values(masteryMap);
+    if (!vals.length) return null;
+    const mastered = vals.filter(v => v === 'mastered').length;
+    const learning = vals.filter(v => v === 'learning').length;
+    const pct = Math.round(((mastered + learning * 0.5) / vals.length) * 100);
+    return { total: vals.length, mastered, learning, pct };
+  }, [masteryMap]);
+
+  async function handleGenerateQuestionsForCustom() {
+    if (genQBusy) return;
+    setGenQBusy(true);
+    setGenQError('');
+    try {
+      const updated = await reading.generateQuestions(passage.id, {
+        question_types: ['cloze', 'vocab_context', 'comprehension', 'true_false'],
+        question_count: 5,
+      });
+      onUpdated(updated);
+    } catch (failure) {
+      setGenQError(errorMessage(failure));
+    } finally {
+      setGenQBusy(false);
+    }
+  }
 
   const waitUntilAudioIdle = () => new Promise<void>(resolve => {
     const check = () => {
@@ -257,9 +315,16 @@ function PassageReader({
           <LangBadge lang={passage.lang} full />
           {passage.source_kind === 'curated'
             ? <span className="badge badge-curated"><Globe2 size={11} />{passage.source_label || '精选真题'}</span>
-            : <span className="badge badge-ai"><Sparkles size={11} />AI 生成</span>}
+            : passage.source_kind === 'custom'
+              ? <span className="badge scene-real_life"><FileText size={11} />{passage.source_label || '自定义文本'}</span>
+              : <span className="badge badge-ai"><Sparkles size={11} />AI 生成</span>}
           <span className={`badge ${passage.style === 'anime_dialogue' ? 'scene-anime' : 'neutral'}`}>{styleLabels[passage.style]}</span>
           {passage.length && <span className={`badge ${passage.length === 'extra_long' ? 'badge-extra' : passage.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[passage.length]}</span>}
+          {masterySummary && (
+            <span className="badge scene-real_life" title={`已掌握 ${masterySummary.mastered} · 学习中 ${masterySummary.learning} / 共识别 ${masterySummary.total} 词`}>
+              本篇掌握度 {masterySummary.pct}%
+            </span>
+          )}
           {passage.deck_name && <span className="badge neutral">{passage.deck_name}</span>}
           <span className="badge neutral">{passage.difficulty}</span>
         </div>
@@ -308,6 +373,9 @@ function PassageReader({
           )}
           {displayMode !== 'listen_only' && (
             <>
+              <button type="button" className="btn small" aria-pressed={showMastery} onClick={() => setShowMastery(v => !v)}>
+                生词高亮
+              </button>
               <button type="button" className="btn small" aria-pressed={highlightTargets} onClick={() => setHighlightTargets(v => !v)}>
                 <Highlighter size={14} />目标词提示
               </button>
@@ -405,6 +473,8 @@ function PassageReader({
                       lang={passage.lang}
                       showFurigana={displayMode === 'shadow' ? true : settings.furigana}
                       className={`reading-seg-text ${displayMode === 'shadow' ? 'shadow-text' : ''}`}
+                      masteryMap={showMastery ? masteryMap : undefined}
+                      onInspectToken={setLookupToken}
                     />
                     {showTranslation && seg.translation_zh && (
                       <p className="translation-line">{seg.translation_zh}</p>
@@ -442,8 +512,27 @@ function PassageReader({
             </div>
           )}
 
-          <div className="stack">
-            {passage.questions.map((q, qIdx) => {
+          {!passage.questions.length ? (
+            <div className="custom-quiz-empty stack">
+              <p className="muted small-copy">
+                这篇是自定义导入的精读文章，目前尚未生成配套测验题。你可以先点击左侧正文任意词查词典、收生词、整文跟读，或随时让 AI 为本文出一套阅读理解题。
+              </p>
+              {genQError && <ErrorNotice message={genQError} />}
+              {hasPerm('ai.story') && (isOwner || isAdmin) && (
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={genQBusy}
+                  onClick={() => void handleGenerateQuestionsForCustom()}
+                >
+                  {genQBusy ? <><LoaderCircle size={15} className="spinner" />正在为本文出题…</> : <><Sparkles size={15} />让 AI 为本文生成 5 道测验题</>}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="stack">
+                {passage.questions.map((q, qIdx) => {
               const res = grade?.results.find(r => r.question_id === q.id);
               const chosen = answers[q.id];
               return (
@@ -517,6 +606,8 @@ function PassageReader({
               {submitting ? '正在判分…' : `提交答卷（已选 ${answeredCount}/${passage.questions.length} 题）`}
             </button>
           )}
+            </>
+          )}
         </aside>
       </div>
 
@@ -568,6 +659,21 @@ function PassageReader({
           </div>
         </section>
       )}
+      <WordLookupDrawer
+        lang={passage.lang}
+        token={lookupToken}
+        onClose={() => setLookupToken(null)}
+        onMasteryChanged={(terms, status) => {
+          setMasteryMap(prev => {
+            const next = { ...prev };
+            for (const t of terms) {
+              const key = passage.lang === 'en' ? t.toLowerCase() : t;
+              next[key] = status;
+            }
+            return next;
+          });
+        }}
+      />
     </div>
   );
 }
@@ -578,8 +684,19 @@ export default function ReadingView() {
   const canGenerate = hasPerm('ai.story');
   const isAdmin = hasPerm('admin.access');
 
-  const [subTab, setSubTab] = useState<'generate' | 'library'>(() => (canGenerate ? 'generate' : 'library'));
+  const [subTab, setSubTab] = useState<'generate' | 'import' | 'library'>(() => (canGenerate ? 'generate' : 'library'));
   const [activePassage, setActivePassage] = useState<ReadingPassageDetail | null>(null);
+
+  // Optional preset words handed over from Mistake Book
+  const [mistakePreset, setMistakePreset] = useState<{ lang: Lang; word_ids: number[]; words: string[] } | null>(null);
+
+  // Custom Paste & Read form state
+  const [importLang, setImportLang] = useState<Lang>('en');
+  const [importTitle, setImportTitle] = useState('');
+  const [importSourceLabel, setImportSourceLabel] = useState('');
+  const [importText, setImportText] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState('');
 
   // Generator controls (strict Level 1 Lang -> Level 2 matching decks!)
   const [lang, setLang] = useState<Lang>('ja');
@@ -630,6 +747,23 @@ export default function ReadingView() {
 
   useEffect(() => { void loadLibrary(); }, [loadLibrary]);
 
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('kotobit_reading_mistake_words');
+      if (!raw) return;
+      sessionStorage.removeItem('kotobit_reading_mistake_words');
+      const parsed = JSON.parse(raw) as { lang?: Lang; word_ids?: number[]; words?: string[] };
+      if ((parsed.lang === 'en' || parsed.lang === 'ja') && Array.isArray(parsed.word_ids) && parsed.word_ids.length >= 4) {
+        setMistakePreset({ lang: parsed.lang, word_ids: parsed.word_ids.slice(0, 12), words: parsed.words ?? [] });
+        setLang(parsed.lang);
+        setDeckId('');
+        setDifficulty(parsed.lang === 'ja' ? 'N4-N3' : 'intermediate');
+        setStyle(parsed.lang === 'ja' ? 'anime_dialogue' : 'dialogue');
+        if (canGenerate) setSubTab('generate');
+      }
+    } catch { /* ignore invalid storage */ }
+  }, [canGenerate]);
+
   function handleLangChange(nextLang: Lang) {
     setLang(nextLang);
     const allowed = decksForLang(deckList, nextLang);
@@ -661,9 +795,10 @@ export default function ReadingView() {
       const end0 = Math.max(start0 + wordCount, Number(rangeEnd) || 50);
       const created = await reading.generate({
         lang,
-        deck_id: deckId || null,
-        selection_mode: selectionMode,
-        word_count: wordCount,
+        deck_id: mistakePreset ? null : (deckId || null),
+        selection_mode: mistakePreset ? 'custom' : selectionMode,
+        word_count: mistakePreset ? mistakePreset.word_ids.length : wordCount,
+        word_ids: mistakePreset ? mistakePreset.word_ids : undefined,
         range_start: start0,
         range_end: end0,
         style,
@@ -673,6 +808,7 @@ export default function ReadingView() {
         question_types: qTypes,
         question_count: qCount,
       });
+      setMistakePreset(null);
       refreshUser();
       void loadLibrary();
       setActivePassage(created);
@@ -681,6 +817,31 @@ export default function ReadingView() {
       refreshUser();
     } finally {
       setGenerating(false);
+    }
+  }
+
+  async function handleImportCustomText(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (importing || !importTitle.trim() || importText.trim().length < 20) return;
+    setImporting(true);
+    setImportError('');
+    try {
+      const created = await reading.importText({
+        lang: importLang,
+        title: importTitle.trim(),
+        text: importText.trim(),
+        source_label: importSourceLabel.trim() || '自定义精读',
+        style: 'daily_article',
+      });
+      setImportTitle('');
+      setImportSourceLabel('');
+      setImportText('');
+      void loadLibrary();
+      setActivePassage(created);
+    } catch (failure) {
+      setImportError(errorMessage(failure));
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -733,13 +894,88 @@ export default function ReadingView() {
             <Sparkles size={16} />现场生成阅读
           </button>
         )}
+        <button className="btn" aria-pressed={subTab === 'import'} onClick={() => setSubTab('import')}>
+          <FileText size={16} />导入外部文本精读
+        </button>
         <button className="btn" aria-pressed={subTab === 'library'} onClick={() => setSubTab('library')}>
           <Clock size={16} />历史阅读文库 ({libTotal})
         </button>
       </div>
 
-      {subTab === 'generate' && canGenerate ? (
+      {subTab === 'import' ? (
+        <form className="card reading-gen-card stack" onSubmit={handleImportCustomText}>
+          <div className="section-row">
+            <div>
+              <strong>粘贴任意外刊、轻小说或字幕进行精读与听读</strong>
+              <p className="muted small-copy">完全免费（0 AI 额度）：自动分句、离线标日语假名、整文 Edge TTS 朗读、点词查 6 万本地词库并一键收生词；进入后也可随时一键让 AI 为本文出题。</p>
+            </div>
+          </div>
+          <div className="launchpad-filters">
+            <label className="compact-field">
+              <span>文章语言</span>
+              <div className="segments">
+                <button type="button" aria-pressed={importLang === 'en'} onClick={() => setImportLang('en')}>英语 EN</button>
+                <button type="button" aria-pressed={importLang === 'ja'} onClick={() => setImportLang('ja')}>日语 JA</button>
+              </div>
+            </label>
+            <label className="compact-field">
+              <span>文章标题</span>
+              <input
+                className="field"
+                required
+                maxLength={120}
+                value={importTitle}
+                onChange={e => setImportTitle(e.target.value)}
+                placeholder={importLang === 'ja' ? '例如：NHK 每日新闻 / 轻小说第 1 章' : '例如：The Economist — AI & Productivity'}
+              />
+            </label>
+            <label className="compact-field">
+              <span>来源标签（选填）</span>
+              <input
+                className="field"
+                maxLength={40}
+                value={importSourceLabel}
+                onChange={e => setImportSourceLabel(e.target.value)}
+                placeholder="例如：外刊精读 / 轻小说"
+              />
+            </label>
+          </div>
+          <label className="compact-field">
+            <span>正文内容（20 – 12,000 字符，按空行或换行自动分句分段）</span>
+            <textarea
+              className="field"
+              rows={10}
+              required
+              minLength={20}
+              maxLength={12000}
+              value={importText}
+              onChange={e => setImportText(e.target.value)}
+              placeholder={importLang === 'ja' ? '在此粘贴日语文章、新闻或动漫台词…' : 'Paste any English article, essay, or transcript here...'}
+            />
+          </label>
+          {importError && <ErrorNotice message={importError} />}
+          <div className="launchpad-cta">
+            <span className="muted small-copy">导入后仅保存在你自己的个人文库中，随时可听读与收生词。</span>
+            <button className="btn primary launch-btn" disabled={importing || importText.trim().length < 20 || !importTitle.trim()}>
+              {importing ? <><LoaderCircle size={17} className="spinner" />正在解析文本…</> : <><FileText size={17} />开始精读与听读</>}
+            </button>
+          </div>
+        </form>
+      ) : subTab === 'generate' && canGenerate ? (
         <form className="card reading-gen-card stack" onSubmit={handleGenerate}>
+          {mistakePreset && (
+            <div className="mistake-preset-banner">
+              <div>
+                <strong>已从顽固错题本载入 {mistakePreset.word_ids.length} 个错词</strong>
+                <div className="inline-wrap" style={{ marginTop: 6 }}>
+                  {mistakePreset.words.map(w => <span key={w} className="target-hint-pill" lang={mistakePreset.lang}>{w}</span>)}
+                </div>
+              </div>
+              <button type="button" className="icon-btn" title="取消错词锁定" onClick={() => setMistakePreset(null)}>
+                <X size={16} />
+              </button>
+            </div>
+          )}
           <div className="gen-section">
             <p className="field-caption">第 1 步 · 选择语言与对应词库</p>
             <div className="launchpad-filters">
@@ -889,6 +1125,7 @@ export default function ReadingView() {
               <div className="segments" aria-label="文章来源筛选">
                 <button type="button" aria-pressed={libSource === ''} onClick={() => setLibSource('')}>全部来源</button>
                 <button type="button" aria-pressed={libSource === 'curated'} onClick={() => setLibSource('curated')}>精选文库（真题·原著）</button>
+                <button type="button" aria-pressed={libSource === 'custom'} onClick={() => setLibSource('custom')}>自定义导入</button>
                 <button type="button" aria-pressed={libSource === 'ai'} onClick={() => setLibSource('ai')}>AI 生成</button>
               </div>
               <div className="segments" aria-label="文章语言筛选">
@@ -932,7 +1169,9 @@ export default function ReadingView() {
                       <LangBadge lang={item.lang} />
                       {item.source_kind === 'curated'
                         ? <span className="badge badge-curated"><Globe2 size={11} />{item.source_label || '精选真题'}</span>
-                        : <span className="badge badge-ai"><Sparkles size={11} />AI 生成</span>}
+                        : item.source_kind === 'custom'
+                          ? <span className="badge scene-real_life"><FileText size={11} />{item.source_label || '自定义文本'}</span>
+                          : <span className="badge badge-ai"><Sparkles size={11} />AI 生成</span>}
                       <span className={`badge ${item.style === 'anime_dialogue' ? 'scene-anime' : 'neutral'}`}>{styleLabels[item.style]}</span>
                       {item.length && <span className={`badge ${item.length === 'extra_long' ? 'badge-extra' : item.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[item.length]}</span>}
                     </div>

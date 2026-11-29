@@ -1,8 +1,8 @@
-import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, ChevronRight, Headphones, Plus, Search, Sparkles, Waves } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Waves, Zap } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { errorMessage, searchExamples, words } from '../lib/api';
-import type { Category, Deck, Example, Lang, SourceType, Word, WordInput } from '../lib/api';
+import { errorMessage, review, searchExamples, words } from '../lib/api';
+import type { Category, Deck, Example, Lang, SourceType, Token, Word, WordInput, WordSummary } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
@@ -11,6 +11,7 @@ import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
+import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
 const pageSize = 24;
 const sceneFilters = [['', '全部场景'], ['real_life', '现实'], ['drama', '影视'], ['anime', '动漫']] as const;
@@ -73,24 +74,100 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
   </form>;
 }
 
-function WordStage({ word }: { word: Word }) {
-  const { settings, hasPerm } = useApp();
+function WordStage({
+  word,
+  onSelectWordId,
+  onInspectToken,
+}: {
+  word: Word;
+  onSelectWordId: (id: number) => void;
+  onInspectToken: (token: Token) => void;
+}) {
+  const { settings, user, hasPerm } = useApp();
   const canWrite = hasPerm('vocab.write');
+  const canReview = hasPerm('review.use');
+  const personalDeckId = user?.personal_deck_id ?? '';
   const [extra, setExtra] = useState<Example[]>([]);
   const [adding, setAdding] = useState(false);
+  const [saved, setSaved] = useState(() => Boolean(personalDeckId && word.deck_ids.includes(personalDeckId)));
+  const [mastered, setMastered] = useState(() => word.review_state.state === 2 && word.review_state.stability >= 21);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [related, setRelated] = useState<WordSummary[]>([]);
+
+  useEffect(() => {
+    setSaved(Boolean(personalDeckId && word.deck_ids.includes(personalDeckId)));
+    setMastered(word.review_state.state === 2 && word.review_state.stability >= 21);
+  }, [word, personalDeckId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    words.related(word.id, 10, controller.signal).then(
+      items => { if (!controller.signal.aborted) setRelated(items); },
+      () => { if (!controller.signal.aborted) setRelated([]); },
+    );
+    return () => controller.abort();
+  }, [word.id]);
+
+  async function toggleSave() {
+    if (actionBusy) return;
+    setActionBusy(true);
+    try {
+      const res = saved ? await words.unsave(word.id) : await words.save(word.id);
+      setSaved(res.saved);
+    } finally { setActionBusy(false); }
+  }
+
+  async function toggleMaster() {
+    if (actionBusy || !canReview) return;
+    setActionBusy(true);
+    try {
+      const next = mastered ? await review.unmaster(word.id) : await review.master(word.id);
+      setMastered(next.state === 2 && next.stability >= 21);
+    } finally { setActionBusy(false); }
+  }
+
   const items = [...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra];
   return <>
     <section className={`headword-card word-${word.lang}`}>
-      <div className="inline-wrap"><LangBadge lang={word.lang} full /><span className="micro-label">HEADWORD</span></div>
+      <div className="section-row">
+        <div className="inline-wrap"><LangBadge lang={word.lang} full /><span className="micro-label">HEADWORD</span></div>
+        <div className="inline-wrap">
+          <button type="button" className={`btn small ${saved ? 'primary' : ''}`} disabled={actionBusy} onClick={() => void toggleSave()}>
+            {saved ? <><BookmarkCheck size={14} />已在生词本</> : <><Bookmark size={14} />收入生词本</>}
+          </button>
+          {canReview && (
+            <button type="button" className={`btn small ${mastered ? 'btn-mastered' : ''}`} disabled={actionBusy} onClick={() => void toggleMaster()}>
+              {mastered ? <><RotateCcw size={14} />已熟识</> : <><Zap size={14} />斩词标熟</>}
+            </button>
+          )}
+        </div>
+      </div>
       <div className="headword-line"><h2 lang={word.lang}><button onClick={() => void audio.playText(word.text, word.lang, { rate: settings.rate, voice: settings.voices[word.lang] || undefined })} title="朗读词汇">{word.text}</button></h2><SpeakButton text={word.text} lang={word.lang} filled /></div>
       <div className="inline-wrap word-meta">{word.reading && <span lang={word.lang} className="reading">{word.reading}</span>}{word.pitch_or_pos && <span className="badge neutral">{word.pitch_or_pos}</span>}{word.register_tag && <span className="badge neutral">{registerLabel(word.register_tag)}</span>}</div>
       <p className="word-meaning">{word.meaning_zh}</p>
       {word.notes && <p className="word-notes">{word.notes}</p>}
     </section>
     <MnemonicCard word={word} />
+    {!!related.length && (
+      <section className="card related-card">
+        <div className="section-row">
+          <div className="inline-wrap"><Link2 size={15} /><strong>{word.lang === 'ja' ? '同汉字关联词' : '同词族联想词'}</strong></div>
+          <span className="muted small-copy">本地 6 万词库零成本关联 · 点词跳转</span>
+        </div>
+        <div className="related-grid">
+          {related.map(item => (
+            <button key={item.id} type="button" className="related-pill" onClick={() => onSelectWordId(item.id)}>
+              <strong lang={item.lang}>{item.text}</strong>
+              {item.reading && <small className="muted" lang={item.lang}>{item.reading}</small>}
+              <span>{item.meaning_zh.slice(0, 18)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    )}
     <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div>{canWrite && <button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button>}</div>
     {adding && <AddExample word={word} close={() => setAdding(false)} onAdded={example => { setExtra(items => [...items, example]); setAdding(false); }} />}
-    <div className="stack">{items.map(example => <ExampleCard key={example.id} example={example} />)}
+    <div className="stack">{items.map(example => <ExampleCard key={example.id} example={example} onInspectToken={onInspectToken} />)}
       {!items.length && !adding && <div className="card"><Empty title="还没有语境例句" description="添加一个自然的句子，让这个词更好记。" /></div>}
     </div>
   </>;
@@ -114,6 +191,7 @@ export default function VocabView() {
   const [openError, setOpenError] = useState('');
   const [opening, setOpening] = useState(false);
   const [storyLang, setStoryLang] = useState<Lang>('en');
+  const [lookupToken, setLookupToken] = useState<{ lang: Lang; token: Token } | null>(null);
   const story = useStory();
   const detailRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
@@ -279,7 +357,14 @@ export default function VocabView() {
         <div className="vocab-work-area stack">
         <section className="detail-stage" aria-label="词汇详情" ref={detailRef} tabIndex={-1}>
           <button className="btn small mobile-back" onClick={showList}><ArrowLeft size={16} />返回词汇列表</button>
-          {current ? <WordStage key={current.id} word={current} /> : <div className="card"><Empty title="选择一个词开始练习" description="点读发音，再听听它在不同场景中的用法。" /></div>}
+          {current ? (
+            <WordStage
+              key={current.id}
+              word={current}
+              onSelectWordId={id => void openMatch(id)}
+              onInspectToken={token => setLookupToken({ lang: current.lang, token })}
+            />
+          ) : <div className="card"><Empty title="选择一个词开始练习" description="点读发音，再听听它在不同场景中的用法。" /></div>}
         </section>
         {canStory && <section className="stack" aria-label="阅读微短文">
           <div className="story-callout"><div className="callout-icon"><Sparkles size={19} /></div><div><strong>把词汇串成一段故事</strong><p>从当前词库抽取最多 8 个同语言词汇，生成可点读的短文。</p></div></div>
@@ -296,5 +381,6 @@ export default function VocabView() {
     {adding && <AddWord decks={deckList} defaultDeck={deckList.some(d => d.id === deck && d.is_public === false) ? deck : personalDeckId} lang={lang || (deckLang === 'ja' ? 'ja' : 'en')} onClose={() => setAdding(false)} onSaved={word => {
       setAdding(false); setMode('words'); setLang(word.lang); setScene(''); setDeck(word.deck_ids.includes(deck) ? deck : ''); setSearch(''); setQuery(''); setOffset(0); setPinned(word); setSelected(word.id); app.refreshCatalog(); catalog.retry(); showDetail();
     }} />}
+    {lookupToken && <WordLookupDrawer lang={lookupToken.lang} token={lookupToken.token} onClose={() => setLookupToken(null)} />}
   </div>;
 }
