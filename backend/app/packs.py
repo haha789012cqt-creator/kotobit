@@ -1,4 +1,6 @@
+import json
 import sqlite3
+from collections import defaultdict
 from collections.abc import Callable
 from pathlib import PurePosixPath
 from typing import Any, Literal, TypedDict
@@ -6,9 +8,9 @@ from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import BaseModel, Field
 
-from .catalog import attach_word, save_deck, upsert_example, upsert_word
+from .catalog import EXAMPLE_SELECT, attach_word, deck_summary, save_deck, upsert_example, upsert_word
 from .db import CUSTOM_DECK_ID, utc_timestamp
-from .schemas import Category, DeckCreate, ExampleCreate, WordInput
+from .schemas import MAX_SQLITE_INTEGER, Category, DeckCreate, ExampleCreate, WordInput
 
 MediaExtractor = Callable[[str], str]
 
@@ -27,7 +29,7 @@ class PackDeck(DeckCreate):
 class PackMedia(BaseModel):
     audio: str = ""
     image: str = ""
-    duration_ms: int = Field(default=0, ge=0)
+    duration_ms: int = Field(default=0, ge=0, le=MAX_SQLITE_INTEGER)
     mime_audio: str = "audio/mpeg"
 
 
@@ -45,18 +47,21 @@ class Pack(BaseModel):
     words: list[PackWord]
 
 
-def _relative_path(path: str) -> str:
+def safe_relative_path(path: str) -> str:
     parsed = PurePosixPath(path)
-    if not parsed.parts or parsed.is_absolute() or ".." in parsed.parts or "\\" in path or "\x00" in path:
+    if (not parsed.parts or parsed.is_absolute() or ".." in parsed.parts
+            or any(char in path for char in ("\\", ":", "\x00"))):
         raise ValueError("Expected a relative media path")
+    if any(len(segment.encode("utf-8")) > 255 for segment in parsed.parts):
+        raise ValueError("Media path component is too long")
     return parsed.as_posix()
 
 
 def _save_media(
     conn: sqlite3.Connection, media: PackMedia, extractor: MediaExtractor, identity: str,
 ) -> str | None:
-    audio = _relative_path(extractor(_relative_path(media.audio))) if media.audio else ""
-    image = _relative_path(extractor(_relative_path(media.image))) if media.image else ""
+    audio = safe_relative_path(extractor(safe_relative_path(media.audio))) if media.audio else ""
+    image = safe_relative_path(extractor(safe_relative_path(media.image))) if media.image else ""
     if not audio and not image:
         return None
     asset_id = str(uuid5(NAMESPACE_URL, identity))
@@ -98,3 +103,27 @@ def import_pack_dict(
     finally:
         conn.execute("RELEASE import_pack")
     return report
+
+
+def export_pack(conn: sqlite3.Connection, deck_id: str) -> Pack | None:
+    """Read a consistent catalog snapshot without binary media or review data."""
+    conn.execute("BEGIN")
+    deck = conn.execute("SELECT * FROM decks WHERE id = ?", (deck_id,)).fetchone()
+    if deck is None:
+        return None
+    examples: dict[int, list[PackExample]] = defaultdict(list)
+    for row in conn.execute(
+        f"{EXAMPLE_SELECT} JOIN deck_words AS dw ON dw.word_id = e.word_id WHERE dw.deck_id = ? ORDER BY e.id",
+        (deck_id,),
+    ):
+        fields = dict(row, source_meta=json.loads(row["source_meta_json"]))
+        if row["audio_path"] or row["image_path"]:
+            fields["media"] = PackMedia(audio=row["audio_path"], image=row["image_path"],
+                                        duration_ms=row["duration_ms"], mime_audio=row["mime_audio"])
+        examples[row["word_id"]].append(PackExample.model_validate(fields))
+    words = [PackWord.model_validate(dict(row, tags=json.loads(row["tags_json"]), examples=examples[row["id"]]))
+             for row in conn.execute(
+                 """SELECT w.* FROM words AS w JOIN deck_words AS dw ON w.id = dw.word_id
+                    WHERE dw.deck_id = ? ORDER BY dw.sort_order, w.id""", (deck_id,),
+             )]
+    return Pack(schema="kotobit-pack-v1", deck=PackDeck.model_validate(deck_summary(deck)), words=words)

@@ -44,8 +44,8 @@ def test_config_and_health(client, settings):
     assert settings.db_path == settings.DATA_DIR / "kotobit.db"
     assert (settings.media_dir / "tts").is_dir()
     assert (settings.media_dir / "clips").is_dir()
-    assert client.post("/api/ai/translate").status_code == 404
-    assert client.post("/api/packs/import").status_code == 404
+    assert client.post("/api/ai/translate", json={"text": "hello"}).status_code == 503
+    assert client.post("/api/packs/import").status_code == 422
 
 
 def test_dotenv_cwd_overrides_project_file(tmp_path, monkeypatch):

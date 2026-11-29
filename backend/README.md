@@ -14,4 +14,15 @@ Settings load from the repository `.env` and then the working-directory `.env`; 
 - `GET /api/words` returns `{items, total, limit, offset}`. Decks, example search, and review queue return arrays. `POST /api/nlp/analyze` returns `{tokens}`.
 - Review statistics use UTC calendar days. Due counts exclude new words; mastered means a review card with at least 21 days of FSRS stability. Preview intervals are deterministic and use a single 10-minute learning/relearning step.
 - Example search uses a literal, case-insensitive FTS5 trigram query for three or more characters and falls back to a substring scan for shorter queries.
-- `import_pack_dict` imports a validated JSON pack. Its optional media callback receives a pack-relative filename and returns its saved path relative to `DATA_DIR/media`. The helper makes database writes atomic; a future ZIP caller must handle extraction and filesystem cleanup. This step exposes no pack-upload or AI workbench endpoint.
+- The AI workbench (`/api/ai`) uses the configured text and vision models. Set `LLM_BASE_URL` and `LLM_API_KEY`; missing credentials return 503. Screenshot uploads accept PNG, JPEG, WebP, or GIF up to 8 MiB.
+- `POST /api/packs/import` accepts a multipart `file` containing a `kotobit-pack-v1` JSON or ZIP, up to 50 MiB. ZIPs may contain up to 2,000 entries and 60 MiB uncompressed, using stored or deflated entries. Only referenced media is published. `GET /api/packs/export/{deck_id}` emits JSON with media paths but without the media files; a JSON-only import does not install media.
+
+## Build a clip pack
+
+Use Python 3.12 and `ffmpeg` with WebP and MP3 encoding support. The word-list JSON is an array such as `[{"text":"outtake","meaning_zh":"花絮"}]`. Omit `--zh-srt` if you don't have Chinese subtitles; the examples will mark the translation as unavailable.
+
+```sh
+python3.12 tools/clip_pack_builder.py --video episode.mp4 --srt episode.en.srt \
+  --zh-srt episode.zh.srt --words words.json --lang en --category drama \
+  --deck-id drama-episode-1 --deck-name "Episode 1" --output episode.zip
+```
