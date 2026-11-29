@@ -15,7 +15,7 @@ from starlette.types import Scope
 from .auth import SESSION_COOKIE, session_user
 from .config import PROJECT_DIR, get_settings
 from .db import connect, init_db, seed_if_empty
-from .routers import Db, admin, ai, auth, decks, nlp, packs, review, tts, words
+from .routers import Db, admin, ai, auth, decks, nlp, packs, reading, review, tts, words
 
 VERSION = "0.1.0"
 
@@ -97,7 +97,7 @@ def create_app(frontend_dir: Path = PROJECT_DIR / "frontend" / "dist") -> FastAP
             allow_methods=["*"],
             allow_headers=["*"],
         )
-    for module in (auth, admin, decks, words, review, tts, nlp, ai, packs):
+    for module in (auth, admin, decks, words, review, tts, nlp, ai, packs, reading):
         app.include_router(module.router, prefix="/api")
 
     @app.get("/api/health")

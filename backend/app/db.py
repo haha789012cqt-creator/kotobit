@@ -139,6 +139,30 @@ CREATE TABLE IF NOT EXISTS ai_history (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ai_history_by_user ON ai_history(user_id, id DESC);
+CREATE TABLE IF NOT EXISTS reading_passages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    lang TEXT NOT NULL CHECK(lang IN ('en', 'ja')),
+    deck_id TEXT DEFAULT '',
+    deck_name TEXT DEFAULT '',
+    style TEXT NOT NULL DEFAULT 'dialogue',
+    difficulty TEXT NOT NULL DEFAULT 'intermediate',
+    topic TEXT DEFAULT '',
+    title TEXT NOT NULL,
+    title_zh TEXT DEFAULT '',
+    target_word_ids_json TEXT NOT NULL DEFAULT '[]',
+    target_words_json TEXT NOT NULL DEFAULT '[]',
+    segments_json TEXT NOT NULL DEFAULT '[]',
+    questions_json TEXT NOT NULL DEFAULT '[]',
+    last_answers_json TEXT DEFAULT NULL,
+    last_score INTEGER DEFAULT NULL,
+    last_total INTEGER DEFAULT NULL,
+    is_public INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS reading_passages_by_user ON reading_passages(user_id, id DESC);
+CREATE INDEX IF NOT EXISTS reading_passages_public ON reading_passages(is_public, id DESC);
 CREATE INDEX IF NOT EXISTS deck_words_by_word ON deck_words(word_id);
 CREATE INDEX IF NOT EXISTS examples_by_sentence ON examples(word_id, sentence);
 CREATE UNIQUE INDEX IF NOT EXISTS examples_by_key

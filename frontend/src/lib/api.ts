@@ -164,6 +164,84 @@ export interface Correction {
   alternatives: { style: string; sentence: string; translation_zh: string }[];
 }
 export interface MicroStory { title: string; lang: Lang; story: string; translation_zh: string; used_words: string[] }
+export type ReadingStyle = 'dialogue' | 'anime_dialogue' | 'story' | 'daily_article';
+export type ReadingQuestionType = 'cloze' | 'vocab_context' | 'comprehension' | 'true_false';
+export interface ReadingSegment {
+  index: number;
+  speaker: string;
+  voice_gender: 'female' | 'male';
+  text: string;
+  translation_zh: string;
+}
+export interface ReadingQuestion {
+  id: string;
+  type: ReadingQuestionType;
+  prompt: string;
+  segment_index: number | null;
+  target_word: string;
+  options: string[];
+  answer_index: number;
+  explanation_zh: string;
+}
+export interface ReadingTargetWord {
+  word_id: number;
+  text: string;
+  reading: string;
+  meaning_zh: string;
+}
+export interface ReadingPassageSummary {
+  id: number;
+  user_id: number;
+  lang: Lang;
+  deck_id: string;
+  deck_name: string;
+  style: ReadingStyle;
+  difficulty: string;
+  topic: string;
+  title: string;
+  title_zh: string;
+  target_words: ReadingTargetWord[];
+  target_word_count?: number;
+  question_count: number;
+  last_score: number | null;
+  last_total: number | null;
+  is_public: boolean;
+  is_owner?: boolean;
+  created_at: string;
+}
+export interface ReadingPassageDetail extends ReadingPassageSummary {
+  segments: ReadingSegment[];
+  questions: ReadingQuestion[];
+  last_answers: Record<string, number> | null;
+}
+export interface ReadingPage { items: ReadingPassageSummary[]; total: number }
+export interface ReadingGenerateRequest {
+  lang: Lang;
+  deck_id?: string | null;
+  selection_mode: 'smart' | 'deck_random' | 'range' | 'custom';
+  word_count?: number;
+  range_start?: number;
+  range_end?: number;
+  word_ids?: number[];
+  style: ReadingStyle;
+  difficulty: string;
+  topic?: string;
+  question_types: ReadingQuestionType[];
+  question_count: number;
+}
+export interface ReadingQuestionGrade {
+  question_id: string;
+  chosen_index: number | null;
+  correct_index: number;
+  is_correct: boolean;
+  explanation_zh: string;
+}
+export interface ReadingSubmitResponse {
+  passage_id: number;
+  score: number;
+  total: number;
+  results: ReadingQuestionGrade[];
+}
 export type AiHistoryKind = 'translate' | 'image' | 'correct';
 export interface AiHistoryItem {
   id: number;
@@ -210,6 +288,8 @@ const errorLabels: Record<string, string> = {
   'Cannot deactivate yourself or remove your own admin access': '不能停用当前管理员自己或移除自身后台权限。',
   'Cannot remove your own admin access': '不能移除当前管理员自己的后台权限。',
   'User not found': '找不到该用户。',
+  'Not enough matching words in this scope': '当前语言与词库范围内可用词汇不足，请换一个词库或扩大范围。',
+  'Passage not found': '找不到这篇阅读文章。',
 };
 
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : '操作未完成，请重试。';
@@ -369,4 +449,14 @@ export const packs = {
     return request<PackReport>('/packs/import', { method: 'POST', body });
   },
   exportPack: (deckId: string) => `/api/packs/export/${encodeURIComponent(deckId)}`,
+};
+
+export const reading = {
+  generate: (data: ReadingGenerateRequest, signal?: AbortSignal) => request<ReadingPassageDetail>('/reading/generate', json('POST', data, signal)),
+  list: (filters?: { lang?: Lang; deck_id?: string; scope?: 'all' | 'mine' | 'public'; limit?: number; offset?: number }, signal?: AbortSignal) =>
+    request<ReadingPage>(`/reading${query(filters)}`, { signal }),
+  get: (id: number, signal?: AbortSignal) => request<ReadingPassageDetail>(`/reading/${id}`, { signal }),
+  submit: (id: number, answers: Record<string, number>) => request<ReadingSubmitResponse>(`/reading/${id}/submit`, json('POST', { answers })),
+  patch: (id: number, data: { is_public: boolean }) => request<ReadingPassageDetail>(`/reading/${id}`, json('PATCH', data)),
+  remove: (id: number) => request<void>(`/reading/${id}`, { method: 'DELETE' }),
 };

@@ -9,7 +9,7 @@ import { errorMessage, review } from '../lib/api';
 import type { Lang, QuizCard, Rating } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp, useAudio } from '../lib/settings';
-import { registerLabel, useLoad } from '../lib/ui';
+import { decksForLang, registerLabel, useLoad } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
@@ -826,18 +826,29 @@ export default function ReviewView() {
       <section className="card launchpad-card stack">
         <div className="launchpad-filters">
           <label className="compact-field">
-            <span>选择词库</span>
-            <select className="field" value={deck} onChange={e => setDeck(e.target.value)}>
-              <option value="">全部可用词库</option>
-              {app.decks?.map(d => <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>)}
-            </select>
+            <span>第 1 步 · 选择语言</span>
+            <div className="segments">
+              {([['', '全部'], ['ja', '日语 JA'], ['en', '英语 EN']] as const).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={lang === id}
+                  onClick={() => {
+                    setLang(id);
+                    const allowed = decksForLang(app.decks ?? [], id);
+                    if (deck && !allowed.some(d => d.id === deck)) setDeck('');
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </label>
           <label className="compact-field">
-            <span>语言筛选</span>
-            <select className="field" value={lang} onChange={e => setLang(e.target.value as Lang | '')}>
-              <option value="">英语 + 日语</option>
-              <option value="en">仅英语</option>
-              <option value="ja">仅日语</option>
+            <span>第 2 步 · 选择对应词库</span>
+            <select className="field" value={deck} onChange={e => setDeck(e.target.value)}>
+              <option value="">{lang === 'ja' ? '全部日语词库' : lang === 'en' ? '全部英语词库' : '全部可用词库'}</option>
+              {decksForLang(app.decks ?? [], lang).map(d => <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>)}
             </select>
           </label>
           <label className="compact-field">

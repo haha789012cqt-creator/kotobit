@@ -1,9 +1,12 @@
 from datetime import datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Lang = Literal["en", "ja"]
+ReadingStyle = Literal["dialogue", "anime_dialogue", "story", "daily_article"]
+ReadingQuestionType = Literal["cloze", "vocab_context", "comprehension", "true_false"]
+READING_TRUE_FALSE_OPTIONS = ("正确 (True)", "错误 (False)")
 DeckLang = Literal["en", "ja", "mixed"]
 Category = Literal["basic", "anime", "drama", "real_life", "custom"]
 SourceType = Literal["text", "anime", "drama", "real_life", "ai"]
@@ -145,6 +148,142 @@ class WordCreate(WordInput):
 class ReviewSubmit(BaseModel):
     word_id: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
     rating: int = Field(strict=True, ge=1, le=4)
+
+
+class ReadingSegment(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    index: int = Field(ge=0)
+    speaker: str
+    voice_gender: Literal["female", "male"]
+    text: str = Field(min_length=1, max_length=450)
+    translation_zh: str
+
+
+class ReadingQuestion(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    id: ShortText
+    type: ReadingQuestionType
+    prompt: LongText
+    segment_index: int | None = Field(ge=0)
+    target_word: str
+    options: list[ShortText] = Field(min_length=2, max_length=4)
+    answer_index: int = Field(ge=0)
+    explanation_zh: str
+
+    @model_validator(mode="after")
+    def validate_choices(self) -> Self:
+        if self.type == "true_false":
+            if tuple(self.options) != READING_TRUE_FALSE_OPTIONS:
+                raise ValueError("True/false questions must have the standard options")
+        elif len(set(self.options)) != 4:
+            raise ValueError("Multiple-choice questions must have four distinct options")
+        if self.answer_index >= len(self.options):
+            raise ValueError("answer_index must refer to an option")
+        return self
+
+
+class ReadingTargetWord(BaseModel):
+    word_id: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
+    text: str
+    reading: str
+    meaning_zh: str
+
+
+class ReadingGenerateRequest(BaseModel):
+    lang: Lang
+    deck_id: str | None = None
+    selection_mode: Literal["smart", "deck_random", "range", "custom"] = "smart"
+    word_count: int = Field(default=8, strict=True, ge=4, le=12)
+    range_start: int = Field(default=0, strict=True, ge=0, le=MAX_SQLITE_INTEGER)
+    range_end: int = Field(default=50, strict=True, ge=1, le=MAX_SQLITE_INTEGER)
+    word_ids: list[Annotated[int, Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)]] | None = Field(
+        default=None, max_length=12,
+    )
+    style: ReadingStyle = "dialogue"
+    difficulty: ShortText = "intermediate"
+    topic: str = Field(default="", max_length=120)
+    question_types: list[ReadingQuestionType] = Field(
+        default_factory=lambda: ["cloze", "vocab_context", "comprehension", "true_false"], min_length=1, max_length=4,
+    )
+    question_count: int = Field(default=5, strict=True, ge=3, le=8)
+
+    @model_validator(mode="after")
+    def validate_selection(self) -> Self:
+        if self.selection_mode == "range" and self.range_start >= self.range_end:
+            raise ValueError("range_end must be greater than range_start")
+        if self.selection_mode == "custom":
+            ids = self.word_ids or []
+            if len(ids) < 4 or len(ids) != len(set(ids)):
+                raise ValueError("custom selection requires 4 to 12 distinct word_ids")
+        self.question_types = list(dict.fromkeys(self.question_types))
+        return self
+
+
+class ReadingSubmitRequest(BaseModel):
+    answers: dict[str, Annotated[int, Field(strict=True, ge=0)]]
+
+
+class ReadingPatchRequest(BaseModel):
+    is_public: bool = Field(strict=True)
+
+
+class ReadingContent(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    title: ShortText
+    title_zh: str
+    segments: list[ReadingSegment] = Field(min_length=1)
+    questions: list[ReadingQuestion] = Field(min_length=3, max_length=8)
+
+
+class ReadingPassageSummary(BaseModel):
+    id: int
+    user_id: int
+    lang: Lang
+    deck_id: str
+    deck_name: str
+    style: ReadingStyle
+    difficulty: str
+    topic: str
+    title: str
+    title_zh: str
+    target_words: list[ReadingTargetWord]
+    target_word_count: int
+    question_count: int
+    last_score: int | None
+    last_total: int | None
+    is_public: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class ReadingPassageDetail(ReadingPassageSummary):
+    target_word_ids: list[int]
+    segments: list[ReadingSegment]
+    questions: list[ReadingQuestion]
+    last_answers: dict[str, int] | None
+
+
+class ReadingPassagePage(BaseModel):
+    items: list[ReadingPassageSummary]
+    total: int
+
+
+class ReadingQuestionResult(BaseModel):
+    question_id: str
+    chosen_index: int | None
+    correct_index: int
+    is_correct: bool
+    explanation_zh: str
+
+
+class ReadingSubmitResult(BaseModel):
+    passage_id: int
+    score: int
+    total: int
+    results: list[ReadingQuestionResult]
 
 
 class ReviewState(BaseModel):

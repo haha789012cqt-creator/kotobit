@@ -5,7 +5,7 @@ import { errorMessage, searchExamples, words } from '../lib/api';
 import type { Deck, Example, Lang, SourceType, Word, WordInput } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
-import { findExactWord, registerLabel, sceneLabels, useLoad } from '../lib/ui';
+import { decksForLang, findExactWord, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
@@ -160,6 +160,17 @@ export default function VocabView() {
   const canWrite = app.hasPerm('vocab.write');
   const canStory = app.hasPerm('ai.story');
   const personalDeckId = app.user?.personal_deck_id ?? '';
+  const visibleDecks = decksForLang(deckList, lang);
+
+  function selectLang(nextLang: Lang | '') {
+    setLang(nextLang);
+    const allowed = decksForLang(deckList, nextLang);
+    if (deck && !allowed.some(d => d.id === deck)) {
+      setDeck('');
+    }
+    resetFilters();
+    story.reset();
+  }
 
   return <div className="view-stack">
     <section className="vocab-banner">
@@ -189,10 +200,33 @@ export default function VocabView() {
     </section>
     {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
     <section className="card filter-card" aria-label="词汇筛选">
-      <div className="filter-top"><div className="deck-tabs" aria-label="词库">{[{ id: '', name: '全部词库' }, ...deckList].map(item => <button key={item.id} aria-pressed={deck === item.id && mode === 'words'} disabled={mode === 'examples'} onClick={() => { setDeck(item.id); setLang(''); resetFilters(); story.reset(); }}>{item.name}</button>)}</div>
-        {canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} />添加生词</button>}</div>
-      <div className="filter-bottom"><div className="inline-wrap filter-options"><div className="segments" aria-label="词汇语言">{languageFilters.map(([id, label]) => <button key={id} aria-pressed={lang === id} onClick={() => { setLang(id); resetFilters(); story.reset(); }}>{label}</button>)}</div>
-        <label className="sr-only" htmlFor="scene-filter">场景筛选</label><select className="field" id="scene-filter" value={scene} onChange={event => { setScene(event.target.value as SourceType | ''); resetFilters(); }}>{sceneFilters.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></div>
+      <div className="filter-hierarchy-top">
+        <div className="inline-wrap">
+          <span className="filter-tier-label">语言</span>
+          <div className="segments" aria-label="词汇语言">
+            {languageFilters.map(([id, label]) => (
+              <button key={id} aria-pressed={lang === id} onClick={() => selectLang(id)}>{label}</button>
+            ))}
+          </div>
+        </div>
+        {canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} />添加生词</button>}
+      </div>
+      <div className="filter-top">
+        <div className="deck-tabs" aria-label="该语言下的词库">
+          {[{ id: '', name: lang === 'en' ? '全部英语词库' : lang === 'ja' ? '全部日语词库' : '全部词库' }, ...visibleDecks].map(item => (
+            <button key={item.id} aria-pressed={deck === item.id && mode === 'words'} disabled={mode === 'examples'} onClick={() => { setDeck(item.id); resetFilters(); story.reset(); }}>
+              {item.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="filter-bottom">
+        <div className="inline-wrap filter-options">
+          <label className="sr-only" htmlFor="scene-filter">场景筛选</label>
+          <select className="field" id="scene-filter" value={scene} onChange={event => { setScene(event.target.value as SourceType | ''); resetFilters(); }}>
+            {sceneFilters.map(([id, label]) => <option value={id} key={id}>{label}</option>)}
+          </select>
+        </div>
         <div className="search-group"><label className="search-input"><Search size={17} /><input aria-label={mode === 'words' ? '搜索词汇' : '搜索例句全文'} placeholder={mode === 'words' ? '搜索词汇、读音或释义' : '输入想找的词或句子'} value={search} maxLength={200} onChange={event => { setSearch(event.target.value); resetFilters(); }} /></label>
         <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
       </div>

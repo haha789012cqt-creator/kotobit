@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { errorMessage, words } from './api';
-import type { Category, DeckLang, Lang, SourceType } from './api';
+import type { Category, Deck, DeckLang, Lang, SourceType } from './api';
+
+export function decksForLang(decks: Deck[], lang: Lang | ''): Deck[] {
+  if (!lang) return decks;
+  return decks.filter(deck => deck.lang === lang || deck.lang === 'mixed');
+}
 
 export const languageLabels = { en: '英语', ja: '日语', mixed: '英日双语', zh: '中文' } satisfies Record<DeckLang | 'zh', string>;
 export const sceneLabels: Record<SourceType, string> = { real_life: '现实场景', drama: '影视剧', anime: '动漫', ai: 'AI', text: '文本' };

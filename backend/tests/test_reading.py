@@ -1,0 +1,287 @@
+import json
+from datetime import UTC, datetime, timedelta
+
+import httpx
+import pytest
+from pydantic import SecretStr
+
+from app.db import connect, utc_timestamp
+from app.fsrs import LEARNING, NEW, RELEARNING, REVIEW
+from test_auth_rbac import patch_user, register
+
+READING = "/api/reading"
+GENERATE = f"{READING}/generate"
+DECK = "lantern-lab"
+DEFAULT_REQUEST = {"lang": "en", "deck_id": DECK, "word_count": 5, "question_count": 4}
+
+
+@pytest.fixture
+def readers(client):
+    owner, owner_info = register(client.app, "18217778517")
+    visitor, visitor_info = register(client.app, "18217778518")
+    patch_user(client, owner_info, permissions_override=["vocab.read", "ai.story"], daily_ai_quota_override=10)
+    patch_user(client, visitor_info, permissions_override=["vocab.read"], daily_ai_quota_override=10)
+    return owner, owner_info, visitor, visitor_info
+
+
+@pytest.fixture
+def word_scope(readers):
+    _, owner, _, visitor = readers
+    now = utc_timestamp()
+    with connect() as conn:
+        conn.executemany(
+            "INSERT INTO decks(id, name, lang, owner_user_id, created_at, updated_at) VALUES (?, ?, 'mixed', ?, ?, ?)",
+            [(DECK, "Lantern Lab", None, now, now), ("private-lab", "Private Lab", visitor["id"], now, now)],
+        )
+
+        def add(text, position, lang="en", creator=None, deck=DECK):
+            word_id = conn.execute(
+                "INSERT INTO words(lang, text, meaning_zh, owner_user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (lang, text, "词义", creator, now, now),
+            ).lastrowid
+            conn.execute("INSERT INTO deck_words VALUES (?, ?, ?)", (deck, word_id, position))
+            return word_id
+
+        ids = {
+            "review": add("review", 50), "new": add("lantern", 20), "due": add("signal", 10),
+            "lapsed": add("trail", 20), "learning": add("camp", 30), "relearning": add("light", 40),
+            "ja": add("夜空", 0, lang="ja"), "private": add("secret", 0, creator=visitor["id"]),
+            "outside": add("outside", 0, deck="private-lab"),
+        }
+        future = utc_timestamp(datetime.now(UTC) + timedelta(days=1))
+        past = utc_timestamp(datetime.now(UTC) - timedelta(days=1))
+        conn.executemany(
+            "INSERT INTO user_review_states(user_id, word_id, state, lapses, due_at) VALUES (?, ?, ?, ?, ?)",
+            [(owner["id"], ids[key], state, lapses, due_at) for key, state, lapses, due_at in (
+                ("review", REVIEW, 0, future), ("new", NEW, 0, past), ("due", REVIEW, 0, past),
+                ("lapsed", REVIEW, 1, future), ("learning", LEARNING, 0, future),
+                ("relearning", RELEARNING, 0, future),
+            )] + [(visitor["id"], ids["review"], REVIEW, 0, past)],
+        )
+    return ids
+
+
+@pytest.fixture
+def gateway(settings, monkeypatch):
+    monkeypatch.setattr(settings, "LLM_BASE_URL", "https://llm.example.test/v1")
+    monkeypatch.setattr(settings, "LLM_API_KEY", SecretStr("test-key"))
+    monkeypatch.setattr(settings, "LLM_TEXT_MODEL", "reading-test-model")
+    original_client = httpx.AsyncClient
+    calls = []
+    faults = {}
+
+    def handle(request):
+        payload = json.loads(request.content)
+        inputs = json.loads(payload["messages"][1]["content"])
+        calls.append((payload, inputs))
+        target, *rest = [word["text"] for word in inputs["words"]]
+        result = {
+            "title": "A night hike", "title_zh": None,
+            "segments": [
+                {"index": "0", "speaker": "Alice", "voice_gender": " Female ",
+                 "text": f"I packed a {target} for the hike.", "translation_zh": "我为徒步做了准备。"},
+                {"index": 1, "speaker": "Ben", "voice_gender": "M", "text": ", ".join(rest) + "."},
+            ],
+            "questions": [
+                {"id": "q1", "type": "CLOZE", "segment_index": "0", "target_word": target,
+                 "prompt": "填空：I packed a ____ for the hike.",
+                 "options": ["bottle", target, "chair", "ladder"], "answer_index": "1", "explanation_zh": "原文用词。"},
+                {"id": "q2", "type": "Vocab Context", "segment_index": 0, "target_word": target,
+                 "prompt": f"这里的 {target} 是什么意思？", "options": ["甲", "乙", "丙", "丁"],
+                 "answer_index": -1, "explanation_zh": "根据上下文。"},
+                {"id": "q3", "type": "comprehension", "segment_index": None,
+                 "prompt": "他们在做什么？", "options": ["睡觉", "阅读", "游泳", "准备徒步"], "answer_index": 99,
+                 "explanation_zh": "他们在为徒步做准备。"},
+                {"id": "q4", "type": "true/false", "prompt": "他们没有打算去徒步。",
+                 "options": ["True", "False"], "answer_index": 1, "explanation_zh": "原文提到了徒步。"},
+            ],
+        }
+        selected = [index for index, kind in enumerate(("cloze", "vocab_context", "comprehension", "true_false"))
+                    if kind in inputs["question_types"]]
+        result["questions"] = [result["questions"][index].copy() for index in selected]
+        result["questions"] = (result["questions"] * inputs["question_count"])[:inputs["question_count"]]
+        if faults.get("options"):
+            result["questions"][0]["options"] = [target]
+        if faults.get("blank_option"):
+            result["questions"][2]["options"].insert(1, " ")
+            result["questions"][2]["answer_index"] = 2
+        if faults.get("missing_cloze_excerpt"):
+            result["questions"][0].update(prompt="填空", segment_index=None)
+        if faults.get("long_segment"):
+            result["segments"][0]["text"] *= 100
+        content = f"```json\n{json.dumps(result, ensure_ascii=False)}\n```"
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: original_client(
+        transport=httpx.MockTransport(handle), **kwargs,
+    ))
+    return calls, faults
+
+
+def generate(session, **changes):
+    response = session.post(GENERATE, json={**DEFAULT_REQUEST, **changes})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_smart_picker_prioritizes_own_due_learning_and_lapsed_over_new(readers, word_scope, gateway):
+    owner, *_ = readers
+    priority = {word_scope[key] for key in ("due", "learning", "relearning", "lapsed")}
+    chosen = generate(owner)["target_word_ids"]
+    assert set(chosen[:4]) == priority
+    assert chosen[4] == word_scope["new"]
+
+
+def test_range_uses_deck_order_then_word_id_and_excludes_invisible_words(readers, word_scope, gateway):
+    owner, *_ = readers
+    result = generate(owner, selection_mode="range", range_start=1, range_end=5, word_count=4)
+    assert set(result["target_word_ids"]) == {word_scope[key] for key in ("new", "lapsed", "learning", "relearning")}
+    assert result["deck_name"] == "Lantern Lab"
+    tie_slice = generate(owner, selection_mode="range", range_start=1, range_end=3)
+    assert set(tie_slice["target_word_ids"]) == {word_scope["new"], word_scope["lapsed"]}
+    empty = owner.post(GENERATE, json={**DEFAULT_REQUEST, "selection_mode": "range", "range_end": 1})
+    assert empty.status_code == 422 and empty.json()["detail"] == "Not enough matching words in this scope"
+
+
+def test_deck_random_respects_deck_language_and_visibility(readers, word_scope, gateway):
+    owner, *_ = readers
+    result = generate(owner, selection_mode="deck_random", word_count=12)
+    assert set(result["target_word_ids"]) == {word_scope[key] for key in (
+        "due", "new", "lapsed", "learning", "relearning", "review",
+    )}
+    assert owner.post(GENERATE, json={**DEFAULT_REQUEST, "deck_id": "private-lab"}).status_code == 404
+    too_few = owner.post(GENERATE, json={**DEFAULT_REQUEST, "lang": "ja"})
+    assert too_few.status_code == 422 and too_few.json()["detail"] == "Not enough matching words in this scope"
+
+
+def test_custom_preserves_order_and_rejects_invalid_members(readers, word_scope, gateway):
+    owner, *_ = readers
+    chosen = [word_scope[key] for key in ("review", "new", "due", "lapsed")]
+    result = generate(owner, selection_mode="custom", word_ids=chosen)
+    assert result["target_word_ids"] == chosen
+    assert [target["word_id"] for target in result["target_words"]] == chosen
+    for invalid in ([*chosen[:3], word_scope[key]] for key in ("outside", "private", "ja", "review")):
+        assert owner.post(GENERATE, json={**DEFAULT_REQUEST, "selection_mode": "custom", "word_ids": invalid}).status_code == 422
+    assert owner.post(GENERATE, json={**DEFAULT_REQUEST, "selection_mode": "custom", "word_ids": chosen[:3]}).status_code == 422
+
+
+def test_generate_normalizes_output_and_consumes_one_reading_quota(client, readers, word_scope, gateway):
+    owner, info, *_ = readers
+    patch_user(client, info, permissions_override=["vocab.read", "ai.story"], daily_ai_quota_override=1)
+    detail = generate(owner, style="anime_dialogue", topic="夜行", difficulty="intermediate")
+    calls, _ = gateway
+    payload, inputs = calls[0]
+    assert payload["model"] == "reading-test-model" and payload["max_tokens"] == 6000
+    assert (inputs["topic"], inputs["deck_name"], inputs["style"]) == ("夜行", "Lantern Lab", "anime_dialogue")
+    assert detail["title_zh"] == "" and detail["segments"][1]["translation_zh"] == ""
+    assert [segment["index"] for segment in detail["segments"]] == [0, 1]
+    assert [segment["voice_gender"] for segment in detail["segments"]] == ["female", "male"]
+    assert [question["type"] for question in detail["questions"]] == [
+        "cloze", "vocab_context", "comprehension", "true_false",
+    ]
+    assert [question["answer_index"] for question in detail["questions"]] == [1, 0, 3, 1]
+    assert detail["questions"][3]["options"] == ["正确 (True)", "错误 (False)"]
+    assert owner.get("/api/auth/me").json()["ai_used_today"] == 1
+    with connect() as conn:
+        assert [tuple(row) for row in conn.execute("SELECT feature, pending FROM ai_usage_logs")] == [("reading", 0)]
+    assert owner.post(GENERATE, json=DEFAULT_REQUEST).status_code == 429
+    assert len(calls) == 1
+
+
+def test_generation_requires_both_permissions_and_nonzero_quota(client, readers, word_scope, gateway):
+    owner, info, visitor, _ = readers
+    assert visitor.post(GENERATE, json=DEFAULT_REQUEST).status_code == 403
+    patch_user(client, info, permissions_override=["ai.story"], daily_ai_quota_override=1)
+    assert owner.post(GENERATE, json=DEFAULT_REQUEST).status_code == 403
+    patch_user(client, info, permissions_override=["vocab.read", "ai.story"], daily_ai_quota_override=0)
+    assert owner.post(GENERATE, json=DEFAULT_REQUEST).status_code == 429
+    assert gateway[0] == []
+
+
+def test_generation_repairs_choices_and_cloze_evidence(readers, word_scope, gateway):
+    owner, *_ = readers
+    gateway[1].update(blank_option=True, missing_cloze_excerpt=True)
+    detail = generate(owner)
+    cloze, _, comprehension, _ = detail["questions"]
+    assert cloze["segment_index"] == 0 and cloze["prompt"] == "填空：I packed a ____ for the hike."
+    assert comprehension["options"][comprehension["answer_index"]] == "阅读"
+
+
+def test_generation_uses_requested_question_types_and_unique_ids(readers, word_scope, gateway):
+    owner, *_ = readers
+    detail = generate(owner, word_ids=[], question_types=["true_false"], question_count=3)
+    assert len(detail["questions"]) == 3
+    assert {question["type"] for question in detail["questions"]} == {"true_false"}
+    assert len({question["id"] for question in detail["questions"]}) == 3
+
+
+@pytest.mark.parametrize("fault", ["options", "long_segment"])
+def test_unusable_generation_releases_quota_and_does_not_persist(readers, word_scope, gateway, fault):
+    owner, *_ = readers
+    gateway[1][fault] = True
+    assert owner.post(GENERATE, json=DEFAULT_REQUEST).status_code == 502
+    assert owner.get("/api/auth/me").json()["ai_used_today"] == 0
+    assert owner.get(READING).json() == {"items": [], "total": 0}
+    with connect() as conn:
+        assert conn.execute("SELECT count(*) FROM ai_usage_logs").fetchone()[0] == 0
+
+
+def test_list_detail_and_admin_publication_isolate_users(client, readers, word_scope, gateway):
+    owner, _, visitor, _ = readers
+    first, second = generate(owner), generate(owner, deck_id=None)
+    url = f"{READING}/{first['id']}"
+    assert owner.get(url).json() == first
+    assert visitor.get(url).status_code == 404
+    assert client.get(url).status_code == 404
+    assert visitor.get(READING).json() == {"items": [], "total": 0}
+    listing = owner.get(READING, params={"scope": "mine", "lang": "en", "limit": 1, "offset": 1}).json()
+    assert listing["total"] == 2 and [item["id"] for item in listing["items"]] == [first["id"]]
+    assert owner.get(READING).json()["items"][0]["id"] == second["id"]
+    assert "questions" not in listing["items"][0] and listing["items"][0]["question_count"] == 4
+    assert listing["items"][0]["target_words"] == first["target_words"]
+    assert listing["items"][0]["target_word_count"] == len(first["target_words"])
+    assert owner.patch(url, json={"is_public": True}).status_code == 403
+    assert client.patch(url, json={"is_public": True}).json()["is_public"] is True
+    assert visitor.get(url).json()["id"] == first["id"]
+    assert visitor.get(READING, params={"scope": "mine"}).json()["total"] == 0
+    assert visitor.get(READING, params={"scope": "public", "deck_id": DECK}).json()["total"] == 1
+    assert visitor.get(READING, params={"lang": "ja"}).json()["total"] == 0
+    assert client.patch(url, json={"is_public": False}).json()["is_public"] is False
+    assert visitor.get(url).status_code == 404
+
+
+def test_submit_grades_every_type_and_persists_only_owner_attempt(client, readers, word_scope, gateway):
+    owner, _, visitor, _ = readers
+    detail = generate(owner)
+    url = f"{READING}/{detail['id']}"
+    submit_url = f"{url}/submit"
+    attempt = {"q1": 1, "q2": 1, "q3": 3, "q4": 1}
+    assert visitor.post(submit_url, json={"answers": attempt}).status_code == 404
+    report = owner.post(submit_url, json={"answers": attempt}).json()
+    assert (report["passage_id"], report["score"], report["total"]) == (detail["id"], 3, 4)
+    assert report["results"] == [
+        {"question_id": question["id"], "chosen_index": attempt[question["id"]],
+         "correct_index": question["answer_index"], "is_correct": question["id"] != "q2",
+         "explanation_zh": question["explanation_zh"]} for question in detail["questions"]
+    ]
+    assert client.patch(url, json={"is_public": True}).status_code == 200
+    public_report = visitor.post(submit_url, json={"answers": {"q2": 0}}).json()
+    assert public_report["score"] == 1 and public_report["results"][0]["chosen_index"] is None
+    assert visitor.get(url).json()["last_answers"] is None
+    assert visitor.get(READING).json()["items"][0]["last_score"] is None
+    assert owner.post(submit_url, json={"answers": {"q4": 2}}).status_code == 422
+    updated = owner.get(url).json()
+    assert (updated["last_answers"], updated["last_score"], updated["last_total"]) == (attempt, 3, 4)
+
+
+def test_only_owner_or_admin_can_delete(client, readers, word_scope, gateway):
+    owner, _, visitor, _ = readers
+    url = f"{READING}/{generate(owner)['id']}"
+    assert visitor.delete(url).status_code == 404
+    assert client.patch(url, json={"is_public": True}).status_code == 200
+    assert visitor.delete(url).status_code == 403
+    assert owner.delete(url).status_code == 204
+    assert client.delete(url).status_code == 404
+    private_url = f"{READING}/{generate(owner)['id']}"
+    assert client.delete(private_url).status_code == 204
+    assert owner.get(private_url).status_code == 404

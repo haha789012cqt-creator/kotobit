@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, ChevronDown, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { AudioLines, BookOpen, BookOpenText, ChevronDown, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, auth, decks, health, tts } from './lib/api';
 import type { Lang, PermissionKey, UserMe } from './lib/api';
@@ -12,15 +12,17 @@ import AuthView from './views/AuthView';
 import VocabView from './views/VocabView';
 
 const ReviewView = lazy(() => import('./views/ReviewView'));
+const ReadingView = lazy(() => import('./views/ReadingView'));
 const WorkbenchView = lazy(() => import('./views/WorkbenchView'));
 const PacksView = lazy(() => import('./views/PacksView'));
 const AdminView = lazy(() => import('./views/AdminView'));
 
-type Page = 'vocab' | 'review' | 'workbench' | 'packs' | 'admin';
+type Page = 'vocab' | 'review' | 'reading' | 'workbench' | 'packs' | 'admin';
 
 const allNav = [
   { id: 'vocab' as const, label: '词汇训练', icon: BookOpen, View: VocabView, check: (has: (p: PermissionKey) => boolean) => has('vocab.read') },
-  { id: 'review' as const, label: '间隔复习', icon: RotateCcw, View: ReviewView, check: (has: (p: PermissionKey) => boolean) => has('review.use') },
+  { id: 'review' as const, label: '刷题复习', icon: RotateCcw, View: ReviewView, check: (has: (p: PermissionKey) => boolean) => has('review.use') },
+  { id: 'reading' as const, label: '阅读理解', icon: BookOpenText, View: ReadingView, check: (has: (p: PermissionKey) => boolean) => has('vocab.read') },
   {
     id: 'workbench' as const,
     label: 'AI 工作台',
@@ -30,7 +32,7 @@ const allNav = [
   },
   {
     id: 'packs' as const,
-    label: '词库与扩展',
+    label: '词库管理',
     icon: Layers3,
     View: PacksView,
     check: (has: (p: PermissionKey) => boolean) => has('vocab.read') || has('packs.import'),
