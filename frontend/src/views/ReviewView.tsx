@@ -1,98 +1,897 @@
-import { CalendarDays, CheckCircle2, Clock3, Eye, Flame, Headphones, Keyboard, Layers3, RotateCcw, Sparkles } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, Eye, Flame, Headphones,
+  HelpCircle, Keyboard, Layers3, ListMusic, Pause, PenLine, Play, Repeat,
+  RotateCcw, Shuffle, SkipBack, SkipForward, Sparkles, Trophy, Volume2, XCircle,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { errorMessage, review } from '../lib/api';
-import type { Lang, Rating, ReviewCard } from '../lib/api';
+import type { Lang, QuizCard, Rating } from '../lib/api';
 import { audio } from '../lib/audio';
-import { useApp } from '../lib/settings';
+import { useApp, useAudio } from '../lib/settings';
 import { registerLabel, useLoad } from '../lib/ui';
-import { ExampleCard } from '../components/ExampleCard';
+import { InteractiveSentence } from '../components/InteractiveSentence';
+import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
-import { Empty, ErrorNotice, LangBadge, Loading, ViewHeading } from '../components/Ui';
+import { Empty, ErrorNotice, LangBadge, ViewHeading } from '../components/Ui';
 
-const ratings = [{ id: 1, name: '忘记' }, { id: 2, name: '困难' }, { id: 3, name: '记住' }, { id: 4, name: '简单' }] as const;
-const metrics = [{ key: 'today_reviewed', name: '今日复习', icon: CalendarDays }, { key: 'due_count', name: '待复习', icon: Clock3 }, { key: 'mastered_count', name: '已掌握', icon: CheckCircle2 }, { key: 'streak', name: '连续天数', icon: Flame }] as const;
+type PracticeMode = 'mix' | 'listen' | 'cloze' | 'type' | 'flashcard' | 'playlist';
+type CardKind = 'listen' | 'cloze' | 'type' | 'flashcard';
+
+interface SessionItem {
+  key: string;
+  card: QuizCard;
+  kind: CardKind;
+  isRetry: boolean;
+}
+
+const modeOptions: { id: PracticeMode; name: string; desc: string; icon: typeof Shuffle; badge?: string }[] = [
+  { id: 'mix', name: '混合闯关', desc: '自动混排听音、语境填空与拼写，记忆最牢', icon: Shuffle, badge: '推荐' },
+  { id: 'listen', name: '听音选义', desc: '先听地道发音再选释义，训练听力反射', icon: Headphones },
+  { id: 'cloze', name: '语境填空', desc: '用动漫/生活例句挖空 4 选 1，练实战语感', icon: BookOpenCheck },
+  { id: 'type', name: '拼写听写', desc: '看释义听发音，输入英文或日语假名', icon: PenLine },
+  { id: 'flashcard', name: '极简闪卡', desc: '居中专注快刷，Space 翻面 + 1–4 评分', icon: Layers3 },
+  { id: 'playlist', name: '磨耳朵连播', desc: '单词 + 例句自动连续轮播，解放双手', icon: ListMusic },
+];
+
+const ratings: { id: Rating; name: string }[] = [
+  { id: 1, name: '忘记' },
+  { id: 2, name: '困难' },
+  { id: 3, name: '记住' },
+  { id: 4, name: '简单' },
+];
+
+function escapeRegex(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildClozeParts(card: QuizCard): { before: string; match: string; after: string; translation: string; source: string; full: string } | null {
+  const ex = card.examples[0];
+  if (!ex) return null;
+  const sent = ex.sentence;
+  const head = card.text.trim();
+  if (!head) return null;
+
+  let m: RegExpMatchArray | null = null;
+  if (card.lang === 'en') {
+    const exact = new RegExp(`\\b${escapeRegex(head)}(?:s|es|ed|d|ing)?\\b`, 'i');
+    m = sent.match(exact);
+    if (!m && head.length >= 5) {
+      const stem = head.endsWith('e') ? head.slice(0, -1) : head;
+      m = sent.match(new RegExp(`\\b${escapeRegex(stem)}[a-z]{0,4}\\b`, 'i'));
+    }
+  } else {
+    m = sent.match(new RegExp(escapeRegex(head)));
+    if (!m && head.length >= 2) {
+      // Match Japanese verb/i-adj stem (drop last kana)
+      const stem = head.slice(0, -1);
+      m = sent.match(new RegExp(`${escapeRegex(stem)}[ぁ-ゖ]{0,3}`));
+    }
+  }
+  if (!m || m.index === undefined) return null;
+  return {
+    before: sent.slice(0, m.index),
+    match: m[0],
+    after: sent.slice(m.index + m[0].length),
+    translation: ex.translation_zh,
+    source: ex.source_title,
+    full: sent,
+  };
+}
+
+function resolveKind(mode: PracticeMode, card: QuizCard, index: number): CardKind {
+  const hasCloze = Boolean(buildClozeParts(card)) && card.distractors.length >= 2;
+  const hasChoices = card.distractors.length >= 2;
+  if (mode === 'flashcard') return 'flashcard';
+  if (mode === 'type') return 'type';
+  if (mode === 'cloze') return hasCloze ? 'cloze' : hasChoices ? 'listen' : 'flashcard';
+  if (mode === 'listen') return hasChoices ? 'listen' : 'flashcard';
+  // Smart mix: rotate across listen -> cloze -> type
+  const cycle: CardKind[] = ['listen', 'cloze', 'listen', 'cloze', 'type'];
+  const pick = cycle[index % cycle.length];
+  if (pick === 'cloze' && !hasCloze) return hasChoices ? 'listen' : 'type';
+  if (pick === 'listen' && !hasChoices) return 'type';
+  return pick;
+}
+
+function deterministicShuffle<T>(items: T[], seed: number): T[] {
+  const arr = [...items];
+  let s = (seed * 9301 + 49297) % 233280;
+  for (let i = arr.length - 1; i > 0; i--) {
+    s = (s * 9301 + 49297) % 233280;
+    const j = s % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function normalizeAnswer(value: string, lang: Lang) {
+  const cleaned = value.trim().replace(/\s+/g, ' ');
+  return lang === 'en' ? cleaned.toLowerCase() : cleaned;
+}
+
+function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => void }) {
+  const { settings } = useApp();
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [loopDeck, setLoopDeck] = useState(true);
+  const [showTranslation, setShowTranslation] = useState(true);
+  const [phase, setPhase] = useState<'word' | 'example' | 'pause'>('word');
+  const timerRef = useRef<number | null>(null);
+  const cancelRef = useRef(false);
+
+  const card = cards[index];
+  const example = card?.examples[0];
+
+  useEffect(() => {
+    cancelRef.current = false;
+    if (!playing || !card) {
+      audio.stop();
+      return;
+    }
+
+    let active = true;
+    const clearTimer = () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+    const wait = (ms: number) => new Promise<void>(resolve => {
+      clearTimer();
+      timerRef.current = window.setTimeout(() => { timerRef.current = null; resolve(); }, ms);
+    });
+    const waitUntilAudioIdle = () => new Promise<void>(resolve => {
+      const check = () => {
+        const snap = audio.getSnapshot();
+        if (!snap.currentlyPlayingKey && !snap.loadingKey) {
+          unsub();
+          resolve();
+        }
+      };
+      const unsub = audio.subscribe(check);
+      // Safety check after microtask in case it already finished
+      window.setTimeout(check, 60);
+    });
+
+    async function runCard() {
+      if (!active || !card) return;
+      setPhase('word');
+      await audio.playText(card.text, card.lang, { rate: settings.rate, voice: settings.voices[card.lang] || undefined });
+      await waitUntilAudioIdle();
+      if (!active || cancelRef.current) return;
+
+      if (example) {
+        setPhase('pause');
+        await wait(750);
+        if (!active || cancelRef.current) return;
+        setPhase('example');
+        if (example.audio_url) {
+          await audio.playUrl(example.audio_url, { rate: settings.rate });
+        } else {
+          await audio.playText(example.sentence, card.lang, { rate: settings.rate, voice: settings.voices[card.lang] || undefined });
+        }
+        await waitUntilAudioIdle();
+        if (!active || cancelRef.current) return;
+      }
+
+      setPhase('pause');
+      await wait(1250);
+      if (!active || cancelRef.current) return;
+
+      if (index + 1 < cards.length) {
+        setIndex(i => i + 1);
+      } else if (loopDeck) {
+        setIndex(0);
+      } else {
+        setPlaying(false);
+      }
+    }
+
+    void runCard();
+    return () => {
+      active = false;
+      cancelRef.current = true;
+      clearTimer();
+      audio.stop();
+    };
+  }, [index, playing, loopDeck, card, example, settings.rate, settings.voices, cards.length]);
+
+  if (!card) return null;
+
+  return (
+    <div className="practice-shell">
+      <div className="practice-hud">
+        <button type="button" className="btn small" onClick={() => { audio.stop(); onExit(); }}>
+          <ArrowLeft size={15} />返回模式选择
+        </button>
+        <div className="hud-progress">
+          <span>磨耳朵连播 <b>{index + 1} / {cards.length}</b></span>
+          <progress value={index + 1} max={cards.length} />
+        </div>
+        <span className="badge lang-en"><ListMusic size={12} /> {phase === 'word' ? '正在读词' : phase === 'example' ? '正在读例句' : '切换中'}</span>
+      </div>
+
+      <article className={`card practice-card playlist-card word-${card.lang}`}>
+        <div className="section-row">
+          <div className="inline-wrap">
+            <LangBadge lang={card.lang} full />
+            {card.pitch_or_pos && <span className="badge neutral">{card.pitch_or_pos}</span>}
+            {card.register_tag && <span className="badge neutral">{registerLabel(card.register_tag)}</span>}
+          </div>
+          <label className="switch-label small-copy">
+            <input type="checkbox" checked={showTranslation} onChange={e => setShowTranslation(e.target.checked)} />
+            <span className="switch-track" />显示中文
+          </label>
+        </div>
+
+        <div className="playlist-hero">
+          <h2 lang={card.lang}>{card.text}</h2>
+          {card.reading && <p className="playlist-reading" lang={card.lang}>{card.reading}</p>}
+          {showTranslation && <p className="playlist-meaning">{card.meaning_zh}</p>}
+        </div>
+
+        {example && (
+          <div className={`playlist-example ${phase === 'example' ? 'is-speaking' : ''}`}>
+            <InteractiveSentence text={example.sentence} lang={card.lang} className="example-sentence" />
+            {showTranslation && <p className="translation-line">{example.translation_zh}</p>}
+          </div>
+        )}
+
+        <div className="playlist-controls">
+          <button type="button" className="icon-btn" aria-label="上一词" onClick={() => setIndex(i => (i - 1 + cards.length) % cards.length)}>
+            <SkipBack size={18} />
+          </button>
+          <button type="button" className="btn primary playlist-play-btn" onClick={() => setPlaying(p => !p)}>
+            {playing ? <><Pause size={18} />暂停连播</> : <><Play size={18} />继续连播</>}
+          </button>
+          <button type="button" className="icon-btn" aria-label="下一词" onClick={() => setIndex(i => (i + 1) % cards.length)}>
+            <SkipForward size={18} />
+          </button>
+          <button type="button" className="btn small" aria-pressed={loopDeck} onClick={() => setLoopDeck(v => !v)}>
+            <Repeat size={14} />循环本组
+          </button>
+        </div>
+      </article>
+    </div>
+  );
+}
 
 export default function ReviewView() {
   const app = useApp();
+  const audioSnap = useAudio();
   const [deck, setDeck] = useState('');
   const [lang, setLang] = useState<Lang | ''>('');
-  const [sessionId, setSessionId] = useState(0);
-  const [index, setIndex] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [hint, setHint] = useState(false);
-  const [blind, setBlind] = useState(false);
-  const [autoPlay, setAutoPlay] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [storyLang, setStoryLang] = useState<Lang>();
-  const guard = useRef(false);
-  const queue = useLoad(useCallback((signal: AbortSignal) => review.queue({ deck_id: deck || undefined, lang: lang || undefined, limit: 20 }, signal), [deck, lang]));
-  const stats = useLoad(review.stats);
-  const story = useStory();
-  const cards = queue.data ?? [];
-  const card: ReviewCard | undefined = cards[index];
-  const complete = !!queue.data?.length && index >= queue.data.length;
-  const enCount = cards.filter(item => item.lang === 'en').length;
-  const jaCount = cards.length - enCount;
-  const useStoryLang = lang || storyLang || (enCount >= jaCount ? 'en' : 'ja');
-  const playback = useRef(app.settings);
-  useEffect(() => { playback.current = app.settings; }, [app.settings]);
-  const text = card?.text;
-  const cardLang = card?.lang;
-  useEffect(() => {
-    if (autoPlay && text && cardLang) void audio.playText(text, cardLang, { rate: playback.current.rate, voice: playback.current.voices[cardLang] || undefined });
-  }, [autoPlay, text, cardLang, sessionId]);
+  const [limit, setLimit] = useState<10 | 15 | 20>(15);
+  const [mode, setMode] = useState<PracticeMode>('mix');
 
-  function resetSession() {
-    audio.stop(); setIndex(0); setRevealed(false); setHint(false); setBlind(false); setError(''); setStoryLang(undefined); story.reset(); setSessionId(value => value + 1);
+  const [active, setActive] = useState(false);
+  const [loadingQuiz, setLoadingQuiz] = useState(false);
+  const [loadError, setLoadError] = useState('');
+
+  const [rawCards, setRawCards] = useState<QuizCard[]>([]);
+  const [queue, setQueue] = useState<SessionItem[]>([]);
+  const [cursor, setCursor] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [maxStreak, setMaxStreak] = useState(0);
+  const [firstPassCorrect, setFirstPassCorrect] = useState(0);
+  const [firstPassTotal, setFirstPassTotal] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
+
+  // Per-card interaction state
+  const [answered, setAnswered] = useState<null | { correct: boolean; picked?: string }>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [showClozeHint, setShowClozeHint] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [typeHintLen, setTypeHintLen] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [storyLang, setStoryLang] = useState<Lang>('ja');
+
+  const cardShownAt = useRef<number>(Date.now());
+  const submittedIds = useRef<Set<number>>(new Set());
+  const typeInputRef = useRef<HTMLInputElement>(null);
+  const story = useStory();
+
+  const stats = useLoad(review.stats);
+
+  const currentItem = queue[cursor];
+  const card = currentItem?.card;
+  const complete = active && mode !== 'playlist' && queue.length > 0 && cursor >= queue.length;
+
+  const speakWord = useCallback((c: QuizCard) => {
+    void audio.playText(c.text, c.lang, {
+      rate: app.settings.rate,
+      voice: app.settings.voices[c.lang] || undefined,
+    });
+  }, [app.settings.rate, app.settings.voices]);
+
+  const speakExample = useCallback((c: QuizCard) => {
+    const ex = c.examples[0];
+    if (!ex) { speakWord(c); return; }
+    if (ex.audio_url) {
+      void audio.playUrl(ex.audio_url, { rate: app.settings.rate });
+    } else {
+      void audio.playText(ex.sentence, c.lang, {
+        rate: app.settings.rate,
+        voice: app.settings.voices[c.lang] || undefined,
+      });
+    }
+  }, [app.settings.rate, app.settings.voices, speakWord]);
+
+  async function startSession() {
+    audio.stop();
+    story.reset();
+    setLoadingQuiz(true);
+    setLoadError('');
+    try {
+      const cards = await review.quiz({ deck_id: deck || undefined, lang: lang || undefined, limit });
+      if (!cards.length) {
+        setLoadError('当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
+        return;
+      }
+      setRawCards(cards);
+      const items: SessionItem[] = cards.map((c, idx) => ({
+        key: `init-${c.id}-${idx}`,
+        card: c,
+        kind: resolveKind(mode, c, idx),
+        isRetry: false,
+      }));
+      setQueue(items);
+      setCursor(0);
+      setStreak(0);
+      setMaxStreak(0);
+      setFirstPassCorrect(0);
+      setFirstPassTotal(0);
+      setRetryCount(0);
+      submittedIds.current = new Set();
+      setAnswered(null);
+      setRevealed(false);
+      setShowClozeHint(false);
+      setTyped('');
+      setTypeHintLen(0);
+      setSubmitError('');
+      cardShownAt.current = Date.now();
+      setActive(true);
+    } catch (failure) {
+      setLoadError(errorMessage(failure));
+    } finally {
+      setLoadingQuiz(false);
+    }
   }
-  function reveal() { setRevealed(true); setBlind(false); }
-  async function rate(rating: Rating) {
-    if (!card || !revealed || guard.current) return;
-    guard.current = true; setBusy(true); setError('');
+
+  function exitSession() {
+    audio.stop();
+    setActive(false);
+    stats.refresh();
+    app.refreshCatalog();
+  }
+
+  // Auto-play audio on card change for listen/type modes
+  useEffect(() => {
+    if (!active || mode === 'playlist' || !currentItem || !card) return;
+    cardShownAt.current = Date.now();
+    setAnswered(null);
+    setRevealed(false);
+    setShowClozeHint(false);
+    setTyped('');
+    setTypeHintLen(0);
+    setSubmitError('');
+    if (currentItem.kind === 'listen' || currentItem.kind === 'type') {
+      speakWord(card);
+    }
+    if (currentItem.kind === 'type') {
+      requestAnimationFrame(() => typeInputRef.current?.focus());
+    }
+  }, [active, mode, cursor, currentItem?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const cloze = useMemo(() => (card ? buildClozeParts(card) : null), [card]);
+
+  const choices = useMemo(() => {
+    if (!card || !currentItem) return [];
+    const correctOption = {
+      id: `correct-${card.id}`,
+      isCorrect: true,
+      label: currentItem.kind === 'listen' ? card.meaning_zh : card.text,
+      sub: currentItem.kind === 'listen' ? '' : card.reading,
+    };
+    const distractors = card.distractors.slice(0, 3).map(d => ({
+      id: `dist-${d.word_id}`,
+      isCorrect: false,
+      label: currentItem.kind === 'listen' ? d.meaning_zh : d.text,
+      sub: currentItem.kind === 'listen' ? '' : d.reading,
+    }));
+    return deterministicShuffle([correctOption, ...distractors], card.id + cursor * 17);
+  }, [card, currentItem, cursor]);
+
+  const recordOutcome = useCallback(async (isCorrect: boolean, usedHint: boolean, picked?: string) => {
+    if (!card || !currentItem || answered) return;
+    setAnswered({ correct: isCorrect, picked });
+    setRevealed(true);
+
+    if (isCorrect) {
+      setStreak(s => {
+        const next = s + 1;
+        setMaxStreak(m => Math.max(m, next));
+        return next;
+      });
+      if (currentItem.kind === 'cloze') speakExample(card);
+      else speakWord(card);
+    } else {
+      setStreak(0);
+      speakWord(card);
+      // Queue for end-of-session retry!
+      setQueue(prev => [...prev, {
+        key: `retry-${card.id}-${prev.length}`,
+        card,
+        kind: currentItem.kind === 'type' ? 'listen' : currentItem.kind,
+        isRetry: true,
+      }]);
+      setRetryCount(n => n + 1);
+    }
+
+    if (!currentItem.isRetry && !submittedIds.current.has(card.id)) {
+      submittedIds.current.add(card.id);
+      setFirstPassTotal(n => n + 1);
+      if (isCorrect) setFirstPassCorrect(n => n + 1);
+      const elapsedSec = (Date.now() - cardShownAt.current) / 1000;
+      const autoRating: Rating = !isCorrect ? 1 : (!usedHint && elapsedSec < 4.5 ? 4 : 3);
+      try {
+        await review.submit({ word_id: card.id, rating: autoRating });
+      } catch (failure) {
+        setSubmitError(errorMessage(failure));
+      }
+    }
+  }, [answered, card, currentItem, speakExample, speakWord]);
+
+  const goNext = useCallback(() => {
+    audio.stop();
+    setCursor(c => c + 1);
+  }, []);
+
+  async function submitFlashcardRating(rating: Rating) {
+    if (!card || !currentItem || submitting) return;
+    setSubmitting(true);
+    setSubmitError('');
     try {
       await review.submit({ word_id: card.id, rating });
-      audio.stop(); setIndex(value => value + 1); setRevealed(false); setHint(false); setBlind(false); stats.refresh(); app.refreshCatalog();
-    } catch (failure) { setError(errorMessage(failure)); }
-    finally { guard.current = false; setBusy(false); }
-  }
-  useEffect(() => {
-    function keyboard(event: KeyboardEvent) {
-      const target = event.target;
-      if (event.repeat || event.altKey || event.metaKey || event.ctrlKey || !(target instanceof HTMLElement) || target.closest('input, select, textarea, [contenteditable], dialog') || !card) return;
-      if (event.code === 'Space' && !revealed && !target.closest('button, a')) { event.preventDefault(); reveal(); }
-      if (revealed && /^[1-4]$/.test(event.key)) { event.preventDefault(); void rate(Number(event.key) as Rating); }
+      if (!currentItem.isRetry && !submittedIds.current.has(card.id)) {
+        submittedIds.current.add(card.id);
+        setFirstPassTotal(n => n + 1);
+        if (rating >= 3) setFirstPassCorrect(n => n + 1);
+      }
+      if (rating === 1) {
+        setStreak(0);
+        setQueue(prev => [...prev, { key: `retry-${card.id}-${prev.length}`, card, kind: 'flashcard', isRetry: true }]);
+        setRetryCount(n => n + 1);
+      } else {
+        setStreak(s => {
+          const next = s + 1;
+          setMaxStreak(m => Math.max(m, next));
+          return next;
+        });
+      }
+      goNext();
+    } catch (failure) {
+      setSubmitError(errorMessage(failure));
+    } finally {
+      setSubmitting(false);
     }
-    window.addEventListener('keydown', keyboard);
-    return () => window.removeEventListener('keydown', keyboard);
+  }
+
+  function handleTypingSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!card || answered || !typed.trim()) return;
+    const normInput = normalizeAnswer(typed, card.lang);
+    const normHead = normalizeAnswer(card.text, card.lang);
+    const normRead = card.reading ? normalizeAnswer(card.reading, card.lang) : '';
+    const isCorrect = normInput === normHead || (card.lang === 'ja' && Boolean(normRead) && normInput === normRead);
+    void recordOutcome(isCorrect, typeHintLen > 0, typed.trim());
+  }
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (!active || mode === 'playlist' || complete || !currentItem || !card) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const inInput = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
+      if (currentItem.kind === 'flashcard') {
+        if (inInput) return;
+        if (event.code === 'Space' && !revealed) {
+          event.preventDefault();
+          setRevealed(true);
+          speakWord(card);
+        } else if (revealed && /^[1-4]$/.test(event.key)) {
+          event.preventDefault();
+          void submitFlashcardRating(Number(event.key) as Rating);
+        }
+        return;
+      }
+      if (answered) {
+        if ((event.key === 'Enter' || event.code === 'Space') && !inInput) {
+          event.preventDefault();
+          goNext();
+        }
+        return;
+      }
+      if ((currentItem.kind === 'listen' || currentItem.kind === 'cloze') && !inInput && /^[1-4]$/.test(event.key)) {
+        const opt = choices[Number(event.key) - 1];
+        if (opt) {
+          event.preventDefault();
+          void recordOutcome(opt.isCorrect, showClozeHint, opt.id);
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   });
-  return <div className="view-stack">
-    <ViewHeading marker="02 / SPACED PRACTICE" title="间隔复习" description="在恰当的时间重温，把短期记忆变成长期记忆。" />
-    {stats.error && <ErrorNotice message={stats.error} retry={stats.retry} />}
-    <div className="stats-strip">{metrics.map(({ key, name, icon: Icon }) => <div className="card stat" key={key}><div className="stat-icon"><Icon size={18} /></div><div><p>{name}</p><strong>{stats.data?.[key] ?? '—'}</strong></div></div>)}</div>
-    <div className="card review-filters"><div className="inline-wrap"><Layers3 size={18} /><label className="sr-only" htmlFor="review-deck">复习词库</label><select className="field" id="review-deck" value={deck} disabled={busy} onChange={event => { resetSession(); setDeck(event.target.value); }}><option value="">全部词库</option>{app.decks?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-      <label className="sr-only" htmlFor="review-language">复习语言</label><select className="field" id="review-language" value={lang} disabled={busy} onChange={event => { resetSession(); setLang(event.target.value as Lang | ''); }}><option value="">全部语言</option><option value="en">英语</option><option value="ja">日语</option></select></div>
-      <label className="switch-label"><input type="checkbox" checked={autoPlay} onChange={event => setAutoPlay(event.target.checked)} /><span className="switch-track" />自动朗读</label></div>
-    {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
-    {queue.error ? <ErrorNotice message={queue.error} retry={queue.retry} /> : !queue.data ? <div className="card"><Loading label="正在准备复习卡片…" /></div> : complete ? <>
-      <div className="card celebration"><div className="celebrate-icon"><Sparkles size={28} /></div><p className="eyebrow">SESSION COMPLETE</p><h2>这一轮复习完成！</h2><p>你刚刚复习了 {cards.length} 个词。读一段短文，试试在语境里认出它们。</p><div className="inline-wrap">
-        {app.hasPerm('ai.story') && !!enCount && !!jaCount && <select className="field" value={useStoryLang} aria-label="微短文语言" onChange={event => { story.reset(); setStoryLang(event.target.value as Lang); }}><option value="en">英语</option><option value="ja">日语</option></select>}
-        {app.hasPerm('ai.story') && <button className="btn primary" disabled={story.busy || app.health?.llm_configured === false} onClick={() => void story.generate(useStoryLang, async () => cards.filter(item => item.lang === useStoryLang).slice(0, 8).map(item => item.id))}><Sparkles size={16} />用刚复习的词生成微短文阅读</button>}
-        <button className="btn" onClick={() => { resetSession(); queue.retry(); }}><RotateCcw size={16} />再来一轮</button></div>{app.health?.llm_configured === false && <p className="small-copy">AI 服务尚未配置，暂不能生成微短文。</p>}</div><StoryPanel key={useStoryLang} {...story} />
-    </> : !card ? <div className="card"><Empty title="没有待复习的词" description="换个词库或语言试试，或者等下一批卡片到期。" action={<button className="btn" onClick={queue.retry}>刷新队列</button>} /></div> : <div className="review-stage stack" key={`${sessionId}-${card.id}`}>
-      <div className="review-progress"><span>本轮进度 <b>{index + 1} / {cards.length}</b></span><progress value={index} max={cards.length} aria-label="本轮复习进度" /></div>
-      <article className={`headword-card review-card word-${card.lang}`}><div className="inline-wrap"><LangBadge lang={card.lang} full /><span className="micro-label">{revealed ? 'ANSWER' : 'RECALL'}</span></div>
-        <div className="headword-line"><h2 lang={card.lang}>{blind && !revealed ? <span className="muted">••••••</span> : <button onClick={() => void audio.playText(card.text, card.lang, { rate: app.settings.rate, voice: app.settings.voices[card.lang] || undefined })} title="朗读词汇">{card.text}</button>}</h2><SpeakButton text={card.text} lang={card.lang} filled /></div>
-        {revealed ? <><div className="inline-wrap word-meta">{card.reading && <span lang={card.lang}>{card.reading}</span>}{card.pitch_or_pos && <span className="badge neutral">{card.pitch_or_pos}</span>}{card.register_tag && <span className="badge neutral">{registerLabel(card.register_tag)}</span>}</div><p className="word-meaning">{card.meaning_zh}</p></> : <>
-          <p className="muted">{hint ? card.reading || card.pitch_or_pos || '试试先听发音，再回想词义。' : '先回想这个词的意思，再翻看答案。'}</p>
-          <div className="inline-wrap review-actions"><button className="btn primary" onClick={reveal}><Eye size={17} />显示答案 <kbd>Space</kbd></button><button className="btn" aria-pressed={hint} onClick={() => { setBlind(false); setHint(!hint); }}>提示</button><button className="btn" aria-pressed={blind} onClick={() => { setBlind(!blind); setHint(false); if (!blind) void audio.playText(card.text, card.lang, { rate: app.settings.rate, voice: app.settings.voices[card.lang] || undefined }); }}><Headphones size={16} />盲听</button></div>
-        </>}
-      </article>
-      {revealed && <><div className="rating-grid" aria-label="记忆评分">{ratings.map(({ id, name }) => <button className={`rating rate-${id}`} key={id} disabled={busy} onClick={() => void rate(id)}><span><kbd>{id}</kbd>{name}</span><small>{card.interval_previews[id]}</small></button>)}</div>
-        <p className="view-footnote"><Keyboard size={16} /> 用 1–4 评分，间隔以当前卡片的预测为准。</p>{error && <ErrorNotice message={error} />}
-        {!!card.examples.length && <div className="stack"><div className="section-row"><h2>语境例句</h2></div>{card.examples.map(example => <ExampleCard example={example} key={example.id} />)}</div>}
-      </>}
-    </div>}
-  </div>;
+
+  // Mode: Audio Playlist
+  if (active && mode === 'playlist') {
+    return <PlaylistStage cards={rawCards} onExit={exitSession} />;
+  }
+
+  // Session Celebration
+  if (complete) {
+    const accuracy = firstPassTotal ? Math.round((firstPassCorrect / firstPassTotal) * 100) : 100;
+    const enCount = rawCards.filter(c => c.lang === 'en').length;
+    const jaCount = rawCards.filter(c => c.lang === 'ja').length;
+    const effectiveStoryLang: Lang = enCount && jaCount ? storyLang : (jaCount ? 'ja' : 'en');
+    return (
+      <div className="practice-shell">
+        <div className="card celebration practice-celebration">
+          <div className="celebrate-icon"><Trophy size={30} /></div>
+          <p className="eyebrow">SESSION COMPLETE</p>
+          <h2>太棒了！本轮 {rawCards.length} 词训练完成</h2>
+          <p className="muted">FSRS 记忆曲线已自动为你更新下次复习时间。</p>
+
+          <div className="celebration-metrics">
+            <div><strong>{accuracy}%</strong><span>首次正确率</span></div>
+            <div><strong>{maxStreak}</strong><span>最高连对</span></div>
+            <div><strong>{retryCount}</strong><span>错题回炉已攻克</span></div>
+          </div>
+
+          <div className="inline-wrap">
+            {app.hasPerm('ai.story') && !!enCount && !!jaCount && (
+              <select className="field" value={effectiveStoryLang} onChange={e => { story.reset(); setStoryLang(e.target.value as Lang); }}>
+                <option value="ja">日语短文</option>
+                <option value="en">英语短文</option>
+              </select>
+            )}
+            {app.hasPerm('ai.story') && (
+              <button
+                className="btn primary"
+                disabled={story.busy || app.health?.llm_configured === false}
+                onClick={() => void story.generate(effectiveStoryLang, async () => rawCards.filter(c => c.lang === effectiveStoryLang).slice(0, 8).map(c => c.id))}
+              >
+                <Sparkles size={16} />用刚练的词生成 AI 微短文
+              </button>
+            )}
+            <button className="btn" onClick={() => void startSession()}><RotateCcw size={15} />再来一轮</button>
+            <button className="btn" onClick={exitSession}>返回训练大厅</button>
+          </div>
+        </div>
+        <StoryPanel key={effectiveStoryLang} {...story} />
+      </div>
+    );
+  }
+
+  // Active Distraction-Free Practice Stage
+  if (active && currentItem && card) {
+    const primaryExample = card.examples[0];
+    const kindLabel: Record<CardKind, string> = { listen: '听音选义', cloze: '语境填空', type: '拼写听写', flashcard: '极简闪卡' };
+    const isPlayingAudio = Boolean(audioSnap.currentlyPlayingKey || audioSnap.loadingKey);
+
+    return (
+      <div className="practice-shell">
+        <div className="practice-hud">
+          <button type="button" className="btn small" onClick={exitSession}><ArrowLeft size={15} />退出</button>
+          <div className="hud-progress">
+            <span>第 <b>{Math.min(cursor + 1, queue.length)}</b> / {queue.length} 题</span>
+            <progress value={cursor} max={queue.length} />
+          </div>
+          <div className="hud-badges">
+            {streak >= 2 && <span className="badge streak-badge"><Flame size={12} /> {streak} 连对</span>}
+            {currentItem.isRetry && <span className="badge scene-drama">错题回炉</span>}
+            <span className="badge neutral">{kindLabel[currentItem.kind]}</span>
+          </div>
+        </div>
+
+        <article className={`card practice-card word-${card.lang}`}>
+          {/* Question Prompt */}
+          {currentItem.kind === 'listen' && (
+            <div className="quiz-prompt quiz-listen">
+              <LangBadge lang={card.lang} full />
+              <button
+                type="button"
+                className={`listen-orb ${isPlayingAudio ? 'is-playing' : ''}`}
+                onClick={() => speakWord(card)}
+                aria-label="播放发音"
+              >
+                <Volume2 size={32} />
+              </button>
+              <p className="muted">听发音，选出最贴切的中文释义（点圆圈重听）</p>
+              {primaryExample && (
+                <button type="button" className="text-btn small-copy" onClick={() => speakExample(card)}>
+                  <Headphones size={13} /> 听一句完整例句找语感
+                </button>
+              )}
+            </div>
+          )}
+
+          {currentItem.kind === 'cloze' && cloze && (
+            <div className="quiz-prompt quiz-cloze">
+              <div className="inline-wrap">
+                <LangBadge lang={card.lang} full />
+                {cloze.source && <span className="badge neutral">{cloze.source}</span>}
+              </div>
+              <p className="cloze-sentence" lang={card.lang}>
+                {cloze.before}
+                <span className={`cloze-blank ${answered ? (answered.correct ? 'is-ok' : 'is-bad') : ''}`}>
+                  {answered ? cloze.match : '______'}
+                </span>
+                {cloze.after}
+              </p>
+              {showClozeHint || answered ? (
+                <p className="muted cloze-zh">{cloze.translation}</p>
+              ) : (
+                <button type="button" className="text-btn small-copy" onClick={() => setShowClozeHint(true)}>
+                  <HelpCircle size={13} /> 需要提示？查看中文意思
+                </button>
+              )}
+            </div>
+          )}
+
+          {currentItem.kind === 'type' && (
+            <div className="quiz-prompt quiz-type">
+              <div className="inline-wrap">
+                <LangBadge lang={card.lang} full />
+                {card.pitch_or_pos && <span className="badge neutral">{card.pitch_or_pos}</span>}
+                <SpeakButton text={card.text} lang={card.lang} label="重听发音" showLabel filled />
+              </div>
+              <h2 className="type-meaning">{card.meaning_zh}</h2>
+              {cloze && (
+                <p className="muted small-copy" lang={card.lang}>
+                  例句提示：{cloze.before} <u>____</u> {cloze.after}
+                </p>
+              )}
+              <form className="type-form" onSubmit={handleTypingSubmit}>
+                <input
+                  ref={typeInputRef}
+                  className={`type-input ${answered ? (answered.correct ? 'is-ok' : 'is-bad') : ''}`}
+                  value={typed}
+                  disabled={Boolean(answered)}
+                  onChange={e => setTyped(e.target.value)}
+                  placeholder={card.lang === 'ja' ? '输入日语汉字或平假名…' : '输入英文拼写…'}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                {!answered && (
+                  <div className="inline-wrap type-actions">
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => {
+                        const targetStr = card.lang === 'ja' && card.reading ? card.reading : card.text;
+                        const nextLen = Math.min(targetStr.length, typeHintLen + 1);
+                        setTypeHintLen(nextLen);
+                        setTyped(targetStr.slice(0, nextLen));
+                        typeInputRef.current?.focus();
+                      }}
+                    >
+                      <HelpCircle size={14} />提示一字
+                    </button>
+                    <button type="button" className="btn small" onClick={() => void recordOutcome(false, true, '')}>
+                      不会，看答案
+                    </button>
+                    <button className="btn primary" disabled={!typed.trim()}>确认答案</button>
+                  </div>
+                )}
+              </form>
+            </div>
+          )}
+
+          {currentItem.kind === 'flashcard' && (
+            <div className="quiz-prompt quiz-flashcard">
+              <div className="inline-wrap">
+                <LangBadge lang={card.lang} full />
+                {card.pitch_or_pos && <span className="badge neutral">{card.pitch_or_pos}</span>}
+              </div>
+              <div className="headword-line flashcard-headword">
+                <h2 lang={card.lang}>
+                  <button onClick={() => speakWord(card)}>{card.text}</button>
+                </h2>
+                <SpeakButton text={card.text} lang={card.lang} filled />
+              </div>
+              {!revealed ? (
+                <div className="flashcard-front-actions">
+                  <p className="muted">先在脑中回想读音与意思，再点击翻面</p>
+                  <button type="button" className="btn primary" onClick={() => { setRevealed(true); speakWord(card); }}>
+                    <Eye size={16} />翻看答案 <kbd>Space</kbd>
+                  </button>
+                </div>
+              ) : (
+                <div className="flashcard-back stack">
+                  {card.reading && <p className="playlist-reading" lang={card.lang}>{card.reading}</p>}
+                  <p className="word-meaning">{card.meaning_zh}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Choice Grid for Listen / Cloze */}
+          {(currentItem.kind === 'listen' || currentItem.kind === 'cloze') && (
+            <div className="choice-grid" role="group" aria-label="选项">
+              {choices.map((opt, idx) => {
+                let stateClass = '';
+                if (answered) {
+                  if (opt.isCorrect) stateClass = 'is-correct';
+                  else if (answered.picked === opt.id) stateClass = 'is-wrong';
+                  else stateClass = 'is-dim';
+                }
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={Boolean(answered)}
+                    className={`choice-btn ${stateClass}`}
+                    onClick={() => void recordOutcome(opt.isCorrect, showClozeHint, opt.id)}
+                  >
+                    <kbd>{idx + 1}</kbd>
+                    <div className="choice-copy">
+                      <strong lang={currentItem.kind === 'cloze' ? card.lang : 'zh'}>{opt.label}</strong>
+                      {opt.sub && app.settings.furigana && <small lang={card.lang}>{opt.sub}</small>}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Answer Reveal Strip & Mnemonic (inside same centered card!) */}
+          {(answered || (currentItem.kind === 'flashcard' && revealed)) && (
+            <div className="reveal-drawer stack">
+              {answered && (
+                <div className={`feedback-strip ${answered.correct ? 'is-ok' : 'is-bad'}`}>
+                  {answered.correct ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
+                  <div>
+                    <strong>{answered.correct ? '答对了！已自动记录 FSRS 进度' : '记错了，已加入本轮末尾错题回炉'}</strong>
+                    <p className="small-copy">
+                      <span lang={card.lang} className="feedback-word">{card.text}</span>
+                      {card.reading && <> · <span lang={card.lang}>{card.reading}</span></>}
+                      <> · {card.meaning_zh}</>
+                    </p>
+                  </div>
+                  <SpeakButton text={card.text} lang={card.lang} filled />
+                </div>
+              )}
+
+              {primaryExample && (
+                <div className="compact-example">
+                  <div className="section-row">
+                    <span className="badge neutral">{primaryExample.source_title || '核心例句'}</span>
+                    <SpeakButton text={primaryExample.sentence} lang={card.lang} url={primaryExample.audio_url} />
+                  </div>
+                  <InteractiveSentence text={primaryExample.sentence} lang={card.lang} className="example-sentence" />
+                  <p className="translation-line">{primaryExample.translation_zh}</p>
+                </div>
+              )}
+
+              <MnemonicCard word={card} compact />
+
+              {submitError && <ErrorNotice message={submitError} />}
+
+              {currentItem.kind === 'flashcard' ? (
+                <div className="rating-grid" aria-label="记忆评分">
+                  {ratings.map(({ id, name }) => (
+                    <button className={`rating rate-${id}`} key={id} disabled={submitting} onClick={() => void submitFlashcardRating(id)}>
+                      <span><kbd>{id}</kbd>{name}</span>
+                      <small>{card.interval_previews[id]}</small>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="practice-next-row">
+                  <span className="muted small-copy"><Keyboard size={13} /> 按 Enter 或 Space 继续</span>
+                  <button type="button" className="btn primary" onClick={goNext}>
+                    {cursor + 1 >= queue.length ? '完成本轮' : '下一题'} <ArrowRight size={16} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </article>
+      </div>
+    );
+  }
+
+  // Launchpad View (Clean, inviting setup before entering focused practice)
+  return (
+    <div className="view-stack">
+      <ViewHeading
+        marker="02 / PRACTICE STUDIO"
+        title="刷题与间隔复习"
+        description="用听音选义、语境填空、听写与磨耳朵连播把词汇真正刻进长期记忆，自动联动 FSRS 曲线。"
+      />
+
+      <div className="launchpad-stats">
+        <div className="mini-stat"><span>今日已练</span><strong>{stats.data?.today_reviewed ?? '—'}</strong></div>
+        <div className="mini-stat"><span>待复习</span><strong>{stats.data?.due_count ?? '—'}</strong></div>
+        <div className="mini-stat"><span>已掌握</span><strong>{stats.data?.mastered_count ?? '—'}</strong></div>
+        <div className="mini-stat accent"><span>连续天数</span><strong>{stats.data?.streak ?? '—'}</strong></div>
+      </div>
+
+      <section className="card launchpad-card stack">
+        <div className="launchpad-filters">
+          <label className="compact-field">
+            <span>选择词库</span>
+            <select className="field" value={deck} onChange={e => setDeck(e.target.value)}>
+              <option value="">全部可用词库</option>
+              {app.decks?.map(d => <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>)}
+            </select>
+          </label>
+          <label className="compact-field">
+            <span>语言筛选</span>
+            <select className="field" value={lang} onChange={e => setLang(e.target.value as Lang | '')}>
+              <option value="">英语 + 日语</option>
+              <option value="en">仅英语</option>
+              <option value="ja">仅日语</option>
+            </select>
+          </label>
+          <label className="compact-field">
+            <span>本轮词量</span>
+            <div className="segments">
+              {([10, 15, 20] as const).map(n => (
+                <button key={n} type="button" aria-pressed={limit === n} onClick={() => setLimit(n)}>{n} 词</button>
+              ))}
+            </div>
+          </label>
+        </div>
+
+        <div>
+          <p className="field-caption">选择训练模式</p>
+          <div className="mode-grid">
+            {modeOptions.map(opt => {
+              const Icon = opt.icon;
+              const selected = mode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`mode-card ${selected ? 'selected' : ''}`}
+                  aria-pressed={selected}
+                  onClick={() => setMode(opt.id)}
+                >
+                  <div className="section-row">
+                    <span className="mode-icon"><Icon size={19} /></span>
+                    {opt.badge && <span className="badge lang-en">{opt.badge}</span>}
+                  </div>
+                  <strong>{opt.name}</strong>
+                  <p>{opt.desc}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {loadError && <ErrorNotice message={loadError} />}
+
+        <div className="launchpad-cta">
+          <span className="muted small-copy">
+            {mode === 'playlist'
+              ? '自动连续朗读当前分组单词与例句，支持循环播放。'
+              : '答错的词会在本轮末尾自动回炉重考，并自动更新 FSRS 下次复习时间。'}
+          </span>
+          <button type="button" className="btn primary launch-btn" disabled={loadingQuiz} onClick={() => void startSession()}>
+            {loadingQuiz ? '正在出题…' : `开始本轮 ${limit} 词训练`} <ArrowRight size={17} />
+          </button>
+        </div>
+      </section>
+
+      {stats.error && <ErrorNotice message={stats.error} retry={stats.retry} />}
+      {!app.decks?.length && !app.decksError && <Empty title="暂无词库" description="等待管理员导入词库或在词库页添加生词。" />}
+    </div>
+  );
 }

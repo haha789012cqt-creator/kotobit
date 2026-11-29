@@ -133,10 +133,24 @@ export interface WordInput {
 }
 export type WordPatch = Partial<WordInput>;
 export interface WordCreate extends WordInput { deck_id?: string | null; example?: ExampleCreate | null }
+export interface MnemonicConfusable { word: string; diff: string }
+export interface Mnemonic {
+  hook: string;
+  breakdown: string;
+  confusable: MnemonicConfusable[];
+  tip: string;
+}
+export interface MnemonicResponse { word_id: number; cached: boolean; mnemonic: Mnemonic }
+export interface QuizDistractor { word_id: number; text: string; reading: string; meaning_zh: string }
+
 export interface ReviewState { state: number; stability: number; difficulty: number; reps: number; lapses: number; last_review_at: string | null; due_at: string }
-export interface Word extends Required<WordInput> { id: number; created_at: string; updated_at: string; deck_ids: string[]; examples: Example[]; review_state: ReviewState }
+export interface Word extends Required<WordInput> {
+  id: number; created_at: string; updated_at: string; deck_ids: string[]; examples: Example[]; review_state: ReviewState;
+  mnemonic?: Mnemonic | null;
+}
 export interface WordPage { items: Word[]; total: number; limit: number; offset: number }
 export interface ReviewCard extends Word { interval_previews: Record<Rating, string> }
+export interface QuizCard extends ReviewCard { distractors: QuizDistractor[] }
 export interface ReviewResult extends ReviewState { word_id: number; interval_previews: Record<Rating, string> }
 export interface ReviewStats { today_reviewed: number; due_count: number; mastered_count: number; streak: number }
 export interface Token { surface: string; reading: string; lemma: string; pos: string; is_word: boolean; has_kanji: boolean }
@@ -271,6 +285,7 @@ export const words = {
 export const searchExamples = (filters: ExampleFilters & { q: string }, signal?: AbortSignal) => request<Example[]>(`/examples/search${query(filters)}`, { signal });
 export const review = {
   queue: (filters?: { deck_id?: string; lang?: Lang; limit?: number }, signal?: AbortSignal) => request<ReviewCard[]>(`/review/queue${query(filters)}`, { signal }),
+  quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
   submit: (data: { word_id: number; rating: Rating }) => request<ReviewResult>('/review/submit', json('POST', data)),
   stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
 };
@@ -337,6 +352,7 @@ export const ai = {
   },
   correct: (data: { text: string; lang: Lang; context?: string }, signal?: AbortSignal) => request<Correction>('/ai/correct', json('POST', data, signal)),
   microStory: (data: { word_ids: number[]; lang?: Lang | null; level?: string }, signal?: AbortSignal) => request<MicroStory>('/ai/micro-story', json('POST', data, signal)),
+  mnemonic: (word_id: number, force = false) => request<MnemonicResponse>('/ai/mnemonic', json('POST', { word_id, force })),
   history: {
     list: (filters?: { kind?: AiHistoryKind; q?: string; starred?: boolean; limit?: number; offset?: number }, signal?: AbortSignal) =>
       request<AiHistoryPage>(`/ai/history${query(filters)}`, { signal }),

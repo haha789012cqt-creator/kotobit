@@ -11,7 +11,7 @@ from pydantic import TypeAdapter
 
 from .catalog import JsonObject
 from .config import get_settings
-from .schemas import Lang
+from .schemas import Lang, Mnemonic
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +105,7 @@ TRANSLATION: TypeAdapter[Translation] = TypeAdapter(Translation)
 IMAGE_TRANSLATION: TypeAdapter[ImageTranslation] = TypeAdapter(ImageTranslation)
 CORRECTION: TypeAdapter[Correction] = TypeAdapter(Correction)
 MICRO_STORY: TypeAdapter[MicroStory] = TypeAdapter(MicroStory)
+MNEMONIC: TypeAdapter[Mnemonic] = TypeAdapter(Mnemonic)
 
 VOCAB_LANGS = {
     "ja": "ja", "jp": "ja", "japanese": "ja", "ja-jp": "ja",
@@ -187,6 +188,19 @@ def _normalize_result(adapter: TypeAdapter, result: JsonObject) -> JsonObject:
     elif adapter is MICRO_STORY:
         _fill_strings(result, "translation_zh")
         result["used_words"] = [word for word in _as_list(result.get("used_words")) if isinstance(word, str)]
+    elif adapter is MNEMONIC:
+        if not _nonblank_string(result.get("hook")):
+            raise ValueError("Missing mnemonic hook")
+        for field in ("hook", "breakdown", "tip"):
+            value = result.get(field)
+            result[field] = value.strip() if isinstance(value, str) else ""
+        confusable = result.get("confusable")
+        entries = [confusable] if isinstance(confusable, dict) else _as_list(confusable)
+        result["confusable"] = [
+            {"word": entry["word"].strip(), "diff": entry["diff"].strip()}
+            for entry in entries if isinstance(entry, dict)
+            and _nonblank_string(entry.get("word")) and _nonblank_string(entry.get("diff"))
+        ][:3]
     return result
 
 
@@ -289,4 +303,18 @@ async def generate_micro_story(words: list[JsonObject], lang: str, level: str = 
         "Write a short original story and title in lang at the given level. Use all supplied headwords naturally "
         "with their intended meanings. Return a Chinese translation and list the original headwords used.",
         json.dumps(dict(words=words, lang=lang, level=level), ensure_ascii=False),
+    )
+
+
+async def generate_mnemonic(word: JsonObject) -> Mnemonic:
+    return await _complete(
+        MNEMONIC,
+        "Write a vivid, memorable Chinese memory aid for the given English or Japanese headword and its supplied sense. "
+        "Give a concise one-sentence hook with a concrete image. For English breakdown, explain the etymology, "
+        "roots and affixes, or useful chunks. For Japanese breakdown, explain the kanji origin, contrast with Chinese, "
+        "kana reading, or conjugation pattern. Don't invent etymologies; label wordplay as a memory device. "
+        "List 1–3 commonly confused words in confusable, each with a brief Chinese diff. "
+        "Give one practical tip for using the word in real-life speech or recognizing it in reading.",
+        json.dumps({field: word.get(field, "") for field in ("lang", "text", "reading", "pitch_or_pos", "meaning_zh")},
+                   ensure_ascii=False),
     )

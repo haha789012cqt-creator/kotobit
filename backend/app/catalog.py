@@ -179,5 +179,11 @@ def word_details(conn: sqlite3.Connection, rows: Sequence[sqlite3.Row], user_id:
     ):
         decks[row["word_id"]].append(row["deck_id"])
     states = review_states_for(conn, ids, user_id)
-    return [dict(_decode(row, "tags"), examples=examples[row["id"]], deck_ids=decks[row["id"]],
-                 review_state=states[row["id"]]) for row in rows]
+    words = []
+    for row in rows:
+        word = _decode(row, "tags")
+        word_id = row["id"]
+        mnemonic = word.pop("mnemonic_json")
+        words.append(dict(word, examples=examples[word_id], deck_ids=decks[word_id], review_state=states[word_id],
+                          mnemonic=json.loads(mnemonic) if mnemonic else None))
+    return words

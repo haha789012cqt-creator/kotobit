@@ -61,7 +61,8 @@ WORD_COLUMNS = f"""
     tags_json TEXT DEFAULT '[]',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    {OWNER_COLUMN}
+    {OWNER_COLUMN},
+    mnemonic_json TEXT NOT NULL DEFAULT ''
 """
 REVIEW_FIELDS = "state, stability, difficulty, reps, lapses, last_review_at, due_at"
 
@@ -193,11 +194,14 @@ def _has_owner(conn: sqlite3.Connection, table: str) -> bool:
 def _migrate_catalog(conn: sqlite3.Connection) -> None:
     """Rebuild the legacy words table without cascading into its children."""
     conn.execute("DROP TRIGGER IF EXISTS words_ai")
+    if not any(row["name"] == "mnemonic_json" for row in conn.execute("PRAGMA table_info(words)")):
+        conn.execute("ALTER TABLE words ADD COLUMN mnemonic_json TEXT NOT NULL DEFAULT ''")
     if not _has_owner(conn, "decks"):
         conn.execute(f"ALTER TABLE decks ADD COLUMN {OWNER_COLUMN}")
     if not _has_owner(conn, "words"):
         sequence = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = 'words'").fetchone()
-        columns = "id, lang, text, reading, pitch_or_pos, meaning_zh, meaning_en, register_tag, notes, tags_json, created_at, updated_at"
+        columns = ("id, lang, text, reading, pitch_or_pos, meaning_zh, meaning_en, register_tag, notes, "
+                   "tags_json, created_at, updated_at, mnemonic_json")
         conn.execute(f"CREATE TABLE words_v2 ({WORD_COLUMNS})")
         conn.execute(f"INSERT INTO words_v2 ({columns}) SELECT {columns} FROM words")
         conn.execute("DROP TABLE words")

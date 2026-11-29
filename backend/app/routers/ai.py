@@ -9,14 +9,14 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import ai_history, llm
 from ..auth import User, check_and_record_ai_quota, finish_ai_usage, get_current_user, require_permission
-from ..catalog import VISIBLE_WORD, JsonObject
-from ..schemas import MAX_SQLITE_INTEGER, Lang, LongText, ShortText
+from ..catalog import VISIBLE_WORD, JsonObject, visible_word
+from ..schemas import MAX_SQLITE_INTEGER, Lang, LongText, Mnemonic, ShortText
 from . import Db, PageLimit, PageOffset
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
 TargetLanguage = Literal["zh", "en", "ja"]
-StoryWordId = Annotated[int, Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)]
+WordId = Annotated[int, Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)]
 IMAGE_TYPES = frozenset({"image/png", "image/jpeg", "image/webp", "image/gif"})
 MAX_IMAGE_BYTES = 8 * 1024**2
 MAX_THUMBNAIL_BYTES = 300 * 1024
@@ -25,6 +25,7 @@ Translator = Annotated[User, Depends(require_permission("ai.translate"))]
 VisionUser = Annotated[User, Depends(require_permission("ai.vision"))]
 CorrectionUser = Annotated[User, Depends(require_permission("ai.correct"))]
 StoryUser = Annotated[User, Depends(require_permission("ai.story"))]
+MnemonicReader = Annotated[User, Depends(require_permission("vocab.read"))]
 HistoryUser = Annotated[User, Depends(get_current_user)]
 HistoryId = Annotated[int, Path(gt=0, le=MAX_SQLITE_INTEGER)]
 
@@ -42,13 +43,24 @@ class CorrectRequest(BaseModel):
 
 
 class MicroStoryRequest(BaseModel):
-    word_ids: list[StoryWordId] = Field(min_length=1, max_length=15)
+    word_ids: list[WordId] = Field(min_length=1, max_length=15)
     lang: Lang | None = None
     level: ShortText = "intermediate"
 
 
 class HistoryPatch(BaseModel):
     starred: bool
+
+
+class MnemonicRequest(BaseModel):
+    word_id: WordId
+    force: bool = False
+
+
+class MnemonicResponse(BaseModel):
+    word_id: int
+    cached: bool
+    mnemonic: Mnemonic
 
 
 async def _from_llm[Result](
@@ -156,7 +168,7 @@ def clear_history(conn: Db, user: HistoryUser, include_starred: bool = False) ->
     return Response(status_code=204)
 
 
-def _story_words(conn: sqlite3.Connection, ids: list[StoryWordId], user_id: int) -> list[JsonObject]:
+def _story_words(conn: sqlite3.Connection, ids: list[WordId], user_id: int) -> list[JsonObject]:
     unique_ids = list(dict.fromkeys(ids))
     placeholders = ",".join("?" for _ in unique_ids)
     rows = {row["id"]: dict(row) for row in conn.execute(
@@ -178,3 +190,26 @@ async def micro_story(payload: MicroStoryRequest, conn: Db, user: StoryUser) -> 
     if any(word["lang"] != lang for word in words):
         raise HTTPException(422, "All words must have the same language and match lang if specified")
     return await _from_llm(conn, user, "story", lambda: llm.generate_micro_story(words, lang, payload.level))
+
+
+def _save_mnemonic(conn: sqlite3.Connection, word_id: int, user_id: int, mnemonic: Mnemonic) -> None:
+    with conn:
+        updated = conn.execute(f"UPDATE words AS w SET mnemonic_json = ? WHERE w.id = ? AND {VISIBLE_WORD}",
+                               (mnemonic.model_dump_json(), word_id, user_id))
+        if updated.rowcount == 0:
+            raise HTTPException(404, "Word not found")
+
+
+@router.post("/mnemonic")
+async def mnemonic_card(payload: MnemonicRequest, conn: Db, user: MnemonicReader) -> MnemonicResponse:
+    word = await run_in_threadpool(visible_word, conn, payload.word_id, user.id)
+    if word is None:
+        raise HTTPException(404, "Word not found")
+    if not payload.force and word["mnemonic_json"]:
+        return MnemonicResponse(word_id=payload.word_id, cached=True,
+                                mnemonic=Mnemonic.model_validate_json(word["mnemonic_json"]))
+    if payload.force and word["owner_user_id"] is None and not user.can_admin:
+        raise HTTPException(403, "Only admins can regenerate public mnemonics")
+    mnemonic = await _from_llm(conn, user, "mnemonic", lambda: llm.generate_mnemonic(dict(word)))
+    await run_in_threadpool(_save_mnemonic, conn, payload.word_id, user.id, mnemonic)
+    return MnemonicResponse(word_id=payload.word_id, cached=False, mnemonic=mnemonic)

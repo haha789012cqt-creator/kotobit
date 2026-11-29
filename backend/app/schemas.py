@@ -173,6 +173,18 @@ class ExampleSearchHit(ExampleDetail):
     review_state: ReviewState
 
 
+class MnemonicConfusable(BaseModel):
+    word: str
+    diff: str
+
+
+class Mnemonic(BaseModel):
+    hook: str
+    breakdown: str
+    confusable: list[MnemonicConfusable]
+    tip: str
+
+
 class WordDetail(WordInput):
     id: int
     created_at: datetime
@@ -180,6 +192,7 @@ class WordDetail(WordInput):
     deck_ids: list[str]
     examples: list[ExampleDetail]
     review_state: ReviewState
+    mnemonic: Mnemonic | None = None
 
 
 class WordPage(BaseModel):
@@ -191,6 +204,17 @@ class WordPage(BaseModel):
 
 class ReviewCard(WordDetail):
     interval_previews: dict[int, str]
+
+
+class QuizDistractor(BaseModel):
+    word_id: int
+    text: str
+    reading: str
+    meaning_zh: str
+
+
+class QuizCard(ReviewCard):
+    distractors: list[QuizDistractor]
 
 
 class TextRequest(BaseModel):

@@ -7,6 +7,7 @@ import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { findExactWord, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
+import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
@@ -86,6 +87,7 @@ function WordStage({ word }: { word: Word }) {
       <p className="word-meaning">{word.meaning_zh}</p>
       {word.notes && <p className="word-notes">{word.notes}</p>}
     </section>
+    <MnemonicCard word={word} />
     <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div>{canWrite && <button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button>}</div>
     {adding && <AddExample word={word} close={() => setAdding(false)} onAdded={example => { setExtra(items => [...items, example]); setAdding(false); }} />}
     <div className="stack">{items.map(example => <ExampleCard key={example.id} example={example} />)}
@@ -203,8 +205,14 @@ export default function VocabView() {
       <div className={`vocab-grid ${mobileDetail ? 'mobile-detail' : ''}`}>
         <aside className="card word-list" aria-label="词汇列表" ref={listRef} tabIndex={-1}>
           <div className="word-list-heading"><div className="inline-wrap"><BookOpen size={17} /><h2>词汇列表</h2></div><span>{catalog.data ? `${catalog.data.total} 个词` : '—'}</span></div>
-          {catalog.error ? <ErrorNotice message={catalog.error} retry={catalog.retry} /> : !catalog.data ? <Loading /> : !entries.length ? <Empty title="没有匹配的词汇" description="试试切换筛选条件，或添加一个生词。" /> : <div className="word-rows">{entries.map(word => <button type="button" className={`word-row ${word.id === current?.id ? 'selected' : ''}`} key={word.id} aria-pressed={word.id === current?.id} onClick={() => { setPinned(undefined); setSelected(word.id); showDetail(); }}>
-            <LangBadge lang={word.lang} /><div><strong lang={word.lang}>{word.text}</strong><span>{word.meaning_zh}</span></div><ChevronRight size={16} /></button>)}</div>}
+          {catalog.error ? <ErrorNotice message={catalog.error} retry={catalog.retry} /> : !catalog.data ? <Loading /> : !entries.length ? <Empty title="没有匹配的词汇" description="试试切换筛选条件，或添加一个生词。" /> : <div className="word-rows">{entries.map(word => {
+            const st = word.review_state;
+            const mastery = st.state === 2 && st.stability >= 21 ? 'mastered' : st.state > 0 ? 'learning' : 'new';
+            const masteryTitle = mastery === 'mastered' ? '已掌握' : mastery === 'learning' ? '学习中' : '新词';
+            return <button type="button" className={`word-row ${word.id === current?.id ? 'selected' : ''}`} key={word.id} aria-pressed={word.id === current?.id} onClick={() => { setPinned(undefined); setSelected(word.id); showDetail(); }}>
+              <span className={`mastery-dot mastery-${mastery}`} title={masteryTitle} />
+              <div><div className="inline-wrap"><LangBadge lang={word.lang} /><strong lang={word.lang}>{word.text}</strong></div><span>{word.meaning_zh}</span></div><ChevronRight size={16} /></button>;
+          })}</div>}
           {pages}
         </aside>
         <div className="vocab-work-area stack">
