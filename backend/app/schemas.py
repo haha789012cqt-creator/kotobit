@@ -11,6 +11,93 @@ Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", m
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
 MAX_SQLITE_INTEGER = 2**63 - 1
+Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\+?[0-9]{6,20}$")]
+Password = Annotated[str, StringConstraints(min_length=6, max_length=128)]
+DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
+DailyQuota = Annotated[int, Field(strict=True, ge=-1, le=MAX_SQLITE_INTEGER)]
+PermissionKey = Literal[
+    "vocab.read", "vocab.write", "review.use", "ai.translate", "ai.vision", "ai.correct", "ai.story",
+    "packs.import", "admin.access",
+]
+
+
+class Credentials(BaseModel):
+    phone: Phone
+    password: str
+
+
+class RegisterRequest(Credentials):
+    password: Password
+    display_name: DisplayName = ""
+
+
+class UserMe(BaseModel):
+    id: int
+    phone: str
+    display_name: str
+    role_id: str
+    role_name: str
+    permissions: list[PermissionKey]
+    daily_ai_quota: int
+    ai_used_today: int
+    is_active: bool
+    personal_deck_id: str
+    created_at: datetime
+
+
+class RoleDetail(BaseModel):
+    id: str
+    name: str
+    description: str
+    permissions: list[PermissionKey]
+    daily_ai_quota: int
+    is_system: bool
+    user_count: int
+
+
+class RolePatch(BaseModel):
+    name: ShortText = ""
+    description: str = ""
+    permissions: list[PermissionKey] = Field(default_factory=list)
+    daily_ai_quota: DailyQuota = 0
+
+
+class RoleCreate(RolePatch):
+    id: Slug
+    name: ShortText
+
+
+class AdminUserCreate(RegisterRequest):
+    role_id: Slug = "user"
+    permissions_override: list[PermissionKey] | None = None
+    daily_ai_quota_override: DailyQuota | None = None
+
+
+class AdminUserPatch(BaseModel):
+    display_name: DisplayName = ""
+    role_id: Slug = "user"
+    permissions_override: list[PermissionKey] | None = None
+    daily_ai_quota_override: DailyQuota | None = None
+    is_active: bool = True
+    password: Password = ""
+
+
+class AdminUserDetail(BaseModel):
+    id: int
+    phone: str
+    display_name: str
+    role_id: str
+    role_name: str
+    role_permissions: list[PermissionKey]
+    permissions_override: list[PermissionKey] | None
+    effective_permissions: list[PermissionKey]
+    role_daily_ai_quota: int
+    daily_ai_quota_override: int | None
+    effective_daily_ai_quota: int
+    ai_used_today: int
+    is_active: bool
+    created_at: datetime
+    last_login_at: datetime | None
 
 
 class DeckCreate(BaseModel):
@@ -80,6 +167,10 @@ class ExampleDetail(ExampleCreate):
     image_url: str | None
     duration_ms: int | None
     mime_audio: str | None
+
+
+class ExampleSearchHit(ExampleDetail):
+    review_state: ReviewState
 
 
 class WordDetail(WordInput):

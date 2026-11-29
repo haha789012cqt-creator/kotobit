@@ -1,12 +1,13 @@
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from ..auth import require_permission
 from ..schemas import SpeechRequest
 from ..tts import VOICE_PRESETS, SpeechError, SpeechResult, synthesize_speech
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/tts", tags=["tts"])
+router = APIRouter(prefix="/tts", tags=["tts"], dependencies=[Depends(require_permission("vocab.read"))])
 
 
 @router.post("")

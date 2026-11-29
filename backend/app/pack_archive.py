@@ -77,13 +77,13 @@ def _manifest_prefix(index: dict[str, ZipInfo]) -> str:
 
 class _ArchiveMedia:
     def __init__(
-        self, archive: ZipFile, index: dict[str, ZipInfo], prefix: str, staging: Path, deck_id: str,
+        self, archive: ZipFile, index: dict[str, ZipInfo], prefix: str, staging: Path, destination: PurePosixPath,
     ) -> None:
         self.archive = archive
         self.index = index
         self.prefix = prefix
         self.staging = staging
-        self.deck_id = deck_id
+        self.destination = destination
         self.files: dict[str, Path] = {}
 
     def extract(self, value: str) -> str:
@@ -98,11 +98,11 @@ class _ArchiveMedia:
             with self.archive.open(entry) as source, staged.open("xb") as destination:
                 shutil.copyfileobj(source, destination, length=64 * 1024)
             self.files[path] = staged
-        return f"clips/{self.deck_id}/{path}"
+        return str(self.destination / path)
 
     def publish(self, data_dir: Path, undo: ExitStack) -> None:
         for index, (path, staged) in enumerate(self.files.items()):
-            relative = PurePosixPath("media", "clips", self.deck_id, path)
+            relative = PurePosixPath("media") / self.destination / path
             directory = data_dir
             for segment in relative.parts[:-1]:
                 directory /= segment
@@ -124,7 +124,9 @@ class _ArchiveMedia:
                 undo.callback(target.unlink)
 
 
-def import_zip_pack(conn: sqlite3.Connection, file: BinaryIO, data_dir: Path) -> PackReport:
+def import_zip_pack(
+    conn: sqlite3.Connection, file: BinaryIO, data_dir: Path, *, owner_user_id: int | None = None,
+) -> PackReport:
     with ZipFile(file) as archive:
         index = _archive_index(archive)
         prefix = _manifest_prefix(index)
@@ -134,10 +136,12 @@ def import_zip_pack(conn: sqlite3.Connection, file: BinaryIO, data_dir: Path) ->
         if not isinstance(deck, dict):
             raise ValueError("Content pack must contain a deck")
         deck_id = DECK_SLUG.validate_python(deck.get("id"))
+        destination = (PurePosixPath("clips", deck_id) if owner_user_id is None else
+                       PurePosixPath("private-clips", str(owner_user_id), deck_id))
         with TemporaryDirectory(prefix=".pack-", dir=data_dir) as staging, conn:
             conn.execute("BEGIN IMMEDIATE")
-            media = _ArchiveMedia(archive, index, prefix, Path(staging), deck_id)
-            report = import_pack_dict(conn, data, media.extract)
+            media = _ArchiveMedia(archive, index, prefix, Path(staging), destination)
+            report = import_pack_dict(conn, data, media.extract, owner_user_id=owner_user_id)
             with ExitStack() as undo:
                 media.publish(data_dir, undo)
                 conn.commit()

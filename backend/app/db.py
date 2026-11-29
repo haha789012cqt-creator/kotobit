@@ -1,4 +1,5 @@
 import json
+import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -6,21 +7,48 @@ from datetime import UTC, datetime
 
 from .config import BACKEND_DIR, get_settings
 
-CUSTOM_DECK_ID = "custom-saved"
+SEED_DECK_IDS = frozenset({"en-core-starter", "ja-core-starter"})
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS decks (
+AUTH_SCHEMA = """
+CREATE TABLE IF NOT EXISTS roles (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
-    description TEXT DEFAULT '',
-    lang TEXT NOT NULL CHECK(lang IN ('en', 'ja', 'mixed')),
-    category TEXT NOT NULL DEFAULT 'basic',
-    cover_image TEXT DEFAULT '',
-    meta_json TEXT DEFAULT '{}',
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    description TEXT NOT NULL DEFAULT '',
+    permissions_json TEXT NOT NULL DEFAULT '[]',
+    daily_ai_quota INTEGER NOT NULL DEFAULT 0 CHECK(daily_ai_quota >= -1),
+    is_system INTEGER NOT NULL DEFAULT 0
 );
-CREATE TABLE IF NOT EXISTS words (
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    phone TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    display_name TEXT NOT NULL DEFAULT '',
+    role_id TEXT NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
+    permissions_override_json TEXT,
+    daily_ai_quota_override INTEGER CHECK(daily_ai_quota_override >= -1),
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    last_login_at TEXT
+);
+CREATE INDEX IF NOT EXISTS users_by_role ON users(role_id);
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS ai_usage_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    feature TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    pending INTEGER NOT NULL DEFAULT 0 CHECK(pending IN (0, 1))
+);
+CREATE INDEX IF NOT EXISTS ai_usage_by_user_time ON ai_usage_logs(user_id, created_at);
+"""
+
+OWNER_COLUMN = "owner_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE"
+WORD_COLUMNS = f"""
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     lang TEXT NOT NULL CHECK(lang IN ('en', 'ja')),
     text TEXT NOT NULL,
@@ -33,8 +61,24 @@ CREATE TABLE IF NOT EXISTS words (
     tags_json TEXT DEFAULT '[]',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    UNIQUE(lang, text)
+    {OWNER_COLUMN}
+"""
+REVIEW_FIELDS = "state, stability, difficulty, reps, lapses, last_review_at, due_at"
+
+SCHEMA = f"""
+CREATE TABLE IF NOT EXISTS decks (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    lang TEXT NOT NULL CHECK(lang IN ('en', 'ja', 'mixed')),
+    category TEXT NOT NULL DEFAULT 'basic',
+    cover_image TEXT DEFAULT '',
+    meta_json TEXT DEFAULT '{{}}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    {OWNER_COLUMN}
 );
+CREATE TABLE IF NOT EXISTS words ({WORD_COLUMNS});
 CREATE TABLE IF NOT EXISTS deck_words (
     deck_id TEXT NOT NULL REFERENCES decks(id) ON DELETE CASCADE,
     word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
@@ -58,23 +102,26 @@ CREATE TABLE IF NOT EXISTS examples (
     reading_sentence TEXT DEFAULT '',
     translation_zh TEXT NOT NULL,
     source_title TEXT DEFAULT '',
-    source_meta_json TEXT DEFAULT '{}',
+    source_meta_json TEXT DEFAULT '{{}}',
     media_id TEXT REFERENCES media_assets(id) ON DELETE SET NULL,
     external_key TEXT DEFAULT '',
     created_at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS review_states (
-    word_id INTEGER PRIMARY KEY REFERENCES words(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS user_review_states (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
     state INTEGER NOT NULL DEFAULT 0,
     stability REAL NOT NULL DEFAULT 0.0,
     difficulty REAL NOT NULL DEFAULT 0.0,
     reps INTEGER NOT NULL DEFAULT 0,
     lapses INTEGER NOT NULL DEFAULT 0,
     last_review_at TEXT,
-    due_at TEXT NOT NULL
+    due_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, word_id)
 );
-CREATE TABLE IF NOT EXISTS review_logs (
+CREATE TABLE IF NOT EXISTS user_review_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
     rating INTEGER NOT NULL CHECK(rating IN (1, 2, 3, 4)),
     reviewed_at TEXT NOT NULL
@@ -84,9 +131,9 @@ CREATE INDEX IF NOT EXISTS examples_by_sentence ON examples(word_id, sentence);
 CREATE UNIQUE INDEX IF NOT EXISTS examples_by_key
     ON examples(word_id, external_key) WHERE external_key <> '';
 CREATE INDEX IF NOT EXISTS examples_by_media ON examples(media_id);
-CREATE INDEX IF NOT EXISTS review_states_by_due ON review_states(due_at) WHERE state <> 0;
-CREATE INDEX IF NOT EXISTS review_logs_by_word ON review_logs(word_id);
-CREATE INDEX IF NOT EXISTS review_logs_by_time ON review_logs(reviewed_at);
+CREATE INDEX IF NOT EXISTS user_review_states_by_word ON user_review_states(word_id);
+CREATE INDEX IF NOT EXISTS user_review_logs_by_word ON user_review_logs(word_id);
+CREATE INDEX IF NOT EXISTS user_review_logs_by_user_time ON user_review_logs(user_id, reviewed_at);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS examples_fts USING fts5(
     sentence, translation_zh, source_title, content='examples', content_rowid='id', tokenize='trigram'
@@ -104,9 +151,6 @@ CREATE TRIGGER IF NOT EXISTS examples_au AFTER UPDATE ON examples BEGIN
     VALUES ('delete', old.id, old.sentence, old.translation_zh, old.source_title);
     INSERT INTO examples_fts(rowid, sentence, translation_zh, source_title)
     VALUES (new.id, new.sentence, new.translation_zh, new.source_title);
-END;
-CREATE TRIGGER IF NOT EXISTS words_ai AFTER INSERT ON words BEGIN
-    INSERT INTO review_states(word_id, due_at) VALUES (new.id, new.created_at);
 END;
 """
 
@@ -130,24 +174,103 @@ def get_db() -> Iterator[sqlite3.Connection]:
         yield conn
 
 
+def _has_owner(conn: sqlite3.Connection, table: str) -> bool:
+    return any(row["name"] == "owner_user_id" for row in conn.execute(f"PRAGMA table_info({table})"))
+
+
+def _migrate_catalog(conn: sqlite3.Connection) -> None:
+    """Rebuild the legacy words table without cascading into its children."""
+    conn.execute("DROP TRIGGER IF EXISTS words_ai")
+    if not _has_owner(conn, "decks"):
+        conn.execute(f"ALTER TABLE decks ADD COLUMN {OWNER_COLUMN}")
+    if not _has_owner(conn, "words"):
+        sequence = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = 'words'").fetchone()
+        columns = "id, lang, text, reading, pitch_or_pos, meaning_zh, meaning_en, register_tag, notes, tags_json, created_at, updated_at"
+        conn.execute(f"CREATE TABLE words_v2 ({WORD_COLUMNS})")
+        conn.execute(f"INSERT INTO words_v2 ({columns}) SELECT {columns} FROM words")
+        conn.execute("DROP TABLE words")
+        conn.execute("ALTER TABLE words_v2 RENAME TO words")
+        if sequence:
+            conn.execute("DELETE FROM sqlite_sequence WHERE name = 'words'")
+            conn.execute("INSERT INTO sqlite_sequence (name, seq) VALUES ('words', ?)", (sequence[0],))
+
+
 def init_db() -> None:
     get_settings().media_dir
     with connect() as conn:
         conn.execute("PRAGMA journal_mode = WAL")
-        conn.executescript(f"BEGIN IMMEDIATE;\n{SCHEMA}\nCOMMIT;")
+        conn.execute("PRAGMA foreign_keys = OFF")
+        try:
+            with conn:
+                conn.executescript(f"BEGIN IMMEDIATE;\n{AUTH_SCHEMA}\n{SCHEMA}")
+                _migrate_catalog(conn)
+                conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_public_unique ON words(lang, text) "
+                             "WHERE owner_user_id IS NULL")
+                conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_private_unique ON words(owner_user_id, lang, text) "
+                             "WHERE owner_user_id IS NOT NULL")
+                conn.execute("CREATE INDEX IF NOT EXISTS decks_by_owner ON decks(owner_user_id)")
+                if conn.execute("PRAGMA foreign_key_check").fetchone():
+                    raise sqlite3.IntegrityError("Foreign key violation during database initialization")
+        finally:
+            conn.execute("PRAGMA foreign_keys = ON")
+
+
+def personal_deck_id(user_id: int) -> str:
+    return f"saved-u{user_id}"
+
+
+def reserved_deck_id(deck_id: str) -> bool:
+    return deck_id == "custom-saved" or re.fullmatch(r"saved-u[0-9]+", deck_id) is not None
+
+
+def ensure_personal_deck(conn: sqlite3.Connection, user_id: int) -> None:
+    now = utc_timestamp()
+    conn.execute(
+        """INSERT INTO decks (id, name, lang, category, owner_user_id, created_at, updated_at)
+           VALUES (?, '我的生词本', 'mixed', 'custom', ?, ?, ?) ON CONFLICT(id) DO NOTHING""",
+        (personal_deck_id(user_id), user_id, now, now),
+    )
+
+
+def _migrate_legacy_review(conn: sqlite3.Connection, admin_id: int) -> None:
+    if conn.execute("SELECT 1 FROM user_review_states LIMIT 1").fetchone():
+        return
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'review_states'").fetchone():
+        conn.execute(f"INSERT INTO user_review_states(user_id, word_id, {REVIEW_FIELDS}) "
+                     f"SELECT ?, word_id, {REVIEW_FIELDS} FROM review_states", (admin_id,))
+        conn.execute("DROP TABLE review_states")
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'review_logs'").fetchone():
+        conn.execute("INSERT INTO user_review_logs(user_id, word_id, rating, reviewed_at) "
+                     "SELECT ?, word_id, rating, reviewed_at FROM review_logs ORDER BY id", (admin_id,))
+        conn.execute("DROP TABLE review_logs")
+
+
+def _claim_legacy_saved_deck(conn: sqlite3.Connection, admin_id: int) -> None:
+    if not conn.execute("UPDATE decks SET owner_user_id = ? WHERE id = 'custom-saved' AND owner_user_id IS NULL",
+                        (admin_id,)).rowcount:
+        return
+    conn.execute(
+        """UPDATE words SET owner_user_id = ? WHERE owner_user_id IS NULL AND id IN (
+               SELECT word_id FROM deck_words WHERE deck_id = 'custom-saved'
+           ) AND NOT EXISTS (
+               SELECT 1 FROM deck_words JOIN decks ON decks.id = deck_words.deck_id
+               WHERE deck_words.word_id = words.id AND decks.owner_user_id IS NULL
+           )""", (admin_id,),
+    )
 
 
 def seed_if_empty() -> None:
+    from .auth import seed_auth
     from .packs import import_pack_dict
 
     with connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        now = utc_timestamp()
-        conn.execute(
-            """INSERT INTO decks (id, name, lang, category, created_at, updated_at)
-               VALUES (?, '我的生词本', 'mixed', 'custom', ?, ?) ON CONFLICT(id) DO NOTHING""",
-            (CUSTOM_DECK_ID, now, now),
-        )
-        if not conn.execute("SELECT 1 FROM words LIMIT 1").fetchone():
+        admin_id = seed_auth(conn)
+        if admin_id is not None:
+            _claim_legacy_saved_deck(conn, admin_id)
+            _migrate_legacy_review(conn, admin_id)
+        conn.execute("DELETE FROM ai_usage_logs WHERE pending = 1")
+        conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (utc_timestamp(),))
+        if not conn.execute("SELECT 1 FROM words WHERE owner_user_id IS NULL LIMIT 1").fetchone():
             for pack_path in sorted((BACKEND_DIR / "seed").glob("*.json")):
                 import_pack_dict(conn, json.loads(pack_path.read_text(encoding="utf-8")))

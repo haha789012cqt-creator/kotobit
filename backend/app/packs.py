@@ -8,8 +8,8 @@ from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import BaseModel, Field
 
-from .catalog import EXAMPLE_SELECT, attach_word, deck_summary, save_deck, upsert_example, upsert_word
-from .db import CUSTOM_DECK_ID, utc_timestamp
+from .catalog import EXAMPLE_SELECT, VISIBLE_DECK, VISIBLE_WORD, attach_word, deck_summary, save_deck, upsert_example, upsert_word
+from .db import reserved_deck_id, utc_timestamp
 from .schemas import MAX_SQLITE_INTEGER, Category, DeckCreate, ExampleCreate, WordInput
 
 MediaExtractor = Callable[[str], str]
@@ -76,17 +76,18 @@ def _save_media(
 
 def import_pack_dict(
     conn: sqlite3.Connection, pack_data: dict[str, Any], media_extractor: MediaExtractor | None = None,
+    *, owner_user_id: int | None = None,
 ) -> PackReport:
     """Import one pack atomically in SQLite. The extractor maps a pack path to a saved media-relative path."""
     pack = Pack.model_validate(pack_data)
-    if pack.deck.id == CUSTOM_DECK_ID:
-        raise ValueError("The custom-saved deck ID is reserved")
+    if reserved_deck_id(pack.deck.id):
+        raise ValueError("The deck ID is reserved")
     report = PackReport(deck_id=pack.deck.id, words_upserted=0, examples_upserted=0, media_saved=0)
     conn.execute("SAVEPOINT import_pack")
     try:
-        save_deck(conn, pack.deck, pack.deck.category, upsert=True)
+        save_deck(conn, pack.deck, pack.deck.category, owner_user_id=owner_user_id, upsert=True)
         for order, word in enumerate(pack.words):
-            word_id = upsert_word(conn, word)
+            word_id = upsert_word(conn, word, owner_user_id=owner_user_id)
             attach_word(conn, pack.deck.id, word_id, order)
             report["words_upserted"] += 1
             for example in word.examples:
@@ -105,16 +106,16 @@ def import_pack_dict(
     return report
 
 
-def export_pack(conn: sqlite3.Connection, deck_id: str) -> Pack | None:
+def export_pack(conn: sqlite3.Connection, deck_id: str, user_id: int) -> Pack | None:
     """Read a consistent catalog snapshot without binary media or review data."""
     conn.execute("BEGIN")
-    deck = conn.execute("SELECT * FROM decks WHERE id = ?", (deck_id,)).fetchone()
+    deck = conn.execute(f"SELECT * FROM decks d WHERE id = ? AND {VISIBLE_DECK}", (deck_id, user_id)).fetchone()
     if deck is None:
         return None
     examples: dict[int, list[PackExample]] = defaultdict(list)
     for row in conn.execute(
-        f"{EXAMPLE_SELECT} JOIN deck_words AS dw ON dw.word_id = e.word_id WHERE dw.deck_id = ? ORDER BY e.id",
-        (deck_id,),
+        f"""{EXAMPLE_SELECT} JOIN deck_words dw ON dw.word_id = e.word_id JOIN words w ON w.id = dw.word_id
+            WHERE dw.deck_id = ? AND {VISIBLE_WORD} ORDER BY e.id""", (deck_id, user_id),
     ):
         fields = dict(row, source_meta=json.loads(row["source_meta_json"]))
         if row["audio_path"] or row["image_path"]:
@@ -123,7 +124,7 @@ def export_pack(conn: sqlite3.Connection, deck_id: str) -> Pack | None:
         examples[row["word_id"]].append(PackExample.model_validate(fields))
     words = [PackWord.model_validate(dict(row, tags=json.loads(row["tags_json"]), examples=examples[row["id"]]))
              for row in conn.execute(
-                 """SELECT w.* FROM words AS w JOIN deck_words AS dw ON w.id = dw.word_id
-                    WHERE dw.deck_id = ? ORDER BY dw.sort_order, w.id""", (deck_id,),
+                 f"""SELECT w.* FROM words AS w JOIN deck_words AS dw ON w.id = dw.word_id
+                     WHERE dw.deck_id = ? AND {VISIBLE_WORD} ORDER BY dw.sort_order, w.id""", (deck_id, user_id),
              )]
     return Pack(schema="kotobit-pack-v1", deck=PackDeck.model_validate(deck_summary(deck)), words=words)

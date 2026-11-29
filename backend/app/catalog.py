@@ -11,6 +11,8 @@ from .db import utc_timestamp
 from .schemas import DeckCreate, ExampleCreate, WordInput, WordPatch
 
 JsonObject = dict[str, Any]
+VISIBLE_WORD = "(w.owner_user_id IS NULL OR w.owner_user_id = ?)"
+VISIBLE_DECK = "(d.owner_user_id IS NULL OR d.owner_user_id = ?)"
 EXAMPLE_SELECT = """
 SELECT e.*, m.audio_path, m.image_path, m.duration_ms, m.mime_audio
 FROM examples AS e LEFT JOIN media_assets AS m ON m.id = e.media_id
@@ -35,32 +37,48 @@ def _word_fields(word: WordPatch) -> JsonObject:
     return fields
 
 
-def save_deck(conn: sqlite3.Connection, deck: DeckCreate, category: str, *, upsert: bool = False) -> None:
+class DeckConflict(ValueError):
+    pass
+
+
+def save_deck(
+    conn: sqlite3.Connection, deck: DeckCreate, category: str, *,
+    owner_user_id: int | None = None, upsert: bool = False,
+) -> None:
     now = utc_timestamp()
-    sql = """INSERT INTO decks(id, name, description, lang, category, cover_image, meta_json, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+    sql = """INSERT INTO decks(id, name, description, lang, category, cover_image, meta_json, created_at, updated_at,
+                              owner_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
     if upsert:
         sql += """ ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description,
                    lang = excluded.lang, category = excluded.category, cover_image = excluded.cover_image,
-                   meta_json = excluded.meta_json, updated_at = excluded.updated_at"""
-    conn.execute(sql, (deck.id, deck.name, deck.description, deck.lang, category,
-                       deck.cover_image, _json(deck.meta), now, now))
+                   meta_json = excluded.meta_json, updated_at = excluded.updated_at
+                   WHERE decks.owner_user_id IS excluded.owner_user_id"""
+    else:
+        sql += " ON CONFLICT(id) DO NOTHING"
+    result = conn.execute(sql, (deck.id, deck.name, deck.description, deck.lang, category,
+                                deck.cover_image, _json(deck.meta), now, now, owner_user_id))
+    if not result.rowcount:
+        raise DeckConflict("Deck ID already exists")
 
 
 def deck_summary(row: sqlite3.Row) -> JsonObject:
-    return _decode(row, "meta")
+    details = _decode(row, "meta")
+    return dict(details, is_public=details["owner_user_id"] is None)
 
 
-def upsert_word(conn: sqlite3.Connection, word: WordInput) -> int:
+def upsert_word(conn: sqlite3.Connection, word: WordInput, *, owner_user_id: int | None = None) -> int:
     fields = _word_fields(word)
     now = utc_timestamp()
-    fields.update(created_at=now, updated_at=now)
+    fields.update(created_at=now, updated_at=now, owner_user_id=owner_user_id)
     columns = ", ".join(fields)
     parameters = ", ".join(f":{column}" for column in fields)
-    updates = ", ".join(f"{column} = excluded.{column}" for column in fields if column != "created_at")
+    updates = ", ".join(f"{column} = excluded.{column}" for column in fields if column not in {"created_at", "owner_user_id"})
+    conflict = "(lang, text) WHERE owner_user_id IS NULL" if owner_user_id is None else (
+        "(owner_user_id, lang, text) WHERE owner_user_id IS NOT NULL"
+    )
     return conn.execute(
         f"INSERT INTO words ({columns}) VALUES ({parameters}) "
-        f"ON CONFLICT(lang, text) DO UPDATE SET {updates} RETURNING id", fields,
+        f"ON CONFLICT {conflict} DO UPDATE SET {updates} RETURNING id", fields,
     ).fetchone()[0]
 
 
@@ -127,7 +145,26 @@ def example_detail(row: sqlite3.Row) -> JsonObject:
     return result
 
 
-def word_details(conn: sqlite3.Connection, rows: Sequence[sqlite3.Row]) -> list[JsonObject]:
+def visible_word(conn: sqlite3.Connection, word_id: int, user_id: int) -> sqlite3.Row | None:
+    return conn.execute(f"SELECT w.* FROM words w WHERE w.id = ? AND {VISIBLE_WORD}", (word_id, user_id)).fetchone()
+
+
+def new_review_state(created_at: str) -> JsonObject:
+    return dict(state=0, stability=0.0, difficulty=0.0, reps=0, lapses=0, last_review_at=None, due_at=created_at)
+
+
+def review_states_for(conn: sqlite3.Connection, word_ids: Sequence[int], user_id: int) -> dict[int, JsonObject]:
+    if not word_ids:
+        return {}
+    placeholders = ",".join("?" for _ in word_ids)
+    return {row["id"]: dict(row) if row["state"] is not None else new_review_state(row["created_at"])
+            for row in conn.execute(
+                f"""SELECT w.id, w.created_at, r.* FROM words w LEFT JOIN user_review_states r
+                    ON r.word_id = w.id AND r.user_id = ? WHERE w.id IN ({placeholders})""", (user_id, *word_ids),
+            )}
+
+
+def word_details(conn: sqlite3.Connection, rows: Sequence[sqlite3.Row], user_id: int) -> list[JsonObject]:
     if not rows:
         return []
     ids = [row["id"] for row in rows]
@@ -136,10 +173,11 @@ def word_details(conn: sqlite3.Connection, rows: Sequence[sqlite3.Row]) -> list[
     for row in conn.execute(f"{EXAMPLE_SELECT} WHERE e.word_id IN ({placeholders}) ORDER BY e.id", ids):
         examples[row["word_id"]].append(example_detail(row))
     decks: dict[int, list[str]] = defaultdict(list)
-    for row in conn.execute(f"SELECT * FROM deck_words WHERE word_id IN ({placeholders}) ORDER BY deck_id", ids):
+    for row in conn.execute(
+        f"""SELECT dw.word_id, dw.deck_id FROM deck_words dw JOIN decks d ON d.id = dw.deck_id
+            WHERE dw.word_id IN ({placeholders}) AND {VISIBLE_DECK} ORDER BY dw.deck_id""", (*ids, user_id),
+    ):
         decks[row["word_id"]].append(row["deck_id"])
-    states = {row["word_id"]: dict(row) for row in conn.execute(
-        f"SELECT * FROM review_states WHERE word_id IN ({placeholders})", ids,
-    )}
+    states = review_states_for(conn, ids, user_id)
     return [dict(_decode(row, "tags"), examples=examples[row["id"]], deck_ids=decks[row["id"]],
                  review_state=states[row["id"]]) for row in rows]

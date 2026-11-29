@@ -1,9 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from ..auth import require_permission
 from ..nlp import Token, analyze_text
 from ..schemas import TextRequest
 
-router = APIRouter(prefix="/nlp", tags=["nlp"])
+router = APIRouter(prefix="/nlp", tags=["nlp"], dependencies=[Depends(require_permission("vocab.read"))])
 
 
 @router.post("/analyze")

@@ -6,13 +6,16 @@ from typing import TypedDict
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
+from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import Scope
 
+from .auth import SESSION_COOKIE, session_user
 from .config import PROJECT_DIR, get_settings
-from .db import init_db, seed_if_empty
-from .routers import Db, ai, decks, nlp, packs, review, tts, words
+from .db import connect, init_db, seed_if_empty
+from .routers import Db, admin, ai, auth, decks, nlp, packs, review, tts, words
 
 VERSION = "0.1.0"
 
@@ -23,16 +26,34 @@ class Health(TypedDict):
     db_words: int
     db_decks: int
     llm_configured: bool
+    auth_enabled: bool
 
 
 class MediaFiles(StaticFiles):
     async def get_response(self, path: str, scope: Scope) -> Response:
-        if PurePosixPath(path).suffix == ".tmp":
+        media_path = PurePosixPath(path)
+        if media_path.suffix == ".tmp":
             raise HTTPException(404)
+        parts = media_path.parts
+        if parts and parts[0].casefold() == "private-clips":
+            token = Request(scope).cookies.get(SESSION_COOKIE)
+            if len(parts) < 4 or not await run_in_threadpool(self._allows_private_clip, token, parts[1]):
+                raise HTTPException(404)
+            response = await super().get_response(path, scope)
+            response.headers["Cache-Control"] = "private, no-store"
+            return response
         response = await super().get_response(path, scope)
         max_age = "31536000, immutable" if path.startswith("tts/") else "604800"
         response.headers["Cache-Control"] = f"public, max-age={max_age}"
         return response
+
+    @staticmethod
+    def _allows_private_clip(token: str | None, owner_id: str) -> bool:
+        if not token:
+            return False
+        with connect() as conn:
+            user = session_user(conn, token)
+            return user is not None and str(user["id"]) == owner_id
 
 
 class FrontendFiles(StaticFiles):
@@ -70,14 +91,15 @@ def create_app(frontend_dir: Path = PROJECT_DIR / "frontend" / "dist") -> FastAP
             allow_methods=["*"],
             allow_headers=["*"],
         )
-    for module in (decks, words, review, tts, nlp, ai, packs):
+    for module in (auth, admin, decks, words, review, tts, nlp, ai, packs):
         app.include_router(module.router, prefix="/api")
 
     @app.get("/api/health")
     def health(conn: Db) -> Health:
-        counts = conn.execute("SELECT (SELECT count(*) FROM words), (SELECT count(*) FROM decks)").fetchone()
+        counts = conn.execute("SELECT (SELECT count(*) FROM words WHERE owner_user_id IS NULL), "
+                              "(SELECT count(*) FROM decks WHERE owner_user_id IS NULL)").fetchone()
         return Health(status="ok", version=VERSION, db_words=counts[0], db_decks=counts[1],
-                      llm_configured=settings.llm_configured)
+                      llm_configured=settings.llm_configured, auth_enabled=True)
 
     app.mount("/media", MediaFiles(directory=settings.DATA_DIR / "media", check_dir=False), name="media")
     if (frontend_dir / "index.html").is_file():

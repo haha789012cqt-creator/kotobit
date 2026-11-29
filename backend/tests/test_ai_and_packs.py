@@ -15,7 +15,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings, get_settings
-from app.main import create_app
 
 VOCAB = {
     "lang": "en", "text": "outtake", "reading": "", "pitch_or_pos": "n.",
@@ -31,7 +30,7 @@ PNG = base64.b64decode(
 
 
 @pytest.fixture
-def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Settings]:
+def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, admin_credentials) -> Iterator[Settings]:
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("LLM_BASE_URL", "https://llm.example.test/v1/")
     monkeypatch.setenv("LLM_API_KEY", "test-key")
@@ -41,12 +40,6 @@ def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Settin
     get_settings.cache_clear()
     yield get_settings()
     get_settings.cache_clear()
-
-
-@pytest.fixture
-def client(settings: Settings) -> Iterator[TestClient]:
-    with TestClient(create_app()) as session:
-        yield session
 
 
 @pytest.fixture

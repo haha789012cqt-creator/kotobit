@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DATA_DIR: Path = PROJECT_DIR / "data"
     PORT: int = Field(default=8000, ge=1, le=65535)
+    ADMIN_PHONE: str = ""
+    ADMIN_PASSWORD: SecretStr = SecretStr("")
+    ADMIN_DISPLAY_NAME: str = "管理员"
+    SESSION_TTL_DAYS: int = Field(default=30, ge=1, le=365)
+    COOKIE_SECURE: bool = False
     LLM_BASE_URL: str = "https://agent.abeamcn.com:9443/v1"
     LLM_API_KEY: SecretStr = SecretStr("")
     LLM_TEXT_MODEL: str = "deepseek-v4-flash"

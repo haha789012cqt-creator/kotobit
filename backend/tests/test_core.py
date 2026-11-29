@@ -9,26 +9,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 
-@pytest.fixture
-def settings(tmp_path, monkeypatch):
-    from app.config import get_settings
-
-    monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("LLM_API_KEY", "your-api-key-here")
-    monkeypatch.setenv("TTS_VOICE_EN", "en-US-AriaNeural")
-    get_settings.cache_clear()
-    yield get_settings()
-    get_settings.cache_clear()
-
-
-@pytest.fixture
-def client(settings):
-    from app.main import create_app
-
-    with TestClient(create_app()) as session:
-        yield session
-
-
 def add_word(client, text="outtake", **fields):
     data = {"lang": "en", "text": text, "meaning_zh": "花絮", **fields}
     response = client.post("/api/words", json=data)
@@ -39,7 +19,7 @@ def add_word(client, text="outtake", **fields):
 def test_config_and_health(client, settings):
     assert client.get("/api/health").json() == {
         "status": "ok", "version": "0.1.0", "db_words": 48,
-        "db_decks": 3, "llm_configured": False,
+        "db_decks": 2, "llm_configured": False, "auth_enabled": True,
     }
     assert settings.db_path == settings.DATA_DIR / "kotobit.db"
     assert (settings.media_dir / "tts").is_dir()
@@ -67,12 +47,17 @@ def test_seed_and_connection(settings):
         assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
-        conn.execute("DELETE FROM decks WHERE id = 'custom-saved'")
+        admin_id = conn.execute("SELECT id FROM users WHERE role_id = 'admin'").fetchone()[0]
+        personal_deck = f"saved-u{admin_id}"
+        conn.execute("DELETE FROM decks WHERE id = ?", (personal_deck,))
     init_db()
     seed_if_empty()
     with connect() as conn:
         assert conn.execute("SELECT count(*) FROM words").fetchone()[0] == 48
-        assert conn.execute("SELECT name FROM decks WHERE id = 'custom-saved'").fetchone()[0] == "我的生词本"
+        assert conn.execute("SELECT name, owner_user_id FROM decks WHERE id = ?", (personal_deck,)).fetchone()[:] == (
+            "我的生词本", admin_id,
+        )
+        assert not conn.execute("SELECT 1 FROM decks WHERE id = 'custom-saved'").fetchone()
         for lang in ("en", "ja"):
             rows = conn.execute(
                 "SELECT w.reading, w.pitch_or_pos, w.register_tag, count(e.id) AS n "
@@ -130,7 +115,8 @@ def test_decks_and_words_crud(client):
     assert client.post("/api/decks", json=deck).status_code == 201
     assert client.post("/api/decks", json=deck).status_code == 409
     assert client.delete("/api/decks/en-core-starter").status_code == 403
-    assert client.delete("/api/decks/custom-saved").status_code == 403
+    personal_deck = client.get("/api/auth/me").json()["personal_deck_id"]
+    assert client.delete(f"/api/decks/{personal_deck}").status_code == 403
     example = {"sentence": "The credits hide a rooftop outtake.", "translation_zh": "片尾藏着一段楼顶花絮。", "source_type": "drama"}
     word = add_word(client, deck_id="tv-night", tags=["film"], example=example)
     word_id = word['id']
@@ -175,7 +161,7 @@ def test_pack_rolls_back_when_media_extraction_fails(settings):
     with connect() as conn:
         with pytest.raises(ValueError, match="relative media path"):
             import_pack_dict(conn, pack, lambda path: pytest.fail(f"Unexpected extraction: {path}"))
-        for table in ("decks", "words", "examples", "review_states"):
+        for table in ("decks", "words", "examples", "user_review_states"):
             assert conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
         assert conn.execute("SELECT rowid FROM examples_fts WHERE examples_fts MATCH 'rain'").fetchall() == []
 
@@ -209,7 +195,8 @@ def test_review_queue_submit_stats(client, settings):
 
     first = add_word(client, example={"sentence": "Watch the outtake.", "translation_zh": "看花絮。"})
     next_word = add_word(client, "rough cut")
-    url = "/api/review/queue?deck_id=custom-saved&lang=en"
+    personal_deck = client.get("/api/auth/me").json()["personal_deck_id"]
+    url = f"/api/review/queue?deck_id={personal_deck}&lang=en"
     initial = client.get(url).json()
     assert initial[0]['examples'] and initial[0]['interval_previews']['1'] == "10m"
     assert client.post("/api/review/submit", json={"word_id": first['id'], "rating": 5}).status_code == 422
@@ -217,7 +204,7 @@ def test_review_queue_submit_stats(client, settings):
     assert reviewed['state'] == 2 and reviewed['interval_days'] == 3 and reviewed['interval_previews']
     assert [card['id'] for card in client.get(url).json()] == [first['id']]
     with connect() as conn:
-        conn.execute("UPDATE review_states SET due_at = '2020-01-01' WHERE word_id = ?", (next_word['id'],))
+        conn.execute("UPDATE user_review_states SET due_at = '2020-01-01' WHERE word_id = ?", (next_word['id'],))
     assert [card['id'] for card in client.get(url).json()] == [next_word['id'], first['id']]
     assert client.get("/api/review/stats").json() == {
         "today_reviewed": 1, "due_count": 1, "mastered_count": 0, "streak": 1,
