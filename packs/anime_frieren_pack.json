@@ -1,0 +1,1418 @@
+{
+  "schema": "kotobit-pack-v1",
+  "deck": {
+    "id": "anime-frieren-s1",
+    "name": "《葬送的芙莉莲》日语核心词库",
+    "description": "精选动画《葬送のフリーレン》中 50 个高频且富有感染力的日语词汇（覆盖 N4–N2），每词配套「动画语境台词」与「现实生活迁移例句」，标注假名、东京式声调与语感说明。",
+    "lang": "ja",
+    "category": "anime",
+    "meta": {
+      "series": "葬送のフリーレン",
+      "series_zh": "葬送的芙莉莲",
+      "level_range": "JLPT N4–N2",
+      "word_count": 50
+    }
+  },
+  "words": [
+    {
+      "lang": "ja",
+      "text": "寿命",
+      "reading": "じゅみょう",
+      "pitch_or_pos": "名 [0]",
+      "meaning_zh": "寿命；使用年限",
+      "register_tag": "daily",
+      "notes": "既指生命长度，也可用于电器、电池等“使用寿命”。",
+      "tags": ["N2", "葬送的芙莉莲", "时间与生命"],
+      "examples": [
+        {
+          "external_key": "frieren-001-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · EP01 冒険の終わり",
+          "sentence": "人間の寿命は短いってわかっていたのに、なんでもっと知ろうと思わなかったんだろう。",
+          "translation_zh": "明明知道人类的寿命很短，为什么当时没有想着去多了解一下他呢。",
+          "source_meta": {"speaker": "フリーレン", "register": "内心独白", "theme": "生命"}
+        },
+        {
+          "external_key": "frieren-001-real",
+          "source_type": "real_life",
+          "source_title": "换电池",
+          "sentence": "このスマホ、もう四年使っているからバッテリーの寿命が近いみたい。",
+          "translation_zh": "这部手机已经用了四年，电池寿命好像快到头了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "後悔",
+      "reading": "こうかい",
+      "pitch_or_pos": "名・サ変 [1]",
+      "meaning_zh": "后悔；懊悔",
+      "register_tag": "daily",
+      "notes": "常用搭配「後悔する」「後悔しないように」。",
+      "tags": ["N3", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-002-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 旅立ちの朝",
+          "sentence": "あの時もっと話しておけばよかったと、今になって後悔している。",
+          "translation_zh": "事到如今才后悔，要是那时候多说说话就好了。",
+          "source_meta": {"speaker": "フリーレン", "register": "独白"}
+        },
+        {
+          "external_key": "frieren-002-real",
+          "source_type": "real_life",
+          "source_title": "求职选择",
+          "sentence": "挑戦せずに諦めたら、きっと後で後悔すると思うよ。",
+          "translation_zh": "如果连试都不试就放弃，之后肯定会后悔的。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "仲間",
+      "reading": "なかま",
+      "pitch_or_pos": "名 [3]",
+      "meaning_zh": "伙伴；同伴；志同道合的人",
+      "register_tag": "daily",
+      "notes": "比「友達」更有并肩同行、共同目标的语感。",
+      "tags": ["N3", "葬送的芙莉莲", "羁绊"],
+      "examples": [
+        {
+          "external_key": "frieren-003-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 勇者パーティー",
+          "sentence": "たった十年の旅だったけど、大切な仲間と過ごした時間は消えない。",
+          "translation_zh": "虽然只是短短十年的旅程，但和重要伙伴一起度过的时光不会消失。",
+          "source_meta": {"speaker": "ヒンメル", "register": "温和口语"}
+        },
+        {
+          "external_key": "frieren-003-real",
+          "source_type": "real_life",
+          "source_title": "社团与团队",
+          "sentence": "頼れる仲間がいるおかげで、大きなプロジェクトも乗り越えられた。",
+          "translation_zh": "多亏有可靠的伙伴，这么大的项目也顺利挺过来了。",
+          "source_meta": {"register": "日常/职场"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "冒険",
+      "reading": "ぼうけん",
+      "pitch_or_pos": "名・サ変 [0]",
+      "meaning_zh": "冒险；探险；大胆尝试",
+      "register_tag": "daily",
+      "notes": "现实中常用来形容尝试新鲜事物，如「ちょっとした冒険」。",
+      "tags": ["N3", "葬送的芙莉莲", "旅途"],
+      "examples": [
+        {
+          "external_key": "frieren-004-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · EP01 冒険の終わり",
+          "sentence": "君と一緒に冒険できたことは、僕にとって一生の誇りだ。",
+          "translation_zh": "能和你一起踏上冒险，是我一生的骄傲。",
+          "source_meta": {"speaker": "ヒンメル", "register": "动漫对话"}
+        },
+        {
+          "external_key": "frieren-004-real",
+          "source_type": "real_life",
+          "source_title": "尝试新发型",
+          "sentence": "いつも同じ髪型だから、今回は少し冒険して短く切ってみた。",
+          "translation_zh": "一直留一样的发型，这次稍微大胆尝试了一下剪短了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "魔法",
+      "reading": "まほう",
+      "pitch_or_pos": "名 [0]",
+      "meaning_zh": "魔法；神奇的魔力",
+      "register_tag": "anime",
+      "notes": "日常也常用于比喻，如「魔法みたいに一瞬で消えた」。",
+      "tags": ["N3", "葬送的芙莉莲", "魔法世界"],
+      "examples": [
+        {
+          "external_key": "frieren-005-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 花畑を出す魔法",
+          "sentence": "魔法は探し求めている時が一番楽しいんだよ。",
+          "translation_zh": "魔法啊，在苦苦追寻的过程中才是最快乐的。",
+          "source_meta": {"speaker": "フリーレン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-005-real",
+          "source_type": "real_life",
+          "source_title": "厨房小妙招",
+          "sentence": "レモンを少し絞っただけで、魔法みたいに味が引き締まった。",
+          "translation_zh": "只是挤了一点柠檬汁，味道就像施了魔法一样清爽提鲜。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "勇者",
+      "reading": "ゆうしゃ",
+      "pitch_or_pos": "名 [1]",
+      "meaning_zh": "勇者；勇敢的人",
+      "register_tag": "anime",
+      "notes": "奇幻动漫最高频词之一；现实中偶尔用于幽默调侃。",
+      "tags": ["N3", "葬送的芙莉莲", "角色"],
+      "examples": [
+        {
+          "external_key": "frieren-006-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 勇者ヒンメルの銅像",
+          "sentence": "勇者ヒンメルなら、きっとそうしたはずだよ。",
+          "translation_zh": "如果是勇者辛美尔的话，他一定会那么做的。",
+          "source_meta": {"speaker": "フリーレン", "register": "经典台词"}
+        },
+        {
+          "external_key": "frieren-006-real",
+          "source_type": "real_life",
+          "source_title": "大雪天出门",
+          "sentence": "こんな大雪の日に歩いて出社するなんて、まさに勇者だね。",
+          "translation_zh": "这么大雪的日子居然走着去上班，简直是勇者啊。",
+          "source_meta": {"register": "朋友调侃"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "弟子",
+      "reading": "でし",
+      "pitch_or_pos": "名 [2]",
+      "meaning_zh": "徒弟；弟子",
+      "register_tag": "daily",
+      "notes": "常用搭配「弟子を取る（收徒）」「弟子入りする（拜师）」。",
+      "tags": ["N2", "葬送的芙莉莲", "师徒"],
+      "examples": [
+        {
+          "external_key": "frieren-007-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · ハイターの頼み",
+          "sentence": "弟子なんて取るつもりはなかったのに、気づけば一緒に旅をしている。",
+          "translation_zh": "本来根本没打算收徒弟的，回过神来已经一起踏上旅途了。",
+          "source_meta": {"speaker": "フリーレン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-007-real",
+          "source_type": "real_life",
+          "source_title": "老字号拉面店",
+          "sentence": "あの有名店の店主は、老舗で十年間弟子として修業したそうだ。",
+          "translation_zh": "听说那家名店的老板，曾在老字号当学徒修行了十年。",
+          "source_meta": {"register": "日常叙述"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "師匠",
+      "reading": "ししょう",
+      "pitch_or_pos": "名 [1]",
+      "meaning_zh": "师父；师傅；导师",
+      "register_tag": "daily",
+      "notes": "读作 ししょう，注意长音；在传统艺能、料理和动漫里极常用。",
+      "tags": ["N2", "葬送的芙莉莲", "师徒"],
+      "examples": [
+        {
+          "external_key": "frieren-008-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · フランメの教え",
+          "sentence": "師匠に教わった基礎だけは、今でも一日も欠かしていない。",
+          "translation_zh": "唯有师父教给我的基本功，至今一天也没有落下。",
+          "source_meta": {"speaker": "フリーレン", "register": "陈述"}
+        },
+        {
+          "external_key": "frieren-008-real",
+          "source_type": "real_life",
+          "source_title": "学摄影",
+          "sentence": "写真の撮り方を一から教えてくれた先輩は、僕にとって師匠みたいな存在です。",
+          "translation_zh": "从零开始教我拍照的前辈，对我来说就像师父一样。",
+          "source_meta": {"register": "礼貌口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "記憶",
+      "reading": "きおく",
+      "pitch_or_pos": "名・サ変 [0]",
+      "meaning_zh": "记忆；记住",
+      "register_tag": "daily",
+      "notes": "常用搭配「記憶に残る（留在记忆中）」「記憶が薄れる（记忆变淡）」。",
+      "tags": ["N3", "葬送的芙莉莲", "时间与生命"],
+      "examples": [
+        {
+          "external_key": "frieren-009-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 蒼月草",
+          "sentence": "銅像を残したのは、未来で君が一人にならないように記憶を繋ぐためさ。",
+          "translation_zh": "留下铜像，是为了把记忆延续下去，好让未来的你不会孤单一人。",
+          "source_meta": {"speaker": "ヒンメル", "register": "动漫对话"}
+        },
+        {
+          "external_key": "frieren-009-real",
+          "source_type": "real_life",
+          "source_title": "旅行回忆",
+          "sentence": "海辺で見た夕日の色は、今でも鮮明に記憶に残っている。",
+          "translation_zh": "在海边看到的夕阳颜色，至今依然清晰地留在记忆里。",
+          "source_meta": {"register": "日常书面/口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "別れ",
+      "reading": "わかれ",
+      "pitch_or_pos": "名 [3]",
+      "meaning_zh": "离别；分别；分手",
+      "register_tag": "daily",
+      "notes": "动词「別れる」的名词形；「別れを告げる（道别）」。",
+      "tags": ["N3", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-010-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 静かな葬儀",
+          "sentence": "長生きするということは、何度も大切な別れを経験することでもある。",
+          "translation_zh": "活得长久，也意味着要一次又一次经历珍重的离别。",
+          "source_meta": {"speaker": "ナレーション", "register": "叙述"}
+        },
+        {
+          "external_key": "frieren-010-real",
+          "source_type": "real_life",
+          "source_title": "毕业季",
+          "sentence": "春は新しい出会いも多いけれど、少し寂しい別れの季節でもある。",
+          "translation_zh": "春天虽然有很多新的相遇，但也是带点寂寞的离别季节。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "儚い",
+      "reading": "はかない",
+      "pitch_or_pos": "形 [3]",
+      "meaning_zh": "短暂的；虚幻易逝的；脆弱的",
+      "register_tag": "anime",
+      "notes": "极具日系美感的形容词，常形容樱花、流星、人生和美梦。",
+      "tags": ["N1", "葬送的芙莉莲", "时间与生命"],
+      "examples": [
+        {
+          "external_key": "frieren-011-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 五十年に一度の流星群",
+          "sentence": "人の一生は本当に儚いからこそ、一瞬一瞬がまぶしく見えるのかもしれない。",
+          "translation_zh": "或许正因为人的一生太过短暂易逝，每一瞬间才显得格外耀眼吧。",
+          "source_meta": {"speaker": "フリーレン", "register": "文学/独白"}
+        },
+        {
+          "external_key": "frieren-011-real",
+          "source_type": "real_life",
+          "source_title": "赏樱",
+          "sentence": "桜は一週間ほどで散ってしまうから、その儚さに惹かれる人が多い。",
+          "translation_zh": "樱花大约一周就会凋落，很多人都被那种转瞬即逝的美吸引。",
+          "source_meta": {"register": "日常书面"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "長生き",
+      "reading": "ながいき",
+      "pitch_or_pos": "名・サ変 [3]",
+      "meaning_zh": "长寿；活得久",
+      "register_tag": "daily",
+      "notes": "日常祝福长辈常用「いつまでも長生きしてください」。",
+      "tags": ["N3", "葬送的芙莉莲", "时间与生命"],
+      "examples": [
+        {
+          "external_key": "frieren-012-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · エルフの時間",
+          "sentence": "長く生きているからといって、人の気持ちが全部わかるわけじゃない。",
+          "translation_zh": "并不是因为活得久，就能把人心全都看透。",
+          "source_meta": {"speaker": "フリーレン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-012-real",
+          "source_type": "real_life",
+          "source_title": "看望外婆",
+          "sentence": "おばあちゃん、体に気をつけて、まだまだ長生きしてね。",
+          "translation_zh": "外婆，保重身体，还要健健康康长命百岁呀。",
+          "source_meta": {"register": "亲切口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "探し求める",
+      "reading": "さがしもとめる",
+      "pitch_or_pos": "動 [5]",
+      "meaning_zh": "苦苦寻觅；追寻；探求",
+      "register_tag": "anime",
+      "notes": "「探す」+「求める」复合动词，比单纯的「探す」更强调执着与渴望。",
+      "tags": ["N2", "葬送的芙莉莲", "旅途"],
+      "examples": [
+        {
+          "external_key": "frieren-013-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 魔導書集め",
+          "sentence": "世界中の小さな村を巡って、珍しい魔法を探し求めているんだ。",
+          "translation_zh": "我正在走遍世界各地的小村子，追寻稀奇的魔法。",
+          "source_meta": {"speaker": "フリーレン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-013-real",
+          "source_type": "real_life",
+          "source_title": "寻找理想咖啡豆",
+          "sentence": "自分の好みにぴったり合う珈琲豆を探し求めて、何軒も焙煎所を回った。",
+          "translation_zh": "为了寻找完全合自己口味的咖啡豆，跑了好几家烘焙店。",
+          "source_meta": {"register": "日常叙述"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "思い出す",
+      "reading": "おもいだす",
+      "pitch_or_pos": "動 [4]",
+      "meaning_zh": "回想起来；记起",
+      "register_tag": "daily",
+      "notes": "和「覚える（记住）」不同，指把已经存在记忆里的事重新唤起。",
+      "tags": ["N4", "葬送的芙莉莲", "时间与生命"],
+      "examples": [
+        {
+          "external_key": "frieren-014-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 花畑の記憶",
+          "sentence": "ふとした瞬間に、ヒンメルが笑っていた顔を思い出すんだ。",
+          "translation_zh": "在不经意的瞬间，就会想起辛美尔当时笑着的脸庞。",
+          "source_meta": {"speaker": "フリーレン", "register": "柔和口语"}
+        },
+        {
+          "external_key": "frieren-014-real",
+          "source_type": "real_life",
+          "source_title": "听见老歌",
+          "sentence": "この曲を聴くと、高校時代の帰り道をいつも思い出す。",
+          "translation_zh": "一听到这首歌，我总会想起高中时代放学回家的路。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "見送る",
+      "reading": "みおくる",
+      "pitch_or_pos": "動 [0]",
+      "meaning_zh": "送行；目送；送别（也指暂缓决定）",
+      "register_tag": "daily",
+      "notes": "有送别亲友、在车站送行、以及“暂不实施/搁置”三种高频义。",
+      "tags": ["N3", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-015-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 旅の途中",
+          "sentence": "ハイターを見送った日、フェルンはもう一人で歩けるようになっていた。",
+          "translation_zh": "送别海塔的那一天，菲伦已经能够独自向前走了。",
+          "source_meta": {"speaker": "フリーレン", "register": "叙述"}
+        },
+        {
+          "external_key": "frieren-015-real",
+          "source_type": "real_life",
+          "source_title": "机场送机",
+          "sentence": "友達が留学に出発するので、空港のゲートまで見送りに行った。",
+          "translation_zh": "朋友要出国留学了，我一直送到机场登机口。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "寄り添う",
+      "reading": "よりそう",
+      "pitch_or_pos": "動 [3]",
+      "meaning_zh": "依偎；贴近陪伴；体贴关怀",
+      "register_tag": "daily",
+      "notes": "既可指身体靠在一起，也常指情感上「気持ちに寄り添う（体察并陪伴对方情绪）」。",
+      "tags": ["N2", "葬送的芙莉莲", "羁绊"],
+      "examples": [
+        {
+          "external_key": "frieren-016-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 夜の焚き火",
+          "sentence": "言葉が見つからない時は、ただ隣に寄り添って座るだけでいい。",
+          "translation_zh": "找不到安慰的话语时，只要静静坐在身旁陪伴就好了。",
+          "source_meta": {"speaker": "ザイン", "register": "温和口语"}
+        },
+        {
+          "external_key": "frieren-016-real",
+          "source_type": "real_life",
+          "source_title": "服务理念",
+          "sentence": "利用者の気持ちに寄り添うデザインを心がけています。",
+          "translation_zh": "我们一直致力于做出体贴用户感受的设计。",
+          "source_meta": {"register": "商务/礼貌"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "積み重ねる",
+      "reading": "つみかさねる",
+      "pitch_or_pos": "動 [5]",
+      "meaning_zh": "日积月累；不断积累",
+      "register_tag": "daily",
+      "notes": "常与「努力」「経験」「時間」「信頼」搭配。",
+      "tags": ["N2", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-017-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 基礎の魔法",
+          "sentence": "地味な練習を毎日積み重ねてきたから、本番でも迷わず撃てるんだよ。",
+          "translation_zh": "正因为每天都在积累朴实无华的练习，实战时才能毫不犹豫地出手。",
+          "source_meta": {"speaker": "フリーレン", "register": "教导口语"}
+        },
+        {
+          "external_key": "frieren-017-real",
+          "source_type": "real_life",
+          "source_title": "语言学习",
+          "sentence": "語学は一日十分でも毎日積み重ねることが一番の近道だ。",
+          "translation_zh": "学语言哪怕每天十分钟，坚持日积月累才是最快的捷径。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "くだらない",
+      "reading": "くだらない",
+      "pitch_or_pos": "形 [0]",
+      "meaning_zh": "无聊的；没价值的；琐碎的（有时带温柔反语）",
+      "register_tag": "casual",
+      "notes": "在芙莉莲里常指「くだらない魔法（看似没用却很温暖的小魔法）」。",
+      "tags": ["N3", "葬送的芙莉莲", "日常高频"],
+      "examples": [
+        {
+          "external_key": "frieren-018-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · くだらない魔法",
+          "sentence": "そんなくだらない魔法ばかり集めて、でも君はすごく嬉しそうだね。",
+          "translation_zh": "尽收集些那么没用的小魔法，不过你看起来倒是很开心呢。",
+          "source_meta": {"speaker": "ヒンメル", "register": "温柔口语"}
+        },
+        {
+          "external_key": "frieren-018-real",
+          "source_type": "real_life",
+          "source_title": "和朋友闲聊",
+          "sentence": "たまにはくだらない冗談を言い合って笑う時間も必要だよ。",
+          "translation_zh": "偶尔也需要一点互相讲无聊冷笑话、大笑一场的时间啊。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "わざわざ",
+      "reading": "わざわざ",
+      "pitch_or_pos": "副 [1]",
+      "meaning_zh": "特意；特地；专门（费心做某事）",
+      "register_tag": "daily",
+      "notes": "感谢别人费心时极常用：「わざわざありがとうございます」。",
+      "tags": ["N3", "葬送的芙莉莲", "日常高频"],
+      "examples": [
+        {
+          "external_key": "frieren-019-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 誕生日の贈り物",
+          "sentence": "わざわざ街まで戻って、私に似合う髪飾りを探してくれたの？",
+          "translation_zh": "你专门折回城里，帮我挑了适合我的发饰吗？",
+          "source_meta": {"speaker": "フェルン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-019-real",
+          "source_type": "real_life",
+          "source_title": "收到特产",
+          "sentence": "お忙しいのに、わざわざお土産を届けてくださってありがとうございます。",
+          "translation_zh": "您这么忙还特意把伴手礼送过来，真是太感谢了。",
+          "source_meta": {"register": "敬语/礼貌"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "素直",
+      "reading": "すなお",
+      "pitch_or_pos": "形動 [1]",
+      "meaning_zh": "坦率；直率；听话不别扭",
+      "register_tag": "daily",
+      "notes": "常用「素直に謝る（坦率道歉）」「素直になれない（别扭、拉不下脸）」。",
+      "tags": ["N3", "葬送的芙莉莲", "性格"],
+      "examples": [
+        {
+          "external_key": "frieren-020-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 喧嘩のあと",
+          "sentence": "本当は寂しいくせに、フェルンもシュタルクもなかなか素直になれないな。",
+          "translation_zh": "明明心里觉得寂寞，菲伦和休塔尔克却都拉不下脸坦率说出来啊。",
+          "source_meta": {"speaker": "ザイン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-020-real",
+          "source_type": "real_life",
+          "source_title": "接受建议",
+          "sentence": "間違っていた時は、素直に認めて謝るほうが信頼される。",
+          "translation_zh": "做错的时候，坦率承认并道歉反而更能赢得信任。",
+          "source_meta": {"register": "日常/职场"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "不器用",
+      "reading": "ぶきよう",
+      "pitch_or_pos": "形動 [2]",
+      "meaning_zh": "笨拙的；手脚不灵巧；不善表达",
+      "register_tag": "daily",
+      "notes": "既指手工笨拙，也常温柔形容人不善表达心意。",
+      "tags": ["N2", "葬送的芙莉莲", "性格"],
+      "examples": [
+        {
+          "external_key": "frieren-021-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 不器用な優しさ",
+          "sentence": "フリーレン様は不器用だけど、誰よりも仲間を大切に思っていますよ。",
+          "translation_zh": "芙莉莲大人虽然不善表达，但比任何人都珍视伙伴哦。",
+          "source_meta": {"speaker": "フェルン", "register": "礼貌口语"}
+        },
+        {
+          "external_key": "frieren-021-real",
+          "source_type": "real_life",
+          "source_title": "包礼物",
+          "sentence": "手先が不器用なので、きれいなリボン結びがなかなかできない。",
+          "translation_zh": "我手比较笨，漂亮的蝴蝶结怎么系都系不好。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "決意",
+      "reading": "けつい",
+      "pitch_or_pos": "名・サ変 [1]",
+      "meaning_zh": "决心；决意",
+      "register_tag": "daily",
+      "notes": "常用搭配「決意を固める（下定决心）」「決意する」。",
+      "tags": ["N2", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-022-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 北側諸国へ",
+          "sentence": "迷いはもうない。魂の眠る地を目指す決意を固めたんだ。",
+          "translation_zh": "已经不再迷茫了。我已经下定决心前往灵魂长眠之地。",
+          "source_meta": {"speaker": "フリーレン", "register": "坚定口语"}
+        },
+        {
+          "external_key": "frieren-022-real",
+          "source_type": "real_life",
+          "source_title": "备考目标",
+          "sentence": "今年こそN2に合格すると決意して、毎朝三十分早く起きている。",
+          "translation_zh": "下定决心今年一定要过 N2，我现在每天早上提前半小时起床。",
+          "source_meta": {"register": "日常陈述"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "勇気",
+      "reading": "ゆうき",
+      "pitch_or_pos": "名 [1]",
+      "meaning_zh": "勇气",
+      "register_tag": "daily",
+      "notes": "高频搭配「勇気を出す（鼓起勇气）」「勇気をもらう（获得勇气）」。",
+      "tags": ["N4", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-023-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 紅鏡竜",
+          "sentence": "怖くて足が震えても、一歩前に出るそれが本当の勇気だ。",
+          "translation_zh": "即使怕得双腿发抖依然向前迈出一步，那才是真正的勇气。",
+          "source_meta": {"speaker": "アイゼン", "register": "教导口语"}
+        },
+        {
+          "external_key": "frieren-023-real",
+          "source_type": "real_life",
+          "source_title": "开口说外语",
+          "sentence": "最初は緊張したけど、勇気を出して日本語で話しかけてよかった。",
+          "translation_zh": "一开始挺紧张的，但鼓起勇气用日语搭话真是太好了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "胸を張る",
+      "reading": "むねをはる",
+      "pitch_or_pos": "慣用句",
+      "meaning_zh": "昂首挺胸；堂堂正正；引以为傲",
+      "register_tag": "daily",
+      "notes": "常用「胸を張って言える（可以自豪地说）」。",
+      "tags": ["N2", "葬送的芙莉莲", "惯用语"],
+      "examples": [
+        {
+          "external_key": "frieren-024-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 一級魔法使い試験",
+          "sentence": "自分で選んだ道なら、誰に笑われても胸を張って歩きなさい。",
+          "translation_zh": "只要是自己选择的路，不管被谁嘲笑都要昂首挺胸走下去。",
+          "source_meta": {"speaker": "フリーレン", "register": "鼓励口语"}
+        },
+        {
+          "external_key": "frieren-024-real",
+          "source_type": "real_life",
+          "source_title": "完成作品",
+          "sentence": "全力で準備したから、明日の発表は胸を張って臨もう。",
+          "translation_zh": "已经全力准备好了，明天的汇报就自信满满地去面对吧。",
+          "source_meta": {"register": "日常/职场"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "踏み出す",
+      "reading": "ふみだす",
+      "pitch_or_pos": "動 [3]",
+      "meaning_zh": "迈出（第一步）；踏出",
+      "register_tag": "daily",
+      "notes": "经典搭配「最初の一歩を踏み出す（迈出第一步）」。",
+      "tags": ["N2", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-025-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 新たな旅路",
+          "sentence": "どんなに長い旅も、最初の一歩を踏み出すところから始まる。",
+          "translation_zh": "无论多么漫长的旅途，都是从迈出第一步开始的。",
+          "source_meta": {"speaker": "ヒンメル", "register": "动漫对话"}
+        },
+        {
+          "external_key": "frieren-025-real",
+          "source_type": "real_life",
+          "source_title": "换跑道",
+          "sentence": "不安はあったけれど、新しい環境へ一歩踏み出して本当に良かった。",
+          "translation_zh": "虽然有过不安，但迈出一步走进新环境真是太好了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "見守る",
+      "reading": "みまもる",
+      "pitch_or_pos": "動 [0]",
+      "meaning_zh": "守护；默默注视；关切地看着",
+      "register_tag": "daily",
+      "notes": "带有温柔关心、不强行干涉而静静守护的语感。",
+      "tags": ["N3", "葬送的芙莉莲", "羁绊"],
+      "examples": [
+        {
+          "external_key": "frieren-026-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 成長の瞬間",
+          "sentence": "口を出しすぎず、若い二人の成長を静かに見守るのも大人の役目だ。",
+          "translation_zh": "不过多插嘴，静静守护两个年轻人的成长，也是大人的职责。",
+          "source_meta": {"speaker": "ザイン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-026-real",
+          "source_type": "real_life",
+          "source_title": "家长看孩子骑车",
+          "sentence": "転びそうになってもすぐ助けず、少し離れた場所から見守っている。",
+          "translation_zh": "快摔倒时也不立刻冲上去扶，而是隔着一点距离静静看着。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "受け継ぐ",
+      "reading": "うけつぐ",
+      "pitch_or_pos": "動 [3]",
+      "meaning_zh": "继承；传承；接过（意志、手艺等）",
+      "register_tag": "daily",
+      "notes": "常用于「意志を受け継ぐ（继承意志）」「伝統を受け継ぐ（传承传统）」。",
+      "tags": ["N2", "葬送的芙莉莲", "传承"],
+      "examples": [
+        {
+          "external_key": "frieren-027-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 歴史の魔法",
+          "sentence": "かつての魔法使いたちの知恵を、私たちはこうして受け継いでいる。",
+          "translation_zh": "昔日魔法使们的智慧，正是由我们这样传承下来的。",
+          "source_meta": {"speaker": "フリーレン", "register": "陈述"}
+        },
+        {
+          "external_key": "frieren-027-real",
+          "source_type": "real_life",
+          "source_title": "家族小店",
+          "sentence": "父の代から続く和菓子屋の味を、娘がしっかり受け継いでいる。",
+          "translation_zh": "从父亲那代传承下来的和果子店味道，女儿稳稳地接了下来。",
+          "source_meta": {"register": "日常书面"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "諦める",
+      "reading": "あきらめる",
+      "pitch_or_pos": "動 [4]",
+      "meaning_zh": "放弃；死心；认命",
+      "register_tag": "daily",
+      "notes": "动漫热血与治愈台词超高频词，「諦めないで（别放弃）」。",
+      "tags": ["N3", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-028-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 魔族との戦い",
+          "sentence": "最後の一秒まで、生き残ることを諦めたら負けだよ。",
+          "translation_zh": "不到最后一秒，只要先放弃活下去就输了。",
+          "source_meta": {"speaker": "フリーレン", "register": "严肃口语"}
+        },
+        {
+          "external_key": "frieren-028-real",
+          "source_type": "real_life",
+          "source_title": "排长队",
+          "sentence": "二時間待ちと聞いて、今日は人気ラーメン店に入るのを諦めた。",
+          "translation_zh": "听说要排两小时队，今天只好放弃进那家网红拉面店了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "鍛える",
+      "reading": "きたえる",
+      "pitch_or_pos": "動 [3]",
+      "meaning_zh": "锻炼；磨练；锤炼",
+      "register_tag": "daily",
+      "notes": "可用于身体「体を鍛える」、技能「腕を鍛える」、听力「耳を鍛える」。",
+      "tags": ["N2", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-029-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 朝練",
+          "sentence": "シュタルクは毎日崖に向かって斧を振り、黙々と腕を鍛えていた。",
+          "translation_zh": "休塔尔克每天对着悬崖挥斧，默默地磨练着自己的本领。",
+          "source_meta": {"speaker": "ナレーション", "register": "叙述"}
+        },
+        {
+          "external_key": "frieren-029-real",
+          "source_type": "real_life",
+          "source_title": "练听力",
+          "sentence": "通勤中にラジオを聴いて、英語と日本語の耳を鍛えています。",
+          "translation_zh": "我趁通勤听广播，锻炼英语和日语的听力。",
+          "source_meta": {"register": "礼貌口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "立ち止まる",
+      "reading": "たちどまる",
+      "pitch_or_pos": "動 [4]",
+      "meaning_zh": "停下脚步；驻足思考",
+      "register_tag": "daily",
+      "notes": "既有物理停步，也有比喻“暂停下来重新审视人生方向”。",
+      "tags": ["N2", "葬送的芙莉莲", "旅途"],
+      "examples": [
+        {
+          "external_key": "frieren-030-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 道草",
+          "sentence": "急ぐ旅じゃないんだから、きれいな花を見かけたら立ち止まってもいい。",
+          "translation_zh": "又不是赶时间的旅程，看到好看的花停下脚步也挺好的。",
+          "source_meta": {"speaker": "フリーレン", "register": "轻松口语"}
+        },
+        {
+          "external_key": "frieren-030-real",
+          "source_type": "real_life",
+          "source_title": "繁忙工作",
+          "sentence": "忙しすぎる時ほど、一度立ち止まって優先順位を見直したほうがいい。",
+          "translation_zh": "越是忙得不可开交的时候，越应该先停下来重新理一理优先级。",
+          "source_meta": {"register": "职场/日常"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "気づく",
+      "reading": "きづく",
+      "pitch_or_pos": "動 [2]",
+      "meaning_zh": "察觉；意识到；注意到",
+      "register_tag": "daily",
+      "notes": "助词固定用「〜に気づく」，千万别误用成「を」。",
+      "tags": ["N3", "葬送的芙莉莲", "日常高频"],
+      "examples": [
+        {
+          "external_key": "frieren-031-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 鏡蓮華の指輪",
+          "sentence": "何十年も経ってから、あの言葉の本当の意味にようやく気づいた。",
+          "translation_zh": "过了几十年之后，我才终于意识到那句话真正的含义。",
+          "source_meta": {"speaker": "フリーレン", "register": "独白"}
+        },
+        {
+          "external_key": "frieren-031-real",
+          "source_type": "real_life",
+          "source_title": "忘带钥匙",
+          "sentence": "駅に着いてから、家の鍵を机の上に忘れたことに気づいた。",
+          "translation_zh": "到了车站之后，才发现把家门钥匙忘在桌子上了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "伝わる",
+      "reading": "つたわる",
+      "pitch_or_pos": "動 [0]",
+      "meaning_zh": "传达到；被理解；流传下来",
+      "register_tag": "daily",
+      "notes": "自动词（心意传达到对方），对应他动词是「伝える（传达给对方）」。",
+      "tags": ["N3", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-032-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 想いを言葉に",
+          "sentence": "想いっていうのは、ちゃんと言葉にしないと相手には伝わらないものだよ。",
+          "translation_zh": "心意这种东西，不好好说出口是传达不到对方心里的哦。",
+          "source_meta": {"speaker": "ザイン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-032-real",
+          "source_type": "real_life",
+          "source_title": "写感谢信",
+          "sentence": "短いメッセージだったけど、感謝の気持ちがしっかり伝わってきた。",
+          "translation_zh": "虽然只是短短几句话，但感激之情真切地传达过来了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "叶う",
+      "reading": "かなう",
+      "pitch_or_pos": "動 [2]",
+      "meaning_zh": "（愿望、梦想）实现；如愿以偿",
+      "register_tag": "daily",
+      "notes": "自动词「夢が叶う（梦想成真）」，他动词是「夢を叶える（实现梦想）」。",
+      "tags": ["N2", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-033-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · エーラの流星",
+          "sentence": "もう一度みんなと流星を見るという約束が、五十年越しに叶った。",
+          "translation_zh": "和大家再看一次流星的约定，跨越五十年终于实现了。",
+          "source_meta": {"speaker": "フリーレン", "register": "叙述"}
+        },
+        {
+          "external_key": "frieren-033-real",
+          "source_type": "real_life",
+          "source_title": "日本旅行",
+          "sentence": "京都の紅葉を自分の目で見るという夢が、やっと今年叶った。",
+          "translation_zh": "亲眼看一次京都红叶的梦想，今年终于实现了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "恐れる",
+      "reading": "おそれる",
+      "pitch_or_pos": "動 [3]",
+      "meaning_zh": "害怕；畏惧；担心",
+      "register_tag": "daily",
+      "notes": "比口语「怖がる」稍正式，常用于「失敗を恐れる（害怕失败）」。",
+      "tags": ["N3", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-034-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 戦士の心得",
+          "sentence": "強い敵を恐れるのは当たり前だ。怖くなくなった時が一番危ない。",
+          "translation_zh": "害怕强敌是理所当然的。不再感到害怕的时候才最危险。",
+          "source_meta": {"speaker": "アイゼン", "register": "沉稳口语"}
+        },
+        {
+          "external_key": "frieren-034-real",
+          "source_type": "real_life",
+          "source_title": "学外语开口",
+          "sentence": "間違いを恐れずにどんどん話したほうが、会話力は伸びやすい。",
+          "translation_zh": "不怕犯错、大胆多说，口语能力才更容易提升。",
+          "source_meta": {"register": "日常建议"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "信じる",
+      "reading": "しんじる",
+      "pitch_or_pos": "動 [3]",
+      "meaning_zh": "相信；信任",
+      "register_tag": "daily",
+      "notes": "二类动词（一段动词），否定形「信じない」、可能形「信じられない（难以置信）」。",
+      "tags": ["N3", "葬送的芙莉莲", "羁绊"],
+      "examples": [
+        {
+          "external_key": "frieren-035-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 背中の信頼",
+          "sentence": "後ろは任せたよ。僕は君の魔法を誰よりも信じているから。",
+          "translation_zh": "背后就交给你了。我比任何人都相信你的魔法。",
+          "source_meta": {"speaker": "ヒンメル", "register": "动漫对话"}
+        },
+        {
+          "external_key": "frieren-035-real",
+          "source_type": "real_life",
+          "source_title": "惊喜消息",
+          "sentence": "試験に一発で合格したなんて、まだ信じられないよ。",
+          "translation_zh": "考试居然一次就过了，到现在我还有点不敢相信。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "誇る",
+      "reading": "ほこる",
+      "pitch_or_pos": "動 [2]",
+      "meaning_zh": "自豪；引以为荣；拥有（某种成就/规模）",
+      "register_tag": "daily",
+      "notes": "名词形「誇り（ほこり，骄傲/自尊）」，注意区分同音词「埃（灰尘）」。",
+      "tags": ["N2", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-036-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 魔法使いの誇り",
+          "sentence": "どれだけ時代が変わっても、人のために使う魔法を誇りに思いたい。",
+          "translation_zh": "无论时代怎样变迁，我都想为用于助人的魔法而感到自豪。",
+          "source_meta": {"speaker": "フリーレン", "register": "陈述"}
+        },
+        {
+          "external_key": "frieren-036-real",
+          "source_type": "real_life",
+          "source_title": "介绍家乡",
+          "sentence": "この町は三百年の歴史を誇る温泉街として知られている。",
+          "translation_zh": "这座小镇以拥有三百年历史的温泉街而闻名。",
+          "source_meta": {"register": "书面/介绍"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "迷い",
+      "reading": "まよい",
+      "pitch_or_pos": "名 [2]",
+      "meaning_zh": "迷茫；犹豫；困惑",
+      "register_tag": "daily",
+      "notes": "动词「迷う」的名词形；「迷いが生じる（产生动摇）」「迷いを断ち切る（斩断犹豫）」。",
+      "tags": ["N2", "葬送的芙莉莲", "成长"],
+      "examples": [
+        {
+          "external_key": "frieren-037-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 決戦前夜",
+          "sentence": "迷いがあるなら無理に進まなくていい。今夜はゆっくり休もう。",
+          "translation_zh": "如果还有迷茫就不用勉强赶路。今晚好好休息吧。",
+          "source_meta": {"speaker": "フリーレン", "register": "温和口语"}
+        },
+        {
+          "external_key": "frieren-037-real",
+          "source_type": "real_life",
+          "source_title": "职业规划",
+          "sentence": "先輩と一時間話しただけで、心の中の迷いがすっと消えた。",
+          "translation_zh": "只是和前辈聊了一小时，心里的迷茫就一下子消散了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "痕跡",
+      "reading": "こんせき",
+      "pitch_or_pos": "名 [0]",
+      "meaning_zh": "痕迹；踪迹；留下的印记",
+      "register_tag": "anime",
+      "notes": "推理、奇幻、历史纪录片里非常高频的词。",
+      "tags": ["N1", "葬送的芙莉莲", "旅途"],
+      "examples": [
+        {
+          "external_key": "frieren-038-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 古い遺跡",
+          "sentence": "崩れた石壁のあちこちに、かつて激しい戦いが起きた痕跡が残っている。",
+          "translation_zh": "倒塌的石墙各处，依然残留着昔日激战过的痕迹。",
+          "source_meta": {"speaker": "フリーレン", "register": "观察陈述"}
+        },
+        {
+          "external_key": "frieren-038-real",
+          "source_type": "real_life",
+          "source_title": "逛老街",
+          "sentence": "再開発が進んだ今でも、路地裏には昭和の暮らしの痕跡が残っている。",
+          "translation_zh": "即使在翻新改建的今天，小巷深处依然留着昭和年代生活的印记。",
+          "source_meta": {"register": "书面/游记"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "奇跡",
+      "reading": "きせき",
+      "pitch_or_pos": "名 [2]",
+      "meaning_zh": "奇迹",
+      "register_tag": "daily",
+      "notes": "常用「奇跡が起きる（发生奇迹）」「奇跡的に（奇迹般地）」。",
+      "tags": ["N2", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-039-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 奇跡の出会い",
+          "sentence": "同じ時代に生まれて出会えたこと自体が、もう小さな奇跡みたいなものだ。",
+          "translation_zh": "能出生在同一个时代并彼此相遇，这件事本身就已经像小小的奇迹一样了。",
+          "source_meta": {"speaker": "ヒンメル", "register": "动漫对话"}
+        },
+        {
+          "external_key": "frieren-039-real",
+          "source_type": "real_life",
+          "source_title": "抢票成功",
+          "sentence": "発売一分で完売したライブのチケットが取れたなんて、奇跡に近い。",
+          "translation_zh": "开售一分钟就秒空的演唱会门票居然抢到了，简直像奇迹。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "名残惜しい",
+      "reading": "なごりおしい",
+      "pitch_or_pos": "形 [5]",
+      "meaning_zh": "依依不舍的；恋恋不舍的",
+      "register_tag": "daily",
+      "notes": "告别旅行、聚会或一段美好时光时非常地道的表达。",
+      "tags": ["N1", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-040-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 宿を出る朝",
+          "sentence": "この街のパンは本当においしかったから、出発するのが少し名残惜しいね。",
+          "translation_zh": "这座城市的面包实在太好吃了，要出发还有点依依不舍呢。",
+          "source_meta": {"speaker": "フェルン", "register": "温和口语"}
+        },
+        {
+          "external_key": "frieren-040-real",
+          "source_type": "real_life",
+          "source_title": "假期结束",
+          "sentence": "楽しかった五日間の旅行も今日が最終日で、本当に名残惜しい。",
+          "translation_zh": "开心的五天旅行今天是最后一天了，真是恋恋不舍。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "何気ない",
+      "reading": "なにげない",
+      "pitch_or_pos": "形 [4]",
+      "meaning_zh": "不经意的；平淡无奇却珍贵的",
+      "register_tag": "daily",
+      "notes": "日剧和动漫治愈系最高频词：「何気ない日常（平淡的日常）」「何気ない一言（无意的一句话）」。",
+      "tags": ["N2", "葬送的芙莉莲", "时间与生命"],
+      "examples": [
+        {
+          "external_key": "frieren-041-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 思い出の断片",
+          "sentence": "実は一番忘れられないのは、焚き火を囲んだ何気ない会話だったりする。",
+          "translation_zh": "其实最让人忘不掉的，往往是围着篝火聊起的那些平淡家常。",
+          "source_meta": {"speaker": "フリーレン", "register": "独白"}
+        },
+        {
+          "external_key": "frieren-041-real",
+          "source_type": "real_life",
+          "source_title": "暖心瞬间",
+          "sentence": "落ち込んでいた時、同僚の何気ない一言にずいぶん救われた。",
+          "translation_zh": "心情低落的时候，同事不经意的一句话给了我很大安慰。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "かけがえのない",
+      "reading": "かけがえのない",
+      "pitch_or_pos": "連体",
+      "meaning_zh": "无可替代的；独一无二珍贵的",
+      "register_tag": "daily",
+      "notes": "固定修饰名词，如「かけがえのない時間」「かけがえのない仲間」。",
+      "tags": ["N2", "葬送的芙莉莲", "羁绊"],
+      "examples": [
+        {
+          "external_key": "frieren-042-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 十年の旅",
+          "sentence": "エルフにとっては短い十年でも、私にはかけがえのない時間になった。",
+          "translation_zh": "对精灵来说不过是短短十年，却成了我无可替代的宝贵时光。",
+          "source_meta": {"speaker": "フリーレン", "register": "独白"}
+        },
+        {
+          "external_key": "frieren-042-real",
+          "source_type": "real_life",
+          "source_title": "家庭时光",
+          "sentence": "家族と食卓を囲む時間は、何よりもかけがえのない宝物だ。",
+          "translation_zh": "和家人围坐在一起吃饭的时光，是比什么都无可替代的珍宝。",
+          "source_meta": {"register": "日常书面"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "ささやか",
+      "reading": "ささやか",
+      "pitch_or_pos": "形動 [2]",
+      "meaning_zh": "微小的；朴素温馨的；一点小小的",
+      "register_tag": "daily",
+      "notes": "日本人送礼或庆祝时极常用「ささやかなお祝い（一点小小的庆祝）」。",
+      "tags": ["N1", "葬送的芙莉莲", "日常高频"],
+      "examples": [
+        {
+          "external_key": "frieren-043-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 小さな幸せ",
+          "sentence": "大きな勝利よりも、暖かいスープを飲むささやかな夜が好きだな。",
+          "translation_zh": "比起盛大的胜利，我更喜欢喝着热汤的这种平淡温馨的夜晚啊。",
+          "source_meta": {"speaker": "フェルン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-043-real",
+          "source_type": "real_life",
+          "source_title": "同事升职",
+          "sentence": "今夜、昇進のささやかなお祝いをしようとみんなで計画しています。",
+          "translation_zh": "大家计划今晚为你办一场小小的升职庆祝会。",
+          "source_meta": {"register": "礼貌口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "ひたむき",
+      "reading": "ひたむき",
+      "pitch_or_pos": "形動 [0]",
+      "meaning_zh": "一心一意的；专注执着的；纯粹努力的",
+      "register_tag": "anime",
+      "notes": "非常正面的褒义词，形容一个人毫无杂念、拼命努力的样子。",
+      "tags": ["N1", "葬送的芙莉莲", "性格"],
+      "examples": [
+        {
+          "external_key": "frieren-044-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 修行の毎日",
+          "sentence": "フェルンのひたむきな努力を見て、私も少し背筋が伸びたよ。",
+          "translation_zh": "看着菲伦那么专注执着地努力，连我也忍不住挺直了腰板。",
+          "source_meta": {"speaker": "フリーレン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-044-real",
+          "source_type": "real_life",
+          "source_title": "看比赛",
+          "sentence": "最後まで諦めずボールを追う選手のひたむきな姿に胸を打たれた。",
+          "translation_zh": "球员直到最后都不放弃、拼命追球的专注身影深深打动了我。",
+          "source_meta": {"register": "书面/口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "いつの間にか",
+      "reading": "いつのまにか",
+      "pitch_or_pos": "副 [5]",
+      "meaning_zh": "不知不觉间；什么时候已经……",
+      "register_tag": "daily",
+      "notes": "日常口语和叙事超高频表达，描述在未察觉时已经发生的变化。",
+      "tags": ["N3", "葬送的芙莉莲", "时间与生命"],
+      "examples": [
+        {
+          "external_key": "frieren-045-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 過ぎゆく季節",
+          "sentence": "昨日まで子どもだったのに、いつの間にか私より背が高くなっている。",
+          "translation_zh": "昨天还像个孩子似的，不知不觉间个子已经比我还高了。",
+          "source_meta": {"speaker": "フリーレン", "register": "感慨口语"}
+        },
+        {
+          "external_key": "frieren-045-real",
+          "source_type": "real_life",
+          "source_title": "看书入迷",
+          "sentence": "小説に夢中になっていたら、いつの間にか外が真っ暗になっていた。",
+          "translation_zh": "看小说看得太入迷，不知不觉外面已经一片漆黑了。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "せめて",
+      "reading": "せめて",
+      "pitch_or_pos": "副 [1]",
+      "meaning_zh": "至少；哪怕最低限度也……",
+      "register_tag": "daily",
+      "notes": "常与「〜だけでも」「〜くらいは」呼应，表达退一步的恳切愿望。",
+      "tags": ["N2", "葬送的芙莉莲", "日常高频"],
+      "examples": [
+        {
+          "external_key": "frieren-046-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 旅立つ前に",
+          "sentence": "全部を叶えることはできなくても、せめて君の笑顔だけは守りたい。",
+          "translation_zh": "就算没法实现所有愿望，至少我想守护好你的笑容。",
+          "source_meta": {"speaker": "ヒンメル", "register": "动漫对话"}
+        },
+        {
+          "external_key": "frieren-046-real",
+          "source_type": "real_life",
+          "source_title": "周末休息",
+          "sentence": "今週は本当に疲れたから、せめて日曜の午前中だけはゆっくり寝たい。",
+          "translation_zh": "这周实在太累了，至少周日上午我想好好睡个懒觉。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "相変わらず",
+      "reading": "あいかわらず",
+      "pitch_or_pos": "副 [0]",
+      "meaning_zh": "依然；照旧；还是老样子",
+      "register_tag": "daily",
+      "notes": "老友重逢或吐槽熟人习惯时最地道的副词。",
+      "tags": ["N3", "葬送的芙莉莲", "日常高频"],
+      "examples": [
+        {
+          "external_key": "frieren-047-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 朝寝坊",
+          "sentence": "フリーレン様は相変わらず朝が弱くて、起こすだけで一苦労です。",
+          "translation_zh": "芙莉莲大人还是一如既往地起不来床，光叫醒您就够费劲的。",
+          "source_meta": {"speaker": "フェルン", "register": "礼貌吐槽"}
+        },
+        {
+          "external_key": "frieren-047-real",
+          "source_type": "real_life",
+          "source_title": "久别重逢",
+          "sentence": "三年ぶりに会ったけれど、彼は相変わらず元気でよく笑う。",
+          "translation_zh": "时隔三年再见面，他还是老样子那么有精神、爱笑。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "案外",
+      "reading": "あんがい",
+      "pitch_or_pos": "副 [1]",
+      "meaning_zh": "意外地；没想到居然……（比预想的）",
+      "register_tag": "daily",
+      "notes": "比「意外に」更口语自然，常表示结果比原本预料得更好或更简单。",
+      "tags": ["N3", "葬送的芙莉莲", "日常高频"],
+      "examples": [
+        {
+          "external_key": "frieren-048-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · 甘いお菓子",
+          "sentence": "難しいと思っていた試験も、基礎を思い出せば案外なんとかなるものだね。",
+          "translation_zh": "原本以为很难的考试，只要想起基础方法，没想到居然也挺能应付的呢。",
+          "source_meta": {"speaker": "フリーレン", "register": "口语"}
+        },
+        {
+          "external_key": "frieren-048-real",
+          "source_type": "real_life",
+          "source_title": "第一次做饭",
+          "sentence": "レシピ通りに作ってみたら、案外簡単に美味しくできたよ。",
+          "translation_zh": "照着菜谱试着做了一下，没想到居然又简单又好吃。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "きっと",
+      "reading": "きっと",
+      "pitch_or_pos": "副 [0]",
+      "meaning_zh": "一定；必定；准是",
+      "register_tag": "daily",
+      "notes": "表达发自内心的确信或温暖期盼，动漫片尾和鼓励台词最常用。",
+      "tags": ["N4", "葬送的芙莉莲", "情感"],
+      "examples": [
+        {
+          "external_key": "frieren-049-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · また会う日まで",
+          "sentence": "旅を続けていれば、きっといつかまた同じ空の下で会えるよ。",
+          "translation_zh": "只要继续前行，总有一天一定还会在同一片天空下重逢的。",
+          "source_meta": {"speaker": "ヒンメル", "register": "温暖口语"}
+        },
+        {
+          "external_key": "frieren-049-real",
+          "source_type": "real_life",
+          "source_title": "安慰朋友",
+          "sentence": "あれだけ頑張ったんだから、明日の面接はきっとうまくいくよ。",
+          "translation_zh": "你都那么努力了，明天的面试一定会顺利的。",
+          "source_meta": {"register": "日常口语"}
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "旅立ち",
+      "reading": "たびだち",
+      "pitch_or_pos": "名 [0]",
+      "meaning_zh": "启程；踏上旅途；迈向人生新阶段",
+      "register_tag": "daily",
+      "notes": "动词「旅立つ」的名词形，常用于毕业、离家独立、新旅程开始。",
+      "tags": ["N2", "葬送的芙莉莲", "旅途"],
+      "examples": [
+        {
+          "external_key": "frieren-050-anime",
+          "source_type": "anime",
+          "source_title": "葬送のフリーレン · エピローグ",
+          "sentence": "終わりは寂しいけれど、それは同時に新しい旅立ちの合図でもある。",
+          "translation_zh": "结束虽然令人寂寞，但那同时也标志着全新旅途的启程。",
+          "source_meta": {"speaker": "フリーレン", "register": "收束独白"}
+        },
+        {
+          "external_key": "frieren-050-real",
+          "source_type": "real_life",
+          "source_title": "毕业典礼",
+          "sentence": "新しい人生への旅立ちを、心からお祝い申し上げます。",
+          "translation_zh": "衷心祝贺各位踏上崭新的人生旅程。",
+          "source_meta": {"register": "正式/礼貌"}
+        }
+      ]
+    }
+  ]
+}
