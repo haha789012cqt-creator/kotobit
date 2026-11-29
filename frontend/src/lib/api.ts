@@ -1,0 +1,179 @@
+export type Lang = 'en' | 'ja';
+export type DeckLang = Lang | 'mixed';
+export type TargetLang = Lang | 'zh';
+export type Category = 'basic' | 'anime' | 'drama' | 'real_life' | 'custom';
+export type SourceType = 'text' | 'anime' | 'drama' | 'real_life' | 'ai';
+export type Rating = 1 | 2 | 3 | 4;
+export type Context = 'daily' | 'business' | 'casual';
+type Json = null | boolean | string | number | Json[] | { [key: string]: Json };
+type Meta = Record<string, Json>;
+
+export interface Health { status: string; version: string; db_words: number; db_decks: number; llm_configured: boolean }
+export interface DeckCreate { id: string; name: string; description?: string; lang?: DeckLang; cover_image?: string; meta?: Meta }
+export interface Deck extends Required<DeckCreate> { category: Category; created_at: string; updated_at: string; word_count: number; due_count: number }
+export interface ExampleCreate {
+  sentence: string; translation_zh: string; source_type?: SourceType; reading_sentence?: string;
+  source_title?: string; source_meta?: Meta; external_key?: string;
+}
+export interface Example extends Required<ExampleCreate> {
+  id: number; word_id: number; lang: Lang; created_at: string; media_id: string | null;
+  audio_url: string | null; image_url: string | null; duration_ms: number | null; mime_audio: string | null;
+}
+export interface WordInput {
+  lang: Lang; text: string; meaning_zh: string; reading?: string; pitch_or_pos?: string; meaning_en?: string;
+  register_tag?: string; notes?: string; tags?: string[];
+}
+export type WordPatch = Partial<WordInput>;
+export interface WordCreate extends WordInput { deck_id?: string | null; example?: ExampleCreate | null }
+export interface ReviewState { state: number; stability: number; difficulty: number; reps: number; lapses: number; last_review_at: string | null; due_at: string }
+export interface Word extends Required<WordInput> { id: number; created_at: string; updated_at: string; deck_ids: string[]; examples: Example[]; review_state: ReviewState }
+export interface WordPage { items: Word[]; total: number; limit: number; offset: number }
+export interface ReviewCard extends Word { interval_previews: Record<Rating, string> }
+export interface ReviewResult extends ReviewState { word_id: number; interval_previews: Record<Rating, string> }
+export interface ReviewStats { today_reviewed: number; due_count: number; mastered_count: number; streak: number }
+export interface Token { surface: string; reading: string; lemma: string; pos: string; is_word: boolean; has_kanji: boolean }
+export interface Speech { audio_url: string; voice: string; cached: boolean }
+export interface VocabItem { lang: Lang; text: string; reading: string; pitch_or_pos: string; meaning_zh: string; register_tag: string; example_sentence: string; example_translation_zh: string }
+export interface Translation { source_lang: string; target_lang: string; translation: string; notes: string; vocab: VocabItem[] }
+export interface ImageTranslation { detected_lang: string; original_text: string; translation: string; notes: string; vocab: VocabItem[] }
+export interface Correction {
+  original: string; corrected: string; is_natural: boolean; summary: string;
+  issues: { original_part: string; corrected_part: string; reason: string }[];
+  alternatives: { style: string; sentence: string; translation_zh: string }[];
+}
+export interface MicroStory { title: string; lang: Lang; story: string; translation_zh: string; used_words: string[] }
+export interface PackReport { deck_id: string; words_upserted: number; examples_upserted: number; media_saved: number }
+export interface ContentPack {
+  schema: 'kotobit-pack-v1'; deck: DeckCreate & { category?: Category };
+  words: (WordInput & { examples?: (ExampleCreate & { media?: { audio?: string; image?: string; duration_ms?: number; mime_audio?: string } })[] })[];
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) { super(message); this.name = 'ApiError'; this.status = status; }
+}
+
+const errorLabels: Record<string, string> = {
+  'Deck not found': '找不到这个词库。', 'Word not found': '找不到这个词条。',
+  'Deck ID already exists': '此词库标识已被使用。', 'This deck cannot be deleted': '此词库不能删除。',
+  'AI workbench is not configured': 'AI 服务尚未配置。',
+  'AI gateway did not return a usable response': 'AI 服务未返回有效结果，请重试。',
+  'Invalid content pack JSON or schema': '内容包的 JSON 或结构有误，请检查格式。',
+  'Invalid ZIP content pack': '无法读取此 ZIP 内容包。', 'Content pack exceeds 50 MiB': '内容包不能超过 50 MB。',
+};
+
+export const errorMessage = (error: unknown) => error instanceof Error ? error.message : '操作未完成，请重试。';
+
+async function request<Result>(path: string, init?: RequestInit): Promise<Result> {
+  let response: Response;
+  try { response = await fetch(`/api${path}`, init); }
+  catch (error) {
+    if (init?.signal?.aborted) throw error;
+    throw new ApiError(0, '无法连接到 Kotobit 服务，请检查连接后重试。');
+  }
+  if (!response.ok) {
+    const body: { detail?: unknown } | null = await response.json().catch(() => null);
+    const detail = body?.detail;
+    const first: unknown = Array.isArray(detail) ? detail[0] : null;
+    const field = first && typeof first === 'object' && 'loc' in first && Array.isArray(first.loc) ? first.loc.slice(1).join('.') : '';
+    throw new ApiError(response.status, typeof detail === 'string' ? errorLabels[detail] ?? `请求未完成：${detail}`
+      : response.status === 422 ? `请检查${field ? `「${field}」字段` : '输入内容'}。` : `服务请求失败（${response.status}），请重试。`);
+  }
+  if (response.status === 204) return undefined as Result;
+  return response.json() as Promise<Result>;
+}
+
+const json = (method: 'POST' | 'PATCH', body: object, signal?: AbortSignal): RequestInit => ({ method, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, signal });
+function query(params: object = {}) {
+  const values = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== '') values.set(key, String(value));
+  return values.size ? `?${values}` : '';
+}
+type PageFilters = { limit?: number; offset?: number };
+type ExampleFilters = PageFilters & { lang?: Lang; q?: string; source_type?: SourceType };
+type WordFilters = ExampleFilters & { deck_id?: string };
+
+export const health = (signal?: AbortSignal) => request<Health>('/health', { signal });
+export const decks = {
+  list: (signal?: AbortSignal) => request<Deck[]>('/decks', { signal }),
+  create: (data: DeckCreate) => request<Deck>('/decks', json('POST', data)),
+  delete: (id: string) => request<void>(`/decks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+export const words = {
+  list: (filters?: WordFilters, signal?: AbortSignal) => request<WordPage>(`/words${query(filters)}`, { signal }),
+  get: (id: number, signal?: AbortSignal) => request<Word>(`/words/${id}`, { signal }),
+  create: (data: WordCreate) => request<Word>('/words', json('POST', data)),
+  patch: (id: number, data: WordPatch) => request<Word>(`/words/${id}`, json('PATCH', data)),
+  delete: (id: number) => request<void>(`/words/${id}`, { method: 'DELETE' }),
+  addExample: (id: number, data: ExampleCreate) => request<Example>(`/words/${id}/examples`, json('POST', data)),
+};
+export const searchExamples = (filters: ExampleFilters & { q: string }, signal?: AbortSignal) => request<Example[]>(`/examples/search${query(filters)}`, { signal });
+export const review = {
+  queue: (filters?: { deck_id?: string; lang?: Lang; limit?: number }, signal?: AbortSignal) => request<ReviewCard[]>(`/review/queue${query(filters)}`, { signal }),
+  submit: (data: { word_id: number; rating: Rating }) => request<ReviewResult>('/review/submit', json('POST', data)),
+  stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
+};
+export const tts = {
+  synthesize: (data: { text: string; lang: Lang; voice?: string | null }, signal?: AbortSignal) => request<Speech>('/tts', json('POST', data, signal)),
+  voices: (signal?: AbortSignal) => request<Record<Lang, string[]>>('/tts/voices', { signal }),
+};
+
+const tokenCache = new Map<string, Promise<{ tokens: Token[] }>>();
+export const nlp = {
+  analyzeText(text: string, lang: Lang) {
+    if (!text.trim()) return Promise.resolve({ tokens: [] as Token[] });
+    const key = JSON.stringify([lang, text]);
+    const cached = tokenCache.get(key);
+    if (cached) { tokenCache.delete(key); tokenCache.set(key, cached); return cached; }
+    const result = request<{ tokens: Token[] }>('/nlp/analyze', json('POST', { text, lang })).catch((error: unknown) => {
+      if (tokenCache.get(key) === result) tokenCache.delete(key);
+      throw error;
+    });
+    tokenCache.set(key, result);
+    if (tokenCache.size > 256) tokenCache.delete(tokenCache.keys().next().value!);
+    return result;
+  },
+};
+
+export async function compressImage(file: File): Promise<File> {
+  if (!file.size) throw new Error('图片为空，请重新选择。');
+  const source = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = source;
+    try { await image.decode(); } catch { throw new Error('无法读取图片，请试试 PNG、JPEG、WebP 或 GIF。'); }
+    const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('无法处理图片，请换一个浏览器重试。');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    if (!blob) throw new Error('图片压缩失败，请换一张图片重试。');
+    return new File([blob], 'screenshot.jpg', { type: blob.type });
+  } finally { URL.revokeObjectURL(source); }
+}
+
+export const ai = {
+  translate: (data: { text: string; target_lang?: TargetLang; include_vocab?: boolean }, signal?: AbortSignal) => request<Translation>('/ai/translate', json('POST', data, signal)),
+  async translateImage(file: File, target_lang: TargetLang = 'zh', signal?: AbortSignal) {
+    const body = new FormData();
+    body.set('image', await compressImage(file));
+    body.set('target_lang', target_lang);
+    return request<ImageTranslation>('/ai/translate-image', { method: 'POST', body, signal });
+  },
+  correct: (data: { text: string; lang: Lang; context?: string }, signal?: AbortSignal) => request<Correction>('/ai/correct', json('POST', data, signal)),
+  microStory: (data: { word_ids: number[]; lang?: Lang | null; level?: string }, signal?: AbortSignal) => request<MicroStory>('/ai/micro-story', json('POST', data, signal)),
+};
+export const packs = {
+  importPack(file: File) {
+    if (!/\.(json|zip)$/i.test(file.name)) return Promise.reject(new Error('请选择 .json 或 .zip 内容包。'));
+    if (file.size > 50 * 1024 ** 2) return Promise.reject(new Error('内容包不能超过 50 MB。'));
+    const body = new FormData(); body.set('file', file);
+    return request<PackReport>('/packs/import', { method: 'POST', body });
+  },
+  exportPack: (deckId: string) => `/api/packs/export/${encodeURIComponent(deckId)}`,
+};

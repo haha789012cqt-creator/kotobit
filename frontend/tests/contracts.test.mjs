@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { test } from 'node:test';
+
+async function load(name) {
+  const path = new URL(`../src/lib/${name}.ts`, import.meta.url);
+  assert.ok(existsSync(path), `${name} implementation is missing`);
+  return import(path.href);
+}
+
+test('API uses the backend query and multipart field names, and handles 204', async () => {
+  const { words, searchExamples, packs, review, ai } = await load('api');
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push([url, options]);
+    return options.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json({});
+  };
+  await words.list({ deck_id: 'ja-core', lang: 'ja', source_type: 'anime', limit: 20 });
+  await searchExamples({ q: '大丈夫 & OK' });
+  await review.submit({ word_id: 8, rating: 4 });
+  await ai.microStory({ word_ids: [8], lang: 'ja' });
+  await packs.importPack(new File(['{}'], 'deck.json'));
+  assert.equal(await words.delete(8), undefined);
+  assert.equal(calls[0][0], '/api/words?deck_id=ja-core&lang=ja&source_type=anime&limit=20');
+  assert.equal(new URL(calls[1][0], 'http://test').searchParams.get('q'), '大丈夫 & OK');
+  assert.deepEqual(JSON.parse(calls[2][1].body), { word_id: 8, rating: 4 });
+  assert.deepEqual(JSON.parse(calls[3][1].body), { word_ids: [8], lang: 'ja' });
+  assert.equal(calls[4][1].body.get('file').name, 'deck.json');
+  assert.equal(packs.exportPack('ja-core'), '/api/packs/export/ja-core');
+});
+
+test('NLP shares in-flight requests and allows retry after a failure', async () => {
+  const { nlp } = await load('api');
+  let calls = 0;
+  globalThis.fetch = async () => ++calls === 1 ? Response.json({ detail: 'Unavailable' }, { status: 502 }) : Response.json({ tokens: [] });
+  await assert.rejects(nlp.analyzeText('hello', 'en'), { status: 502 });
+  await Promise.all([nlp.analyzeText('hello', 'en'), nlp.analyzeText('hello', 'en')]);
+  await nlp.analyzeText('hello', 'en');
+  assert.equal(calls, 2);
+});
+
+test('audio cancels stale playback and reuses cached URLs with new settings', async () => {
+  const { audio, textKey } = await load('audio');
+  const created = [];
+  globalThis.Audio = class {
+    constructor(url) { this.url = url; created.push(this); }
+    async play() { this.paused = false; }
+    pause() { this.paused = true; }
+    removeAttribute() {}
+    load() {}
+  };
+  globalThis.window = {};
+  let release;
+  let calls = 0;
+  globalThis.fetch = async (_, options) => {
+    calls++;
+    const { text } = JSON.parse(options.body);
+    if (text === 'slow') await new Promise((resolve) => { release = resolve; });
+    return Response.json({ audio_url: `/media/${text}.mp3`, voice: 'voice', cached: false });
+  };
+  const slow = audio.playText('slow', 'en');
+  assert.equal(audio.getSnapshot().loadingKey, textKey('slow', 'en'));
+  await audio.playText('fast', 'en');
+  release();
+  await slow;
+  assert.deepEqual(created.map(item => item.url), ['/media/fast.mp3']);
+  await audio.playText('fast', 'en', { rate: 1.25, loop: true });
+  assert.equal(calls, 2);
+  assert.equal(created[0].paused, true);
+  assert.equal(created[1].playbackRate, 1.25);
+  assert.equal(created[1].loop, true);
+  audio.stop();
+  assert.equal(audio.getSnapshot().currentlyPlayingKey, null);
+});
+
+test('transient TTS failure uses browser speech and stops its loop on cancel', async () => {
+  const { audio, textKey } = await load('audio');
+  const utterances = [];
+  let canceled = 0;
+  globalThis.window = { speechSynthesis: {
+    getVoices: () => [], speak: utterance => utterances.push(utterance), cancel: () => { canceled++; },
+  } };
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) { this.text = text; }
+  };
+  globalThis.fetch = async () => Response.json({ detail: 'Speech synthesis is unavailable' }, { status: 502 });
+  await audio.playText('大丈夫', 'ja', { voice: 'ja-JP-KeitaNeural', rate: 0.75, loop: true });
+  assert.equal(audio.getSnapshot().currentlyPlayingKey, textKey('大丈夫', 'ja', 'ja-JP-KeitaNeural'));
+  assert.equal(utterances[0].lang, 'ja-JP');
+  assert.equal(utterances[0].rate, 0.75);
+  utterances[0].onend();
+  assert.equal(utterances.length, 2);
+  audio.stop();
+  utterances[1].onend();
+  assert.equal(canceled, 1);
+  assert.equal(utterances.length, 2);
+});
+
+test('image translation uploads JPEG with its longest side capped at 1280px', async () => {
+  const { ai } = await load('api');
+  let size;
+  globalThis.Image = class {
+    naturalWidth = 1440;
+    naturalHeight = 2560;
+    async decode() {}
+  };
+  globalThis.document = { createElement: () => ({
+    getContext: () => ({ fillRect() {}, drawImage() {} }),
+    toBlob(callback, type) { size = [this.width, this.height]; callback(new Blob(['image'], { type })); },
+  }) };
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, '/api/ai/translate-image');
+    assert.equal(options.body.get('image').type, 'image/jpeg');
+    assert.equal(options.body.get('target_lang'), 'ja');
+    return Response.json({ detected_lang: 'en' });
+  };
+  assert.deepEqual(await ai.translateImage(new File(['image'], 'portrait.png', { type: 'image/png' }), 'ja'), { detected_lang: 'en' });
+  assert.deepEqual(size, [720, 1280]);
+});
