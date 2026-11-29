@@ -1,4 +1,4 @@
-import { Archive, BookOpen, CheckCircle2, ChevronDown, Download, FileJson, FolderPlus, PackagePlus, Trash2, Upload } from 'lucide-react';
+import { Archive, BookOpen, CheckCircle2, ChevronDown, Download, FileJson, FolderPlus, Globe2, Lock, PackagePlus, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { decks, errorMessage, packs } from '../lib/api';
@@ -28,7 +28,7 @@ function CreateDeck({ close }: { close: () => void }) {
     catch (failure) { setError(errorMessage(failure)); }
     finally { setBusy(false); }
   }
-  return <Modal title="新建词库" onClose={close} busy={busy}><form className="form-stack" onSubmit={submit}>
+  return <Modal title="新建个人词库" onClose={close} busy={busy}><form className="form-stack" onSubmit={submit}>
     <label>词库名称<input name="name" maxLength={200} placeholder="如：旅行日语" required /></label>
     <div className="form-row"><label>词库标识<input name="slug" maxLength={120} placeholder="如：travel-ja" required autoCapitalize="none" spellCheck={false} /></label><label>语言<select name="lang" defaultValue="mixed"><option value="mixed">英日双语</option><option value="en">英语</option><option value="ja">日语</option></select></label></div>
     <label>简介<textarea name="description" rows={3} placeholder="这套词库用来学什么？" /></label>{error && <ErrorNotice message={error} />}
@@ -46,12 +46,16 @@ function DeleteDeck({ deck, close }: { deck: Deck; close: () => void }) {
     catch (failure) { setError(errorMessage(failure)); }
     finally { setBusy(false); }
   }
-  return <Modal title="删除自建词库" onClose={close} busy={busy}><div className="form-stack"><p>确定删除「{deck.name}」吗？词条及复习记录会保留，只有词库和收录关系会移除。</p>{error && <ErrorNotice message={error} />}
+  return <Modal title="删除词库" onClose={close} busy={busy}><div className="form-stack"><p>确定删除「{deck.name}」吗？词条及复习记录会保留，只有词库和收录关系会移除。</p>{error && <ErrorNotice message={error} />}
     <div className="form-actions"><button className="btn" disabled={busy} onClick={close}>取消</button><button className="btn danger" disabled={busy} onClick={() => void remove()}>{busy ? '正在删除…' : '删除词库'}</button></div></div></Modal>;
 }
 
 export default function PacksView() {
   const app = useApp();
+  const canWrite = app.hasPerm('vocab.write');
+  const canImport = app.hasPerm('packs.import');
+  const isAdmin = app.hasPerm('admin.access');
+  const personalDeckId = app.user?.personal_deck_id;
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<Deck>();
   const [dragging, setDragging] = useState(false);
@@ -60,6 +64,7 @@ export default function PacksView() {
   const [error, setError] = useState('');
   const picker = useRef<HTMLInputElement>(null);
   const uploadGuard = useRef(false);
+
   async function upload(file: File) {
     if (uploadGuard.current) return;
     uploadGuard.current = true; setUploading(true); setReport(undefined); setError('');
@@ -67,25 +72,59 @@ export default function PacksView() {
     catch (failure) { setError(errorMessage(failure)); }
     finally { uploadGuard.current = false; setUploading(false); }
   }
-  return <div className="view-stack"><ViewHeading marker="04 / COLLECTIONS" title="词库与扩展" description="整理自己的词汇，也为下一段真实语境留个位置。" action={<button className="btn primary" onClick={() => setCreating(true)}><FolderPlus size={18} />新建词库</button>} />
-    <div className="section-row"><div className="inline-wrap"><BookOpen size={18} /><h2>我的词库</h2></div><span className="muted small-copy">{app.decks ? `${app.decks.length} 套词库` : ''}</span></div>
-    {app.decksError ? <ErrorNotice message={app.decksError} retry={app.refreshCatalog} /> : !app.decks ? <div className="card"><Loading /></div> : !app.decks.length ? <div className="card"><Empty title="还没有词库" description="新建一个词库，或在下方导入内容包。" /></div> : <div className="decks-grid">{app.decks.map(deck => <article className={`card deck-card deck-${deck.lang}`} key={deck.id}>
-      <div className="section-row"><div className="deck-icon"><BookOpen size={23} /></div><div className="inline-wrap"><LangBadge lang={deck.lang} /><span className="badge neutral">{categoryLabels[deck.category]}</span></div></div>
-      <h3>{deck.name}</h3><p className="muted">{deck.description || '暂无简介。'}</p>
-      <div className="deck-counts"><div><strong>{deck.word_count}</strong> 个词</div><div><strong>{deck.due_count}</strong> 待复习</div></div>
-      <div className="section-row"><a className="btn small" href={packs.exportPack(deck.id)} download={`${deck.id}.json`}><Download size={15} />导出 JSON</a>{deck.category === 'custom' && deck.id !== 'custom-saved' && <button className="icon-btn delete-btn" title="删除词库" aria-label={`删除词库 ${deck.name}`} onClick={() => setDeleting(deck)}><Trash2 size={16} /></button>}</div>
-    </article>)}</div>}
-    <section className="card form-card stack"><div className="section-row"><div className="inline-wrap"><PackagePlus size={19} /><h2>导入内容包</h2></div><span className="badge neutral">JSON / ZIP</span></div>
-      <input className="sr-only" ref={picker} type="file" accept=".json,.zip" aria-label="选择内容包" tabIndex={-1} disabled={uploading} onChange={event => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ''; }} />
-      <div className={`drop-zone pack-drop ${dragging ? 'dragging' : ''}`} onDragOver={event => { event.preventDefault(); if (!uploading) setDragging(true); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={event => { event.preventDefault(); setDragging(false); if (event.dataTransfer.files[0]) void upload(event.dataTransfer.files[0]); }}>
-        <div className="empty-icon"><Upload size={21} /></div><div><strong>拖入 .json 或 .zip 文件</strong><p className="muted small-copy">支持 kotobit-pack-v1，最大 50 MB。</p></div><button className="btn" disabled={uploading} onClick={() => picker.current?.click()}>{uploading ? '正在导入…' : '选择内容包'}</button></div>
-      {uploading && <Loading label="正在读取、校验并导入内容包…" />}
-      {error && <ErrorNotice message={error} />}
-      {report && <div className="notice success-notice" role="status"><CheckCircle2 size={19} /><div><strong>已导入「{app.decks?.find(deck => deck.id === report.deck_id)?.name ?? report.deck_id}」</strong><p>写入或更新 {report.words_upserted} 个词、{report.examples_upserted} 条例句，保存 {report.media_saved} 项媒体。</p></div></div>}
-    </section>
-    <details className="card pack-docs"><summary><FileJson size={19} /><strong>内容包格式 · kotobit-pack-v1</strong><ChevronDown size={17} /></summary><div className="stack pack-docs-body">
+
+  return <div className="view-stack">
+    <ViewHeading
+      marker="04 / COLLECTIONS"
+      title="词库与扩展"
+      description="管理公共词库与个人词本，随时导入动漫、影视剧或自建词汇内容包。"
+      action={canWrite ? <button className="btn primary" onClick={() => setCreating(true)}><FolderPlus size={17} />新建词库</button> : undefined}
+    />
+    <div className="section-row"><div className="inline-wrap"><BookOpen size={18} /><h2>可用词库</h2></div><span className="muted small-copy">{app.decks ? `${app.decks.length} 套词库` : ''}</span></div>
+    {app.decksError ? <ErrorNotice message={app.decksError} retry={app.refreshCatalog} /> : !app.decks ? <div className="card"><Loading /></div> : !app.decks.length ? <div className="card"><Empty title="还没有词库" description="新建一个词库，或在下方导入内容包。" /></div> : <div className="decks-grid">{app.decks.map(deck => {
+      const canDelete = canWrite && deck.id !== personalDeckId && ((deck.is_public === false && deck.category === 'custom') || (isAdmin && deck.id !== 'en-core-starter' && deck.id !== 'ja-core-starter'));
+      return <article className={`card deck-card deck-${deck.lang} deck-cat-${deck.category}`} key={deck.id}>
+        <div className="section-row">
+          <div className="deck-icon"><BookOpen size={21} /></div>
+          <div className="inline-wrap">
+            <LangBadge lang={deck.lang} />
+            <span className={`badge ${deck.category === 'anime' ? 'scene-anime' : 'neutral'}`}>{categoryLabels[deck.category]}</span>
+            <span className="badge neutral" title={deck.is_public ? '全站共享公共词库' : '仅自己可见的私有词库'}>
+              {deck.is_public ? <><Globe2 size={11} />公共</> : <><Lock size={11} />私有</>}
+            </span>
+          </div>
+        </div>
+        <h3>{deck.name}</h3>
+        <p className="muted">{deck.description || '暂无简介。'}</p>
+        <div className="deck-counts"><div><strong>{deck.word_count}</strong> 个词</div><div><strong>{deck.due_count}</strong> 待复习</div></div>
+        <div className="section-row">
+          <a className="btn small" href={packs.exportPack(deck.id)} download={`${deck.id}.json`}><Download size={14} />导出 JSON</a>
+          {canDelete && <button className="icon-btn delete-btn" title="删除词库" aria-label={`删除词库 ${deck.name}`} onClick={() => setDeleting(deck)}><Trash2 size={15} /></button>}
+        </div>
+      </article>;
+    })}</div>}
+
+    {canImport && (
+      <section className="card form-card stack">
+        <div className="section-row">
+          <div className="inline-wrap"><PackagePlus size={19} /><h2>导入内容包</h2></div>
+          <span className="badge neutral">{isAdmin ? '管理员导入 → 全站公共词库' : '导入为个人私有词库'} · JSON / ZIP</span>
+        </div>
+        <input className="sr-only" ref={picker} type="file" accept=".json,.zip" aria-label="选择内容包" tabIndex={-1} disabled={uploading} onChange={event => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ''; }} />
+        <div className={`drop-zone pack-drop ${dragging ? 'dragging' : ''}`} onDragOver={event => { event.preventDefault(); if (!uploading) setDragging(true); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={event => { event.preventDefault(); setDragging(false); if (event.dataTransfer.files[0]) void upload(event.dataTransfer.files[0]); }}>
+          <div className="empty-icon"><Upload size={21} /></div>
+          <div><strong>拖入 .json 或 .zip 文件</strong><p className="muted small-copy">支持 kotobit-pack-v1（含动漫/影视原声切片），最大 50 MB。</p></div>
+          <button className="btn" disabled={uploading} onClick={() => picker.current?.click()}>{uploading ? '正在导入…' : '选择内容包'}</button>
+        </div>
+        {uploading && <Loading label="正在读取、校验并导入内容包…" />}
+        {error && <ErrorNotice message={error} />}
+        {report && <div className="notice success-notice" role="status"><CheckCircle2 size={19} /><div><strong>已导入「{app.decks?.find(deck => deck.id === report.deck_id)?.name ?? report.deck_id}」</strong><p>写入或更新 {report.words_upserted} 个词、{report.examples_upserted} 条例句，保存 {report.media_saved} 项媒体。</p></div></div>}
+      </section>
+    )}
+
+    <details className="card pack-docs"><summary><FileJson size={18} /><strong>内容包格式 · kotobit-pack-v1</strong><ChevronDown size={17} /></summary><div className="stack pack-docs-body">
       <p>纯文本内容可上传 JSON：保留 <code>schema</code>、<code>deck</code> 和 <code>words</code>，例句没有音频或配图时可省略 <code>media</code>。</p>
-      <p><Archive size={17} /> 带动漫或影视台词的内容包请用 ZIP：在根目录放置 <code>pack.json</code>，把有权使用的音频和图片放在 <code>media/</code> 中，并使用相对路径。为每条例句设置稳定的 <code>external_key</code>，再次导入可更新对应例句。JSON 导出不包含媒体文件本体。</p>
+      <p><Archive size={16} /> 带动漫或影视原声切片的内容包请用 ZIP：在根目录放置 <code>pack.json</code>，把音频和截图放在 <code>media/</code> 中并使用相对路径。</p>
       <pre>{JSON.stringify(schemaExample, null, 2)}</pre>
     </div></details>
     {creating && <CreateDeck close={() => setCreating(false)} />}{deleting && <DeleteDeck deck={deleting} close={() => setDeleting(undefined)} />}

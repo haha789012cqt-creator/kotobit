@@ -5,12 +5,120 @@ export type Category = 'basic' | 'anime' | 'drama' | 'real_life' | 'custom';
 export type SourceType = 'text' | 'anime' | 'drama' | 'real_life' | 'ai';
 export type Rating = 1 | 2 | 3 | 4;
 export type Context = 'daily' | 'business' | 'casual';
+export type PermissionKey =
+  | 'vocab.read'
+  | 'vocab.write'
+  | 'review.use'
+  | 'ai.translate'
+  | 'ai.vision'
+  | 'ai.correct'
+  | 'ai.story'
+  | 'packs.import'
+  | 'admin.access';
+
 type Json = null | boolean | string | number | Json[] | { [key: string]: Json };
 type Meta = Record<string, Json>;
 
-export interface Health { status: string; version: string; db_words: number; db_decks: number; llm_configured: boolean }
+export interface Health {
+  status: string;
+  version: string;
+  db_words: number;
+  db_decks: number;
+  llm_configured: boolean;
+  auth_enabled?: boolean;
+}
+
+export interface UserMe {
+  id: number;
+  phone: string;
+  display_name: string;
+  role_id: string;
+  role_name: string;
+  permissions: PermissionKey[];
+  daily_ai_quota: number;
+  ai_used_today: number;
+  is_active: boolean;
+  personal_deck_id: string;
+  created_at: string;
+}
+
+export interface PermissionDef {
+  key: PermissionKey;
+  label: string;
+  group: string;
+  description: string;
+}
+
+export interface RoleDetail {
+  id: string;
+  name: string;
+  description: string;
+  permissions: PermissionKey[];
+  daily_ai_quota: number;
+  is_system: boolean;
+  user_count: number;
+}
+
+export interface RoleCreate {
+  id: string;
+  name: string;
+  description?: string;
+  permissions: PermissionKey[];
+  daily_ai_quota: number;
+}
+
+export interface RolePatch {
+  name?: string;
+  description?: string;
+  permissions?: PermissionKey[];
+  daily_ai_quota?: number;
+}
+
+export interface AdminUserDetail {
+  id: number;
+  phone: string;
+  display_name: string;
+  role_id: string;
+  role_name: string;
+  role_permissions: PermissionKey[];
+  permissions_override: PermissionKey[] | null;
+  effective_permissions: PermissionKey[];
+  role_daily_ai_quota: number;
+  daily_ai_quota_override: number | null;
+  effective_daily_ai_quota: number;
+  ai_used_today: number;
+  is_active: boolean;
+  created_at: string;
+  last_login_at: string | null;
+}
+
+export interface AdminUserCreate {
+  phone: string;
+  password: string;
+  display_name?: string;
+  role_id?: string;
+  permissions_override?: PermissionKey[] | null;
+  daily_ai_quota_override?: number | null;
+}
+
+export interface AdminUserPatch {
+  display_name?: string;
+  role_id?: string;
+  permissions_override?: PermissionKey[] | null;
+  daily_ai_quota_override?: number | null;
+  is_active?: boolean;
+  password?: string;
+}
+
 export interface DeckCreate { id: string; name: string; description?: string; lang?: DeckLang; cover_image?: string; meta?: Meta }
-export interface Deck extends Required<DeckCreate> { category: Category; created_at: string; updated_at: string; word_count: number; due_count: number }
+export interface Deck extends Required<DeckCreate> {
+  category: Category;
+  created_at: string;
+  updated_at: string;
+  word_count: number;
+  due_count: number;
+  is_public?: boolean;
+}
 export interface ExampleCreate {
   sentence: string; translation_zh: string; source_type?: SourceType; reading_sentence?: string;
   source_title?: string; source_meta?: Meta; external_key?: string;
@@ -54,19 +162,35 @@ export class ApiError extends Error {
 }
 
 const errorLabels: Record<string, string> = {
-  'Deck not found': '找不到这个词库。', 'Word not found': '找不到这个词条。',
-  'Deck ID already exists': '此词库标识已被使用。', 'This deck cannot be deleted': '此词库不能删除。',
+  'Deck not found': '找不到这个词库。',
+  'Word not found': '找不到这个词条。',
+  'Deck ID already exists': '此词库标识已被使用。',
+  'This deck cannot be deleted': '此词库不能删除。',
   'AI workbench is not configured': 'AI 服务尚未配置。',
   'AI gateway did not return a usable response': 'AI 服务未返回有效结果，请重试。',
   'Invalid content pack JSON or schema': '内容包的 JSON 或结构有误，请检查格式。',
-  'Invalid ZIP content pack': '无法读取此 ZIP 内容包。', 'Content pack exceeds 50 MiB': '内容包不能超过 50 MB。',
+  'Invalid ZIP content pack': '无法读取此 ZIP 内容包。',
+  'Content pack exceeds 50 MiB': '内容包不能超过 50 MB。',
+  'Invalid phone or password': '手机号或密码错误，请检查后重试。',
+  'Account disabled': '该账号已被管理员停用。',
+  'Not authenticated': '请先登录后再继续操作。',
+  'Permission denied': '当前账号暂无此功能权限，请联系管理员开通。',
+  'Daily AI quota exceeded': '今日 AI 使用额度已用完，请明天再试或联系管理员调整额度。',
+  'Phone already registered': '该手机号已注册，请直接登录。',
+  'Role not found': '找不到该角色。',
+  'Role ID already exists': '角色标识已存在，请换一个名称。',
+  'Cannot delete a system role': '系统内置角色无法删除。',
+  'Role is assigned to users': '仍有用户使用此角色，请先调整用户角色后再删除。',
+  'Cannot deactivate yourself or remove your own admin access': '不能停用当前管理员自己或移除自身后台权限。',
+  'Cannot remove your own admin access': '不能移除当前管理员自己的后台权限。',
+  'User not found': '找不到该用户。',
 };
 
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : '操作未完成，请重试。';
 
 async function request<Result>(path: string, init?: RequestInit): Promise<Result> {
   let response: Response;
-  try { response = await fetch(`/api${path}`, init); }
+  try { response = await fetch(`/api${path}`, { credentials: 'same-origin', ...init }); }
   catch (error) {
     if (init?.signal?.aborted) throw error;
     throw new ApiError(0, '无法连接到 Kotobit 服务，请检查连接后重试。');
@@ -83,7 +207,9 @@ async function request<Result>(path: string, init?: RequestInit): Promise<Result
   return response.json() as Promise<Result>;
 }
 
-const json = (method: 'POST' | 'PATCH', body: object, signal?: AbortSignal): RequestInit => ({ method, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, signal });
+const json = (method: 'POST' | 'PATCH', body: object, signal?: AbortSignal): RequestInit => ({
+  method, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, signal,
+});
 function query(params: object = {}) {
   const values = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== '') values.set(key, String(value));
@@ -94,6 +220,29 @@ type ExampleFilters = PageFilters & { lang?: Lang; q?: string; source_type?: Sou
 type WordFilters = ExampleFilters & { deck_id?: string };
 
 export const health = (signal?: AbortSignal) => request<Health>('/health', { signal });
+
+export const auth = {
+  me: (signal?: AbortSignal) => request<UserMe>('/auth/me', { signal }),
+  login: (data: { phone: string; password: string }) => request<UserMe>('/auth/login', json('POST', data)),
+  register: (data: { phone: string; password: string; display_name?: string }) => request<UserMe>('/auth/register', json('POST', data)),
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
+};
+
+export const admin = {
+  permissions: (signal?: AbortSignal) => request<PermissionDef[]>('/admin/permissions', { signal }),
+  roles: {
+    list: (signal?: AbortSignal) => request<RoleDetail[]>('/admin/roles', { signal }),
+    create: (data: RoleCreate) => request<RoleDetail>('/admin/roles', json('POST', data)),
+    patch: (id: string, data: RolePatch) => request<RoleDetail>(`/admin/roles/${encodeURIComponent(id)}`, json('PATCH', data)),
+    delete: (id: string) => request<void>(`/admin/roles/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  },
+  users: {
+    list: (signal?: AbortSignal) => request<AdminUserDetail[]>('/admin/users', { signal }),
+    create: (data: AdminUserCreate) => request<AdminUserDetail>('/admin/users', json('POST', data)),
+    patch: (id: number, data: AdminUserPatch) => request<AdminUserDetail>(`/admin/users/${id}`, json('PATCH', data)),
+  },
+};
+
 export const decks = {
   list: (signal?: AbortSignal) => request<Deck[]>('/decks', { signal }),
   create: (data: DeckCreate) => request<Deck>('/decks', json('POST', data)),

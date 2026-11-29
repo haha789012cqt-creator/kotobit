@@ -11,10 +11,15 @@ import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, Loading, ViewHeading } from '../components/Ui';
 import { VocabSaveCard } from '../components/VocabSaveCard';
 
-const tabs = [{ id: 'translate', label: '文本翻译', icon: Languages }, { id: 'image', label: '截图翻译', icon: ScanLine }, { id: 'correct', label: '表达纠错', icon: MessageSquareText }] as const;
+const tabs = [
+  { id: 'translate', label: '文本翻译', icon: Languages, perm: 'ai.translate' as const },
+  { id: 'image', label: '截图翻译', icon: ScanLine, perm: 'ai.vision' as const },
+  { id: 'correct', label: '表达纠错', icon: MessageSquareText, perm: 'ai.correct' as const },
+] as const;
 type Tab = typeof tabs[number]['id'];
 
 function useTask<Result>() {
+  const { refreshUser } = useApp();
   const [data, setData] = useState<Result>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -25,9 +30,12 @@ function useTask<Result>() {
     const controller = new AbortController();
     running.current = controller;
     setBusy(true); setData(undefined); setError('');
-    try { const result = await work(controller.signal); if (!controller.signal.aborted) setData(result); }
-    catch (failure) { if (!controller.signal.aborted) setError(errorMessage(failure)); }
-    finally { if (running.current === controller) { running.current = null; setBusy(false); } }
+    try {
+      const result = await work(controller.signal);
+      if (!controller.signal.aborted) { setData(result); refreshUser(); }
+    } catch (failure) {
+      if (!controller.signal.aborted) { setError(errorMessage(failure)); refreshUser(); }
+    } finally { if (running.current === controller) { running.current = null; setBusy(false); } }
   }
   return { data, busy, error, run, clear: () => { setData(undefined); setError(''); } };
 }
@@ -135,11 +143,29 @@ function ExpressionCorrection({ disabled }: { disabled: boolean }) {
 }
 
 export default function WorkbenchView() {
-  const [tab, setTab] = useState<Tab>('translate');
-  const disabled = useApp().health?.llm_configured === false;
-  return <div className="view-stack"><ViewHeading marker="03 / LANGUAGE LAB" title="AI 工作台" description="读懂文字和截图，把想说的话说得更自然。" />
-    {disabled && <div className="notice config-notice" role="status"><Sparkles size={18} /><div><strong>AI 服务尚未配置</strong><p>请在服务端配置模型地址和密钥。词汇训练、点读和复习仍可使用。</p></div></div>}
-    <div className="card work-tabs" aria-label="工作台功能">{tabs.map(({ id, label, icon: Icon }) => <button className="btn" key={id} aria-pressed={tab === id} onClick={() => { if (tab !== id) audio.stop(); setTab(id); }}><Icon size={17} />{label}</button>)}</div>
-    <div hidden={tab !== 'translate'}><TextTranslation disabled={disabled} /></div><div hidden={tab !== 'image'}><ScreenshotTranslation active={tab === 'image'} disabled={disabled} /></div><div hidden={tab !== 'correct'}><ExpressionCorrection disabled={disabled} /></div>
+  const { health, user, hasPerm } = useApp();
+  const allowedTabs = tabs.filter(item => hasPerm(item.perm));
+  const [tab, setTab] = useState<Tab>(() => allowedTabs[0]?.id ?? 'translate');
+  const activeTab = allowedTabs.some(item => item.id === tab) ? tab : (allowedTabs[0]?.id ?? 'translate');
+  const llmDisabled = health?.llm_configured === false;
+  const quotaExhausted = user ? user.daily_ai_quota >= 0 && user.ai_used_today >= user.daily_ai_quota : false;
+  const quotaBadge = user
+    ? user.daily_ai_quota < 0
+      ? '今日额度：不限'
+      : `今日额度：${user.ai_used_today} / ${user.daily_ai_quota}`
+    : '';
+  return <div className="view-stack">
+    <ViewHeading
+      marker="03 / LANGUAGE LAB"
+      title="AI 工作台"
+      description="读懂文字和截图，把想说的话说得更自然。"
+      action={quotaBadge ? <span className={`badge quota-pill ${quotaExhausted ? 'scene-drama' : 'lang-en'}`}>{quotaBadge}</span> : undefined}
+    />
+    {llmDisabled && <div className="notice config-notice" role="status"><Sparkles size={18} /><div><strong>AI 服务尚未配置</strong><p>请在服务端配置模型地址和密钥。词汇训练、点读和复习仍可使用。</p></div></div>}
+    {quotaExhausted && <div className="notice config-notice" role="status"><Sparkles size={18} /><div><strong>今日 AI 额度已用完</strong><p>当前账号今日 AI 调用次数已达上限，明天自动重置，或联系管理员调整额度。</p></div></div>}
+    <div className="card work-tabs" aria-label="工作台功能">{allowedTabs.map(({ id, label, icon: Icon }) => <button className="btn" key={id} aria-pressed={activeTab === id} onClick={() => { if (activeTab !== id) audio.stop(); setTab(id); }}><Icon size={16} />{label}</button>)}</div>
+    {hasPerm('ai.translate') && <div hidden={activeTab !== 'translate'}><TextTranslation disabled={llmDisabled || quotaExhausted} /></div>}
+    {hasPerm('ai.vision') && <div hidden={activeTab !== 'image'}><ScreenshotTranslation active={activeTab === 'image'} disabled={llmDisabled || quotaExhausted} /></div>}
+    {hasPerm('ai.correct') && <div hidden={activeTab !== 'correct'}><ExpressionCorrection disabled={llmDisabled || quotaExhausted} /></div>}
   </div>;
 }

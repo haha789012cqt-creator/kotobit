@@ -1,5 +1,5 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
-import type { Deck, Health, Lang } from './api';
+import type { Deck, Health, Lang, PermissionKey, UserMe } from './api';
 import { audio } from './audio';
 import type { PlaybackRate } from './audio';
 
@@ -10,8 +10,14 @@ export function loadSettings(): Settings {
   try {
     const raw = JSON.parse(localStorage.getItem(settingsKey) ?? 'null') as Partial<Settings> | null;
     const rate = raw?.rate;
-    return { rate: rate === 0.75 || rate === 1.25 ? rate : 1, furigana: raw?.furigana !== false,
-      voices: { en: typeof raw?.voices?.en === 'string' ? raw.voices.en : '', ja: typeof raw?.voices?.ja === 'string' ? raw.voices.ja : '' } };
+    return {
+      rate: rate === 0.75 || rate === 1.25 ? rate : 1,
+      furigana: raw?.furigana !== false,
+      voices: {
+        en: typeof raw?.voices?.en === 'string' ? raw.voices.en : '',
+        ja: typeof raw?.voices?.ja === 'string' ? raw.voices.ja : '',
+      },
+    };
   } catch { return defaults; }
 }
 export function saveSettings(settings: Settings) {
@@ -21,12 +27,24 @@ export function saveSettings(settings: Settings) {
 export interface AppData {
   settings: Settings;
   health?: Health;
+  user?: UserMe;
+  hasPerm: (perm: PermissionKey) => boolean;
+  refreshUser: () => void;
+  logout: () => Promise<void>;
   decks?: Deck[];
   decksError?: string;
   refreshCatalog: () => void;
   saved: ReadonlySet<string>;
   markSaved: (key: string) => void;
 }
-export const AppContext = createContext<AppData>({ settings: defaults, refreshCatalog() {}, saved: new Set(), markSaved() {} });
+export const AppContext = createContext<AppData>({
+  settings: defaults,
+  hasPerm: () => false,
+  refreshUser() {},
+  async logout() {},
+  refreshCatalog() {},
+  saved: new Set(),
+  markSaved() {},
+});
 export const useApp = () => useContext(AppContext);
 export const useAudio = () => useSyncExternalStore(audio.subscribe, audio.getSnapshot);

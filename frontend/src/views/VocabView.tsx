@@ -39,7 +39,7 @@ function AddWord({ decks, defaultDeck, lang, onClose, onSaved }: { decks: Deck[]
   }
   return <Modal title="添加生词" onClose={onClose} busy={busy}>
     <form className="form-stack" onSubmit={submit}><div className="form-row">
-      <label>词库<select value={selectedDeck} onChange={event => setSelectedDeck(event.target.value)}>{!decks.some(deck => deck.id === 'custom-saved') && <option value="custom-saved">生词本</option>}{decks.map(deck => <option key={deck.id} value={deck.id}>{deck.name}</option>)}</select></label>
+      <label>词库<select value={selectedDeck} onChange={event => setSelectedDeck(event.target.value)}>{decks.filter(d => d.is_public === false).map(deck => <option key={deck.id} value={deck.id}>{deck.name}</option>)}{!decks.some(d => d.is_public === false) && <option value={defaultDeck}>我的生词本</option>}</select></label>
       <label>语言<select value={actualLang} disabled={deckLang === 'en' || deckLang === 'ja'} onChange={event => setWordLang(event.target.value as Lang)}><option value="en">英语</option><option value="ja">日语</option></select></label>
     </div><label>词汇或短语<input name="text" placeholder="输入词汇或短语" required maxLength={200} /></label>
       <label>中文释义<input name="meaning_zh" placeholder="这个词是什么意思？" required maxLength={5000} /></label>
@@ -73,7 +73,8 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
 }
 
 function WordStage({ word }: { word: Word }) {
-  const { settings } = useApp();
+  const { settings, hasPerm } = useApp();
+  const canWrite = hasPerm('vocab.write');
   const [extra, setExtra] = useState<Example[]>([]);
   const [adding, setAdding] = useState(false);
   const items = [...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra];
@@ -85,7 +86,7 @@ function WordStage({ word }: { word: Word }) {
       <p className="word-meaning">{word.meaning_zh}</p>
       {word.notes && <p className="word-notes">{word.notes}</p>}
     </section>
-    <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div><button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button></div>
+    <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div>{canWrite && <button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button>}</div>
     {adding && <AddExample word={word} close={() => setAdding(false)} onAdded={example => { setExtra(items => [...items, example]); setAdding(false); }} />}
     <div className="stack">{items.map(example => <ExampleCard key={example.id} example={example} />)}
       {!items.length && !adding && <div className="card"><Empty title="还没有语境例句" description="添加一个自然的句子，让这个词更好记。" /></div>}
@@ -154,14 +155,40 @@ export default function VocabView() {
 
   const pages = (offset > 0 || hasNext) && <div className="pagination"><button className="icon-btn" aria-label="上一页" disabled={!offset} onClick={() => { setOffset(value => Math.max(0, value - pageSize)); clearDetail(); }}><ArrowLeft size={16} /></button><span>第 {Math.floor(offset / pageSize) + 1} 页</span><button className="icon-btn" aria-label="下一页" disabled={!hasNext} onClick={() => { setOffset(value => value + pageSize); clearDetail(); }}><ArrowRight size={16} /></button></div>;
 
+  const canWrite = app.hasPerm('vocab.write');
+  const canStory = app.hasPerm('ai.story');
+  const personalDeckId = app.user?.personal_deck_id ?? '';
+
   return <div className="view-stack">
-    <section className="vocab-banner"><div className="banner-content"><p className="eyebrow"><i /> KOTOBIT FIELD NOTES <span> / </span> 01</p><h1>词汇训练<span>。</span></h1><p>从一个词开始，在语境里学会表达。</p><div className="inline-wrap banner-languages"><span>EN <small>English</small></span><span>JA <small>日本語</small></span></div></div>
-      <div className="banner-art" aria-hidden="true"><div className="art-grid" /><span className="art-tile art-en">Aa</span><span className="art-tile art-ja" lang="ja">あ</span><span className="art-wave"><Waves size={36} strokeWidth={1.4} /></span><span className="art-caption">LISTEN <b>↗</b> LEARN</span></div>
+    <section className="vocab-banner">
+      <div className="banner-content">
+        <p className="eyebrow"><i /> KOTOBIT · 01 VOCABULARY STUDIO</p>
+        <h1>词汇训练<span>。</span></h1>
+        <p>点词即读、假名可控、动漫与现实双语境对照，让每个词长在画面与声音里。</p>
+        <div className="inline-wrap banner-languages">
+          <span className="banner-pill pill-en">EN <small>English</small></span>
+          <span className="banner-pill pill-ja">JA <small>日本語</small></span>
+          <span className="banner-pill pill-count">{catalog.data ? `${catalog.data.total} 词条` : `${deckList.length} 套词库`}</span>
+        </div>
+      </div>
+      <div className="banner-art" aria-hidden="true">
+        <div className="art-orb art-orb-1" />
+        <div className="art-orb art-orb-2" />
+        <div className="art-card art-en">
+          <small>EN · IPA</small>
+          <strong>Aa</strong>
+        </div>
+        <div className="art-card art-ja" lang="ja">
+          <small>JA · 仮名</small>
+          <strong>あ</strong>
+        </div>
+        <span className="art-wave"><Waves size={26} strokeWidth={1.6} /></span>
+      </div>
     </section>
     {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
     <section className="card filter-card" aria-label="词汇筛选">
       <div className="filter-top"><div className="deck-tabs" aria-label="词库">{[{ id: '', name: '全部词库' }, ...deckList].map(item => <button key={item.id} aria-pressed={deck === item.id && mode === 'words'} disabled={mode === 'examples'} onClick={() => { setDeck(item.id); setLang(''); resetFilters(); story.reset(); }}>{item.name}</button>)}</div>
-        <button className="btn primary" onClick={() => setAdding(true)}><Plus size={17} />添加生词</button></div>
+        {canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} />添加生词</button>}</div>
       <div className="filter-bottom"><div className="inline-wrap filter-options"><div className="segments" aria-label="词汇语言">{languageFilters.map(([id, label]) => <button key={id} aria-pressed={lang === id} onClick={() => { setLang(id); resetFilters(); story.reset(); }}>{label}</button>)}</div>
         <label className="sr-only" htmlFor="scene-filter">场景筛选</label><select className="field" id="scene-filter" value={scene} onChange={event => { setScene(event.target.value as SourceType | ''); resetFilters(); }}>{sceneFilters.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></div>
         <div className="search-group"><label className="search-input"><Search size={17} /><input aria-label={mode === 'words' ? '搜索词汇' : '搜索例句全文'} placeholder={mode === 'words' ? '搜索词汇、读音或释义' : '输入想找的词或句子'} value={search} maxLength={200} onChange={event => { setSearch(event.target.value); resetFilters(); }} /></label>
@@ -185,19 +212,19 @@ export default function VocabView() {
           <button className="btn small mobile-back" onClick={showList}><ArrowLeft size={16} />返回词汇列表</button>
           {current ? <WordStage key={current.id} word={current} /> : <div className="card"><Empty title="选择一个词开始练习" description="点读发音，再听听它在不同场景中的用法。" /></div>}
         </section>
-        <section className="stack" aria-label="阅读微短文">
-          <div className="story-callout"><div className="callout-icon"><Sparkles size={20} /></div><div><strong>把词汇串成一段故事</strong><p>从当前词库抽取最多 8 个同语言词汇，生成可点读的短文。</p></div></div>
+        {canStory && <section className="stack" aria-label="阅读微短文">
+          <div className="story-callout"><div className="callout-icon"><Sparkles size={19} /></div><div><strong>把词汇串成一段故事</strong><p>从当前词库抽取最多 8 个同语言词汇，生成可点读的短文。</p></div></div>
           <div className="inline-wrap story-controls">
             {!lang && (!deckLang || deckLang === 'mixed') && <select className="field" aria-label="微短文语言" value={storyLang} onChange={event => { story.reset(); setStoryLang(event.target.value as Lang); }}><option value="en">英语</option><option value="ja">日语</option></select>}
             <button className="btn" disabled={story.busy || app.health?.llm_configured === false} onClick={() => void story.generate(activeStoryLang, async signal => (await words.list({ deck_id: deck || undefined, lang: activeStoryLang, limit: 8 }, signal)).items.map(word => word.id))}><Sparkles size={16} />用当前词库生成阅读微短文</button>
             {app.health?.llm_configured === false && <span className="muted small-copy">AI 服务尚未配置</span>}
           </div><StoryPanel key={`${deck}/${activeStoryLang}`} {...story} />
-        </section>
+        </section>}
         </div>
       </div>
       <div className="view-footnote"><Headphones size={15} /> 点击例句中的词即可朗读。<ArrowDown size={13} /> 从「全显」逐步过渡到「盲听」。</div>
     </>}
-    {adding && <AddWord decks={deckList} defaultDeck={deck || 'custom-saved'} lang={lang || (deckLang === 'ja' ? 'ja' : 'en')} onClose={() => setAdding(false)} onSaved={word => {
+    {adding && <AddWord decks={deckList} defaultDeck={deckList.some(d => d.id === deck && d.is_public === false) ? deck : personalDeckId} lang={lang || (deckLang === 'ja' ? 'ja' : 'en')} onClose={() => setAdding(false)} onSaved={word => {
       setAdding(false); setMode('words'); setLang(word.lang); setScene(''); setDeck(word.deck_ids.includes(deck) ? deck : ''); setSearch(''); setQuery(''); setOffset(0); setPinned(word); setSelected(word.id); app.refreshCatalog(); catalog.retry(); showDetail();
     }} />}
   </div>;

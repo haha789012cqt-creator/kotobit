@@ -8,6 +8,7 @@ import { SpeakButton } from './SpeakButton';
 import { ErrorNotice, LangBadge, Loading } from './Ui';
 
 export function useStory() {
+  const { refreshUser } = useApp();
   const [result, setResult] = useState<MicroStory>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,7 +25,7 @@ export function useStory() {
       if (controller.signal.aborted) return;
       if (!word_ids.length) throw new Error('没有可用词汇，请选择另一个词库或语言。');
       const story = await ai.microStory({ lang, word_ids }, controller.signal);
-      if (!controller.signal.aborted) setResult(story);
+      if (!controller.signal.aborted) { setResult(story); refreshUser(); }
     } catch (failure) { if (!controller.signal.aborted) setError(errorMessage(failure)); }
     finally { if (running.current === controller) { running.current = null; setBusy(false); } }
   }
