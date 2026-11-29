@@ -17,6 +17,48 @@ const pageSize = 24;
 const sceneFilters = [['', '全部场景'], ['real_life', '现实'], ['drama', '影视'], ['anime', '动漫']] as const;
 const languageFilters = [['', '全部'], ['en', '英语'], ['ja', '日语']] as const;
 
+interface DeckBookmark { offset: number; wordId?: number }
+interface VocabStateCache {
+  lang: Lang | '';
+  category: Category | '';
+  deck: string;
+  positions: Record<string, DeckBookmark>;
+}
+
+const positionKey = (deckId: string, lang: Lang | '') => deckId || `all:${lang || 'all'}`;
+const cacheStorageKey = (userId?: number) => `kotobit:vocab_bookmark:u${userId ?? 'anon'}`;
+
+function readVocabCache(userId?: number): VocabStateCache {
+  try {
+    const raw = window.localStorage.getItem(cacheStorageKey(userId));
+    if (!raw) return { lang: '', category: '', deck: '', positions: {} };
+    const parsed = JSON.parse(raw) as Partial<VocabStateCache>;
+    const lang: Lang | '' = parsed.lang === 'en' || parsed.lang === 'ja' ? parsed.lang : '';
+    const category: Category | '' = parsed.category && ['basic', 'real_life', 'anime', 'drama', 'custom'].includes(parsed.category) ? parsed.category : '';
+    const deck = typeof parsed.deck === 'string' ? parsed.deck : '';
+    const positions: Record<string, DeckBookmark> = {};
+    if (parsed.positions && typeof parsed.positions === 'object') {
+      for (const [k, v] of Object.entries(parsed.positions)) {
+        if (v && typeof v === 'object' && typeof v.offset === 'number' && v.offset >= 0) {
+          positions[k] = {
+            offset: Math.floor(v.offset / pageSize) * pageSize,
+            wordId: typeof v.wordId === 'number' && v.wordId > 0 ? v.wordId : undefined,
+          };
+        }
+      }
+    }
+    return { lang, category, deck, positions };
+  } catch {
+    return { lang: '', category: '', deck: '', positions: {} };
+  }
+}
+
+function writeVocabCache(userId: number | undefined, cache: VocabStateCache) {
+  try {
+    window.localStorage.setItem(cacheStorageKey(userId), JSON.stringify(cache));
+  } catch { /* ignore storage quota errors */ }
+}
+
 function AddWord({ decks, defaultDeck, lang, onClose, onSaved }: { decks: Deck[]; defaultDeck: string; lang: Lang; onClose: () => void; onSaved: (word: Word) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -175,16 +217,22 @@ function WordStage({
 
 export default function VocabView() {
   const app = useApp();
+  const userId = app.user?.id;
   const deckList = app.decks ?? [];
-  const [deck, setDeck] = useState('');
-  const [lang, setLang] = useState<Lang | ''>('');
-  const [category, setCategory] = useState<Category | ''>('');
+  const initialCacheRef = useRef<VocabStateCache | null>(null);
+  if (!initialCacheRef.current) initialCacheRef.current = readVocabCache(userId);
+  const initialCache = initialCacheRef.current;
+  const initialPos = initialCache.positions[positionKey(initialCache.deck, initialCache.lang)];
+
+  const [deck, setDeck] = useState(initialCache.deck);
+  const [lang, setLang] = useState<Lang | ''>(initialCache.lang);
+  const [category, setCategory] = useState<Category | ''>(initialCache.category);
   const [scene, setScene] = useState<SourceType | ''>('');
   const [mode, setMode] = useState<'words' | 'examples'>('words');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const [offset, setOffset] = useState(0);
-  const [selected, setSelected] = useState<number>();
+  const [offset, setOffset] = useState(initialPos?.offset ?? 0);
+  const [selected, setSelected] = useState<number | undefined>(initialPos?.wordId);
   const [pinned, setPinned] = useState<Word>();
   const [mobileDetail, setMobileDetail] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -195,9 +243,22 @@ export default function VocabView() {
   const story = useStory();
   const detailRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
+  const positionsRef = useRef<Record<string, DeckBookmark>>({ ...initialCache.positions });
+  const pendingScrollIdRef = useRef<number | undefined>(initialPos?.wordId);
   const deckLang = deckList.find(item => item.id === deck)?.lang;
   const activeStoryLang = lang || (deckLang === 'en' || deckLang === 'ja' ? deckLang : storyLang);
   useEffect(() => { const timer = window.setTimeout(() => setQuery(search.trim()), 220); return () => window.clearTimeout(timer); }, [search]);
+
+  // If saved deck no longer exists once decks load, clear deck gracefully
+  useEffect(() => {
+    if (!deck || !deckList.length) return;
+    if (!deckList.some(d => d.id === deck)) {
+      setDeck('');
+      const fallback = positionsRef.current[positionKey('', lang)];
+      setOffset(fallback?.offset ?? 0);
+      setSelected(fallback?.wordId);
+    }
+  }, [deck, deckList, lang]);
 
   const loadWords = useCallback((signal: AbortSignal) => mode === 'words'
     ? words.list({ deck_id: deck || undefined, lang: lang || undefined, q: query || undefined, source_type: scene || undefined, limit: pageSize, offset }, signal)
@@ -212,8 +273,47 @@ export default function VocabView() {
   const rangeCount = mode === 'words' ? entries.length : Math.min(matches.data?.length ?? 0, pageSize);
   const hasNext = mode === 'words' ? offset + rangeCount < (catalog.data?.total ?? 0) : (matches.data?.length ?? 0) > pageSize;
 
+  // Guard against stale offset past end of deck
+  useEffect(() => {
+    if (mode !== 'words' || !catalog.data) return;
+    if (offset > 0 && entries.length === 0 && catalog.data.total > 0) {
+      setOffset(Math.floor((catalog.data.total - 1) / pageSize) * pageSize);
+    }
+  }, [mode, catalog.data, entries.length, offset]);
+
+  // Persist current deck / language / category and per-deck bookmark position
+  useEffect(() => {
+    if (mode !== 'words' || query || scene || pinned) return;
+    const key = positionKey(deck, lang);
+    const activeWordId = entries.some(w => w.id === selected) ? selected : (current?.id ?? selected);
+    positionsRef.current = {
+      ...positionsRef.current,
+      [key]: { offset, wordId: activeWordId },
+    };
+    writeVocabCache(userId, { lang, category, deck, positions: positionsRef.current });
+  }, [userId, mode, query, scene, pinned, deck, lang, category, offset, selected, current?.id, entries]);
+
+  // Smoothly scroll restored bookmark row into view once entries load
+  useEffect(() => {
+    const targetId = pendingScrollIdRef.current;
+    if (!targetId || !entries.some(w => w.id === targetId)) return;
+    pendingScrollIdRef.current = undefined;
+    requestAnimationFrame(() => {
+      listRef.current?.querySelector<HTMLButtonElement>('.word-row.selected')?.scrollIntoView({ block: 'nearest' });
+    });
+  }, [entries]);
+
   function clearDetail() { setSelected(undefined); setPinned(undefined); setMobileDetail(false); setOpenError(''); }
   function resetFilters() { setOffset(0); clearDetail(); }
+  function restoreDeckBookmark(nextDeck: string, nextLang: Lang | '') {
+    const saved = positionsRef.current[positionKey(nextDeck, nextLang)];
+    setPinned(undefined);
+    setMobileDetail(false);
+    setOpenError('');
+    setOffset(saved?.offset ?? 0);
+    setSelected(saved?.wordId);
+    pendingScrollIdRef.current = saved?.wordId;
+  }
   function showDetail() {
     setMobileDetail(true);
     requestAnimationFrame(() => { if (window.matchMedia('(max-width: 760px)').matches) { detailRef.current?.focus({ preventScroll: true }); detailRef.current?.scrollIntoView({ block: 'start' }); } });
@@ -247,19 +347,26 @@ export default function VocabView() {
     setLang(nextLang);
     const allowed = decksForLang(deckList, nextLang);
     if (category && !allowed.some(d => d.category === category)) setCategory('');
-    if (deck && !allowed.some(d => d.id === deck)) {
-      setDeck('');
-    }
-    resetFilters();
+    const nextDeck = deck && allowed.some(d => d.id === deck) ? deck : '';
+    setDeck(nextDeck);
+    if (!query && !scene) restoreDeckBookmark(nextDeck, nextLang);
+    else resetFilters();
     story.reset();
   }
 
   function selectCategory(nextCat: Category | '') {
     setCategory(nextCat);
-    if (deck && nextCat && langDecks.find(d => d.id === deck)?.category !== nextCat) {
-      setDeck('');
-    }
-    resetFilters();
+    const nextDeck = deck && nextCat && langDecks.find(d => d.id === deck)?.category !== nextCat ? '' : deck;
+    setDeck(nextDeck);
+    if (!query && !scene) restoreDeckBookmark(nextDeck, lang);
+    else resetFilters();
+    story.reset();
+  }
+
+  function selectDeck(nextDeck: string) {
+    setDeck(nextDeck);
+    if (!query && !scene) restoreDeckBookmark(nextDeck, lang);
+    else resetFilters();
     story.reset();
   }
 
@@ -318,7 +425,7 @@ export default function VocabView() {
       <div className="filter-top">
         <div className="deck-tabs" aria-label="该语言下的词库">
           {[{ id: '', name: lang === 'en' ? '全部英语词库' : lang === 'ja' ? '全部日语词库' : '全部词库', word_count: undefined as number | undefined }, ...visibleDecks].map(item => (
-            <button key={item.id} aria-pressed={deck === item.id && mode === 'words'} disabled={mode === 'examples'} onClick={() => { setDeck(item.id); resetFilters(); story.reset(); }}>
+            <button key={item.id} aria-pressed={deck === item.id && mode === 'words'} disabled={mode === 'examples'} onClick={() => selectDeck(item.id)}>
               <span>{item.name}</span>
               {typeof item.word_count === 'number' && <small className="deck-count">{item.word_count}</small>}
             </button>
@@ -343,7 +450,15 @@ export default function VocabView() {
     </section> : <>
       <div className={`vocab-grid ${mobileDetail ? 'mobile-detail' : ''}`}>
         <aside className="card word-list" aria-label="词汇列表" ref={listRef} tabIndex={-1}>
-          <div className="word-list-heading"><div className="inline-wrap"><BookOpen size={17} /><h2>词汇列表</h2></div><span>{catalog.data ? `${catalog.data.total} 个词` : '—'}</span></div>
+          <div className="word-list-heading">
+            <div className="inline-wrap"><BookOpen size={17} /><h2>词汇列表</h2></div>
+            <div className="inline-wrap">
+              {offset > 0 && (
+                <button type="button" className="text-btn small-copy" onClick={resetFilters}>回第 1 页</button>
+              )}
+              <span>{catalog.data ? `${catalog.data.total} 个词` : '—'}</span>
+            </div>
+          </div>
           {catalog.error ? <ErrorNotice message={catalog.error} retry={catalog.retry} /> : !catalog.data ? <Loading /> : !entries.length ? <Empty title="没有匹配的词汇" description="试试切换筛选条件，或添加一个生词。" /> : <div className="word-rows">{entries.map(word => {
             const st = word.review_state;
             const mastery = st.state === 2 && st.stability >= 21 ? 'mastered' : st.state > 0 ? 'learning' : 'new';
