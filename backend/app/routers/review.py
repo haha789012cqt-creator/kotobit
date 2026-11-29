@@ -1,5 +1,8 @@
 import sqlite3
+from collections.abc import Collection
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from string import ascii_lowercase, ascii_uppercase
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -70,18 +73,70 @@ def _custom_words(conn: sqlite3.Connection, user_id: int, word_ids: str) -> list
     return [rows[word_id] for word_id in ids if word_id in rows]
 
 
-def _distractors(conn: sqlite3.Connection, card: JsonObject, user_id: int, deck_id: str | None) -> list[JsonObject]:
-    params = [card["lang"], card["id"], card["text"], card["meaning_zh"], user_id]
-    priority = ""
+SQLITE_LOWER = str.maketrans(ascii_uppercase, ascii_lowercase)
+
+
+def _distractor_pool(
+    conn: sqlite3.Connection, languages: Collection[str], user_id: int, deck_id: str | None,
+) -> sqlite3.Cursor:
+    """Stream candidates from a random ID pivot, wrapping once without a catalog-wide sort."""
+    langs = tuple(languages)
+    lang_placeholders = ",".join("?" for _ in langs)
+    columns = "w.id AS word_id, w.text, coalesce(w.reading, '') AS reading, w.meaning_zh, w.lang"
+    filters = f"w.lang IN ({lang_placeholders}) AND {VISIBLE_WORD}"
     if deck_id is not None:
-        priority = ("w.id IN (SELECT dw.word_id FROM deck_words dw JOIN decks d ON d.id = dw.deck_id "
-                    f"WHERE dw.deck_id = ? AND {VISIBLE_DECK}) DESC, ")
-        params.extend((deck_id, user_id))
-    return [dict(row) for row in conn.execute(
-        f"""SELECT w.id AS word_id, w.text, coalesce(w.reading, '') AS reading, w.meaning_zh
-            FROM words w WHERE w.lang = ? AND w.id <> ? AND lower(w.text) <> lower(?)
-            AND w.meaning_zh <> ? AND {VISIBLE_WORD} ORDER BY {priority}random() LIMIT 3""", params,
-    )]
+        tables = "decks d CROSS JOIN deck_words dw CROSS JOIN words w"
+        filters += f" AND d.id = ? AND {VISIBLE_DECK} AND dw.deck_id = d.id AND w.id = dw.word_id"
+        id_column = "dw.word_id"
+        params = (*langs, user_id, deck_id, user_id)
+    else:
+        tables, id_column = "words w NOT INDEXED", "w.id"
+        params = (*langs, user_id)
+    select = f"SELECT {columns} FROM pivot CROSS JOIN {tables} WHERE {filters} AND {id_column}"
+    return conn.execute(
+        f"""WITH pivot AS MATERIALIZED (
+                SELECT 1 + (random() & 9223372036854775807) % max(coalesce(max(id), 1), 1) AS word_id FROM words
+            )
+            {select} >= pivot.word_id
+            UNION ALL
+            {select} < pivot.word_id""",
+        (*params, *params),
+    )
+
+
+def _batch_distractors(
+    conn: sqlite3.Connection, cards: list[JsonObject], user_id: int, deck_id: str | None,
+) -> dict[int, list[JsonObject]]:
+    answers: dict[int, list[JsonObject]] = {card["id"]: [] for card in cards}
+    pending: dict[str, dict[int, tuple[str, str]]] = {}
+    for card in cards:
+        pending.setdefault(card["lang"], {})[card["id"]] = (card["text"].translate(SQLITE_LOWER), card["meaning_zh"])
+
+    for scope in (None,) if deck_id is None else (deck_id, None):
+        if not pending:
+            break
+        with closing(_distractor_pool(conn, pending, user_id, scope)) as pool:
+            for row in pool:
+                lang = row["lang"]
+                if lang not in pending:
+                    continue
+                waiting = pending[lang]
+                candidate = dict(row)
+                candidate.pop("lang")
+                word_id, text, meaning = row["word_id"], row["text"].translate(SQLITE_LOWER), row["meaning_zh"]
+                for card_id, (headword, definition) in list(waiting.items()):
+                    choices = answers[card_id]
+                    if (card_id == word_id or headword == text or definition == meaning
+                            or any(choice["word_id"] == word_id for choice in choices)):
+                        continue
+                    choices.append(candidate)
+                    if len(choices) == 3:
+                        del waiting[card_id]
+                if not waiting:
+                    del pending[lang]
+                    if not pending:
+                        break
+    return answers
 
 
 @router.get("/quiz", response_model=list[QuizCard])
@@ -94,8 +149,9 @@ def review_quiz(
     rows = (_custom_words(conn, user.id, word_ids) if word_ids is not None
             else _queue_words(conn, user.id, now, deck_id, lang, limit))
     cards = _review_cards(conn, rows, user.id, now)
+    distractors = _batch_distractors(conn, cards, user.id, deck_id)
     for card in cards:
-        card["distractors"] = _distractors(conn, card, user.id, deck_id)
+        card["distractors"] = distractors[card["id"]]
     return cards
 
 

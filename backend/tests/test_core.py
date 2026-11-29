@@ -1,6 +1,9 @@
 import asyncio
+import json
 import re
 import sqlite3
+import subprocess
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -108,6 +111,91 @@ def test_pack_reimport_and_fts_triggers(settings):
         assert not found("watermelon")
         conn.execute("DELETE FROM words")
         assert not found("keyless")
+
+
+def test_word_search_uses_trigram_for_long_queries_and_substring_for_short(client, monkeypatch):
+    from app import db
+
+    en = add_word(client, 'Stargazer "Nebula"', meaning_en="astronomical phrase", meaning_zh="星际观测者")
+    ja = add_word(client, "金木犀の香り", lang="ja", reading="きんもくせい", meaning_zh="秋天的桂花香")
+    original_connect = db.sqlite3.connect
+    statements = []
+
+    def traced_connect(*args, **kwargs):
+        conn = original_connect(*args, **kwargs)
+        conn.set_trace_callback(statements.append)
+        return conn
+
+    monkeypatch.setattr(db.sqlite3, "connect", traced_connect)
+    for word, term in [(en, "z"), (en, "rg"), (en, " GAZ "), (en, '"Nebula"'), (en, "tronom"),
+                       (en, "际观"), (en, "际观测"), (ja, "犀"), (ja, "木犀"), (ja, "木犀の"), (ja, "もくせ")]:
+        statements.clear()
+        response = client.get("/api/words", params={"q": term, "deck_id": word["deck_ids"][0]})
+        assert response.status_code == 200, response.text
+        assert [item["id"] for item in response.json()["items"]] == [word["id"]]
+        assert any("words_fts MATCH" in sql for sql in statements) == (len(term.strip()) >= 3)
+
+    assert client.patch(f"/api/words/{en['id']}", json={"text": "Orbiting"}).status_code == 200
+    assert client.get("/api/words", params={"q": "gazer"}).json()["total"] == 0
+    assert client.get("/api/words", params={"q": "rbiting"}).json()["total"] == 1
+    assert client.delete(f"/api/words/{en['id']}").status_code == 204
+    assert client.get("/api/words", params={"q": "rbiting"}).json()["total"] == 0
+
+
+def test_word_fts_backfills_legacy_catalog_and_repairs_row_count(settings):
+    from app.db import AUTH_SCHEMA, OWNER_COLUMN, SCHEMA, connect, init_db, utc_timestamp
+
+    with connect() as conn:
+        conn.executescript(AUTH_SCHEMA + SCHEMA.replace(f",\n    {OWNER_COLUMN}", ""))
+        conn.executescript("CREATE TRIGGER words_ai AFTER INSERT ON words BEGIN SELECT 1; END;")
+        now = utc_timestamp()
+        word_id = conn.execute("INSERT INTO words (lang, text, meaning_zh, created_at, updated_at) "
+                               "VALUES ('ja', '金木犀', '桂花', ?, ?)", (now, now)).lastrowid
+        assert conn.execute("SELECT 1 FROM pragma_table_info('words') WHERE name = 'owner_user_id'").fetchone() is None
+    init_db()
+    with connect() as conn:
+        assert conn.execute("SELECT rowid FROM words_fts WHERE words_fts MATCH '金木犀'").fetchone()[0] == word_id
+        conn.execute("INSERT INTO words_fts(words_fts) VALUES('delete-all')")
+    init_db()
+    init_db()
+    with connect() as conn:
+        assert conn.execute("SELECT rowid FROM words_fts WHERE words_fts MATCH '金木犀'").fetchone()[0] == word_id
+        assert conn.execute("SELECT count(*) FROM words_fts_docsize").fetchone()[0] == 1
+        assert [row[0] for row in conn.execute("SELECT name FROM pragma_index_info('words_by_lang_owner')")] == [
+            "lang", "owner_user_id", "id",
+        ]
+        assert [row[0] for row in conn.execute("SELECT name FROM pragma_index_info('deck_words_by_deck_order')")] == [
+            "deck_id", "sort_order", "word_id",
+        ]
+
+
+def test_bulk_import_cli_imports_multiple_public_packs(settings, tmp_path):
+    from app.db import connect
+
+    paths = []
+    for deck_id, term in [("sky-pack", "moonbeam"), ("sea-pack", "seashell")]:
+        path = tmp_path / f"{deck_id}.json"
+        path.write_text(json.dumps({
+            "schema": "kotobit-pack-v1", "deck": {"id": deck_id, "name": deck_id, "lang": "en"},
+            "words": [{"lang": "en", "text": term, "meaning_zh": "词义", "examples": [
+                {"sentence": f"Look at the {term}.", "translation_zh": "看那边。"},
+            ]}],
+        }), encoding="utf-8")
+        paths.append(str(path))
+    result = subprocess.run([sys.executable, "-m", "app.bulk_import", *paths],
+                            cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0, result.stderr
+    assert "sky-pack: 1 words, 1 examples" in result.stdout
+    assert "sea-pack: 1 words, 1 examples" in result.stdout
+    assert re.search(r"Total: 2 packs in \d+\.\d+s", result.stdout)
+    with connect() as conn:
+        rows = conn.execute("SELECT d.id, d.owner_user_id, w.text, w.owner_user_id, e.sentence FROM decks d "
+                            "JOIN deck_words dw ON d.id = dw.deck_id JOIN words w ON dw.word_id = w.id "
+                            "JOIN examples e ON e.word_id = w.id ORDER BY d.id")
+        assert [tuple(row) for row in rows] == [
+            ("sea-pack", None, "seashell", None, "Look at the seashell."),
+            ("sky-pack", None, "moonbeam", None, "Look at the moonbeam."),
+        ]
 
 
 def test_decks_and_words_crud(client):

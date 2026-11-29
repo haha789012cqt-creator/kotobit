@@ -2,10 +2,10 @@ import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, ChevronRight, Headphones, P
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { errorMessage, searchExamples, words } from '../lib/api';
-import type { Deck, Example, Lang, SourceType, Word, WordInput } from '../lib/api';
+import type { Category, Deck, Example, Lang, SourceType, Word, WordInput } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
-import { decksForLang, findExactWord, registerLabel, sceneLabels, useLoad } from '../lib/ui';
+import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
@@ -101,6 +101,7 @@ export default function VocabView() {
   const deckList = app.decks ?? [];
   const [deck, setDeck] = useState('');
   const [lang, setLang] = useState<Lang | ''>('');
+  const [category, setCategory] = useState<Category | ''>('');
   const [scene, setScene] = useState<SourceType | ''>('');
   const [mode, setMode] = useState<'words' | 'examples'>('words');
   const [search, setSearch] = useState('');
@@ -160,12 +161,24 @@ export default function VocabView() {
   const canWrite = app.hasPerm('vocab.write');
   const canStory = app.hasPerm('ai.story');
   const personalDeckId = app.user?.personal_deck_id ?? '';
-  const visibleDecks = decksForLang(deckList, lang);
+  const langDecks = decksForLang(deckList, lang);
+  const deckGroups = groupDecksByCategory(langDecks);
+  const visibleDecks = category ? langDecks.filter(d => d.category === category) : langDecks;
 
   function selectLang(nextLang: Lang | '') {
     setLang(nextLang);
     const allowed = decksForLang(deckList, nextLang);
+    if (category && !allowed.some(d => d.category === category)) setCategory('');
     if (deck && !allowed.some(d => d.id === deck)) {
+      setDeck('');
+    }
+    resetFilters();
+    story.reset();
+  }
+
+  function selectCategory(nextCat: Category | '') {
+    setCategory(nextCat);
+    if (deck && nextCat && langDecks.find(d => d.id === deck)?.category !== nextCat) {
       setDeck('');
     }
     resetFilters();
@@ -201,21 +214,35 @@ export default function VocabView() {
     {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
     <section className="card filter-card" aria-label="词汇筛选">
       <div className="filter-hierarchy-top">
-        <div className="inline-wrap">
+        <div className="inline-wrap filter-tier-group">
           <span className="filter-tier-label">语言</span>
           <div className="segments" aria-label="词汇语言">
             {languageFilters.map(([id, label]) => (
               <button key={id} aria-pressed={lang === id} onClick={() => selectLang(id)}>{label}</button>
             ))}
           </div>
+          {deckGroups.length > 1 && (
+            <>
+              <span className="filter-tier-label">分类</span>
+              <div className="segments" aria-label="词库分类">
+                <button aria-pressed={category === ''} onClick={() => selectCategory('')}>全部主题</button>
+                {deckGroups.map(g => (
+                  <button key={g.category} aria-pressed={category === g.category} onClick={() => selectCategory(g.category)}>
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
         {canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} />添加生词</button>}
       </div>
       <div className="filter-top">
         <div className="deck-tabs" aria-label="该语言下的词库">
-          {[{ id: '', name: lang === 'en' ? '全部英语词库' : lang === 'ja' ? '全部日语词库' : '全部词库' }, ...visibleDecks].map(item => (
+          {[{ id: '', name: lang === 'en' ? '全部英语词库' : lang === 'ja' ? '全部日语词库' : '全部词库', word_count: undefined as number | undefined }, ...visibleDecks].map(item => (
             <button key={item.id} aria-pressed={deck === item.id && mode === 'words'} disabled={mode === 'examples'} onClick={() => { setDeck(item.id); resetFilters(); story.reset(); }}>
-              {item.name}
+              <span>{item.name}</span>
+              {typeof item.word_count === 'number' && <small className="deck-count">{item.word_count}</small>}
             </button>
           ))}
         </div>

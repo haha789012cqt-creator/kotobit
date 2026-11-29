@@ -7,12 +7,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { errorMessage, reading, review } from '../lib/api';
 import type {
-  Lang, ReadingPassageDetail, ReadingPassageSummary, ReadingQuestionType,
+  Lang, ReadingLength, ReadingPassageDetail, ReadingPassageSummary, ReadingQuestionType,
   ReadingSegment, ReadingStyle, ReadingSubmitResponse,
 } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
-import { decksForLang } from '../lib/ui';
+import { decksForLang, groupDecksByCategory } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, LangBadge, Loading, ViewHeading } from '../components/Ui';
@@ -31,6 +31,18 @@ const styleLabels: Record<ReadingStyle, string> = {
   dialogue: '日常对话',
   story: '短篇故事',
   daily_article: '阅读短文',
+};
+
+const lengthOptions: { id: ReadingLength; label: string; badge: string; descJa: string; descEn: string }[] = [
+  { id: 'short', label: '短篇速练', badge: '短篇', descJa: '约 200–350 字（4–6 段），15 秒快出', descEn: '约 120–180 词（4–6 段），15 秒快出' },
+  { id: 'medium', label: '中篇精读', badge: '中篇', descJa: '约 480–700 字（接近 JLPT N3 阅读）', descEn: '约 260–360 词（接近高考 / 四级阅读）' },
+  { id: 'long', label: '长篇深度', badge: '长篇', descJa: '约 850–1200 字（接近 JLPT N2–N1 长文）', descEn: '约 420–560 词（接近六级 / 雅思阅读）' },
+];
+
+const lengthLabels: Record<ReadingLength, string> = {
+  short: '短篇',
+  medium: '中篇精读',
+  long: '长篇深度',
 };
 
 const questionTypeOptions: { id: ReadingQuestionType; label: string; desc: string }[] = [
@@ -242,6 +254,7 @@ function PassageReader({
         <div className="inline-wrap">
           <LangBadge lang={passage.lang} full />
           <span className={`badge ${passage.style === 'anime_dialogue' ? 'scene-anime' : 'neutral'}`}>{styleLabels[passage.style]}</span>
+          {passage.length && <span className={`badge ${passage.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[passage.length]}</span>}
           {passage.deck_name && <span className="badge neutral">{passage.deck_name}</span>}
           <span className="badge neutral">{passage.difficulty}</span>
           {passage.is_public && <span className="badge scene-real_life"><Globe2 size={11} />精选范文</span>}
@@ -572,6 +585,7 @@ export default function ReadingView() {
   const [rangeStart, setRangeStart] = useState('1');
   const [rangeEnd, setRangeEnd] = useState('50');
   const [style, setStyle] = useState<ReadingStyle>('anime_dialogue');
+  const [length, setLength] = useState<ReadingLength>('medium');
   const [difficulty, setDifficulty] = useState('N4-N3');
   const [topic, setTopic] = useState('');
   const [qTypes, setQTypes] = useState<ReadingQuestionType[]>(['cloze', 'vocab_context', 'comprehension', 'true_false']);
@@ -643,6 +657,7 @@ export default function ReadingView() {
         range_start: start0,
         range_end: end0,
         style,
+        length,
         difficulty,
         topic: topic.trim(),
         question_types: qTypes,
@@ -730,8 +745,12 @@ export default function ReadingView() {
                 <span>词汇来源（仅显示{lang === 'ja' ? '日语' : '英语'}词库）</span>
                 <select className="field" value={deckId} onChange={e => handleDeckChange(e.target.value)} disabled={generating}>
                   <option value="">全部{lang === 'ja' ? '日语' : '英语'}词库</option>
-                  {matchingDecks.map(d => (
-                    <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>
+                  {groupDecksByCategory(matchingDecks).map(g => (
+                    <optgroup key={g.category} label={g.label}>
+                      {g.decks.map(d => (
+                        <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </label>
@@ -771,8 +790,25 @@ export default function ReadingView() {
           </div>
 
           <div className="gen-section">
-            <p className="field-caption">第 3 步 · 题材文体与场景主题</p>
-            <div className="style-grid">
+            <p className="field-caption">第 3 步 · 篇幅长度、文体风格与主题</p>
+            <div className="length-grid">
+              {lengthOptions.map(opt => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`mode-card length-card ${length === opt.id ? 'selected' : ''}`}
+                  aria-pressed={length === opt.id}
+                  onClick={() => setLength(opt.id)}
+                >
+                  <div className="section-row">
+                    <strong>{opt.label}</strong>
+                    <span className={`badge ${opt.id === 'long' ? 'lang-en' : 'neutral'}`}>{opt.badge}</span>
+                  </div>
+                  <p>{lang === 'ja' ? opt.descJa : opt.descEn}</p>
+                </button>
+              ))}
+            </div>
+            <div className="style-grid" style={{ marginTop: 10 }}>
               {styleOptions.map(opt => (
                 <button
                   key={opt.id}
@@ -832,7 +868,7 @@ export default function ReadingView() {
           <div className="launchpad-cta">
             <span className="muted small-copy">生成完成后自动存入你的个人阅读文库，支持反复整文听读、盲听和刷题。</span>
             <button className="btn primary launch-btn" disabled={generating || llmDisabled || quotaExhausted}>
-              {generating ? <><LoaderCircle size={17} className="spinner" />正在创作文章与题目（约 10–20 秒）…</> : <><Sparkles size={17} />生成专属阅读理解</>}
+              {generating ? <><LoaderCircle size={17} className="spinner" />{length === 'short' ? '正在创作文章与题目（约 15–20 秒）…' : '正在两阶段精编长文与题目（约 30–45 秒）…'}</> : <><Sparkles size={17} />生成专属阅读理解</>}
             </button>
           </div>
         </form>
@@ -878,6 +914,7 @@ export default function ReadingView() {
                     <div className="inline-wrap">
                       <LangBadge lang={item.lang} />
                       <span className={`badge ${item.style === 'anime_dialogue' ? 'scene-anime' : 'neutral'}`}>{styleLabels[item.style]}</span>
+                      {item.length && <span className={`badge ${item.length === 'long' ? 'lang-en' : 'neutral'}`}>{lengthLabels[item.length]}</span>}
                       {item.is_public && <span className="badge scene-real_life"><Globe2 size={11} />精选</span>}
                     </div>
                     <span className={`badge ${item.last_score !== null ? (item.last_score === item.last_total ? 'scene-real_life' : 'lang-en') : 'neutral'}`}>

@@ -45,10 +45,14 @@ def list_words(
     if lang:
         clauses.append("w.lang = ?")
         params.append(lang)
-    if q and q.strip():
+    query = q.strip() if q else ""
+    if len(query) >= 3:
+        clauses.append("w.id IN (SELECT rowid FROM words_fts WHERE words_fts MATCH ?)")
+        params.append('"' + query.replace('"', '""') + '"')
+    elif query:
         clauses.append("(instr(lower(w.text), ?) OR instr(lower(w.reading), ?) OR instr(lower(w.meaning_zh), ?) "
                        "OR instr(lower(w.meaning_en), ?))")
-        params.extend([q.strip().lower()] * 4)
+        params.extend([query.lower()] * 4)
     if source_type:
         clauses.append("EXISTS (SELECT 1 FROM examples e WHERE e.word_id = w.id AND e.source_type = ?)")
         params.append(source_type)

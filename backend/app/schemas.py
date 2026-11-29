@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 Lang = Literal["en", "ja"]
 ReadingStyle = Literal["dialogue", "anime_dialogue", "story", "daily_article"]
+ReadingLength = Literal["short", "medium", "long"]
 ReadingQuestionType = Literal["cloze", "vocab_context", "comprehension", "true_false"]
 READING_TRUE_FALSE_OPTIONS = ("正确 (True)", "错误 (False)")
 DeckLang = Literal["en", "ja", "mixed"]
@@ -156,7 +157,7 @@ class ReadingSegment(BaseModel):
     index: int = Field(ge=0)
     speaker: str
     voice_gender: Literal["female", "male"]
-    text: str = Field(min_length=1, max_length=450)
+    text: str = Field(min_length=1, max_length=580)
     translation_zh: str
 
 
@@ -202,6 +203,7 @@ class ReadingGenerateRequest(BaseModel):
         default=None, max_length=12,
     )
     style: ReadingStyle = "dialogue"
+    length: ReadingLength = "medium"
     difficulty: ShortText = "intermediate"
     topic: str = Field(default="", max_length=120)
     question_types: list[ReadingQuestionType] = Field(
@@ -229,13 +231,22 @@ class ReadingPatchRequest(BaseModel):
     is_public: bool = Field(strict=True)
 
 
-class ReadingContent(BaseModel):
+class ReadingPassageBody(BaseModel):
     model_config = ConfigDict(strict=True)
 
     title: ShortText
     title_zh: str
     segments: list[ReadingSegment] = Field(min_length=1)
+
+
+class ReadingQuestions(BaseModel):
+    model_config = ConfigDict(strict=True)
+
     questions: list[ReadingQuestion] = Field(min_length=3, max_length=8)
+
+
+class ReadingContent(ReadingQuestions, ReadingPassageBody):
+    pass
 
 
 class ReadingPassageSummary(BaseModel):
@@ -245,6 +256,7 @@ class ReadingPassageSummary(BaseModel):
     deck_id: str
     deck_name: str
     style: ReadingStyle
+    length: ReadingLength = "short"
     difficulty: str
     topic: str
     title: str

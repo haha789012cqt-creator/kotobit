@@ -165,6 +165,7 @@ export interface Correction {
 }
 export interface MicroStory { title: string; lang: Lang; story: string; translation_zh: string; used_words: string[] }
 export type ReadingStyle = 'dialogue' | 'anime_dialogue' | 'story' | 'daily_article';
+export type ReadingLength = 'short' | 'medium' | 'long';
 export type ReadingQuestionType = 'cloze' | 'vocab_context' | 'comprehension' | 'true_false';
 export interface ReadingSegment {
   index: number;
@@ -196,6 +197,7 @@ export interface ReadingPassageSummary {
   deck_id: string;
   deck_name: string;
   style: ReadingStyle;
+  length?: ReadingLength;
   difficulty: string;
   topic: string;
   title: string;
@@ -224,6 +226,7 @@ export interface ReadingGenerateRequest {
   range_end?: number;
   word_ids?: number[];
   style: ReadingStyle;
+  length?: ReadingLength;
   difficulty: string;
   topic?: string;
   question_types: ReadingQuestionType[];

@@ -5,7 +5,8 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from app.db import connect, utc_timestamp
+from app.auth import seed_auth
+from app.db import AUTH_SCHEMA, SCHEMA, connect, init_db, utc_timestamp
 from app.fsrs import LEARNING, NEW, RELEARNING, REVIEW
 from test_auth_rbac import patch_user, register
 
@@ -96,19 +97,30 @@ def gateway(settings, monkeypatch):
                  "options": ["True", "False"], "answer_index": 1, "explanation_zh": "原文提到了徒步。"},
             ],
         }
-        selected = [index for index, kind in enumerate(("cloze", "vocab_context", "comprehension", "true_false"))
-                    if kind in inputs["question_types"]]
-        result["questions"] = [result["questions"][index].copy() for index in selected]
-        result["questions"] = (result["questions"] * inputs["question_count"])[:inputs["question_count"]]
-        if faults.get("options"):
-            result["questions"][0]["options"] = [target]
-        if faults.get("blank_option"):
-            result["questions"][2]["options"].insert(1, " ")
-            result["questions"][2]["answer_index"] = 2
-        if faults.get("missing_cloze_excerpt"):
-            result["questions"][0].update(prompt="填空", segment_index=None)
+        if faults.get("capitalized_target"):
+            result["segments"][0]["text"] = f"{target.capitalize()} was packed for the hike."
+        if faults.get("split_segment"):
+            result["segments"][0]["text"] = "A bright moon lit the trail. " * 21 + f"We packed a {target}."
         if faults.get("long_segment"):
             result["segments"][0]["text"] *= 100
+        if "question_types" not in inputs:
+            result.pop("questions")
+        elif "passage" in inputs and faults.get("stage_two"):
+            return httpx.Response(503)
+        else:
+            selected = [index for index, kind in enumerate(("cloze", "vocab_context", "comprehension", "true_false"))
+                        if kind in inputs["question_types"]]
+            result["questions"] = [result["questions"][index].copy() for index in selected]
+            result["questions"] = (result["questions"] * inputs["question_count"])[:inputs["question_count"]]
+            if faults.get("options"):
+                result["questions"][0]["options"] = [target]
+            if faults.get("blank_option"):
+                result["questions"][2]["options"].insert(1, " ")
+                result["questions"][2]["answer_index"] = 2
+            if faults.get("missing_cloze_excerpt"):
+                result["questions"][0].update(prompt="填空", segment_index=None)
+        if "passage" in inputs:
+            result.update(title="Do not overwrite the passage", segments=[])
         content = f"```json\n{json.dumps(result, ensure_ascii=False)}\n```"
         return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
 
@@ -122,6 +134,72 @@ def generate(session, **changes):
     response = session.post(GENERATE, json={**DEFAULT_REQUEST, **changes})
     assert response.status_code == 200, response.text
     return response.json()
+
+
+@pytest.mark.parametrize("length", ["short", "medium", "long", None])
+def test_generation_length_controls_gateway_calls_and_persists(readers, word_scope, gateway, length):
+    owner, *_ = readers
+    detail = generate(owner, **({"length": length} if length else {}))
+    assert detail["length"] == (length or "medium")
+    assert owner.get(READING).json()["items"][0]["length"] == detail["length"]
+    assert owner.get(f"{READING}/{detail['id']}").json() == detail
+    calls, _ = gateway
+    if length == "short":
+        [(payload, inputs)] = calls
+        assert payload["max_tokens"] == 6000 and "reasoning_effort" not in payload
+        assert inputs["question_count"] == 4 and "passage" not in inputs
+    else:
+        (stage_one, passage_input), (stage_two, question_input) = calls
+        assert [stage_one["max_tokens"], stage_two["max_tokens"]] == [8000, 6000]
+        assert stage_one["reasoning_effort"] == stage_two["reasoning_effort"] == "low"
+        assert "question_types" not in passage_input and "question_count" not in passage_input
+        assert question_input["words"] == passage_input["words"]
+        assert question_input["question_count"] == 4
+        assert question_input["question_types"] == [question["type"] for question in detail["questions"]]
+        assert question_input["passage"] == {key: detail[key] for key in ("title", "title_zh", "segments")}
+        assert detail["title"] == "A night hike"
+    assert owner.get("/api/auth/me").json()["ai_used_today"] == 1
+
+
+def test_long_generation_splits_before_grounding_questions(readers, word_scope, gateway):
+    owner, *_ = readers
+    gateway[1].update(split_segment=True, missing_cloze_excerpt=True)
+    detail = generate(owner, length="long", selection_mode="custom",
+                      word_ids=[word_scope[key] for key in ("new", "due", "learning", "review")])
+    first, second, third = detail["segments"]
+    assert [segment["index"] for segment in detail["segments"]] == [0, 1, 2]
+    assert first["text"].endswith("lit the trail.")
+    assert all(0 < len(segment["text"]) <= 550 for segment in (first, second))
+    assert second["text"].endswith(f"We packed a {detail['target_words'][0]['text']}.")
+    assert third["speaker"] == "Ben"
+    assert gateway[0][1][1]["passage"]["segments"] == detail["segments"]
+    assert detail["questions"][0]["segment_index"] == 1
+    assert detail["questions"][0]["prompt"].endswith("We packed a ____.")
+
+
+def test_english_cloze_and_vocab_context_match_capitalized_occurrence(readers, word_scope, gateway):
+    owner, *_ = readers
+    gateway[1].update(capitalized_target=True, missing_cloze_excerpt=True)
+    detail = generate(owner, length="short")
+    cloze, vocab, *_ = detail["questions"]
+    assert cloze["segment_index"] == vocab["segment_index"] == 0
+    assert cloze["prompt"] == "填空：____ was packed for the hike."
+
+
+def test_reading_length_migration_defaults_existing_passages_to_short(settings):
+    legacy_schema = SCHEMA.replace("    length TEXT NOT NULL DEFAULT 'short',\n", "")
+    with connect() as conn:
+        conn.executescript(AUTH_SCHEMA + legacy_schema)
+        assert "length" not in {row["name"] for row in conn.execute("PRAGMA table_info(reading_passages)")}
+        user_id = seed_auth(conn)
+        now = utc_timestamp()
+        conn.execute("INSERT INTO reading_passages (user_id, lang, title, created_at, updated_at) "
+                     "VALUES (?, 'en', 'Legacy passage', ?, ?)", (user_id, now, now))
+    init_db()
+    init_db()
+    with connect() as conn:
+        row = conn.execute("SELECT title, length FROM reading_passages").fetchone()
+        assert tuple(row) == ("Legacy passage", "short")
 
 
 def test_smart_picker_prioritizes_own_due_learning_and_lapsed_over_new(readers, word_scope, gateway):
@@ -168,7 +246,7 @@ def test_custom_preserves_order_and_rejects_invalid_members(readers, word_scope,
 def test_generate_normalizes_output_and_consumes_one_reading_quota(client, readers, word_scope, gateway):
     owner, info, *_ = readers
     patch_user(client, info, permissions_override=["vocab.read", "ai.story"], daily_ai_quota_override=1)
-    detail = generate(owner, style="anime_dialogue", topic="夜行", difficulty="intermediate")
+    detail = generate(owner, length="short", style="anime_dialogue", topic="夜行", difficulty="intermediate")
     calls, _ = gateway
     payload, inputs = calls[0]
     assert payload["model"] == "reading-test-model" and payload["max_tokens"] == 6000
@@ -215,11 +293,12 @@ def test_generation_uses_requested_question_types_and_unique_ids(readers, word_s
     assert len({question["id"] for question in detail["questions"]}) == 3
 
 
-@pytest.mark.parametrize("fault", ["options", "long_segment"])
-def test_unusable_generation_releases_quota_and_does_not_persist(readers, word_scope, gateway, fault):
+@pytest.mark.parametrize(("fault", "expected_calls"), [("options", 2), ("long_segment", 1), ("stage_two", 2)])
+def test_unusable_generation_releases_quota_and_does_not_persist(readers, word_scope, gateway, fault, expected_calls):
     owner, *_ = readers
     gateway[1][fault] = True
     assert owner.post(GENERATE, json=DEFAULT_REQUEST).status_code == 502
+    assert len(gateway[0]) == expected_calls
     assert owner.get("/api/auth/me").json()["ai_used_today"] == 0
     assert owner.get(READING).json() == {"items": [], "total": 0}
     with connect() as conn:

@@ -97,6 +97,36 @@ def test_quiz_custom_drill_preserves_order_and_only_uses_visible_words(client):
     assert other.get(QUIZ, params={"word_ids": str(word["id"])}).json() == []
 
 
+def test_quiz_batches_deck_and_fallback_sampling_for_mixed_cards(client, monkeypatch):
+    from app import db
+
+    preferred = [add_word(client, f"deck-quiz-{index}", meaning_zh=f"不同词义{index}") for index in range(4)]
+    japanese = _public_words(client, "ja")[0]
+    original_connect = db.sqlite3.connect
+    statements = []
+
+    def traced_connect(*args, **kwargs):
+        conn = original_connect(*args, **kwargs)
+        conn.set_trace_callback(statements.append)
+        return conn
+
+    monkeypatch.setattr(db.sqlite3, "connect", traced_connect)
+    response = client.get(QUIZ, params={
+        "deck_id": preferred[0]["deck_ids"][0],
+        "word_ids": ",".join(str(word["id"]) for word in [*preferred, japanese, preferred[0]]),
+    })
+    assert response.status_code == 200, response.text
+    cards = response.json()
+    preferred_ids = {word["id"] for word in preferred}
+    for card in [*cards[:4], cards[5]]:
+        assert {item["word_id"] for item in card["distractors"]} == preferred_ids - {card["id"]}
+    assert len({item["word_id"] for item in cards[4]["distractors"]}) == 3
+    assert not preferred_ids.intersection(item["word_id"] for item in cards[4]["distractors"])
+    candidate_queries = [sql for sql in statements if "w.id AS word_id, w.text" in sql]
+    assert len(candidate_queries) == 2
+    assert all("ORDER BY random()" not in sql for sql in candidate_queries)
+
+
 @pytest.mark.parametrize("word_ids", ["", "1,", "0", "-1", "1.5", "9223372036854775808", ",".join(["1"] * 31)])
 def test_quiz_rejects_invalid_custom_ids(client, word_ids):
     assert client.get(QUIZ, params={"word_ids": word_ids}).status_code == 422

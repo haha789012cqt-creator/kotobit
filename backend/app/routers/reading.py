@@ -24,7 +24,7 @@ ReadingAdmin = Annotated[User, Depends(require_permission("admin.access"))]
 PassageId = Annotated[int, Path(gt=0, le=MAX_SQLITE_INTEGER)]
 PassageScope = Literal["all", "mine", "public"]
 PASSAGE_VISIBILITY = "(user_id = ? OR is_public = 1)"
-SUMMARY_FIELDS = """id, user_id, lang, deck_id, deck_name, style, difficulty, topic, title, title_zh,
+SUMMARY_FIELDS = """id, user_id, lang, deck_id, deck_name, style, length, difficulty, topic, title, title_zh,
                     target_words_json, last_score, last_total, is_public, created_at, updated_at"""
 
 
@@ -116,10 +116,10 @@ def _save_passage(
     with conn:
         row = conn.execute(
             """INSERT INTO reading_passages (
-                user_id, lang, deck_id, deck_name, style, difficulty, topic, title, title_zh,
+                user_id, lang, deck_id, deck_name, style, length, difficulty, topic, title, title_zh,
                 target_word_ids_json, target_words_json, segments_json, questions_json, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *""",
-            (user_id, payload.lang, payload.deck_id or "", deck_name, payload.style, payload.difficulty,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *""",
+            (user_id, payload.lang, payload.deck_id or "", deck_name, payload.style, payload.length, payload.difficulty,
              payload.topic, content.title, content.title_zh, json.dumps([word.word_id for word in words]),
              json.dumps([word.model_dump() for word in words], ensure_ascii=False),
              json.dumps(passage["segments"], ensure_ascii=False), json.dumps(passage["questions"], ensure_ascii=False),

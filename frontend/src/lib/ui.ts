@@ -7,9 +7,23 @@ export function decksForLang(decks: Deck[], lang: Lang | ''): Deck[] {
   return decks.filter(deck => deck.lang === lang || deck.lang === 'mixed');
 }
 
+export const categoryOrder: Category[] = ['basic', 'real_life', 'anime', 'drama', 'custom'];
+
 export const languageLabels = { en: '英语', ja: '日语', mixed: '英日双语', zh: '中文' } satisfies Record<DeckLang | 'zh', string>;
 export const sceneLabels: Record<SourceType, string> = { real_life: '现实场景', drama: '影视剧', anime: '动漫', ai: 'AI', text: '文本' };
-export const categoryLabels: Record<Category, string> = { basic: '基础词库', custom: '自建词库', anime: '动漫', drama: '影视剧', real_life: '现实场景' };
+export const categoryLabels: Record<Category, string> = { basic: '高频与分级', real_life: '日常口语', anime: '动漫二次元', drama: '影视剧集', custom: '自建词库' };
+
+export function groupDecksByCategory(decks: Deck[]): { category: Category; label: string; decks: Deck[] }[] {
+  const byCategory = new Map<Category, Deck[]>();
+  for (const deck of decks) {
+    const list = byCategory.get(deck.category) ?? [];
+    list.push(deck);
+    byCategory.set(deck.category, list);
+  }
+  return categoryOrder
+    .filter(cat => (byCategory.get(cat)?.length ?? 0) > 0)
+    .map(cat => ({ category: cat, label: categoryLabels[cat], decks: byCategory.get(cat)! }));
+}
 const registers: Record<string, string> = { daily: '日常', casual: '随意', polite: '礼貌', formal: '正式', anime: '动漫', business: '商务', slang: '俚语', written: '书面', spoken: '口语' };
 export const registerLabel = (value: string) => registers[value.toLowerCase()] ?? value;
 export const asLang = (value: string): Lang | undefined => {

@@ -9,7 +9,7 @@ import { errorMessage, review } from '../lib/api';
 import type { Lang, QuizCard, Rating } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp, useAudio } from '../lib/settings';
-import { decksForLang, registerLabel, useLoad } from '../lib/ui';
+import { decksForLang, groupDecksByCategory, registerLabel, useLoad } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
@@ -848,7 +848,11 @@ export default function ReviewView() {
             <span>第 2 步 · 选择对应词库</span>
             <select className="field" value={deck} onChange={e => setDeck(e.target.value)}>
               <option value="">{lang === 'ja' ? '全部日语词库' : lang === 'en' ? '全部英语词库' : '全部可用词库'}</option>
-              {decksForLang(app.decks ?? [], lang).map(d => <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>)}
+              {groupDecksByCategory(decksForLang(app.decks ?? [], lang)).map(g => (
+                <optgroup key={g.category} label={g.label}>
+                  {g.decks.map(d => <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>)}
+                </optgroup>
+              ))}
             </select>
           </label>
           <label className="compact-field">

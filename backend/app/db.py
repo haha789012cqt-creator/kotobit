@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS reading_passages (
     deck_id TEXT DEFAULT '',
     deck_name TEXT DEFAULT '',
     style TEXT NOT NULL DEFAULT 'dialogue',
+    length TEXT NOT NULL DEFAULT 'short',
     difficulty TEXT NOT NULL DEFAULT 'intermediate',
     topic TEXT DEFAULT '',
     title TEXT NOT NULL,
@@ -164,6 +165,7 @@ CREATE TABLE IF NOT EXISTS reading_passages (
 CREATE INDEX IF NOT EXISTS reading_passages_by_user ON reading_passages(user_id, id DESC);
 CREATE INDEX IF NOT EXISTS reading_passages_public ON reading_passages(is_public, id DESC);
 CREATE INDEX IF NOT EXISTS deck_words_by_word ON deck_words(word_id);
+CREATE INDEX IF NOT EXISTS deck_words_by_deck_order ON deck_words(deck_id, sort_order, word_id);
 CREATE INDEX IF NOT EXISTS examples_by_sentence ON examples(word_id, sentence);
 CREATE UNIQUE INDEX IF NOT EXISTS examples_by_key
     ON examples(word_id, external_key) WHERE external_key <> '';
@@ -191,6 +193,28 @@ CREATE TRIGGER IF NOT EXISTS examples_au AFTER UPDATE ON examples BEGIN
 END;
 """
 
+WORD_SEARCH_SCHEMA = (
+    """CREATE VIRTUAL TABLE IF NOT EXISTS words_fts USING fts5(
+        text, reading, meaning_zh, meaning_en, content='words', content_rowid='id', tokenize='trigram'
+    )""",
+    """CREATE TRIGGER IF NOT EXISTS words_ai AFTER INSERT ON words BEGIN
+        INSERT INTO words_fts(rowid, text, reading, meaning_zh, meaning_en)
+        VALUES (new.id, new.text, new.reading, new.meaning_zh, new.meaning_en);
+    END""",
+    """CREATE TRIGGER IF NOT EXISTS words_ad AFTER DELETE ON words BEGIN
+        INSERT INTO words_fts(words_fts, rowid, text, reading, meaning_zh, meaning_en)
+        VALUES ('delete', old.id, old.text, old.reading, old.meaning_zh, old.meaning_en);
+    END""",
+    """CREATE TRIGGER IF NOT EXISTS words_au AFTER UPDATE OF id, text, reading, meaning_zh, meaning_en ON words
+    WHEN old.id IS NOT new.id OR old.text IS NOT new.text OR old.reading IS NOT new.reading
+        OR old.meaning_zh IS NOT new.meaning_zh OR old.meaning_en IS NOT new.meaning_en BEGIN
+        INSERT INTO words_fts(words_fts, rowid, text, reading, meaning_zh, meaning_en)
+        VALUES ('delete', old.id, old.text, old.reading, old.meaning_zh, old.meaning_en);
+        INSERT INTO words_fts(rowid, text, reading, meaning_zh, meaning_en)
+        VALUES (new.id, new.text, new.reading, new.meaning_zh, new.meaning_en);
+    END""",
+)
+
 
 def utc_timestamp(now: datetime | None = None) -> str:
     return (now or datetime.now(UTC)).astimezone(UTC).isoformat(timespec="microseconds")
@@ -211,18 +235,18 @@ def get_db() -> Iterator[sqlite3.Connection]:
         yield conn
 
 
-def _has_owner(conn: sqlite3.Connection, table: str) -> bool:
-    return any(row["name"] == "owner_user_id" for row in conn.execute(f"PRAGMA table_info({table})"))
+def _has_column(conn: sqlite3.Connection, table: str, column: str) -> bool:
+    return any(row["name"] == column for row in conn.execute(f"PRAGMA table_info({table})"))
 
 
 def _migrate_catalog(conn: sqlite3.Connection) -> None:
     """Rebuild the legacy words table without cascading into its children."""
     conn.execute("DROP TRIGGER IF EXISTS words_ai")
-    if not any(row["name"] == "mnemonic_json" for row in conn.execute("PRAGMA table_info(words)")):
+    if not _has_column(conn, "words", "mnemonic_json"):
         conn.execute("ALTER TABLE words ADD COLUMN mnemonic_json TEXT NOT NULL DEFAULT ''")
-    if not _has_owner(conn, "decks"):
+    if not _has_column(conn, "decks", "owner_user_id"):
         conn.execute(f"ALTER TABLE decks ADD COLUMN {OWNER_COLUMN}")
-    if not _has_owner(conn, "words"):
+    if not _has_column(conn, "words", "owner_user_id"):
         sequence = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = 'words'").fetchone()
         columns = ("id, lang, text, reading, pitch_or_pos, meaning_zh, meaning_en, register_tag, notes, "
                    "tags_json, created_at, updated_at, mnemonic_json")
@@ -235,6 +259,16 @@ def _migrate_catalog(conn: sqlite3.Connection) -> None:
             conn.execute("INSERT INTO sqlite_sequence (name, seq) VALUES ('words', ?)", (sequence[0],))
 
 
+def _init_word_search(conn: sqlite3.Connection) -> None:
+    for statement in WORD_SEARCH_SCHEMA:
+        conn.execute(statement)
+    words, indexed = conn.execute(
+        "SELECT (SELECT count(*) FROM words), (SELECT count(*) FROM words_fts_docsize)"
+    ).fetchone()
+    if words and words != indexed:
+        conn.execute("INSERT INTO words_fts(words_fts) VALUES('rebuild')")
+
+
 def init_db() -> None:
     get_settings().media_dir
     with connect() as conn:
@@ -244,11 +278,15 @@ def init_db() -> None:
             with conn:
                 conn.executescript(f"BEGIN IMMEDIATE;\n{AUTH_SCHEMA}\n{SCHEMA}")
                 _migrate_catalog(conn)
+                if not _has_column(conn, "reading_passages", "length"):
+                    conn.execute("ALTER TABLE reading_passages ADD COLUMN length TEXT NOT NULL DEFAULT 'short'")
                 conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_public_unique ON words(lang, text) "
                              "WHERE owner_user_id IS NULL")
                 conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_private_unique ON words(owner_user_id, lang, text) "
                              "WHERE owner_user_id IS NOT NULL")
                 conn.execute("CREATE INDEX IF NOT EXISTS decks_by_owner ON decks(owner_user_id)")
+                conn.execute("CREATE INDEX IF NOT EXISTS words_by_lang_owner ON words(lang, owner_user_id, id)")
+                _init_word_search(conn)
                 if conn.execute("PRAGMA foreign_key_check").fetchone():
                     raise sqlite3.IntegrityError("Foreign key violation during database initialization")
         finally:
