@@ -6,7 +6,7 @@
 
 ## 现代日本动画《こうしす！》
 
-「铁路公司的职场日语」首批从《こうしす！》原版第 2 话修订版和第 3 话 Part 1 中截取 32 段角色原声，关联 46 个词和表达。可以在本机或服务器直接导入 `packs/anime-kosys.zip`。片段提供 MP4、原声音轨、封面、日文、假名和中文译文。片源版本、逐集署名及起止时间保存在例句元数据中。
+「铁路公司的职场日语」从《こうしす！》原版第 2 话修订版及第 3 话 Part 1、2、4 中截取 63 段角色原声，共 84 个词和表达。第二批补入了接外线、询问来意、协调部门与恢复行车等场景。可以在本机或服务器直接导入 `packs/anime-kosys.zip`。片段提供 MP4、原声音轨、封面、日文、假名和中文译文。片源版本、逐集署名及起止时间保存在例句元数据中。
 
 画面与声音按原版的 CC BY 4.0 使用。© OPAP-JP contributors，Kotobit 节选、转码并配学习译文。第 2 话使用的 Music is VFR 及其他贡献者名单保存在对应例句署名中。[原版授权](https://kosys.opap.jp/introduction/) · [制作团队](https://opap.jp/contributors) · [第 2 话署名](https://opap.jp/contributors/kosys_ep02.html) · [第 3 话署名](https://opap.jp/contributors/kosys_ep03.html)
 
