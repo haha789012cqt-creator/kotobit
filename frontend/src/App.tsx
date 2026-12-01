@@ -1,5 +1,6 @@
 import { AudioLines, BookOpen, BookOpenText, ChevronDown, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ApiError, auth, decks, health, tts } from './lib/api';
 import type { Lang, PermissionKey, UserMe } from './lib/api';
 import { audio } from './lib/audio';
@@ -113,6 +114,18 @@ function PlaybackFeedback() {
       <Headphones size={16} /><span>{error}</span><button className="btn small" onClick={audio.stop}>关闭</button>
     </div>
   ) : null;
+}
+
+class ViewBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() { return { failed: true }; }
+
+  render() {
+    return this.state.failed
+      ? <ErrorNotice message="页面未能加载。可以先使用其他功能，或联网后重试。" retry={() => window.location.reload()} />
+      : this.props.children;
+  }
 }
 
 function NoAccessNotice({ user, onRefresh, onLogout }: { user: UserMe; onRefresh: () => void; onLogout: () => Promise<void> }) {
@@ -321,9 +334,11 @@ export function App() {
           </div>
         )}
         {activeNav ? (
-          <Suspense fallback={<Loading label="正在打开页面…" />}>
-            {activeNav.id === 'vocab' ? <VocabView hash={hash} /> : <activeNav.View key={activeNav.id} />}
-          </Suspense>
+          <ViewBoundary key={activeNav.id}>
+            <Suspense fallback={<Loading label="正在打开页面…" />}>
+              {activeNav.id === 'vocab' ? <VocabView hash={hash} /> : <activeNav.View key={activeNav.id} />}
+            </Suspense>
+          </ViewBoundary>
         ) : (
           <NoAccessNotice user={user} onRefresh={() => void loadUser()} onLogout={logout} />
         )}
