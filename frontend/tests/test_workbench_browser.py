@@ -36,6 +36,11 @@ window.fetch = async (input, options = {}) => {
   const path = url.pathname.slice(4)
   window.calls.push(path)
   if (path === '/health') return Response.json({llm_configured: true})
+  if (path === '/auth/me' && location.search.includes('profile=retry') && !window.profileRetried) {
+    window.profileRetried = true
+    return Response.json({}, {status: 503})
+  }
+  if (path === '/auth/me' && location.search.includes('profile=expired')) return Response.json({}, {status: 401})
   if (path === '/auth/me') return Response.json({id: 1, display_name: 'Learner', role_id: 'member',
     permissions: ['ai.translate', ...(location.search.includes('vision=off') ? [] : ['ai.vision']), ...(window.canRead ? ['vocab.read'] : [])],
     daily_ai_quota: -1, ai_used_today: 0, is_active: true, personal_deck_id: 'saved-u1'})
@@ -197,3 +202,12 @@ def test_late_history_search_cannot_replace_new_filter(page):
     expect(cards).to_contain_text("猫")
     page.evaluate("window.releaseList()")
     expect(cards).to_contain_text("猫")
+
+
+def test_initial_profile_error_can_retry_and_expired_session_shows_login(page):
+    page.goto(URL + "/?profile=retry#workbench")
+    expect(page.get_by_text("暂时无法确认登录状态。")).to_be_visible()
+    page.get_by_role("button", name="重试").click()
+    expect(page.get_by_role("button", name="开始翻译")).to_be_visible()
+    page.goto(URL + "/?profile=expired#workbench")
+    expect(page.get_by_role("heading", name="欢迎回来")).to_be_visible()

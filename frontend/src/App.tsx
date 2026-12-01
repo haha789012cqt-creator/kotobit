@@ -1,5 +1,5 @@
 import { AudioLines, BookOpen, BookOpenText, ChevronDown, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, auth, decks, health, tts } from './lib/api';
 import type { Lang, PermissionKey, UserMe } from './lib/api';
 import { audio } from './lib/audio';
@@ -7,7 +7,7 @@ import type { PlaybackRate } from './lib/audio';
 import { AppContext, loadSettings, saveSettings, useAudio } from './lib/settings';
 import type { Settings } from './lib/settings';
 import { useLoad } from './lib/ui';
-import { Loading } from './components/Ui';
+import { ErrorNotice, Loading } from './components/Ui';
 import AuthView from './views/AuthView';
 import VocabView from './views/VocabView';
 
@@ -139,21 +139,33 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
   const status = useLoad(health);
+  const [profileUnavailable, setProfileUnavailable] = useState(false);
+  const profileRequest = useRef<AbortController | null>(null);
 
   const loadUser = useCallback(async () => {
+    profileRequest.current?.abort();
+    const controller = new AbortController();
+    profileRequest.current = controller;
+    setProfileUnavailable(false);
     try {
-      const me = await auth.me();
-      setUser(me);
+      const me = await auth.me(controller.signal);
+      if (!controller.signal.aborted) setUser(me);
     } catch (error) {
+      if (controller.signal.aborted) return;
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        audio.stop();
         setUser(null);
+        setSaved(new Set());
       } else {
-        setUser(null);
+        setProfileUnavailable(true);
       }
     }
   }, []);
 
-  useEffect(() => { void loadUser(); }, [loadUser]);
+  useEffect(() => {
+    void loadUser();
+    return () => profileRequest.current?.abort();
+  }, [loadUser]);
 
   const hasPerm = useCallback(
     (perm: PermissionKey) => Boolean(user && (user.role_id === 'admin' || user.permissions.includes(perm))),
@@ -182,6 +194,8 @@ export function App() {
   const logout = useCallback(async () => {
     audio.stop();
     try { await auth.logout(); } catch { /* ignore */ }
+    profileRequest.current?.abort();
+    setProfileUnavailable(false);
     setUser(null);
     setSaved(new Set());
   }, []);
@@ -190,7 +204,9 @@ export function App() {
     return (
       <div className="auth-shell">
         <div className="card" style={{ padding: 28, width: 'min(360px, 90vw)' }}>
-          <Loading label="正在连接 Kotobit…" />
+          {profileUnavailable
+            ? <ErrorNotice message="暂时无法确认登录状态。" retry={() => void loadUser()} />
+            : <Loading label="正在连接 Kotobit…" />}
         </div>
       </div>
     );
@@ -200,6 +216,8 @@ export function App() {
     return (
       <AuthView
         onAuthenticated={me => {
+          profileRequest.current?.abort();
+          setProfileUnavailable(false);
           setUser(me);
           setSaved(new Set());
           window.location.hash = me.permissions.includes('vocab.read') ? '#vocab' : me.permissions.includes('admin.access') ? '#admin' : '';
@@ -277,6 +295,7 @@ export function App() {
       </header>
 
       <main className="main" id="main-content" aria-label={activeNav?.label ?? 'Kotobit'} tabIndex={-1}>
+        {profileUnavailable && <ErrorNotice message="暂时无法刷新账号信息。" retry={() => void loadUser()} />}
         {status.error && (
           <div className="notice config-notice health-warning" role="status">
             <span>暂时无法检查服务状态。</span>
