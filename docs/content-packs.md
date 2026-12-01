@@ -84,6 +84,8 @@ docker exec kotobit sh -c "PYTHONPATH=/app/backend python3 -m app.bulk_import /d
 
 ### 将文本词库升级为影视原声片段
 
+新的视频字段、开放授权影片片段和可直接安装的词库见 [视频背词](video-learning.md)。
+
 在仓库根目录运行。需要 Python 3.12 和支持 WebP、MP3 编码的 `ffmpeg`。`--words` 可传同语种的词条 JSON 数组，也可直接传已有的 `kotobit-pack-v1` JSON；输出词库由 `--deck-id`、`--deck-name` 和 `--category` 指定。
 
 ```bash
