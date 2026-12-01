@@ -159,7 +159,10 @@ export interface Word extends Required<WordInput> {
 }
 export interface WordPage { items: Word[]; total: number; limit: number; offset: number }
 export interface ReviewCard extends Word { interval_previews: Record<Rating, string> }
-export interface QuizCard extends ReviewCard { distractors: QuizDistractor[] }
+export interface QuizVideoCue {
+  youtube_id: string; title: string; source_url: string; start: number; end: number; kind?: 'spoken' | 'onscreen' | null;
+}
+export interface QuizCard extends ReviewCard { distractors: QuizDistractor[]; video_cue?: QuizVideoCue | null }
 export interface ReviewResult extends ReviewState { word_id: number; interval_previews: Record<Rating, string> }
 export interface ReviewStats { today_reviewed: number; due_count: number; mastered_count: number; streak: number }
 export interface Token { surface: string; reading: string; lemma: string; pos: string; is_word: boolean; has_kanji: boolean }
@@ -451,7 +454,7 @@ export const words = {
 export const searchExamples = (filters: ExampleFilters & { q: string }, signal?: AbortSignal) => request<Example[]>(`/examples/search${query(filters)}`, { signal });
 export const review = {
   queue: (filters?: { deck_id?: string; lang?: Lang; limit?: number }, signal?: AbortSignal) => request<ReviewCard[]>(`/review/queue${query(filters)}`, { signal }),
-  quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; daily_plan?: boolean }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
+  quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; daily_plan?: boolean; video_only?: boolean }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
   submit: (data: { word_id: number; rating: Rating; request_id?: string }) => request<ReviewResult>(
     '/review/submit', json('POST', data, data.request_id ? AbortSignal.timeout(20_000) : undefined),
   ),

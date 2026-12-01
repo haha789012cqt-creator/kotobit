@@ -16,6 +16,7 @@ from ..schemas import (
     MAX_SQLITE_INTEGER, DeckProgress, Lang, QuizCard, ReviewAnalytics, ReviewCard, ReviewState, ReviewSubmit,
     ReviewWordRequest, StudyPlanDetail, StudyPlanPatch, WordPage,
 )
+from ..video_quiz import select_video_example, verified_video_cues
 from . import Db, PageLimit, PageOffset
 
 router = APIRouter(prefix="/review", tags=["review"])
@@ -33,7 +34,7 @@ LOCAL_REVIEW_DATE = "date(substr(reviewed_at, 1, 19), '+8 hours')"
 
 def _queue_words(
     conn: sqlite3.Connection, user_id: int, now: datetime, deck_id: str | None, lang: Lang | None, limit: int,
-    kind: Literal["due", "new"] | None = None,
+    kind: Literal["due", "new"] | None = None, *, video_cues: dict[str, JsonObject] | None = None,
 ) -> list[sqlite3.Row]:
     sql = "SELECT w.* FROM words w LEFT JOIN user_review_states r ON r.word_id = w.id AND r.user_id = ?"
     if deck_id is not None:
@@ -50,6 +51,15 @@ def _queue_words(
     if lang:
         sql += " AND w.lang = ?"
         params.append(lang)
+    if video_cues is not None:
+        sql += """ AND EXISTS (
+            SELECT 1 FROM examples e LEFT JOIN media_assets m ON m.id = e.media_id
+            WHERE e.word_id = w.id AND trim(e.sentence) <> '' AND trim(e.translation_zh) <> '' AND (
+                (e.source_type = 'anime' AND instr(m.video_path, ?) = 1 AND instr(m.video_path, '/../') = 0
+                 AND lower(substr(m.video_path,-4)) = '.mp4')
+                OR w.text IN (SELECT value FROM json_each(?))
+            ))"""
+        params.extend((f"clips/{deck_id}/", json.dumps(list(video_cues), ensure_ascii=False)))
     position = "dw.sort_order, " if deck_id is not None else ""
     return conn.execute(
         f"{sql} ORDER BY coalesce(r.state, 0) = 0, CASE WHEN r.state <> 0 THEN r.due_at END, {position}w.id LIMIT ?",
@@ -168,14 +178,24 @@ def _daily_plan_words(conn: sqlite3.Connection, user_id: int, now: datetime, lim
     return rows
 
 
-@router.get("/quiz", response_model=list[QuizCard])
+@router.get("/quiz", response_model=list[QuizCard], response_model_exclude_unset=True)
 def review_quiz(
     conn: Db, user: Reviewer, deck_id: str | None = None, lang: Lang | None = None, limit: PageLimit = 15,
-    word_ids: str | None = None, daily_plan: bool = False,
+    word_ids: str | None = None, daily_plan: bool = False, video_only: bool = False,
 ) -> list[JsonObject]:
     now = datetime.now(UTC)
     conn.execute("BEGIN")
-    if daily_plan:
+    cues = None
+    if video_only:
+        if not deck_id or daily_plan or word_ids is not None:
+            raise HTTPException(422, "A video quiz requires one selected anime deck")
+        deck = conn.execute("SELECT meta_json FROM decks WHERE id = ? AND owner_user_id IS NULL AND category = 'anime'",
+                            (deck_id,)).fetchone()
+        if deck is None:
+            raise HTTPException(404, "Anime deck not found")
+        cues = verified_video_cues(json.loads(deck["meta_json"]))
+        rows = _queue_words(conn, user.id, now, deck_id, lang, limit, video_cues=cues)
+    elif daily_plan:
         if word_ids is not None or lang is not None or deck_id is not None:
             raise HTTPException(422, "A daily plan uses the learner's saved deck and goals")
         rows = _daily_plan_words(conn, user.id, now, limit)
@@ -184,6 +204,8 @@ def review_quiz(
     else:
         rows = _queue_words(conn, user.id, now, deck_id, lang, limit)
     cards = _review_cards(conn, rows, user.id, now)
+    if cues is not None and deck_id is not None:
+        cards = [card for card in cards if select_video_example(card, deck_id, cues)]
     distractors = _batch_distractors(conn, cards, user.id, deck_id)
     for card in cards:
         card["distractors"] = distractors[card["id"]]

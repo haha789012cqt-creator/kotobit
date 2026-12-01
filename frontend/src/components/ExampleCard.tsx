@@ -11,7 +11,7 @@ import { SpeakButton } from './SpeakButton';
 const masks = ['全显', '藏中文', '盲听'] as const;
 type Mask = typeof masks[number];
 
-function SceneVideo({ src, poster, loop, title }: { src: string; poster: string | null; loop: boolean; title: string }) {
+export function SceneVideo({ src, poster, loop, title }: { src: string; poster: string | null; loop: boolean; title: string }) {
   const { settings } = useApp();
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
@@ -25,7 +25,7 @@ function SceneVideo({ src, poster, loop, title }: { src: string; poster: string 
       onPlay={event => audio.startVideo(event.currentTarget, settings.rate)}
       onPause={event => { if (event.currentTarget.paused) audio.releaseVideo(event.currentTarget); }}
       onError={() => setFailed(true)} onPlaying={() => setFailed(false)} />
-    {failed && <p className="scene-video-error" role="status">视频暂时无法播放，可使用下方的例句朗读。
+    {failed && <p className="scene-video-error" role="status">视频暂时无法播放。
       <button type="button" className="text-btn" onClick={() => {
         const player = ref.current;
         if (!player) return;
@@ -36,7 +36,7 @@ function SceneVideo({ src, poster, loop, title }: { src: string; poster: string 
   </>;
 }
 
-function SceneCredit({ meta }: { meta: Example['source_meta'] }) {
+export function SceneCredit({ meta }: { meta: Example['source_meta'] }) {
   const attribution = typeof meta.attribution === 'string' ? meta.attribution.trim() : '';
   const source = attributionUrl(meta.source_url);
   const license = attributionUrl(meta.license_url);

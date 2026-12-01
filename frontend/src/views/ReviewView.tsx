@@ -1,6 +1,6 @@
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Eye, Flame, Headphones,
-  HelpCircle, Keyboard, Layers3, ListMusic, Pause, PenLine, Play, Repeat,
+  Film, HelpCircle, Keyboard, Layers3, ListMusic, Pause, PenLine, Play, Repeat,
   RotateCcw, Shuffle, SkipBack, SkipForward, Sparkles, Trophy, Volume2, XCircle, Zap,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -8,6 +8,8 @@ import type { FormEvent } from 'react';
 import { errorMessage, review } from '../lib/api';
 import type { Lang, QuizCard, Rating } from '../lib/api';
 import { audio } from '../lib/audio';
+import { animeVideoDecks } from '../lib/sceneMedia';
+import { VideoQuestion } from '../components/VideoQuestion';
 import { useApp, useAudio } from '../lib/settings';
 import { decksForLang, groupDecksByCategory, registerLabel, useLoad } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
@@ -17,8 +19,8 @@ import { StoryPanel, useStory } from '../components/StoryPanel';
 import { AnalyticsPanel, MistakeBookPanel, StudyPlanBanner } from '../components/StudyInsights';
 import { Empty, ErrorNotice, LangBadge, ViewHeading } from '../components/Ui';
 
-type PracticeMode = 'mix' | 'listen' | 'cloze' | 'type' | 'flashcard' | 'playlist';
-type CardKind = 'listen' | 'cloze' | 'type' | 'flashcard';
+type PracticeMode = 'mix' | 'listen' | 'cloze' | 'type' | 'flashcard' | 'playlist' | 'video';
+type CardKind = 'listen' | 'cloze' | 'type' | 'flashcard' | 'video';
 
 interface SessionItem {
   key: string;
@@ -35,6 +37,7 @@ interface GradeAttempt {
 
 const modeOptions: { id: PracticeMode; name: string; desc: string; icon: typeof Shuffle; badge?: string }[] = [
   { id: 'mix', name: '混合闯关', desc: '自动混排听音、语境填空与拼写，记忆最牢', icon: Shuffle, badge: '推荐' },
+  { id: 'video', name: '看片选义', desc: '看本作动画片段，选择词义', icon: Film },
   { id: 'listen', name: '听音选义', desc: '先听地道发音再选释义，训练听力反射', icon: Headphones },
   { id: 'cloze', name: '语境填空', desc: '用动漫/生活例句挖空 4 选 1，练实战语感', icon: BookOpenCheck },
   { id: 'type', name: '拼写听写', desc: '看释义听发音，输入英文或日语假名', icon: PenLine },
@@ -92,6 +95,7 @@ function resolveKind(mode: PracticeMode, card: QuizCard, index: number): CardKin
   const hasChoices = card.distractors.length >= 2;
   if (mode === 'flashcard') return 'flashcard';
   if (mode === 'type') return 'type';
+  if (mode === 'video') return card.distractors.length ? 'video' : 'flashcard';
   if (mode === 'cloze') return hasCloze ? 'cloze' : hasChoices ? 'listen' : 'flashcard';
   if (mode === 'listen') return hasChoices ? 'listen' : 'flashcard';
   // Smart mix: rotate across listen -> cloze -> type
@@ -306,6 +310,33 @@ export default function ReviewView() {
   const story = useStory();
 
   const stats = useLoad(review.stats);
+  const works = useMemo(() => animeVideoDecks(app.decks ?? []), [app.decks]);
+  const link = new URLSearchParams(window.location.hash.split('?')[1]);
+  const linkedDeck = link.get('mode') === 'video' ? link.get('deck') : null;
+  const appliedLink = useRef<string | null>(null);
+  useEffect(() => {
+    if (!linkedDeck) { appliedLink.current = null; return; }
+    if (appliedLink.current === linkedDeck) return;
+    const work = works.find(item => item.id === linkedDeck);
+    if (work) {
+      appliedLink.current = linkedDeck;
+      gradeRef.current = null;
+      setActive(false);
+      setDeck(work.id);
+      setLang(work.lang === 'mixed' ? '' : work.lang);
+      setMode('video');
+    }
+  }, [linkedDeck, works]);
+
+  function chooseMode(next: PracticeMode) {
+    if (next === 'video' && !works.some(item => item.id === deck)) {
+      const work = works.find(item => item.lang === lang) ?? works[0];
+      if (!work) return;
+      setDeck(work.id);
+      setLang(work.lang === 'mixed' ? '' : work.lang);
+    }
+    setMode(next);
+  }
 
   const currentItem = queue[cursor];
   const card = currentItem?.card;
@@ -342,14 +373,15 @@ export default function ReviewView() {
         ? { daily_plan: true, limit }
         : override?.wordIds?.length
           ? { word_ids: override.wordIds.join(',') }
-          : { deck_id: deck || undefined, lang: lang || undefined, limit };
+          : { deck_id: deck || undefined, lang: lang || undefined, limit, video_only: mode === 'video' ? true : undefined };
       const cards = await review.quiz(params);
       if (!cards.length) {
-        setLoadError(dailyPlan ? '今天的计划里暂时没有待学词。你可以在下方自由练习。' : '当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
+        setLoadError(dailyPlan ? '今天的计划里暂时没有待学词。你可以在下方自由练习。' : mode === 'video'
+          ? '这部作品目前没有到期或未学的视频词。可换一部作品继续。' : '当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
         return;
       }
       setPlanSession(dailyPlan);
-      const sessionMode = dailyPlan && mode === 'playlist' ? 'mix' : mode;
+      const sessionMode = (dailyPlan && mode === 'playlist') || (override && mode === 'video') ? 'mix' : mode;
       setMode(sessionMode);
       setRawCards(cards);
       const items: SessionItem[] = cards.map((c, idx) => ({
@@ -415,17 +447,18 @@ export default function ReviewView() {
 
   const choices = useMemo(() => {
     if (!card || !currentItem) return [];
+    const chooseMeaning = currentItem.kind === 'listen' || currentItem.kind === 'video';
     const correctOption = {
       id: `correct-${card.id}`,
       isCorrect: true,
-      label: currentItem.kind === 'listen' ? card.meaning_zh : card.text,
-      sub: currentItem.kind === 'listen' ? '' : card.reading,
+      label: chooseMeaning ? card.meaning_zh : card.text,
+      sub: chooseMeaning ? '' : card.reading,
     };
     const distractors = card.distractors.slice(0, 3).map(d => ({
       id: `dist-${d.word_id}`,
       isCorrect: false,
-      label: currentItem.kind === 'listen' ? d.meaning_zh : d.text,
-      sub: currentItem.kind === 'listen' ? '' : d.reading,
+      label: chooseMeaning ? d.meaning_zh : d.text,
+      sub: chooseMeaning ? '' : d.reading,
     }));
     return deterministicShuffle([correctOption, ...distractors], card.id + cursor * 17);
   }, [card, currentItem, cursor]);
@@ -571,7 +604,7 @@ export default function ReviewView() {
         }
         return;
       }
-      if ((currentItem.kind === 'listen' || currentItem.kind === 'cloze') && !inInput && /^[1-4]$/.test(event.key)) {
+      if ((currentItem.kind === 'listen' || currentItem.kind === 'cloze' || currentItem.kind === 'video') && !inInput && /^[1-4]$/.test(event.key)) {
         const opt = choices[Number(event.key) - 1];
         if (opt) {
           event.preventDefault();
@@ -636,7 +669,7 @@ export default function ReviewView() {
   // Active Distraction-Free Practice Stage
   if (active && currentItem && card) {
     const primaryExample = card.examples[0];
-    const kindLabel: Record<CardKind, string> = { listen: '听音选义', cloze: '语境填空', type: '拼写听写', flashcard: '极简闪卡' };
+    const kindLabel: Record<CardKind, string> = { listen: '听音选义', cloze: '语境填空', type: '拼写听写', flashcard: '极简闪卡', video: '看片选义' };
     const isPlayingAudio = Boolean(audioSnap.currentlyPlayingKey || audioSnap.loadingKey);
 
     return (
@@ -665,6 +698,8 @@ export default function ReviewView() {
 
         <article className={`card practice-card word-${card.lang}`}>
           {/* Question Prompt */}
+          {currentItem.kind === 'video' && <VideoQuestion key={currentItem.key} card={card} deckId={deck}
+            work={works.find(item => item.id === deck)?.name} />}
           {currentItem.kind === 'listen' && (
             <div className="quiz-prompt quiz-listen">
               <LangBadge lang={card.lang} full />
@@ -786,13 +821,12 @@ export default function ReviewView() {
             </div>
           )}
 
-          {/* Choice Grid for Listen / Cloze */}
-          {(currentItem.kind === 'listen' || currentItem.kind === 'cloze') && (
+          {/* Multiple-choice questions */}
+          {(currentItem.kind === 'listen' || currentItem.kind === 'cloze' || currentItem.kind === 'video') && (
             <div className="choice-grid" role="group" aria-label="选项">
               {choices.map((opt, idx) => {
                 let stateClass = '';
                 if (answered) {
-        if (!answerConfirmed) return;
                   if (opt.isCorrect) stateClass = 'is-correct';
                   else if (answered.picked === opt.id) stateClass = 'is-wrong';
                   else stateClass = 'is-dim';
@@ -842,7 +876,7 @@ export default function ReviewView() {
               {primaryExample && (
                 <div className="compact-example">
                   <div className="section-row">
-                    <span className="badge neutral">{primaryExample.source_title || '核心例句'}</span>
+                    <span className="badge neutral">{currentItem.kind === 'video' && card.video_cue ? '词条用法例句' : primaryExample.source_title || '核心例句'}</span>
                     <SpeakButton text={primaryExample.sentence} lang={card.lang} url={primaryExample.audio_url} />
                   </div>
                   <InteractiveSentence text={primaryExample.sentence} lang={card.lang} className="example-sentence" />
@@ -935,7 +969,7 @@ export default function ReviewView() {
                   onClick={() => {
                     setLang(id);
                     const allowed = decksForLang(app.decks ?? [], id);
-                    if (deck && !allowed.some(d => d.id === deck)) setDeck('');
+                    if (deck && !allowed.some(d => d.id === deck)) { setDeck(''); if (mode === 'video') setMode('mix'); }
                   }}
                 >
                   {label}
@@ -945,7 +979,10 @@ export default function ReviewView() {
           </label>
           <label className="compact-field">
             <span>第 2 步 · 选择对应词库</span>
-            <select className="field" value={deck} onChange={e => setDeck(e.target.value)}>
+            <select className="field" value={deck} onChange={e => {
+              setDeck(e.target.value);
+              if (mode === 'video' && !works.some(item => item.id === e.target.value)) setMode('mix');
+            }}>
               <option value="">{lang === 'ja' ? '全部日语词库' : lang === 'en' ? '全部英语词库' : '全部可用词库'}</option>
               {groupDecksByCategory(decksForLang(app.decks ?? [], lang)).map(g => (
                 <optgroup key={g.category} label={g.label}>
@@ -967,7 +1004,7 @@ export default function ReviewView() {
         <div>
           <p className="field-caption">选择训练模式</p>
           <div className="mode-grid">
-            {modeOptions.map(opt => {
+            {modeOptions.filter(opt => opt.id !== 'video' || works.length > 0).map(opt => {
               const Icon = opt.icon;
               const selected = mode === opt.id;
               return (
@@ -976,7 +1013,7 @@ export default function ReviewView() {
                   type="button"
                   className={`mode-card ${selected ? 'selected' : ''}`}
                   aria-pressed={selected}
-                  onClick={() => setMode(opt.id)}
+                  onClick={() => chooseMode(opt.id)}
                 >
                   <div className="section-row">
                     <span className="mode-icon"><Icon size={19} /></span>
@@ -999,7 +1036,7 @@ export default function ReviewView() {
               : '答错的词会在本轮末尾自动回炉重考，并自动更新 FSRS 下次复习时间。'}
           </span>
           <button type="button" className="btn primary launch-btn" disabled={loadingQuiz} onClick={() => void startSession()}>
-            {loadingQuiz ? '正在出题…' : `开始本轮 ${limit} 词训练`} <ArrowRight size={17} />
+            {loadingQuiz ? '正在出题…' : mode === 'video' ? '开始看片选义' : `开始本轮 ${limit} 词训练`} <ArrowRight size={17} />
           </button>
         </div>
       </section>

@@ -480,8 +480,18 @@ class QuizDistractor(BaseModel):
     meaning_zh: str
 
 
+class QuizVideoCue(BaseModel):
+    youtube_id: str
+    title: str
+    source_url: str
+    start: int
+    end: int
+    kind: Literal["spoken", "onscreen"] | None = None
+
+
 class QuizCard(ReviewCard):
     distractors: list[QuizDistractor]
+    video_cue: QuizVideoCue | None = None
 
 
 class TextRequest(BaseModel):
