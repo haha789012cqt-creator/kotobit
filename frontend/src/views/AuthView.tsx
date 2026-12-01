@@ -1,9 +1,10 @@
-import { ArrowRight, AudioLines, BookOpen, Lock, Phone, ShieldCheck, Sparkles, UserRound, Volume2 } from 'lucide-react';
+import { ArrowRight, AudioLines, Lock, Phone, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { auth, errorMessage } from '../lib/api';
 import type { UserMe } from '../lib/api';
 import { ErrorNotice } from '../components/Ui';
+import { GuestScene } from '../components/GuestScene';
 
 export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: UserMe) => void }) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -48,46 +49,13 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
               <strong>Kotobit</strong>
               <small>言葉 × Bit · 英日语境学习室</small>
             </div>
+            <button type="button" className="text-btn auth-mobile-login" onClick={() => document.getElementById('auth-phone')?.focus()}>{mode === 'login' ? '前往登录' : '前往注册'}</button>
           </div>
-
           <div className="auth-hero-copy">
-            <p className="eyebrow"><i /> BILINGUAL IMMERSION STUDIO</p>
-            <h1>在真实语境里，<br />听懂、读出每一个词。</h1>
-            <p className="auth-lead">
-              从点击即读的英日双语词库，到动漫与现实场景例句、FSRS 科学复习与 AI 截图翻译——所有进度按账号独立保存。
-            </p>
+            <h1>跟着一段对白，<br />记住一个表达。</h1>
+            <p className="auth-lead">用英日视频和双语例句学词，在下一次复习里把它想起来。</p>
           </div>
-
-          <div className="auth-specimen">
-            <div className="specimen-card specimen-ja">
-              <div className="specimen-top">
-                <span className="badge lang-ja">日本語 · 动漫</span>
-                <span className="specimen-pitch">[0] 名</span>
-              </div>
-              <div className="specimen-word" lang="ja">
-                <ruby>寿<rt>じゅ</rt>命<rt>みょう</rt></ruby>
-              </div>
-              <p className="specimen-quote" lang="ja">「人間の寿命は短いってわかっていたのに…」</p>
-              <span className="specimen-source">葬送のフリーレン · EP01</span>
-            </div>
-
-            <div className="specimen-card specimen-en">
-              <div className="specimen-top">
-                <span className="badge lang-en">English · Daily</span>
-                <span className="specimen-pitch">/ˈfɪɡjər aʊt/</span>
-              </div>
-              <div className="specimen-word">figure out</div>
-              <p className="specimen-quote">“We have six minutes to figure out which train she got on.”</p>
-              <span className="specimen-source">点击单词或句子即可发音</span>
-            </div>
-          </div>
-
-          <div className="auth-features">
-            <span><Volume2 size={15} /> 全句点词发声</span>
-            <span><BookOpen size={15} /> 动漫 / 现实双语境</span>
-            <span><Sparkles size={15} /> AI 翻译与纠错</span>
-            <span><ShieldCheck size={15} /> 独立词本与复习曲线</span>
-          </div>
+          <GuestScene />
         </section>
 
         <section className="card auth-card" aria-label={mode === 'login' ? '登录' : '注册'}>
@@ -123,6 +91,7 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
             <label>
               <span><Phone size={14} /> 手机号</span>
               <input
+                id="auth-phone"
                 type="tel"
                 inputMode="tel"
                 autoComplete="username"
