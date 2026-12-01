@@ -28,6 +28,7 @@ class LearningEpisode(BaseModel):
     poster: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]+\.jpe?g$")]
     captions: CaptionFile
     japanese_captions: CaptionFile | None = None
+    chinese_captions: CaptionFile | None = None
     duration_ms: int = Field(gt=0)
     source_url: HttpsLink
     credits_url: HttpsLink
@@ -55,5 +56,7 @@ def installed_episodes(folder: Path) -> list[LearningEpisode]:
         if all((folder / name).is_file() for name in (episode.video, episode.poster, episode.captions)):
             if episode.japanese_captions and not (folder / episode.japanese_captions).is_file():
                 episode.japanese_captions = None
+            if episode.chinese_captions and not (folder / episode.chinese_captions).is_file():
+                episode.chinese_captions = None
             available.append(episode)
     return available

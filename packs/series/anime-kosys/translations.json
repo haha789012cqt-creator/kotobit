@@ -1,0 +1,65 @@
+{
+  "coverage": "逐条覆盖发行方日文字幕的全部已有字幕段。保留原有时间轴、同时说话和静默间隙。没有日文字幕的片头片尾歌曲、无对白场景未另行补写。",
+  "episodes": [
+    {
+      "episode_id": "ep02",
+      "video": "ep02-9a66638d2c92.mp4",
+      "japanese_caption_file": "ep02-9a66638d2c92.ja.vtt",
+      "japanese_caption_sha256": "f4a869f12606c2355c8c21effba4e0e59ad28777de12c8dedf5e03827f7c9d99",
+      "chinese_captions": "ep02-9a66638d2c92.zh.vtt",
+      "subtitle_label": "中文 · 发行方日文字幕全译",
+      "kind": "subtitles",
+      "language": "zh-Hans",
+      "output_sha256": "95ee19078e253b1f1765eca48986b85a9eba8571063d6b3bec706671d1febaeb",
+      "output_bytes": 24183,
+      "cue_count": 383,
+      "first_cue_start": "00:00:01.140",
+      "last_cue_end": "00:25:11.230",
+      "original_subtitle_source": "https://gitlab.com/kosys/kosys-ep02/-/blob/7047be879d57ed12c58a9908b916f46a5f46dee2/subtitles/kosys_ep02_720_ja.ass",
+      "credits_url": "https://opap.jp/contributors/kosys_ep02.html",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "OPAP-JP contributors · 藻 · CC BY 4.0。字幕由 OPAP-JP 发布；Kotobit 转换为 WebVTT。 简体中文翻译与校订：Kotobit。根据制作方日文字幕翻译，中文译文按 CC BY 4.0 发布。",
+      "full_work_attribution": "《こうしす！》第2话修订版 v1.1-8-gdee1231。Copyright © 2016 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep02.html。 原作采用以下作者的作品和素材：Butameron / 旭洋 / 玉虫型偵察器 / なめたけ / 夏野未来 / るみあ / もぐもぐ / 奈良有限動画 / uvte / R子 / Lingerie / たぃと / OPAP-JP / 山春黄 / しぎ / Stars/Dover / もんじゅ / 武本譲治 / 安坂　悠 / 五十野タラ / アイラク / 藻 / 上妻九 / ゆき / クニキチ / tashi / チャンネル君 / 絢嶺るり / 麦の人 / ふぶき / sacorama / かわしろ21 / AyneInchNails / yoshina / 櫛 / すら / 川﨑哲也 (from http://sakikawa.michikusa.jp/index.html「昭和30年代の車輌達（堀越和正氏の世界）」) / はるまきごはん / Eric Bradford / しみたか (早稲田大学グリークラブ) / おびの (早稲田大学グリークラブ) / きりさん (早稲田大学グリークラブ) / ベイちゃん (早稲田大学グリークラブ) / 8月もポーチ (早稲田大学グリークラブ) / 向日 葵@ピカテュウのお面 (早稲田大学グリークラブ) / @smithreen (早稲田大学グリークラブ) / GTタカオ (早稲田大学グリークラブ) / おっくん (早稲田大学グリークラブ) / AK2 (早稲田大学グリークラブ) / SEKAINORYO (早稲田大学グリークラブ) / クリプチッド (早稲田大学グリークラブ) / なおゆき (早稲田大学グリークラブ) / こっしー (早稲田大学グリークラブ) / aosaki / MelodicTaste (http://taste-f.sakura.ne.jp/Melodic/) / 雲丹 / WIP (http://wip-music.jp/) / ひょん / Music is VFR (CC-BY 4.0) / だいすけ (from https://youtu.be/QYmWmrI4ezg) / えつむ / 小豆戒斗 / 那々海ゆあ / 芋 / 桜瀬尋 / 岡松　丈 / 杜川　彦 / 瀬戸　陽子 / NAOKA / 武川楓 / べ～ / 浅沼諒空 / T-182 / 矢塚翔 / がんくま / 野口あきら。署名不表示原作者为本站背书。 发行方日文字幕署名：OPAP-JP contributors · 藻 · CC BY 4.0。字幕由 OPAP-JP 发布；Kotobit 转换为 WebVTT。",
+      "validation": {
+        "cue_count_matches": true,
+        "start_end_identical": true,
+        "source_order_preserved": true,
+        "missing_translations": 0,
+        "overlaps_preserved": 25,
+        "max_display_chars_per_line": 24,
+        "max_chars_per_second": 11.04,
+        "median_chars_per_second": 4.0
+      }
+    },
+    {
+      "episode_id": "ep03p1",
+      "video": "ep03p1-7319e2121c02.mp4",
+      "japanese_caption_file": "ep03p1-7319e2121c02.ja.vtt",
+      "japanese_caption_sha256": "b7bdec0c92e2c76daede46504a5e8ae55edf6b008045fbadaef82c12b17df700",
+      "chinese_captions": "ep03p1-7319e2121c02.zh.vtt",
+      "subtitle_label": "中文 · 发行方日文字幕全译",
+      "kind": "subtitles",
+      "language": "zh-Hans",
+      "output_sha256": "766d6cd0566fc3c0a8a255daa7db8daf6eb3c35d933d8426b2e6ea6ae85a55e8",
+      "output_bytes": 5107,
+      "cue_count": 75,
+      "first_cue_start": "00:00:05.040",
+      "last_cue_end": "00:07:51.920",
+      "original_subtitle_source": "https://gitlab.com/kosys/kosys-ep03-part1/-/blob/61e5f0a231a50dcda24b2380aaf084d5b109e444/subtitles/captions_ja.sbv",
+      "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "OPAP-JP contributors · 井二かける · CC BY 4.0。字幕由 OPAP-JP 发布；Kotobit 转换为 WebVTT。 简体中文翻译与校订：Kotobit。根据制作方日文字幕翻译，中文译文按 CC BY 4.0 发布。",
+      "full_work_attribution": "《こうしす！》第3话 Part1。Copyright © 2017 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。 发行方日文字幕署名：OPAP-JP contributors · 井二かける · CC BY 4.0。字幕由 OPAP-JP 发布；Kotobit 转换为 WebVTT。",
+      "validation": {
+        "cue_count_matches": true,
+        "start_end_identical": true,
+        "source_order_preserved": true,
+        "missing_translations": 0,
+        "overlaps_preserved": 0,
+        "max_display_chars_per_line": 24,
+        "max_chars_per_second": 9.3,
+        "median_chars_per_second": 3.33
+      }
+    }
+  ]
+}

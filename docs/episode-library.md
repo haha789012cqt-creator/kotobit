@@ -4,10 +4,12 @@
 
 | 版本 | 时长 | 学习片段 | 字幕 |
 | --- | --- | ---: | --- |
-| 第 2 话修订版 | 26:24 | 20 | 精选日中、全篇日文 |
-| 第 3 话 Part 1 | 08:33 | 12 | 精选日中、全篇日文 |
+| 第 2 话修订版 | 26:24 | 20 | 精选日中、全篇日文及中文 |
+| 第 3 话 Part 1 | 08:33 | 12 | 精选日中、全篇日文及中文 |
 | 第 3 话 Part 2 | 14:18 | 21 | 精选日中 |
 | 第 3 话 Part 4 | 20:05 | 10 | 精选日中 |
+
+前两条完整中文字幕与发行方日文字幕的 383、75 个时间窗逐条对应。可在播放器字幕菜单切换，原字幕中的静默间隙保留。[字幕来源、署名与校验](../packs/series/anime-kosys/translations.json)
 
 四个文件保留原版日语声轨和片尾署名，共约 69 分 20 秒。画面及声音按原版 CC BY 4.0 发布。© OPAP-JP contributors，Kotobit 转码并配精选教学字幕。第 2 话的单集贡献者及 Music is VFR 署名保存在该集的「本集来源与署名」中。[原版授权](https://kosys.opap.jp/introduction/) · [第 2 话制作名单](https://opap.jp/contributors/kosys_ep02.html) · [第 3 话制作名单](https://opap.jp/contributors/kosys_ep03.html)
 

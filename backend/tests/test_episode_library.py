@@ -18,11 +18,13 @@ def test_only_installed_public_episode_assets_are_listed(client, settings):
         "attribution": "Example author", "cues": [{"start_ms": 2000, "end_ms": 6000, "sentence": "こんにちは。",
             "translation_zh": "你好。", "words": ["こんにちは"]}],
     }
-    episode.update(captions="first.study.vtt", japanese_captions="first.ja.vtt")
-    for media in ("first.mp4", "first.jpg", "first.study.vtt", "first.ja.vtt"):
+    episode.update(captions="first.study.vtt", japanese_captions="first.ja.vtt", chinese_captions="first.zh.vtt")
+    for media in ("first.mp4", "first.jpg", "first.study.vtt", "first.ja.vtt", "first.zh.vtt"):
         (folder / media).write_bytes(b"installed")
     (folder / "episodes.json").write_text(json.dumps([episode, dict(episode, id="missing", video="absent.mp4")]))
     assert client.get(route).json() == [episode]
+    (folder / "first.zh.vtt").unlink()
+    assert "chinese_captions" not in client.get(route).json()[0]
     private = client.get("/api/auth/me").json()["personal_deck_id"]
     assert client.get(f"/api/decks/{private}/episodes").status_code == 404
     (folder / "episodes.json").write_text(json.dumps([dict(episode, video="../first.mp4")]))
