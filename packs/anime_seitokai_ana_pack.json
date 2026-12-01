@@ -5,18 +5,118 @@
     "name": "《学生会也有洞！》学生会日语词库",
     "lang": "ja",
     "category": "anime",
-    "description": "从会前准备到社团经费、校园活动和新旧干部交接，用六十个词学习学生会里的日语。例句为本站原创校园情景，官方预告片可在词库内观看。",
+    "description": "从会前准备、社团经费到活动交接，学习六十个学生会用语。另有十六个词可跳到两支官方预告，听角色在原片中的用法。每词附原创校园例句和中文释义。",
     "meta": {
       "official_videos": [
         {
           "title": "主预告片 1",
           "youtube_id": "SSePdGrgYLA",
-          "source_url": "https://nama-anaru.com/news/?article_id=71068"
+          "source_url": "https://nama-anaru.com/news/?article_id=71068",
+          "cues": [
+            {
+              "word": "楽しみ",
+              "start": 1,
+              "end": 4,
+              "kind": "spoken"
+            },
+            {
+              "word": "全校生徒",
+              "start": 3,
+              "end": 7,
+              "kind": "spoken"
+            },
+            {
+              "word": "代表",
+              "start": 3,
+              "end": 7,
+              "kind": "spoken"
+            },
+            {
+              "word": "担う",
+              "start": 4,
+              "end": 7,
+              "kind": "spoken"
+            },
+            {
+              "word": "仲間",
+              "start": 4,
+              "end": 8,
+              "kind": "spoken"
+            },
+            {
+              "word": "青春",
+              "start": 9,
+              "end": 13,
+              "kind": "spoken"
+            },
+            {
+              "word": "高鳴り",
+              "start": 12,
+              "end": 15,
+              "kind": "spoken"
+            },
+            {
+              "word": "なんちゃって",
+              "start": 35,
+              "end": 37,
+              "kind": "spoken"
+            }
+          ]
         },
         {
           "title": "主预告片 2",
           "youtube_id": "nHiaLaCVxmg",
-          "source_url": "https://nama-anaru.com/news/?article_id=71302"
+          "source_url": "https://nama-anaru.com/news/?article_id=71302",
+          "cues": [
+            {
+              "word": "サポート",
+              "start": 12,
+              "end": 15,
+              "kind": "spoken"
+            },
+            {
+              "word": "要するに",
+              "start": 15,
+              "end": 18,
+              "kind": "spoken"
+            },
+            {
+              "word": "水泳部",
+              "start": 29,
+              "end": 32,
+              "kind": "spoken"
+            },
+            {
+              "word": "遅刻",
+              "start": 34,
+              "end": 37,
+              "kind": "spoken"
+            },
+            {
+              "word": "サプライズ",
+              "start": 40,
+              "end": 43,
+              "kind": "spoken"
+            },
+            {
+              "word": "よろしく",
+              "start": 44,
+              "end": 48,
+              "kind": "spoken"
+            },
+            {
+              "word": "生徒会",
+              "start": 49,
+              "end": 52,
+              "kind": "spoken"
+            },
+            {
+              "word": "放送",
+              "start": 53,
+              "end": 57,
+              "kind": "spoken"
+            }
+          ]
         }
       ]
     }
@@ -1636,6 +1736,438 @@
           "source_meta": {
             "series": "生徒会にも穴はある！",
             "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "楽しみ",
+      "reading": "たのしみ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "期待，盼望的事",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "委員会のみんなが、新入生に会うのを楽しみにしています。",
+          "translation_zh": "委员会的大家都很期待见到新生。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-b9f5dd60979ab9b2",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "全校生徒",
+      "reading": "ぜんこうせいと",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "全校学生",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "アンケートは三年生だけでなく、全校生徒を対象にしています。",
+          "translation_zh": "问卷面向全校学生，不只面向高三同学。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-c322d61894704e6b",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "代表",
+      "reading": "だいひょう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "代表，代表人",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "体育館に集まった各クラスの代表が、順番に要望を伝えました。",
+          "translation_zh": "各班代表聚在体育馆，依次说明了大家的诉求。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-9db6b1dec8d8e815",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "担う",
+      "reading": "になう",
+      "pitch_or_pos": "五段动词",
+      "meaning_zh": "承担，肩负",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "生徒会長がすべてを担うのは大変なので、広報は副会長に任せました。",
+          "translation_zh": "所有事都让学生会长承担太辛苦，因此宣传工作交给了副会长。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-5fdb9205ca782e25",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "仲間",
+      "reading": "なかま",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "伙伴，同伴",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "初めて文化祭を任されたけれど、一緒に考えてくれる仲間がいます。",
+          "translation_zh": "虽然是第一次负责文化节，但我有愿意一起出主意的伙伴。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-86e8df92c1e929b2",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "青春",
+      "reading": "せいしゅん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "青春，青春岁月",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "放課後の生徒会室で笑い合った時間も、私たちの青春の一部でした。",
+          "translation_zh": "放学后在学生会室一起说笑的时光，也是我们青春的一部分。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-c698ef65304eb8f1",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "高鳴り",
+      "reading": "たかなり",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "怦然跳动，激烈跳动",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "演説の順番が来ると、胸の高鳴りで最初の一言を忘れそうになりました。",
+          "translation_zh": "轮到我演讲时，心怦怦直跳，差点忘了开场第一句。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-050db0b3aaad2755",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "なんちゃって",
+      "reading": "なんちゃって",
+      "pitch_or_pos": "口语表达",
+      "meaning_zh": "开玩笑的，说着玩的",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "「明日も朝六時に集合！　なんちゃって。いつも通り八時でいいよ」",
+          "translation_zh": "“明天也早上六点集合！开玩笑的，照常八点就行。”",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-3f5fa0e89d002aaa",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "サポート",
+      "reading": "さぽーと",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "支持，协助",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "会場に詳しい先輩が、初めて受付を担当する私をサポートしてくれました。",
+          "translation_zh": "熟悉场地的学姐帮了第一次负责接待的我。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-bdbdb22b4f96d1a9",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "要するに",
+      "reading": "ようするに",
+      "pitch_or_pos": "副词性表达",
+      "meaning_zh": "总而言之，简而言之",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "「要するに、机を二つ減らせば通路を広くできるってこと？」",
+          "translation_zh": "“也就是说，只要少放两张桌子，就能把过道留宽一些，对吧？”",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-8975114e0f3123c2",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "水泳部",
+      "reading": "すいえいぶ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "游泳社，学校游泳队",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "水泳部から、プールの利用時間を掲示板にも載せてほしいという要望が届きました。",
+          "translation_zh": "游泳社提了个建议，希望在布告栏上也公布泳池开放时间。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-12ae750c12f3cb44",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "遅刻",
+      "reading": "ちこく",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "迟到",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "電車の遅れで会議に遅刻しそうになり、先に書記へ連絡しました。",
+          "translation_zh": "电车晚点，开会可能要迟到，我就先给书记发了消息。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-6af23c0d80a638bf",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "サプライズ",
+      "reading": "さぷらいず",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "惊喜，出人意料的安排",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "卒業する先輩へのサプライズとして、生徒会のみんなで寄せ書きを準備しました。",
+          "translation_zh": "为了给即将毕业的学长学姐一个惊喜，学生会成员一起准备了集体留言。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-2b6b3c39cfe65060",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "よろしく",
+      "reading": "よろしく",
+      "pitch_or_pos": "惯用表达",
+      "meaning_zh": "请多关照，拜托了",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "新しい委員長です。一年間よろしくお願いします。",
+          "translation_zh": "我是新一任委员长，接下来这一年请大家多多关照。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-60a3c0ad7844dbc5",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "生徒会",
+      "reading": "せいとかい",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "中学或高中的学生会",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "生徒会では、校則についての質問を毎週金曜日に受け付けています。",
+          "translation_zh": "学生会每周五受理同学们有关校规的问题。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-7f2c604d95118cc7",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "放送",
+      "reading": "ほうそう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "播出，广播",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告听词"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "昼の放送で体育祭の日程を伝えるので、最終版の原稿をください。",
+          "translation_zh": "中午要在广播里公布运动会日程，请把最终稿给我。",
+          "source_title": "学生会日常 · 原创学习例句",
+          "external_key": "seitokai-ana-48d370a510abadc0",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "学生会日常",
             "context_style": "original_learning_example",
             "register": "daily"
           }
