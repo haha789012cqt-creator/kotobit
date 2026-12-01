@@ -117,6 +117,20 @@
               "kind": "spoken"
             }
           ]
+        },
+        {
+          "title": "第 5 集预告",
+          "youtube_id": "GVlz7yyex8g",
+          "source_url": "https://nama-anaru.com/episode/?id=5",
+          "episode": 5,
+          "cues": [
+            {
+              "word": "生徒会",
+              "start": 12,
+              "end": 15,
+              "kind": "spoken"
+            }
+          ]
         }
       ]
     }

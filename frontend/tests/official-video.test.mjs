@@ -51,3 +51,17 @@ test('the trailer word index includes each documented term once across official 
   const videos = officialVideosForDeck(deck, { allWords: true });
   assert.deepEqual(officialCueWords(videos), ['甲','乙','丙']);
 });
+
+test('only show episode previews that contain the selected vocabulary until expanded', async () => {
+  const { officialVideosForDeck, previewsForWord } = await import('../src/lib/sceneMedia.ts');
+  const trailers = [
+    { title: '主预告', youtube_id: 'a1B2c3D4e5F', source_url: 'https://example.org/main' },
+    { title: '第 5 集', episode: 5, youtube_id: 'g1H2i3J4k5L', source_url: 'https://example.org/5',
+      cues: [{ word: '生徒会', start: 12, end: 15, kind: 'spoken' }] },
+    { title: '第 6 集', episode: 6, youtube_id: 'h1H2i3J4k5L', source_url: 'https://example.org/6',
+      cues: [{ word: '議題', start: 8, end: 12, kind: 'spoken' }] },
+  ];
+  const videos = officialVideosForDeck({is_public: true, meta: {official_videos: trailers}}, {allWords: true});
+  assert.deepEqual(previewsForWord(videos, '生徒会').map(v => v.title), ['主预告', '第 5 集']);
+  assert.deepEqual(previewsForWord(videos, '').map(v => v.title), ['主预告']);
+});

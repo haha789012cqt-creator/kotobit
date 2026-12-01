@@ -29,6 +29,7 @@ export interface OfficialCue {
 }
 
 interface OfficialVideo {
+  episode?: number;
   title: string;
   youtube_id: string;
   source_url: string;
@@ -74,6 +75,7 @@ export function officialVideosForDeck(deck: Deck, selection?: CueSelection): Off
       seen.add(youtube_id);
       const cues = selectCues(entry.cues, selection);
       const video: OfficialVideo = { title: title.trim(), youtube_id, source_url: source };
+      if (typeof entry.episode === 'number' && Number.isSafeInteger(entry.episode) && entry.episode > 0) video.episode = entry.episode;
       if (cues.length) video.cues = cues;
       videos.push(video);
     }
@@ -83,4 +85,9 @@ export function officialVideosForDeck(deck: Deck, selection?: CueSelection): Off
 
 export function officialCueWords(videos: OfficialVideo[]): string[] {
   return [...new Set(videos.flatMap(video => video.cues?.map(cue => cue.word) ?? []))];
+}
+
+
+export function previewsForWord(videos: OfficialVideo[], word?: string) {
+  return videos.filter(video => !video.episode || video.cues?.some(cue => cue.word === word));
 }

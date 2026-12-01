@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, decks, errorMessage } from '../lib/api';
 import type { Deck, Lang } from '../lib/api';
 import { audio } from '../lib/audio';
-import { officialCueWords, officialVideosForDeck } from '../lib/sceneMedia';
+import { officialCueWords, officialVideosForDeck, previewsForWord } from '../lib/sceneMedia';
 import type { OfficialCue } from '../lib/sceneMedia';
 
 function timestamp(seconds: number) {
@@ -15,6 +15,9 @@ export function OfficialDeckVideos({ deck, word, lang, onPick }: {
 }) {
   const videos = useMemo(() => officialVideosForDeck(deck, { allWords: true }), [deck]);
   const cueWords = useMemo(() => officialCueWords(videos), [videos]);
+  const [expanded, setExpanded] = useState(false);
+  const relevant = useMemo(() => previewsForWord(videos, word), [videos, word]);
+  const shown = expanded ? videos : relevant;
   const lookup = useRef<AbortController | null>(null);
   const [jumpError, setJumpError] = useState('');
   const [loadingWord, setLoadingWord] = useState('');
@@ -67,7 +70,11 @@ export function OfficialDeckVideos({ deck, word, lang, onPick }: {
       {loadingWord && <p role="status">正在定位「{loadingWord}」…</p>}
       {jumpError && <p role="alert">{jumpError}</p>}
     </div>}
-    {videos.map(video => {
+    {videos.length > relevant.length && <button type="button" className="text-btn" aria-expanded={expanded}
+      onClick={() => { if (expanded) setPlaying(null); setExpanded(!expanded); }}>
+      {expanded ? '收起其他分集预告' : `查看其他分集预告（${videos.length - relevant.length}）`}
+    </button>}
+    {shown.map(video => {
       const active = playing?.id === video.youtube_id && (!playing.cue || playing.cue.word === word);
       const cue = active ? playing.cue : undefined;
       const full = active && !cue;

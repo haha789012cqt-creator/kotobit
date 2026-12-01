@@ -57,6 +57,146 @@
               "kind": "spoken"
             }
           ]
+        },
+        {
+          "title": "第 12 集预告",
+          "youtube_id": "DZP7sU06JE4",
+          "source_url": "https://frieren-anime.jp/story/ep12/",
+          "episode": 12,
+          "cues": [
+            {
+              "word": "勇者",
+              "start": 13,
+              "end": 17,
+              "kind": "onscreen"
+            }
+          ]
+        },
+        {
+          "title": "第 13 集预告",
+          "youtube_id": "l7uPuRuYOW8",
+          "source_url": "https://frieren-anime.jp/story/ep13/",
+          "episode": 13,
+          "cues": [
+            {
+              "word": "恐ろしい",
+              "start": 16,
+              "end": 20,
+              "kind": "spoken"
+            }
+          ]
+        },
+        {
+          "title": "第 18 集预告",
+          "youtube_id": "mIbFQYRYEKA",
+          "source_url": "https://frieren-anime.jp/story/ep18/",
+          "episode": 18,
+          "cues": [
+            {
+              "word": "一級",
+              "start": 17,
+              "end": 22,
+              "kind": "spoken"
+            },
+            {
+              "word": "魔法使い",
+              "start": 17,
+              "end": 22,
+              "kind": "spoken"
+            }
+          ]
+        },
+        {
+          "title": "第 21 集预告",
+          "youtube_id": "wOah7rzCL4U",
+          "source_url": "https://frieren-anime.jp/story/ep21/",
+          "episode": 21,
+          "cues": [
+            {
+              "word": "魔法",
+              "start": 27,
+              "end": 31,
+              "kind": "onscreen"
+            }
+          ]
+        },
+        {
+          "title": "第 23 集预告",
+          "youtube_id": "zYnoUjuv7EE",
+          "source_url": "https://frieren-anime.jp/story/ep23/",
+          "episode": 23,
+          "cues": [
+            {
+              "word": "迷宮",
+              "start": 37,
+              "end": 40,
+              "kind": "onscreen"
+            },
+            {
+              "word": "攻略",
+              "start": 38,
+              "end": 42,
+              "kind": "spoken"
+            },
+            {
+              "word": "ダンジョン",
+              "start": 39,
+              "end": 43,
+              "kind": "spoken"
+            }
+          ]
+        },
+        {
+          "title": "第 24 集预告",
+          "youtube_id": "QhkXvHoQkpo",
+          "source_url": "https://frieren-anime.jp/story/ep24/",
+          "episode": 24,
+          "cues": [
+            {
+              "word": "ダンジョン",
+              "start": 1,
+              "end": 5,
+              "kind": "spoken"
+            },
+            {
+              "word": "宝箱",
+              "start": 11,
+              "end": 16,
+              "kind": "spoken"
+            },
+            {
+              "word": "一級",
+              "start": 29,
+              "end": 33,
+              "kind": "spoken"
+            },
+            {
+              "word": "魔法使い",
+              "start": 29,
+              "end": 33,
+              "kind": "spoken"
+            },
+            {
+              "word": "複製体",
+              "start": 37,
+              "end": 40,
+              "kind": "onscreen"
+            }
+          ]
+        },
+        {
+          "title": "第 26 集预告",
+          "youtube_id": "obrYt7GWv5o",
+          "source_url": "https://frieren-anime.jp/story/ep26/",
+          "episode": 26,
+          "cues": [
+            {
+              "word": "魔法",
+              "start": 25,
+              "end": 29,
+              "kind": "spoken"
+            }
+          ]
         }
       ]
     }
