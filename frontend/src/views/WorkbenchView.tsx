@@ -5,6 +5,7 @@ import { ai, errorMessage } from '../lib/api';
 import type { AiHistoryItem, AiHistoryKind, Context, Correction, ImageTranslation, Lang, TargetLang, Translation, TranslationOptions, TranslationStyle, VocabItem } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
+import { studyHash } from '../lib/studyLinks';
 import { asLang, useLoad } from '../lib/ui';
 import { TranslationComparison } from '../components/TranslationComparison';
 import { InteractiveSentence } from '../components/InteractiveSentence';
@@ -128,14 +129,21 @@ function Workspace({ form, busy, error, result, loading, placeholder }: { form: 
 const translationStyles = { natural: '自然表达', literal: '贴近原文' } satisfies Record<TranslationStyle, string>;
 
 function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskProps) {
-  const [text, setText] = useState('');
+  const { user, hasPerm, studyTranslation, consumeStudyTranslation } = useApp();
+  const [origin, setOrigin] = useState(studyTranslation?.origin);
+  const [text, setText] = useState(studyTranslation?.text ?? '');
   const [target, setTarget] = useState<TargetLang>('zh');
-  const [context, setContext] = useState('');
+  const [context, setContext] = useState(studyTranslation?.context ?? '');
   const [style, setStyle] = useState<TranslationStyle>('natural');
   const task = useTask<Translation & { source: string; options?: TranslationOptions }>(onStarted, onCompleted);
 
   useEffect(() => {
+    if (studyTranslation) consumeStudyTranslation(studyTranslation);
+  }, [studyTranslation, consumeStudyTranslation]);
+
+  useEffect(() => {
     if (recalled && recalled.kind === 'translate') {
+      setOrigin(undefined);
       setText(recalled.input_text);
       if (recalled.target_lang === 'zh' || recalled.target_lang === 'en' || recalled.target_lang === 'ja') {
         setTarget(recalled.target_lang);
@@ -153,7 +161,7 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
     if (!disabled && source) {
       const options = { context: context.trim(), style };
       void task.run(async signal => {
-        const translated = await ai.translate({ text: source, target_lang: target, include_vocab: true, ...options }, signal);
+        const translated = await ai.translate({ text: source, target_lang: target, include_vocab: true, expected_user_id: user?.id, ...options }, signal);
         return { ...translated, source, options };
       });
     }
@@ -165,7 +173,11 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
       placeholder="翻译完成后，可以点读英日文本并收藏生词。"
       form={
         <form className="form-stack" onSubmit={submit}>
-          <h2>翻译一段文字</h2>
+          <div className="section-row"><h2>翻译一段文字</h2>
+            {origin && hasPerm('vocab.read') && <a className="text-btn small-copy" href={origin.deck ? studyHash(origin.deck, origin.word) : '#vocab'}>
+              {origin.word ? '返回词卡' : origin.deck ? '返回本作词库' : '返回词汇列表'}
+            </a>}
+          </div>
           <p className="muted">除了译文，还会提取值得记住的表达并自动记入历史。</p>
           <label>
             原文

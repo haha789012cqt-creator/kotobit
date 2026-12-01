@@ -294,3 +294,10 @@ def test_invalid_thumbnails_are_rejected_before_gateway(client, gateway, mime_ty
     assert response.status_code == status, response.text
     assert not calls
     assert _history(client)["total"] == 0
+
+def test_stale_translation_form_cannot_send_previous_accounts_text(client, gateway):
+    calls = gateway(TRANSLATION)
+    owner = client.get("/api/auth/me").json()["id"]
+    reply = _translate(client, "private study phrase", expected_user_id=owner + 1)
+    assert reply.status_code == 409
+    assert not calls and _history(client)["total"] == 0

@@ -24,7 +24,16 @@ export function saveSettings(settings: Settings) {
   try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch { return; }
 }
 
+export interface StudyTranslationDraft {
+  text: string;
+  context: string;
+  origin: { deck?: string; word?: string };
+}
+
 export interface AppData {
+  studyTranslation?: StudyTranslationDraft;
+  openStudyTranslation: (draft: StudyTranslationDraft) => void;
+  consumeStudyTranslation: (draft: StudyTranslationDraft) => void;
   settings: Settings;
   health?: Health;
   user?: UserMe;
@@ -39,6 +48,8 @@ export interface AppData {
 }
 export const AppContext = createContext<AppData>({
   settings: defaults,
+  openStudyTranslation() {},
+  consumeStudyTranslation() {},
   hasPerm: () => false,
   refreshUser() {},
   async logout() {},

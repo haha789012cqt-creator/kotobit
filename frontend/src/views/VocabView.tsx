@@ -218,7 +218,8 @@ function WordStage({
     )}
     <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div>{canWrite && <button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button>}</div>
     {adding && <AddExample word={word} close={() => setAdding(false)} onAdded={example => { setExtra(items => [...items, example]); setAdding(false); }} />}
-    <div className="stack">{items.map(example => <ExampleCard key={example.id} example={example} onInspectToken={onInspectToken} />)}
+    <div className="stack">{items.map(example => <ExampleCard key={example.id} example={example} onInspectToken={onInspectToken}
+      publicWord={shareDeck && word.is_public ? { deck: shareDeck, word: word.text } : undefined} />)}
       {!items.length && !adding && <div className="card"><Empty title="还没有语境例句" description="添加一个自然的句子，让这个词更好记。" /></div>}
     </div>
   </>;
