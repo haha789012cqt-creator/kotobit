@@ -1,0 +1,1073 @@
+{
+  "schema": "kotobit-content-errata-v2",
+  "rows": [
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 41,
+      "word": "いつの間にか",
+      "source_title": "《葬送的芙莉莲》 · 旅途季节变迁",
+      "source_meta": {
+        "scene": "旅途季节变迁",
+        "context_style": "dialogue_passage",
+        "register": "daily"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "長い旅を続けるうちに、いつの間にか季節が巡っていた。フィレンが少し背伸びして、師匠の歩幅に追いつこうとしている。",
+        "translation_zh": "在漫长的旅途中，季节不知不觉间已经轮回。菲伦微微踮起脚，想要追上师父的步伐。"
+      },
+      "changes": {
+        "sentence": "長い旅を続けるうちに、いつの間にか季節が巡っていた。フェルンが少し背伸びして、師匠の歩幅に追いつこうとしている。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 47,
+      "word": "悼む",
+      "source_title": "《葬送的芙莉莲》 · 学会悼念",
+      "source_meta": {
+        "scene": "学会悼念",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "亡き友を悼む気持ちを、フリーレンは長い旅の中で少しずつ学んでいった。フィレンと歩く道が、その答えを教えてくれる。",
+        "translation_zh": "悼念亡友的心情，芙莉莲在漫长旅途中一点点学会了。与菲伦同行的路教会了她答案。"
+      },
+      "changes": {
+        "sentence": "亡き友を悼む気持ちを、フリーレンは長い旅の中で少しずつ学んでいった。フェルンと歩く道が、その答えを教えてくれる。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 49,
+      "word": "思い出",
+      "source_title": "《葬送的芙莉莲》 · 心中灯火",
+      "source_meta": {
+        "scene": "心中灯火",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "ヒンメルとの思い出は、フリーレンの胸の中で静かに灯り続けている。フィレンに語るたび、その灯りは少し温かくなる。",
+        "translation_zh": "与辛美尔的回忆，在芙莉莲心中静静持续点亮。每次向菲伦讲述，那灯光就稍微温暖一些。"
+      },
+      "changes": {
+        "sentence": "ヒンメルとの思い出は、フリーレンの胸の中で静かに灯り続けている。フェルンに語るたび、その灯りは少し温かくなる。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 52,
+      "word": "悲しみ",
+      "source_title": "《葬送的芙莉莲》 · 悲伤的形状",
+      "source_meta": {
+        "scene": "悲伤的形状",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "深い悲しみは、時間が経っても消えないけれど、形を変えて胸に残る。フリーレンはフィレンの肩にそっと手を置いた。",
+        "translation_zh": "深深的悲伤即使时间流逝也不会消失，但会改变形态留在心中。芙莉莲轻轻把手放在菲伦肩上。"
+      },
+      "changes": {
+        "sentence": "深い悲しみは、時間が経っても消えないけれど、形を変えて胸に残る。フリーレンはフェルンの肩にそっと手を置いた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 55,
+      "word": "墓参り",
+      "source_title": "《葬送的芙莉莲》 · 久违扫墓",
+      "source_meta": {
+        "scene": "久违扫墓",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "久しぶりの墓参りに、フリーレンは少し緊張していた。フィレンが隣で、そっと花を手向けてくれた。",
+        "translation_zh": "时隔已久的扫墓，芙莉莲有些紧张。菲伦在旁边轻轻献上了花。"
+      },
+      "changes": {
+        "sentence": "久しぶりの墓参りに、フリーレンは少し緊張していた。フェルンが隣で、そっと花を手向けてくれた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 60,
+      "word": "追憶",
+      "source_title": "《葬送的芙莉莲》 · 静夜追忆",
+      "source_meta": {
+        "scene": "静夜追忆",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "静かな夜、フリーレンはヒンメルとの追憶にふける。フィレンの寝息を聞きながら、遠い日々を思い返していた。",
+        "translation_zh": "寂静夜晚，芙莉莲沉浸在对辛美尔的追忆中。听着菲伦的睡息，回想着遥远的日子。"
+      },
+      "changes": {
+        "sentence": "静かな夜、フリーレンはヒンメルとの追憶にふける。フェルンの寝息を聞きながら、遠い日々を思い返していた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 153,
+      "word": "回復",
+      "source_title": "《葬送的芙莉莲》 · 篝火疗伤",
+      "source_meta": {
+        "scene": "篝火疗伤",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「休んで、まだ傷が回復していないわ」とフィレンが言う。焚き火のそばで、傷口にゆっくりと魔力が染み込んでいく。",
+        "translation_zh": "“休息一下吧，伤口还没恢复呢。”菲伦说道。在篝火旁，魔力缓缓渗入伤口。"
+      },
+      "changes": {
+        "sentence": "「休んで、まだ傷が回復していないわ」とフェルンが言う。焚き火のそばで、傷口にゆっくりと魔力が染み込んでいく。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 157,
+      "word": "防御魔法",
+      "source_title": "《葬送的芙莉莲》 · 防御阵型",
+      "source_meta": {
+        "scene": "防御阵型",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「防御魔法を張るわ。みんな、私の後ろに」とフィレンが叫ぶ。透明な膜が、飛来する矢を柔らかく受け止めた。",
+        "translation_zh": "“我来张开防御魔法。大家到我身后。”菲伦喊道。透明的薄膜柔和地接住了飞来的箭矢。"
+      },
+      "changes": {
+        "sentence": "「防御魔法を張るわ。みんな、私の後ろに」とフェルンが叫ぶ。透明な膜が、飛来する矢を柔らかく受け止めた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 161,
+      "word": "実戦",
+      "source_title": "《葬送的芙莉莲》 · 实战训练",
+      "source_meta": {
+        "scene": "实战训练",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「実戦では、教科書通りにはいかないわよ」とフィレンは杖を構える。フリーレンは少しだけ、満足そうに頷いた。",
+        "translation_zh": "“实战中可不会像教科书那样顺利哦。”菲伦举起法杖。芙莉莲略带满意地点了点头。"
+      },
+      "changes": {
+        "sentence": "「実戦では、教科書通りにはいかないわよ」とフェルンは杖を構える。フリーレンは少しだけ、満足そうに頷いた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 162,
+      "word": "応用",
+      "source_title": "《葬送的芙莉莲》 · 魔法应用",
+      "source_meta": {
+        "scene": "魔法应用",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「基礎ができたら、次は応用よ」とフリーレンは言う。フィレンは黙って、魔法の軌道をわずかに変えてみせた。",
+        "translation_zh": "“打好基础之后，接下来就是应用了。”芙莉莲说道。菲伦默默地将魔法的轨迹微微改变。"
+      },
+      "changes": {
+        "sentence": "「基礎ができたら、次は応用よ」とフリーレンは言う。フェルンは黙って、魔法の軌道をわずかに変えてみせた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 163,
+      "word": "基礎",
+      "source_title": "《葬送的芙莉莲》 · 基础练习",
+      "source_meta": {
+        "scene": "基础练习",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「基礎を疎かにすると、後で必ず苦労するわ」とフリーレンは杖を軽く振る。フィレンは真剣な目で、その動きを追っていた。",
+        "translation_zh": "“忽视基础的话，日后必定吃苦头。”芙莉莲轻轻挥动法杖。菲伦用认真的眼神追随着那个动作。"
+      },
+      "changes": {
+        "sentence": "「基礎を疎かにすると、後で必ず苦労するわ」とフリーレンは杖を軽く振る。フェルンは真剣な目で、その動きを追っていた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 164,
+      "word": "理論",
+      "source_title": "《葬送的芙莉莲》 · 理论实践",
+      "source_meta": {
+        "scene": "理论实践",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「理論は完璧でも、実際に使うとなると別の話ね」とフリーレンは苦笑する。フィレンは黙々と、手のひらに魔力を集めていた。",
+        "translation_zh": "“理论再完美，实际使用起来又是另一回事呢。”芙莉莲苦笑道。菲伦默默地往掌心凝聚魔力。"
+      },
+      "changes": {
+        "sentence": "「理論は完璧でも、実際に使うとなると別の話ね」とフリーレンは苦笑する。フェルンは黙々と、手のひらに魔力を集めていた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 165,
+      "word": "集中",
+      "source_title": "《葬送的芙莉莲》 · 集中精神",
+      "source_meta": {
+        "scene": "集中精神",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「集中して。雑念が混じると、魔法の精度が落ちるわ」とフリーレンは静かに言った。フィレンは深呼吸をして、目を閉じる。",
+        "translation_zh": "“集中精神。杂念混入的话，魔法的精度会下降。”芙莉莲静静说道。菲伦深吸一口气，闭上了眼睛。"
+      },
+      "changes": {
+        "sentence": "「集中して。雑念が混じると、魔法の精度が落ちるわ」とフリーレンは静かに言った。フェルンは深呼吸をして、目を閉じる。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 166,
+      "word": "精度",
+      "source_title": "《葬送的芙莉莲》 · 精度提升",
+      "source_meta": {
+        "scene": "精度提升",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「精度が上がったわね」とフリーレンは小さく笑う。フィレンの放った光は、寸分の狂いもなく的を射抜いた。",
+        "translation_zh": "“精度提高了呢。”芙莉莲微微一笑。菲伦放出的光芒分毫不差地射穿了靶心。"
+      },
+      "changes": {
+        "sentence": "「精度が上がったわね」とフリーレンは小さく笑う。フェルンの放った光は、寸分の狂いもなく的を射抜いた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 168,
+      "word": "防御",
+      "source_title": "《葬送的芙莉莲》 · 防御教诲",
+      "source_meta": {
+        "scene": "防御教诲",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「防御は攻撃より大事よ。生き延びてこそ、次があるんだから」とフリーレンは言う。フィレンはその言葉を、胸に刻んだ。",
+        "translation_zh": "“防御比攻击更重要。只有活下来，才有下一次。”芙莉莲说道。菲伦将这句话铭记于心。"
+      },
+      "changes": {
+        "sentence": "「防御は攻撃より大事よ。生き延びてこそ、次があるんだから」とフリーレンは言う。フェルンはその言葉を、胸に刻んだ。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 169,
+      "word": "攻撃",
+      "source_title": "《葬送的芙莉莲》 · 攻击时机",
+      "source_meta": {
+        "scene": "攻击时机",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「攻撃は、タイミングがすべてよ」とフリーレンは杖を構える。フィレンも続き、二人の魔力が静かに共鳴した。",
+        "translation_zh": "“攻击，时机就是一切。”芙莉莲举起法杖。菲伦紧随其后，两人的魔力静静共鸣。"
+      },
+      "changes": {
+        "sentence": "「攻撃は、タイミングがすべてよ」とフリーレンは杖を構える。フェルンも続き、二人の魔力が静かに共鳴した。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 171,
+      "word": "防ぐ",
+      "source_title": "《葬送的芙莉莲》 · 攻守配合",
+      "source_meta": {
+        "scene": "攻守配合",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「私が防ぐわ。だから、あなたは攻めて」とフィレンは前に出る。フリーレンはその背中を、信頼の目で見つめていた。",
+        "translation_zh": "“我来防御。所以，你负责进攻。”菲伦走上前。芙莉莲用信赖的目光注视着她的背影。"
+      },
+      "changes": {
+        "sentence": "「私が防ぐわ。だから、あなたは攻めて」とフェルンは前に出る。フリーレンはその背中を、信頼の目で見つめていた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 172,
+      "word": "攻める",
+      "source_title": "《葬送的芙莉莲》 · 进攻时机",
+      "source_meta": {
+        "scene": "进攻时机",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「今よ、攻めて！」とフリーレンの声が響く。フィレンは迷わず杖を振り、光の刃を放った。",
+        "translation_zh": "“就是现在，进攻！”芙莉莲的声音响起。菲伦毫不犹豫地挥动法杖，放出了光之刃。"
+      },
+      "changes": {
+        "sentence": "「今よ、攻めて！」とフリーレンの声が響く。フェルンは迷わず杖を振り、光の刃を放った。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 313,
+      "word": "濡れる",
+      "source_title": "《葬送的芙莉莲》 · 雨中旅途",
+      "source_meta": {
+        "scene": "雨中旅途",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「雨に濡れると風邪をひくよ」とフィーレンが言い、フリーレンは小さくうなずいて外套のフードを被った。旅はまだ続く。",
+        "translation_zh": "“淋湿了会感冒的哦。”菲伦说道，芙莉莲轻轻点头，戴上了外套的兜帽。旅途还在继续。"
+      },
+      "changes": {
+        "sentence": "「雨に濡れると風邪をひくよ」とフェルンが言い、フリーレンは小さくうなずいて外套のフードを被った。旅はまだ続く。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 316,
+      "word": "朝焼け",
+      "source_title": "《葬送的芙莉莲》 · 朝霞山行",
+      "source_meta": {
+        "scene": "朝霞山行",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "朝焼けが山の稜線を染め、フィーレンは思わず足を止めた。「きれい……こんな景色、初めて見た」と小さく息をのむ。",
+        "translation_zh": "朝霞染红了山脊，菲伦不由得停下脚步。“好美……这样的景色，第一次见到。”她轻轻屏住了呼吸。"
+      },
+      "changes": {
+        "sentence": "朝焼けが山の稜線を染め、フェルンは思わず足を止めた。「きれい……こんな景色、初めて見た」と小さく息をのむ。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 319,
+      "word": "夕焼け",
+      "source_title": "《葬送的芙莉莲》 · 晚霞归途",
+      "source_meta": {
+        "scene": "晚霞归途",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "夕焼けが空を赤く染め、フィーレンは「明日も晴れるといいですね」と微笑んだ。フリーレンは静かにうなずく。",
+        "translation_zh": "晚霞将天空染红，菲伦微笑着说：“明天也是晴天就好了呢。”芙莉莲静静地点头。"
+      },
+      "changes": {
+        "sentence": "夕焼けが空を赤く染め、フェルンは「明日も晴れるといいですね」と微笑んだ。フリーレンは静かにうなずく。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 323,
+      "word": "木漏れ日",
+      "source_title": "《葬送的芙莉莲》 · 林间光斑",
+      "source_meta": {
+        "scene": "林间光斑",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "木漏れ日が柔らかく地面に落ち、フィーレンはその光の中に立ち止まった。「あったかい……まるで魔法みたい」と呟く。",
+        "translation_zh": "从树叶间洒下的阳光柔和地落在地面，菲伦停在那片光中。“好温暖……简直像魔法一样。”她喃喃道。"
+      },
+      "changes": {
+        "sentence": "木漏れ日が柔らかく地面に落ち、フェルンはその光の中に立ち止まった。「あったかい……まるで魔法みたい」と呟く。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 326,
+      "word": "水音",
+      "source_title": "《葬送的芙莉莲》 · 洞窟水声",
+      "source_meta": {
+        "scene": "洞窟水声",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "洞窟の奥から水音が聞こえる。フィーレンは「奥に泉があるのかもしれません」と灯りを掲げた。",
+        "translation_zh": "从洞窟深处传来水声。菲伦举起灯火说：“里面也许有泉水。”"
+      },
+      "changes": {
+        "sentence": "洞窟の奥から水音が聞こえる。フェルンは「奥に泉があるのかもしれません」と灯りを掲げた。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 327,
+      "word": "断崖",
+      "source_title": "《葬送的芙莉莲》 · 断崖眺望",
+      "source_meta": {
+        "scene": "断崖眺望",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "断崖の上に立つと、風が強く吹きつけた。フリーレンは「落ちないでよ」とフィーレンの袖を掴んだ。",
+        "translation_zh": "站在断崖上，风猛烈地吹来。芙莉莲抓住菲伦的袖子说：“别掉下去哦。”"
+      },
+      "changes": {
+        "sentence": "断崖の上に立つと、風が強く吹きつけた。フリーレンは「落ちないでよ」とフェルンの袖を掴んだ。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 329,
+      "word": "岩場",
+      "source_title": "《葬送的芙莉莲》 · 岩地跋涉",
+      "source_meta": {
+        "scene": "岩地跋涉",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "岩場の道は足元が悪く、フィーレンは慎重に歩を進めた。「フリーレン様、そこは滑りやすいですよ」と声をかける。",
+        "translation_zh": "岩石地带的路不好走，菲伦小心翼翼地迈步。“芙莉莲大人，那里很容易滑倒哦。”她提醒道。"
+      },
+      "changes": {
+        "sentence": "岩場の道は足元が悪く、フェルンは慎重に歩を進めた。「フリーレン様、そこは滑りやすいですよ」と声をかける。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-frieren-s1",
+      "word_number": 331,
+      "word": "草原",
+      "source_title": "《葬送的芙莉莲》 · 草原野餐",
+      "source_meta": {
+        "scene": "草原野餐",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "広い草原を風が渡り、草が波のように揺れる。フィーレンは「ここでお弁当にしませんか」と提案した。",
+        "translation_zh": "风掠过广阔的草原，草像波浪一样摇曳。菲伦提议道：“我们在这里吃便当吧？”"
+      },
+      "changes": {
+        "sentence": "広い草原を風が渡り、草が波のように揺れる。フェルンは「ここでお弁当にしませんか」と提案した。"
+      },
+      "reason": {
+        "sentence": "逐句对照中译，人物是菲伦。原句写为「フィーレン」，发音和官网角色名「フェルン」不同。仅替换姓名。"
+      }
+    },
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 443,
+      "word": "命を削る",
+      "source_title": "《画完这个再去死》· コミティア前夜赶稿",
+      "source_meta": {
+        "series": "これ描いて死ね",
+        "scene": "コミティア前夜赶稿",
+        "context_style": "dialogue_passage",
+        "register": "漫画創作"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "締切前の三日間、相は命を削るようにペンを走らせた。それでも「画完这个再去死」の気持ちだった。",
+        "translation_zh": "截稿前的三天里，相像消耗生命般挥笔作画。即便如此，她怀着「画完这个再去死」的心情。"
+      },
+      "changes": {
+        "sentence": "締切前の三日間、相は命を削るようにペンを走らせた。それでも「これ描いて死ね」の気持ちだった。"
+      },
+      "reason": {
+        "sentence": "日文台词的引号内写成了作品中文译名。制作方使用「これ描いて死ね」，中译栏可维持原样。"
+      }
+    },
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 462,
+      "word": "心を動かす",
+      "source_title": "《画完这个再去死》· 伊豆王岛防波堤",
+      "source_meta": {
+        "series": "これ描いて死ね",
+        "scene": "伊豆王岛防波堤",
+        "context_style": "dialogue_passage",
+        "register": "心理描写"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "誰かの心を動かすような漫画を描きたい。それが相が「画完这个再去死」と決めた理由だ。",
+        "translation_zh": "我想画出能打动人心的漫画。那正是相下定决心「画完这个再去死」的理由。"
+      },
+      "changes": {
+        "sentence": "誰かの心を動かすような漫画を描きたい。それが相が「これ描いて死ね」と決めた理由だ。"
+      },
+      "reason": {
+        "sentence": "日文台词的引号内写成了作品中文译名。制作方使用「これ描いて死ね」，中译栏可维持原样。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 308,
+      "word": "回廊",
+      "source_title": "《药屋少女的呢喃》 · 回廊声响",
+      "source_meta": {
+        "scene": "回廊声响",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "回廊を歩く猫猫の耳に、微かな陶器の割れる音が届いた。急いで角を曲がると、割れた湯呑みと、逃げ去る宫女の裾が見えた。",
+        "translation_zh": "走在回廊上的猫猫听到微弱的陶器碎裂声。急忙转过拐角，只见破碎的茶杯和逃走的宫女裙摆。"
+      },
+      "changes": {
+        "sentence": "回廊を歩く猫猫の耳に、微かな陶器の割れる音が届いた。急いで角を曲がると、割れた湯呑みと、逃げ去る宮女の裾が見えた。"
+      },
+      "reason": {
+        "sentence": "日文例句误用了简体「宫」，对应日文字形为「宮」。其余词句不动。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 310,
+      "word": "屏風",
+      "source_title": "《药屋少女的呢喃》 · 屏风窥视",
+      "source_meta": {
+        "scene": "屏风窥视",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "屏風の向こうから聞こえる声は、玉葉妃のものではなかった。猫猫は屏風の隙間から、見知らぬ宫女が毒薬の瓶を隠すのを目撃した。",
+        "translation_zh": "屏风后传来的声音不是玉叶妃的。猫猫从屏风缝隙中目睹陌生宫女藏起毒药瓶。"
+      },
+      "changes": {
+        "sentence": "屏風の向こうから聞こえる声は、玉葉妃のものではなかった。猫猫は屏風の隙間から、見知らぬ宮女が毒薬の瓶を隠すのを目撃した。"
+      },
+      "reason": {
+        "sentence": "日文例句误用了简体「宫」，对应日文字形为「宮」。其余词句不动。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 414,
+      "word": "名門",
+      "source_title": "《药屋少女的呢喃》 · 名门涉毒",
+      "source_meta": {
+        "scene": "名门涉毒",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「名門の薬師が毒を盛ったとなれば、宫中は大騒ぎになるわ」と猫猫は息を吐いた。",
+        "translation_zh": "“要是名门药师下毒，宫中可就炸锅了。”猫猫叹了口气。"
+      },
+      "changes": {
+        "sentence": "「名門の薬師が毒を盛ったとなれば、宮中は大騒ぎになるわ」と猫猫は息を吐いた。"
+      },
+      "reason": {
+        "sentence": "日文例句误用了简体「宫」，对应日文字形为「宮」。其余词句不动。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 55,
+      "word": "安静",
+      "source_title": "《药屋少女的呢喃》 · 静养叮嘱",
+      "source_meta": {
+        "scene": "静养叮嘱",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「今日は安静にしてください。動き回ると傷が開きます」と猫猫は妃の肩を押さえた。妃は不満そうだったが、素直に横になった。",
+        "translation_zh": "“今天请保持安静。到处走动伤口会裂开。”猫猫按住妃子的肩膀。妃子虽然不满，还是乖乖躺下了。"
+      },
+      "changes": {
+        "translation_zh": "“今天请好好静养。到处走动，伤口会裂开的。”猫猫按住妃子的肩膀。妃子虽然不满，还是乖乖躺下了。"
+      },
+      "reason": {
+        "translation_zh": "医生的下一句说明她要病人少活动，结尾也写病人躺下。中文“保持安静”易被理解为不要出声。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 265,
+      "word": "見世",
+      "source_title": "《药屋少女的呢喃》 · 见世后门",
+      "source_meta": {
+        "scene": "见世后门",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「見世の裏口から怪しい男が入るのを見た」と猫猫は壬氏に報告した。壬氏は「では、その男の正体を探れ」と命じた。",
+        "translation_zh": "“我看到可疑男子从店门后门进入。”猫猫向壬氏报告。壬氏命令道：“那去查那男子的身份。”"
+      },
+      "changes": {
+        "translation_zh": "“我看到可疑男子从店铺的后门进去。”猫猫向壬氏报告。壬氏命令道：“那去查那男子的身份。”"
+      },
+      "reason": {
+        "translation_zh": "「見世の裏口」是店铺的后门，旧译“店门后门”把“门”重复了。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 270,
+      "word": "馴染み",
+      "source_title": "《药屋少女的呢喃》 · 熟客毒茶",
+      "source_meta": {
+        "scene": "熟客毒茶",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "「馴染みの客が急に倒れたのは、茶に毒を盛られたからだ」と猫猫は看破した。壬氏は「では、その客の馴染みの女を調べよ」と言った。",
+        "translation_zh": "“熟客突然倒下，是因为茶里被下毒。”猫猫看穿。壬氏说：“那调查那客人的熟客女子。”"
+      },
+      "changes": {
+        "translation_zh": "“熟客突然倒下，是因为茶里被下毒。”猫猫看穿。壬氏说：“那就去查查那个客人常来往的女子。”"
+      },
+      "reason": {
+        "translation_zh": "原句的客人是男子。馴染み修饰他常来往的女子，并未说该女子是客人。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 302,
+      "word": "銀匙",
+      "source_title": "《药屋少女的呢喃》 · 银匙验毒",
+      "source_meta": {
+        "scene": "银匙验毒",
+        "context_style": "dialogue_passage",
+        "register": "anime"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "猫猫は銀匙で薬粉をすくい、灯籠の明かりに翳して変色がないか確かめた。銀が黒ずめば硫黄成分、つまり毒の証だ。",
+        "translation_zh": "猫猫用银匙舀起药粉，在灯笼光下照看是否变色。若银变黑，便是硫黄成分，也就是毒的证明。"
+      },
+      "changes": {
+        "sentence": "猫猫は銀匙で薬粉をすくい、灯籠の明かりに翳して変色がないか確かめた。銀が黒ずんだだけでは、毒があるとは言い切れない。",
+        "translation_zh": "猫猫用银匙舀起药粉，在灯笼光下照看是否变色。仅凭银匙变黑，还不能断定有毒。"
+      },
+      "reason": {
+        "sentence": "“银变黑就是有毒的证明”不成立。银在普通环境也可变色；保留人物检查银匙的动作，改正结论。",
+        "translation_zh": "与改正后的日句一致，防止把虚构场景误当作有效鉴别方法。"
+      }
+    },
+    {
+      "deck_id": "anime-seitokai-ana",
+      "word_number": 1,
+      "word": "議題",
+      "source_title": "会前准备 · 原创学习例句",
+      "source_meta": {
+        "series": "生徒会にも穴はある！",
+        "scene": "会前准备",
+        "context_style": "original_learning_example",
+        "register": "daily"
+      },
+      "external_key": "seitokai-ana-5dd7fbdea54e40a5",
+      "before": {
+        "sentence": "昼休みは十五分しかないから、今日の議題は二つに絞ろう。",
+        "translation_zh": "午休只剩十五分钟，今天就挑两个议题讨论吧。"
+      },
+      "changes": {
+        "translation_zh": "午休只有十五分钟，今天就挑两个议题讨论吧。"
+      },
+      "reason": {
+        "translation_zh": "「昼休みは十五分しかない」说明午休时长，并未说这是已经开始休息后的剩余时间。"
+      }
+    },
+    {
+      "deck_id": "anime-seitokai-ana",
+      "word_number": 13,
+      "word": "挙手",
+      "source_title": "会议讨论 · 原创学习例句",
+      "source_meta": {
+        "series": "生徒会にも穴はある！",
+        "scene": "会议讨论",
+        "context_style": "original_learning_example",
+        "register": "daily"
+      },
+      "external_key": "seitokai-ana-897fa375fe07e572",
+      "before": {
+        "sentence": "意見がある人は挙手をお願いします。後ろの席からでも見えるように手を高く上げてください。",
+        "translation_zh": "有意见的同学请举手。坐在后排的同学请举高一些，好让我们看见。"
+      },
+      "changes": {
+        "translation_zh": "有意见的同学请举手。请把手举高一些，让坐在后排的人也能看见。"
+      },
+      "reason": {
+        "translation_zh": "「後ろの席からでも見えるように」是从后排也看得见。旧译把后排的人变成被看见的举手者，视线方向相反。"
+      }
+    }
+  ],
+  "word_rows": [
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 84,
+      "word": "根詰める",
+      "before": {
+        "reading": "ねづめる",
+        "meaning_zh": "埋头苦干；钻牛角尖",
+        "pitch_or_pos": "動詞・一段",
+        "meaning_en": "",
+        "register_tag": "口語表現",
+        "notes": "",
+        "tags": [
+          "anime",
+          "korekaite",
+          "context-passage",
+          "deadline_crunch"
+        ]
+      },
+      "changes": {
+        "reading": "こんつめる",
+        "meaning_zh": "不顾疲劳地持续专注，埋头苦干"
+      },
+      "reason": {
+        "reading": "此处是惯用语「根（こん）を詰める」省略「を」的说法。原注把“根”和“詰”读错了。 JMdict #2859711。",
+        "meaning_zh": "「根詰める」说的是持续集中、甚至顾不上休息。中文“钻牛角尖”容易误解为钻研无解或错误的问题。"
+      }
+    },
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 208,
+      "word": "島育ち",
+      "before": {
+        "reading": "しまうち",
+        "meaning_zh": "在岛上长大；岛里长大的人",
+        "pitch_or_pos": "名詞",
+        "meaning_en": "",
+        "register_tag": "心理描写",
+        "notes": "",
+        "tags": [
+          "anime",
+          "korekaite",
+          "context-passage",
+          "island_life"
+        ]
+      },
+      "changes": {
+        "reading": "しまそだち"
+      },
+      "reason": {
+        "reading": "「育ち」读そだち，指从小在岛上长大。原注しまうち漏掉「そだ」。 JMdict #1446770。"
+      }
+    },
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 331,
+      "word": "感情移入",
+      "before": {
+        "reading": "かんじょうにゅう",
+        "meaning_zh": "情感代入；共情投入",
+        "pitch_or_pos": "名詞",
+        "meaning_en": "",
+        "register_tag": "心理描写",
+        "notes": "",
+        "tags": [
+          "anime",
+          "korekaite",
+          "context-passage",
+          "storytelling_craft"
+        ]
+      },
+      "changes": {
+        "reading": "かんじょういにゅう"
+      },
+      "reason": {
+        "reading": "「移入」读いにゅう，原注漏掉い，听写时会损失一拍。 JMdict #1212420。"
+      }
+    },
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 351,
+      "word": "語り口",
+      "before": {
+        "reading": "かたりぐち",
+        "meaning_zh": "叙述口吻；讲述方式",
+        "pitch_or_pos": "名詞",
+        "meaning_en": "",
+        "register_tag": "漫画創作",
+        "notes": "",
+        "tags": [
+          "anime",
+          "korekaite",
+          "context-passage",
+          "storytelling_craft"
+        ]
+      },
+      "changes": {
+        "reading": "かたりくち"
+      },
+      "reason": {
+        "reading": "国語辞典和 JMdict 在此均收かたりくち；指叙述方式，此处「口」保持清音。 JMdict #1270950。"
+      }
+    },
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 431,
+      "word": "合評",
+      "before": {
+        "reading": "ごうひょう",
+        "meaning_zh": "集体评议；合评",
+        "pitch_or_pos": "名詞・サ変",
+        "meaning_en": "",
+        "register_tag": "漫研会話",
+        "notes": "",
+        "tags": [
+          "anime",
+          "korekaite",
+          "context-passage",
+          "review_feedback"
+        ]
+      },
+      "changes": {
+        "reading": "がっぴょう"
+      },
+      "reason": {
+        "reading": "「合評」的标准词条读音出现促音和半浊音，为がっぴょう。 JMdict #1285210。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 43,
+      "word": "煎じ薬",
+      "before": {
+        "reading": "せんじぐさ",
+        "meaning_zh": "煎药",
+        "pitch_or_pos": "名词",
+        "meaning_en": "",
+        "register_tag": "anime",
+        "notes": "",
+        "tags": [
+          "anime-kusuriya",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "reading": "せんじぐすり",
+        "meaning_zh": "煎制的药液，汤药"
+      },
+      "reason": {
+        "reading": "指煎出的药液，末尾是「薬（ぐすり）」，不是「草（ぐさ）」。JMdict #1391450。",
+        "meaning_zh": "本词是端起来饮用的药液。旧释“煎药”在中文中容易首先指煎制的动作。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 355,
+      "word": "荷運び",
+      "before": {
+        "reading": "にばこび",
+        "meaning_zh": "搬货",
+        "pitch_or_pos": "名词",
+        "meaning_en": "",
+        "register_tag": "anime",
+        "notes": "",
+        "tags": [
+          "anime-kusuriya",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "reading": "にはこび"
+      },
+      "reason": {
+        "reading": "搬货的「荷運び」为に＋はこび。Sudachi 与 Open JTalk 均给出にはこび，国立国会图书馆的「荷運び人」题名读法亦为ニハコビニン。"
+      }
+    },
+    {
+      "deck_id": "anime-korekaite",
+      "word_number": 148,
+      "word": "煮詰まる",
+      "before": {
+        "reading": "につまる",
+        "meaning_zh": "陷入僵局；思路卡住；讨论到无可推进",
+        "pitch_or_pos": "動詞・五段",
+        "meaning_en": "",
+        "register_tag": "漫画創作",
+        "notes": "",
+        "tags": [
+          "anime",
+          "korekaite",
+          "context-passage",
+          "creative_psychology"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "（讨论）已充分、接近得出结论；也指思路卡住（本例）"
+      },
+      "reason": {
+        "meaning_zh": "旧释只有“讨论已无法推进”，与传统的“讨论渐趋成熟”恰好相反。文化厅调查同时记录了现代口语的引申用法，应让学习者知道两义；不需改写例句。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 265,
+      "word": "見世",
+      "before": {
+        "reading": "みせ",
+        "meaning_zh": "店门；店面",
+        "pitch_or_pos": "名词",
+        "meaning_en": "",
+        "register_tag": "anime",
+        "notes": "",
+        "tags": [
+          "anime-kusuriya",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "店铺，店面（「店」的旧写）"
+      },
+      "reason": {
+        "meaning_zh": "旧释“店门”把营业处所缩小成门扇；原句的门是「裏口」。"
+      }
+    },
+    {
+      "deck_id": "anime-kusuriya",
+      "word_number": 270,
+      "word": "馴染み",
+      "before": {
+        "reading": "なじみ",
+        "meaning_zh": "熟客",
+        "pitch_or_pos": "名词",
+        "meaning_en": "",
+        "register_tag": "anime",
+        "notes": "",
+        "tags": [
+          "anime-kusuriya",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "熟悉；相熟的人；老主顾"
+      },
+      "reason": {
+        "meaning_zh": "「馴染みの客」可以译作熟客，「馴染みの女」说的是相熟的女子；两处修饰关系不同，仅写“熟客”覆盖不了例句。"
+      }
+    }
+  ]
+}

@@ -39,3 +39,30 @@ python -m pytest -q backend/tests/test_content_errata.py
 测试使用真实临时 SQLite，覆盖旧包与新包、重复执行、全文索引、共享公共词、私人副本、错误的跨归属关联、人工修订、重复候选和事务中断。
 
 另用 Git 提交 `fd6c989` 中的三份原包重建了隔离旧库，得到 861 个去重公共词和 889 个例句 ID。首次 dry-run 匹配 62 条，apply 原位更新 62 条，第二次 apply 报告 62 条已完成；前后 889 个例句 ID 和 861 行词条字段完全相同，SQLite 完整性检查通过。
+
+## 第二轮词条与例句修订
+
+第二轮复查了《学生会也有洞！》全部 76 个词，在另三套词库筛查了 1,276 条记录的字形和结构，并从前中后段选取 36 个词逐句复核。校订集中在 10 个公共词条和 37 条既有例句，共 50 处字段。[第二轮逐条清单](../backend/app/errata/anime-content-20261201-round2.json)
+
+| 位置 | 改动 | 核对依据 |
+| --- | --- | --- |
+| 《芙莉莲》26 条日文例句 | 中译明确指菲伦的地方，将「フィレン」「フィーレン」改作「フェルン」。 | [官方角色资料](https://frieren-anime.jp/character/chara_group1/1-5/) |
+| 《画完这个再去死》 | 纠正「根詰める・島育ち・感情移入・語り口・合評」的词条读音。澄清「根詰める」的过度专注，以及「煮詰まる」两种不同的比喻义。两条日文例句中的作品名恢复为「これ描いて死ね」。 | [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) · [文化厅的词义调查](https://www.bunka.go.jp/tokei_hakusho_shuppan/tokeichosa/kokugo_yoronchosa/h19/) · [作品官网](https://www.vap.co.jp/korekaite-shine/) |
+| 《药屋少女的呢喃》 | 校正「煎じ薬」「荷運び」的读音及「煎じ薬」「見世」「馴染み」的释义。三处日句使用日文字形「宮」。修正静养、店铺后门和相熟女子的中译，并修正银匙变黑即可判毒的断言。 | [煎じ薬](https://kotobank.jp/word/煎じ薬-550027) · [国立国会图书馆的「荷運び人」读音](https://ndlsearch.ndl.go.jp/books/R100000137-I9784253004763) · [馴染み](https://kotobank.jp/word/馴染み-588685) · [加拿大文物保护研究所的银器变色说明](https://www.canada.ca/en/conservation-institute/services/preventive-conservation/guidelines-collections/metal-objects/understanding-silver-tarnish.html) |
+| 《学生会也有洞！》两条中译 | 「議題」保留原文给出的午休时长。「挙手」保留从后排往前看的视角。 | 包内对应日句。 |
+
+「修羅場」「憧憬」等有词典依据的异读维持原注。「予備日」「収支」原有译法可结合场景理解，本轮仅采纳较明确的差错。
+
+### 更新已安装内容
+
+第一轮命令仍默认使用第一份例句清单。单独执行第二轮时使用以下命令。刚从更早版本更新的安装可分别执行两轮。
+
+```sh
+PYTHONPATH=/app/backend python -m app.correct_examples --round 2 --dry-run
+PYTHONPATH=/app/backend python -m app.correct_examples --round 2 --apply
+PYTHONPATH=/app/backend python -m app.correct_examples --round 2 --dry-run
+```
+
+第二轮沿用上文的返回码和例句匹配规则。报告中的 `word_id` 对应词条，`example_id` 对应例句。公共词条的读音、释义会显示在所有引用该词条的位置，包括收藏夹。工具要求数据库里同时存在清单指定的公共日语动漫词库、对应的公共日语词以及两者的关联，并核对词形、读音、中英释义、词性、语域、笔记和标签。词条完整匹配审定旧值才更新，完整匹配新值则报告 `already`。人工编辑或只改了部分字段的词条报告 `mismatch`，保持现场数据。助记缓存、复习记录和词库关联均保留。
+
+在临时目录用 Git 提交 `39a8bec` 的四份原包重建旧库，含 1,284 个公共词条和 1,352 条例句。第二轮 dry-run 匹配 47 条，apply 原位更新 47 条，再次 apply 全部报告 `already`。比对数据库确认只有 7 个读音、5 个释义、32 个日句和 6 个中译字段发生变化。词条编号、例句编号和全部 1,352 项词库成员关系一致，SQLite 完整性检查通过。定点更新遇到数据库错误时，词条和例句改动会在同一事务中回滚。

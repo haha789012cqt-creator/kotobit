@@ -2371,9 +2371,9 @@
     {
       "lang": "ja",
       "text": "根詰める",
-      "reading": "ねづめる",
+      "reading": "こんつめる",
       "pitch_or_pos": "動詞・一段",
-      "meaning_zh": "埋头苦干；钻牛角尖",
+      "meaning_zh": "不顾疲劳地持续专注，埋头苦干",
       "register_tag": "口語表現",
       "tags": [
         "anime",
@@ -4165,7 +4165,7 @@
       "text": "煮詰まる",
       "reading": "につまる",
       "pitch_or_pos": "動詞・五段",
-      "meaning_zh": "陷入僵局；思路卡住；讨论到无可推进",
+      "meaning_zh": "（讨论）已充分、接近得出结论；也指思路卡住（本例）",
       "register_tag": "漫画創作",
       "tags": [
         "anime",
@@ -5843,7 +5843,7 @@
     {
       "lang": "ja",
       "text": "島育ち",
-      "reading": "しまうち",
+      "reading": "しまそだち",
       "pitch_or_pos": "名詞",
       "meaning_zh": "在岛上长大；岛里长大的人",
       "register_tag": "心理描写",
@@ -9287,7 +9287,7 @@
     {
       "lang": "ja",
       "text": "感情移入",
-      "reading": "かんじょうにゅう",
+      "reading": "かんじょういにゅう",
       "pitch_or_pos": "名詞",
       "meaning_zh": "情感代入；共情投入",
       "register_tag": "心理描写",
@@ -9847,7 +9847,7 @@
     {
       "lang": "ja",
       "text": "語り口",
-      "reading": "かたりぐち",
+      "reading": "かたりくち",
       "pitch_or_pos": "名詞",
       "meaning_zh": "叙述口吻；讲述方式",
       "register_tag": "漫画創作",
@@ -12087,7 +12087,7 @@
     {
       "lang": "ja",
       "text": "合評",
-      "reading": "ごうひょう",
+      "reading": "がっぴょう",
       "pitch_or_pos": "名詞・サ変",
       "meaning_zh": "集体评议；合评",
       "register_tag": "漫研会話",
@@ -12436,7 +12436,7 @@
       "examples": [
         {
           "source_type": "anime",
-          "sentence": "締切前の三日間、相は命を削るようにペンを走らせた。それでも「画完这个再去死」の気持ちだった。",
+          "sentence": "締切前の三日間、相は命を削るようにペンを走らせた。それでも「これ描いて死ね」の気持ちだった。",
           "translation_zh": "截稿前的三天里，相像消耗生命般挥笔作画。即便如此，她怀着「画完这个再去死」的心情。",
           "source_title": "《画完这个再去死》· コミティア前夜赶稿",
           "source_meta": {
@@ -12968,7 +12968,7 @@
       "examples": [
         {
           "source_type": "anime",
-          "sentence": "誰かの心を動かすような漫画を描きたい。それが相が「画完这个再去死」と決めた理由だ。",
+          "sentence": "誰かの心を動かすような漫画を描きたい。それが相が「これ描いて死ね」と決めた理由だ。",
           "translation_zh": "我想画出能打动人心的漫画。那正是相下定决心「画完这个再去死」的理由。",
           "source_title": "《画完这个再去死》· 伊豆王岛防波堤",
           "source_meta": {
