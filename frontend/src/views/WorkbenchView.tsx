@@ -5,7 +5,8 @@ import { ai, errorMessage } from '../lib/api';
 import type { AiHistoryItem, AiHistoryKind, Context, Correction, ImageTranslation, Lang, TargetLang, Translation, VocabItem } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
-import { asLang } from '../lib/ui';
+import { asLang, useLoad } from '../lib/ui';
+import { TranslationComparison } from '../components/TranslationComparison';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, Loading, ViewHeading } from '../components/Ui';
@@ -24,7 +25,14 @@ const kindMeta: Record<AiHistoryKind, { label: string; cls: string }> = {
   correct: { label: '表达纠错', cls: 'scene-real_life' },
 };
 
-function useTask<Result>(onSuccess?: () => void) {
+interface TaskProps {
+  disabled: boolean;
+  recalled?: AiHistoryItem;
+  onStarted: () => void;
+  onCompleted: () => void;
+}
+
+function useTask<Result>(onStarted: () => void, onCompleted: () => void) {
   const { refreshUser } = useApp();
   const [data, setData] = useState<Result>();
   const [busy, setBusy] = useState(false);
@@ -35,13 +43,14 @@ function useTask<Result>(onSuccess?: () => void) {
     if (running.current) return;
     const controller = new AbortController();
     running.current = controller;
+    onStarted();
     setBusy(true); setData(undefined); setError('');
     try {
       const result = await work(controller.signal);
       if (!controller.signal.aborted) {
         setData(result);
         refreshUser();
-        onSuccess?.();
+        onCompleted();
       }
     } catch (failure) {
       if (!controller.signal.aborted) {
@@ -52,7 +61,14 @@ function useTask<Result>(onSuccess?: () => void) {
       if (running.current === controller) { running.current = null; setBusy(false); }
     }
   }
-  return { data, setData, busy, error, run, clear: () => { setData(undefined); setError(''); } };
+  const restore = useCallback((value?: Result) => {
+    running.current?.abort();
+    running.current = null;
+    setBusy(false);
+    setError('');
+    setData(value);
+  }, []);
+  return { data, restore, busy, error, run };
 }
 
 function TargetSelect({ value, onChange, disabled }: { value: TargetLang; onChange: (value: TargetLang) => void; disabled: boolean }) {
@@ -81,13 +97,16 @@ function TextOutput({ title, text, lang, label = '播放全文' }: { title: stri
 }
 
 function TranslationDetails({ notes, vocab }: { notes: string; vocab: VocabItem[] }) {
+  const { hasPerm } = useApp();
   return (
     <>
       {notes && <section className="result-block"><h3>用法说明</h3><p className="muted preserve-lines">{notes}</p></section>}
       {!!vocab.length && (
         <section className="result-block">
           <h3>值得收藏的词</h3>
-          <div className="stack">{vocab.map((item, index) => <VocabSaveCard key={`${item.lang}/${item.text}/${index}`} item={item} />)}</div>
+          <div className="stack">{vocab.map((item, index) => hasPerm('vocab.read')
+            ? <VocabSaveCard key={index} item={item} />
+            : <p key={index}><strong lang={item.lang}>{item.text}</strong> · {item.meaning_zh}</p>)}</div>
         </section>
       )}
     </>
@@ -106,18 +125,10 @@ function Workspace({ form, busy, error, result, loading, placeholder }: { form: 
   );
 }
 
-function TextTranslation({
-  disabled,
-  recalled,
-  onCompleted,
-}: {
-  disabled: boolean;
-  recalled?: AiHistoryItem;
-  onCompleted: () => void;
-}) {
+function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskProps) {
   const [text, setText] = useState('');
   const [target, setTarget] = useState<TargetLang>('zh');
-  const task = useTask<Translation>(onCompleted);
+  const task = useTask<Translation & { source: string }>(onStarted, onCompleted);
 
   useEffect(() => {
     if (recalled && recalled.kind === 'translate') {
@@ -125,13 +136,16 @@ function TextTranslation({
       if (recalled.target_lang === 'zh' || recalled.target_lang === 'en' || recalled.target_lang === 'ja') {
         setTarget(recalled.target_lang);
       }
-      task.setData(recalled.result as Translation);
+      task.restore({ ...(recalled.result as Translation), source: recalled.input_text });
     }
-  }, [recalled]);
+  }, [recalled, task.restore]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!disabled && text.trim()) void task.run(signal => ai.translate({ text: text.trim(), target_lang: target, include_vocab: true }, signal));
+    const source = text.trim();
+    if (!disabled && source) void task.run(async signal => ({
+      ...await ai.translate({ text: source, target_lang: target, include_vocab: true }, signal), source,
+    }));
   }
   return (
     <Workspace
@@ -154,7 +168,8 @@ function TextTranslation({
       }
       result={task.data && (
         <>
-          <TextOutput title="译文" text={task.data.translation} lang={asLang(task.data.target_lang)} />
+          <TranslationComparison key={JSON.stringify([task.data.source, task.data.translation])} source={task.data.source}
+            sourceLang={asLang(task.data.source_lang)} translation={task.data.translation} targetLang={asLang(task.data.target_lang)} />
           <TranslationDetails notes={task.data.notes} vocab={task.data.vocab} />
         </>
       )}
@@ -168,17 +183,7 @@ function extractImageFromClipboard(data: DataTransfer | null): File | null {
   return item?.getAsFile() ?? Array.from(data.files ?? []).find(entry => entry.type.startsWith('image/')) ?? null;
 }
 
-function ScreenshotTranslation({
-  disabled,
-  active,
-  recalled,
-  onCompleted,
-}: {
-  disabled: boolean;
-  active: boolean;
-  recalled?: AiHistoryItem;
-  onCompleted: () => void;
-}) {
+function ScreenshotTranslation({ disabled, recalled, onStarted, onCompleted, active }: TaskProps & { active: boolean }) {
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -188,20 +193,22 @@ function ScreenshotTranslation({
   const [fileError, setFileError] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const pasteBox = useRef<HTMLDivElement>(null);
-  const task = useTask<ImageTranslation>(onCompleted);
+  const task = useTask<ImageTranslation>(onStarted, onCompleted);
   const { busy } = task;
 
   useEffect(() => {
     if (recalled && recalled.kind === 'image') {
       setFile(undefined);
+      setFileError('');
+      setDragging(false);
       setPreview(recalled.thumbnail_url ?? '');
       if (recalled.target_lang === 'zh' || recalled.target_lang === 'en' || recalled.target_lang === 'ja') {
         setTarget(recalled.target_lang);
         setOutputLang(recalled.target_lang);
       }
-      task.setData(recalled.result as ImageTranslation);
+      task.restore(recalled.result as ImageTranslation);
     }
-  }, [recalled]);
+  }, [recalled, task.restore]);
 
   const accept = useCallback((image: File, triggerAuto = false) => {
     setFileError('');
@@ -209,13 +216,14 @@ function ScreenshotTranslation({
       setFileError('请选择一张非空的图片（支持 PNG、JPEG、WebP、GIF）。');
       return;
     }
-    task.clear();
+    onStarted();
+    task.restore();
     setFile(image);
     if (triggerAuto && autoRun && !disabled) {
       setOutputLang(target);
       void task.run(signal => ai.translateImage(image, target, signal));
     }
-  }, [autoRun, disabled, target, task]);
+  }, [autoRun, disabled, target, task, onStarted]);
 
   useEffect(() => {
     if (!active || busy) return;
@@ -319,7 +327,7 @@ function ScreenshotTranslation({
                 />
                 <div className="inline-wrap">
                   <span className="muted small-copy image-name">{file ? file.name : '来自历史记录缩略图'}</span>
-                  <button type="button" className="icon-btn" disabled={busy} aria-label="移除截图" onClick={() => { setFile(undefined); setPreview(''); task.clear(); }}>
+                  <button type="button" className="icon-btn" disabled={busy} aria-label="移除截图" onClick={() => { setFile(undefined); setPreview(''); onStarted(); task.restore(); }}>
                     <X size={16} />
                   </button>
                 </div>
@@ -352,8 +360,8 @@ function ScreenshotTranslation({
       }
       result={task.data && (
         <>
-          <TextOutput title="识别原文" text={task.data.original_text} lang={asLang(task.data.detected_lang)} label="播放原文" />
-          <TextOutput title="译文" text={task.data.translation} lang={outputLang === 'zh' ? undefined : outputLang} />
+          <TranslationComparison key={JSON.stringify([task.data.original_text, task.data.translation])} image source={task.data.original_text}
+            sourceLang={asLang(task.data.detected_lang)} translation={task.data.translation} targetLang={asLang(outputLang)} />
           <TranslationDetails notes={task.data.notes} vocab={task.data.vocab} />
         </>
       )}
@@ -361,20 +369,12 @@ function ScreenshotTranslation({
   );
 }
 
-function ExpressionCorrection({
-  disabled,
-  recalled,
-  onCompleted,
-}: {
-  disabled: boolean;
-  recalled?: AiHistoryItem;
-  onCompleted: () => void;
-}) {
+function ExpressionCorrection({ disabled, recalled, onStarted, onCompleted }: TaskProps) {
   const [text, setText] = useState('');
   const [lang, setLang] = useState<Lang>('en');
   const [submittedLang, setSubmittedLang] = useState<Lang>('en');
   const [context, setContext] = useState<Context>('daily');
-  const task = useTask<Correction>(onCompleted);
+  const task = useTask<Correction>(onStarted, onCompleted);
 
   useEffect(() => {
     if (recalled && recalled.kind === 'correct') {
@@ -383,9 +383,9 @@ function ExpressionCorrection({
         setLang(recalled.target_lang);
         setSubmittedLang(recalled.target_lang);
       }
-      task.setData(recalled.result as Correction);
+      task.restore(recalled.result as Correction);
     }
-  }, [recalled]);
+  }, [recalled, task.restore]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -495,57 +495,28 @@ function HistoryPanel({
   const [starredOnly, setStarredOnly] = useState(false);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const [items, setItems] = useState<AiHistoryItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     const timer = window.setTimeout(() => setQuery(search.trim()), 200);
     return () => window.clearTimeout(timer);
   }, [search]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const load = useCallback((signal: AbortSignal) => ai.history.list({
+    kind: filterKind || undefined, starred: starredOnly || undefined, q: query || undefined, limit: 40,
+  }, signal), [filterKind, starredOnly, query, refreshTick]);
+  const history = useLoad(load);
+  const items = history.data?.items ?? [];
+  const total = history.data?.total ?? 0;
+
+  async function updateHistory(action: () => Promise<unknown>) {
+    setActionError('');
     try {
-      const page = await ai.history.list({
-        kind: filterKind || undefined,
-        starred: starredOnly ? true : undefined,
-        q: query || undefined,
-        limit: 40,
-      });
-      setItems(page.items);
-      setTotal(page.total);
+      await action();
+      history.refresh();
     } catch (failure) {
-      setError(errorMessage(failure));
-    } finally {
-      setLoading(false);
+      setActionError(errorMessage(failure));
     }
-  }, [filterKind, starredOnly, query]);
-
-  useEffect(() => { void load(); }, [load, refreshTick]);
-
-  async function toggleStar(item: AiHistoryItem) {
-    try {
-      const updated = await ai.history.star(item.id, !item.starred);
-      setItems(prev => prev.map(x => (x.id === item.id ? updated : x)));
-    } catch { /* ignore */ }
-  }
-
-  async function removeOne(id: number) {
-    try {
-      await ai.history.remove(id);
-      setItems(prev => prev.filter(x => x.id !== id));
-      setTotal(n => Math.max(0, n - 1));
-    } catch { /* ignore */ }
-  }
-
-  async function clearUnstarred() {
-    try {
-      await ai.history.clear(false);
-      void load();
-    } catch { /* ignore */ }
   }
 
   return (
@@ -558,7 +529,7 @@ function HistoryPanel({
           <span className="muted small-copy">点开即回显译文与生词，不重复扣额度</span>
         </div>
         {total > 0 && (
-          <button type="button" className="btn small" onClick={() => void clearUnstarred()}>
+          <button type="button" className="btn small" onClick={() => void updateHistory(() => ai.history.clear(false))}>
             <Trash2 size={14} />清空未星标
           </button>
         )}
@@ -578,9 +549,10 @@ function HistoryPanel({
         </label>
       </div>
 
-      {error ? (
-        <ErrorNotice message={error} retry={() => void load()} />
-      ) : loading ? (
+      {actionError && <ErrorNotice message={actionError} />}
+      {history.error ? (
+        <ErrorNotice message={history.error} retry={history.retry} />
+      ) : !history.data ? (
         <Loading label="加载历史记录…" />
       ) : !items.length ? (
         <Empty title="还没有历史记录" description="使用上方的文本翻译、截图翻译或表达纠错后，记录会自动保存在你的个人账号下。" />
@@ -595,7 +567,7 @@ function HistoryPanel({
                 onClick={() => onSelect(item)}
                 role="button"
                 tabIndex={0}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(item); } }}
+                onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelect(item); } }}
               >
                 <div className="history-card-top">
                   <span className={`badge ${meta.cls}`}>{meta.label}</span>
@@ -605,7 +577,7 @@ function HistoryPanel({
                       type="button"
                       className={`icon-btn star-btn ${item.starred ? 'is-starred' : ''}`}
                       title={item.starred ? '取消星标' : '星标保存'}
-                      onClick={() => void toggleStar(item)}
+                      onClick={() => void updateHistory(() => ai.history.star(item.id, !item.starred))}
                     >
                       <Star size={14} fill={item.starred ? 'currentColor' : 'none'} />
                     </button>
@@ -613,7 +585,7 @@ function HistoryPanel({
                       type="button"
                       className="icon-btn delete-btn"
                       title="删除记录"
-                      onClick={() => void removeOne(item.id)}
+                      onClick={() => void updateHistory(() => ai.history.remove(item.id))}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -641,7 +613,7 @@ export default function WorkbenchView() {
   const [tab, setTab] = useState<Tab>(() => allowedTabs[0]?.id ?? 'translate');
   const [historyTick, setHistoryTick] = useState(0);
   const [recalled, setRecalled] = useState<AiHistoryItem>();
-  const activeTab = allowedTabs.some(item => item.id === tab) ? tab : (allowedTabs[0]?.id ?? 'translate');
+  const activeTab = recalled?.kind === tab || allowedTabs.some(item => item.id === tab) ? tab : (allowedTabs[0]?.id ?? 'translate');
   const llmDisabled = health?.llm_configured === false;
   const quotaExhausted = user ? user.daily_ai_quota >= 0 && user.ai_used_today >= user.daily_ai_quota : false;
   const quotaBadge = user
@@ -650,14 +622,12 @@ export default function WorkbenchView() {
       : `今日额度：${user.ai_used_today} / ${user.daily_ai_quota}`
     : '';
 
+  const clearSelection = useCallback(() => setRecalled(undefined), []);
   const bumpHistory = useCallback(() => setHistoryTick(t => t + 1), []);
 
   function handleSelectHistory(item: AiHistoryItem) {
     audio.stop();
-    const targetTab: Tab = item.kind;
-    if (allowedTabs.some(t => t.id === targetTab)) {
-      setTab(targetTab);
-    }
+    setTab(item.kind);
     setRecalled({ ...item });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -681,11 +651,11 @@ export default function WorkbenchView() {
         ))}
       </div>
 
-      {hasPerm('ai.translate') && <div hidden={activeTab !== 'translate'}><TextTranslation disabled={llmDisabled || quotaExhausted} recalled={recalled} onCompleted={bumpHistory} /></div>}
-      {hasPerm('ai.vision') && <div hidden={activeTab !== 'image'}><ScreenshotTranslation active={activeTab === 'image'} disabled={llmDisabled || quotaExhausted} recalled={recalled} onCompleted={bumpHistory} /></div>}
-      {hasPerm('ai.correct') && <div hidden={activeTab !== 'correct'}><ExpressionCorrection disabled={llmDisabled || quotaExhausted} recalled={recalled} onCompleted={bumpHistory} /></div>}
+      {(hasPerm('ai.translate') || recalled?.kind === 'translate') && <div hidden={activeTab !== 'translate'}><TextTranslation disabled={!hasPerm('ai.translate') || llmDisabled || quotaExhausted} recalled={recalled} onStarted={clearSelection} onCompleted={bumpHistory} /></div>}
+      {(hasPerm('ai.vision') || recalled?.kind === 'image') && <div hidden={activeTab !== 'image'}><ScreenshotTranslation active={activeTab === 'image'} disabled={!hasPerm('ai.vision') || llmDisabled || quotaExhausted} recalled={recalled} onStarted={clearSelection} onCompleted={bumpHistory} /></div>}
+      {(hasPerm('ai.correct') || recalled?.kind === 'correct') && <div hidden={activeTab !== 'correct'}><ExpressionCorrection disabled={!hasPerm('ai.correct') || llmDisabled || quotaExhausted} recalled={recalled} onStarted={clearSelection} onCompleted={bumpHistory} /></div>}
 
-      <HistoryPanel refreshTick={historyTick} selectedId={recalled?.id} onSelect={handleSelectHistory} />
+      <HistoryPanel refreshTick={historyTick} selectedId={recalled?.kind === activeTab ? recalled.id : undefined} onSelect={handleSelectHistory} />
     </div>
   );
 }
