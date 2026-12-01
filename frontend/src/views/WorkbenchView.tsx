@@ -2,7 +2,7 @@ import { ArrowRight, CheckCircle2, ChevronRight, Clipboard, Clock, ImagePlus, La
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClipboardEvent as ReactClipboardEvent, FormEvent, ReactNode } from 'react';
 import { ai, errorMessage } from '../lib/api';
-import type { AiHistoryItem, AiHistoryKind, Context, Correction, ImageTranslation, Lang, TargetLang, Translation, VocabItem } from '../lib/api';
+import type { AiHistoryItem, AiHistoryKind, Context, Correction, ImageTranslation, Lang, TargetLang, Translation, TranslationOptions, TranslationStyle, VocabItem } from '../lib/api';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { asLang, useLoad } from '../lib/ui';
@@ -125,10 +125,14 @@ function Workspace({ form, busy, error, result, loading, placeholder }: { form: 
   );
 }
 
+const translationStyles = { natural: '自然表达', literal: '贴近原文' } satisfies Record<TranslationStyle, string>;
+
 function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskProps) {
   const [text, setText] = useState('');
   const [target, setTarget] = useState<TargetLang>('zh');
-  const task = useTask<Translation & { source: string }>(onStarted, onCompleted);
+  const [context, setContext] = useState('');
+  const [style, setStyle] = useState<TranslationStyle>('natural');
+  const task = useTask<Translation & { source: string; options?: TranslationOptions }>(onStarted, onCompleted);
 
   useEffect(() => {
     if (recalled && recalled.kind === 'translate') {
@@ -136,16 +140,23 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
       if (recalled.target_lang === 'zh' || recalled.target_lang === 'en' || recalled.target_lang === 'ja') {
         setTarget(recalled.target_lang);
       }
-      task.restore({ ...(recalled.result as Translation), source: recalled.input_text });
+      const options = recalled.translation_options;
+      setContext(options?.context ?? '');
+      setStyle(options?.style ?? 'natural');
+      task.restore({ ...(recalled.result as Translation), source: recalled.input_text, options });
     }
   }, [recalled, task.restore]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const source = text.trim();
-    if (!disabled && source) void task.run(async signal => ({
-      ...await ai.translate({ text: source, target_lang: target, include_vocab: true }, signal), source,
-    }));
+    if (!disabled && source) {
+      const options = { context: context.trim(), style };
+      void task.run(async signal => {
+        const translated = await ai.translate({ text: source, target_lang: target, include_vocab: true, ...options }, signal);
+        return { ...translated, source, options };
+      });
+    }
   }
   return (
     <Workspace
@@ -160,8 +171,22 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
             原文
             <textarea rows={9} value={text} maxLength={5000} onChange={event => setText(event.target.value)} placeholder="在这里输入或粘贴原文…" required disabled={task.busy} />
           </label>
-          <div className="form-row work-bottom">
+          <label>
+            语境（选填）
+            <textarea rows={2} value={context} maxLength={800} onChange={event => setContext(event.target.value)}
+              placeholder="例如：学妹在社团会议上对学姐说这句话。" disabled={task.busy} />
+          </label>
+          <div className="form-row">
             <TargetSelect value={target} onChange={setTarget} disabled={task.busy} />
+            <label>
+              翻译偏好
+              <select value={style} onChange={event => setStyle(event.target.value as TranslationStyle)} disabled={task.busy}>
+                <option value="natural">{translationStyles.natural}</option>
+                <option value="literal">{translationStyles.literal}</option>
+              </select>
+            </label>
+          </div>
+          <div className="form-actions">
             <button className="btn primary" disabled={disabled || task.busy || !text.trim()}>开始翻译 <ArrowRight size={16} /></button>
           </div>
         </form>
@@ -170,6 +195,10 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
         <>
           <TranslationComparison key={JSON.stringify([task.data.source, task.data.translation])} source={task.data.source}
             sourceLang={asLang(task.data.source_lang)} translation={task.data.translation} targetLang={asLang(task.data.target_lang)} />
+          {task.data.options && <section className="result-block" aria-label="本次翻译设置">
+            <div className="inline-wrap"><h3>本次翻译设置</h3><span className="badge neutral">{translationStyles[task.data.options.style]}</span></div>
+            {task.data.options.context && <p className="muted preserve-lines">语境 · {task.data.options.context}</p>}
+          </section>}
           <TranslationDetails notes={task.data.notes} vocab={task.data.vocab} />
         </>
       )}

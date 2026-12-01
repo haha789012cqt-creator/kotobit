@@ -4,6 +4,7 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Lang = Literal["en", "ja"]
+TranslationStyle = Literal["natural", "literal"]
 ReadingStyle = Literal["dialogue", "anime_dialogue", "story", "daily_article"]
 ReadingLength = Literal["short", "medium", "long", "extra_long"]
 ReadingSourceKind = Literal["ai", "curated", "custom"]
@@ -25,6 +26,11 @@ PermissionKey = Literal[
     "vocab.read", "vocab.write", "review.use", "ai.translate", "ai.vision", "ai.correct", "ai.story",
     "packs.import", "admin.access",
 ]
+
+
+class TranslationOptions(BaseModel):
+    context: Annotated[str, StringConstraints(strip_whitespace=True, max_length=800)] = ""
+    style: TranslationStyle = "natural"
 
 
 class Credentials(BaseModel):

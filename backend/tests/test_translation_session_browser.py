@@ -17,7 +17,8 @@ def test_saved_translation_survives_failed_session_refresh(client, settings, mon
     assert (PROJECT_DIR / "frontend/dist/index.html").is_file(), "Build frontend/dist before running browser tests"
     monkeypatch.setattr(settings, "LLM_API_KEY", SecretStr("local-test-key"))
 
-    async def translate(text, target_lang, include_vocab):
+    async def translate(text, target_lang, include_vocab, *, context, style):
+        assert text == "A saved sentence" and (context, style) == ("雨后告别", "literal")
         return {"source_lang": "en", "target_lang": target_lang, "translation": "已保存的译文", "notes": "", "vocab": []}
 
     monkeypatch.setattr(llm, "translate_text", translate)
@@ -55,6 +56,8 @@ def test_saved_translation_survives_failed_session_refresh(client, settings, mon
             page.route("**/*", serve)
             page.goto("http://kotobit.test/#workbench")
             page.get_by_placeholder("在这里输入或粘贴原文…").fill("A saved sentence")
+            page.get_by_label("语境（选填）").fill("雨后告别")
+            page.get_by_label("翻译偏好").select_option("literal")
             page.get_by_role("button", name="开始翻译").click()
             browser_api.expect(page.locator(".work-result:visible")).to_contain_text("已保存的译文")
             browser_api.expect(page.get_by_text("暂时无法刷新账号信息。")).to_be_visible()
@@ -62,6 +65,8 @@ def test_saved_translation_survives_failed_session_refresh(client, settings, mon
             page.get_by_role("button", name="重试").click()
             browser_api.expect(page.get_by_text("暂时无法刷新账号信息。")).to_have_count(0)
             browser_api.expect(page.locator(".work-result:visible")).to_contain_text("已保存的译文")
-            assert client.get("/api/ai/history").json()["total"] == 1
+            history = client.get("/api/ai/history").json()
+            assert history["total"] == 1
+            assert history["items"][0]["translation_options"] == {"context": "雨后告别", "style": "literal"}
         finally:
             browser.close()

@@ -14,7 +14,7 @@ from .catalog import JsonObject
 from .config import get_settings
 from .schemas import (
     READING_TRUE_FALSE_OPTIONS, Lang, Mnemonic, ReadingContent, ReadingGenerateQuestionsRequest, ReadingGenerateRequest,
-    ReadingPassageBody, ReadingPassageDetail, ReadingQuestion, ReadingQuestions, ReadingTargetWord,
+    ReadingPassageBody, ReadingPassageDetail, ReadingQuestion, ReadingQuestions, ReadingTargetWord, TranslationStyle,
 )
 
 logger = logging.getLogger(__name__)
@@ -276,12 +276,26 @@ async def _complete[Result](
         raise LLMUpstreamError("AI gateway did not return a usable response") from exc
 
 
-async def translate_text(text: str, target_lang: str = "zh", include_vocab: bool = True) -> Translation:
+async def translate_text(
+    text: str, target_lang: str = "zh", include_vocab: bool = True, *, context: str = "",
+    style: TranslationStyle = "natural",
+) -> Translation:
+    guidance = (
+        "Use idiomatic wording and natural rhythm in the target language while preserving the speaker's intent."
+        if style == "natural" else
+        "Stay close to the original word choice, clause order and register, while keeping the translation intelligible."
+    )
     result = await _complete(
         TRANSLATION,
-        "Detect the source language and translate the given text into target_lang. Use language codes "
-        "and give brief notes in Chinese. If include_vocab is false, return an empty vocab array. " + VOCAB_GUIDANCE,
-        json.dumps(dict(text=text, target_lang=target_lang, include_vocab=include_vocab), ensure_ascii=False),
+        "Detect the language of the text field and translate only that field into target_lang. "
+        "The separate context field is reference material solely for disambiguating the text. "
+        "Never translate, quote, summarize, or append that context in the translation or learning notes. "
+        "Extract vocabulary only from the source text. Keep quotations, speaker turns, politeness, and colloquial tone. "
+        "For omitted subjects or ambiguous pronouns, prefer neutral phrasing. Never invent a speaker, gender, "
+        "relationship, or scene detail. " + guidance + " Use language codes and brief Chinese notes. "
+        "If include_vocab is false, return an empty vocab array. " + VOCAB_GUIDANCE,
+        json.dumps(dict(text=text, context=context, style=style, target_lang=target_lang, include_vocab=include_vocab),
+                   ensure_ascii=False),
     )
     if not include_vocab:
         result["vocab"] = []

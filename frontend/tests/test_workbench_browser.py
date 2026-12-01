@@ -51,13 +51,18 @@ window.fetch = async (input, options = {}) => {
       return Response.json({items: rows.slice(0, 1), total: 1})
     }
     if (query === 'cats') return Response.json({items: rows.slice(1), total: 1})
-    return Response.json({items: rows, total: 2})
+    return Response.json({items: rows, total: rows.length})
   }
   if (path === '/ai/translate') {
-    const {text} = JSON.parse(options.body)
+    const data = JSON.parse(options.body)
+    const {text} = data
+    window.lastTranslation = data
     if (text === 'Slow') await new Promise(resolve => {window.release = resolve})
     if (text === 'Failed') return Response.json({detail: 'Translation failed'}, {status: 502})
-    return Response.json({...historyText, translation: '本次译文'})
+    const result = {...historyText, translation: '本次译文'}
+    rows.unshift({...rows[0], id: 3, input_text: text, result,
+      translation_options: {style: data.style, context: data.context}})
+    return Response.json(result)
   }
   if (path === '/ai/translate-image') return Response.json(historyImage)
   if (path === '/nlp/analyze') return Response.json({tokens: []})
@@ -211,3 +216,33 @@ def test_initial_profile_error_can_retry_and_expired_session_shows_login(page):
     expect(page.get_by_role("button", name="开始翻译")).to_be_visible()
     page.goto(URL + "/?profile=expired#workbench")
     expect(page.get_by_role("heading", name="欢迎回来")).to_be_visible()
+
+def test_context_and_preference_follow_result_and_history_without_another_translation(page):
+    page.goto(URL + "/#workbench")
+    source = page.get_by_placeholder("在这里输入或粘贴原文…")
+    context = page.get_by_label("语境（选填）")
+    style = page.get_by_label("翻译偏好")
+    source.fill("もういい。")
+    expect(style).to_have_value("natural")
+    context.fill("兄妹争执刚结束。")
+    style.select_option("literal")
+    page.get_by_role("button", name="开始翻译").click()
+    result = page.locator(".work-result:visible")
+    expect(result).to_contain_text("本次译文")
+    assert page.evaluate("window.lastTranslation.context") == "兄妹争执刚结束。"
+    assert page.evaluate("window.lastTranslation.style") == "literal"
+    context.fill("下一次的输入")
+    style.select_option("natural")
+    expect(result).to_contain_text("贴近原文")
+    expect(result).to_contain_text("兄妹争执刚结束。")
+    expect(result).not_to_contain_text("下一次的输入")
+    page.locator(".history-card").filter(has_text="Old result").click()
+    expect(context).to_have_value("")
+    expect(style).to_have_value("natural")
+    expect(result).to_contain_text("历史译文")
+    expect(result).not_to_contain_text("贴近原文")
+    page.locator(".history-card").filter(has_text="もういい。").click()
+    expect(context).to_have_value("兄妹争执刚结束。")
+    expect(style).to_have_value("literal")
+    expect(result).to_contain_text("贴近原文")
+    assert page.evaluate("window.calls.filter(p => p === '/ai/translate').length") == 1
