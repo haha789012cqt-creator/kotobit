@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import phonePoster from '../assets/guest-scenes/guest-kosys-phone.webp';
+import phoneVideo from '../assets/guest-scenes/guest-kosys-phone.mp4';
+import phoneCaptions from '../assets/guest-scenes/guest-kosys-phone.vtt?url';
 import taroPoster from '../assets/guest-scenes/guest-taro-bridge.webp';
 import taroVideo from '../assets/guest-scenes/guest-taro-bridge.mp4';
 import taroCaptions from '../assets/guest-scenes/guest-taro-bridge.vtt?url';
@@ -8,36 +11,55 @@ import worryPoster from '../assets/guest-scenes/worry-about.webp';
 import worryVideo from '../assets/guest-scenes/worry-about.mp4';
 import './GuestScene.css';
 
-const scenes = [
+type Language = 'ja' | 'en';
+interface Sample {
+  film: string; video: string; poster: string; captions?: string; audioLabel: string;
+  question: string; choices: string[]; answer: number; line: string; lesson: string;
+  credit: string; source: string; license: string; voiceLicense?: boolean;
+}
+
+const byLanguage: Record<Language, Sample[]> = { ja: [
   {
-    film: '太郎的火车', lang: 'ja' as const, video: taroVideo, poster: taroPoster, captions: taroCaptions,
+    film: 'こうしす！', video: phoneVideo, poster: phonePoster, captions: phoneCaptions, audioLabel: '日语原声',
+    question: '她接起电话后，在向对方说明什么？', choices: ['下一班列车的到站时间', '自己的部门和姓名', '办公室周五的值班安排'], answer: 1,
+    line: 'お電話ありがとうございます。京姫鉄道広報課、英賀保と申します。',
+    lesson: '感谢您的来电，这里是京姬铁路公关科，我姓英贺保。「～と申します」是自我介绍时的谦逊表达。',
+    credit: '《こうしす！》第 3 话 Part 1，© 2017 OPAP-JP contributors (https://opap.jp/contributors)。Kotobit 节选、转码并配学习字幕。',
+    source: 'https://opap.jp/contributors/kosys_ep03.html', license: '4.0',
+  },
+  {
+    film: '太郎的火车', audioLabel: '合成旁白', voiceLicense: true, video: taroVideo, poster: taroPoster, captions: taroCaptions,
     question: '火车正从哪里驶过？', choices: ['山洞', '铁桥', '车站月台'], answer: 1,
     line: '汽車が鉄橋を渡ります。', lesson: '火车驶过铁桥。「橋を渡る」里的「を」标记经过的地方。',
     credit: '村田安司《太郎さんの汽車》(1929)，公有领域。Kotobit 节选并配原创日语合成旁白。HTS Voice Mei © 2009–2013 Nagoya Institute of Technology / MMDAgent Project Team。',
     source: 'https://commons.wikimedia.org/wiki/File:Tar%C3%B4-san_no_kisha_(1929).webm', license: '3.0',
   },
+], en: [
   {
-    film: 'Elephants Dream', lang: 'en' as const, video: watchVideo, poster: watchPoster,
+    film: 'Elephants Dream', audioLabel: '英语原声', video: watchVideo, poster: watchPoster,
     question: '这两声呼喊是什么意思？', choices: ['让对方看风景', '提醒对方小心', '叫对方等一等'], answer: 1,
     line: 'Watch out! Watch out!', lesson: '小心！当心！看到眼前有危险时，可以直接喊 “Watch out!”。',
     credit: '© 2006 Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org',
     source: 'https://orange.blender.org/blog/creative-commons-license-2/', license: '2.5',
   },
   {
-    film: 'Tears of Steel', lang: 'en' as const, video: worryVideo, poster: worryPoster,
+    film: 'Tears of Steel', audioLabel: '英语原声', video: worryVideo, poster: worryPoster,
     question: '说这句话的人想做什么？', choices: ['安慰对方', '向对方道歉', '让对方快一点'], answer: 0,
     line: 'Nothing to worry about.', lesson: '没什么好担心的。口语中可以省略开头的 “There’s”。',
     credit: '(CC) Blender Foundation | mango.blender.org',
     source: 'https://mango.blender.org/sharing/', license: '3.0',
   },
-];
+] };
 
 export function GuestScene() {
+  const [lang, setLang] = useState<Language>('ja');
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const scenes = byLanguage[lang];
   const scene = scenes[index];
-  function choose(nextIndex: number) {
+  function choose(nextLang: Language, nextIndex: number) {
+    setLang(nextLang);
     setIndex(nextIndex);
     setPicked(null);
     setUnavailable(false);
@@ -45,30 +67,30 @@ export function GuestScene() {
   return <section className="guest-scene" aria-label="免登录视频练习">
     <div className="guest-scene-heading">
       <div className="segments compact" role="group" aria-label="试听语言">
-        <button type="button" aria-pressed={scene.lang === 'ja'} onClick={() => choose(0)}>日语动画</button>
-        <button type="button" aria-pressed={scene.lang === 'en'} onClick={() => choose(1)}>英语电影</button>
+        <button type="button" aria-pressed={lang === 'ja'} onClick={() => choose('ja', 0)}>日语动画</button>
+        <button type="button" aria-pressed={lang === 'en'} onClick={() => choose('en', 0)}>英语电影</button>
       </div>
-      <span>{scene.film}{scene.lang === 'ja' && ' · 合成旁白'}</span>
+      <span>{scene.film} · {scene.audioLabel}</span>
     </div>
     <video key={scene.video} aria-label={`${scene.film} 视频练习`} controls playsInline preload="none"
       poster={scene.poster} src={scene.video} onError={() => setUnavailable(true)}>
       {scene.captions && <track kind="captions" label="日中双语" srcLang="ja" src={scene.captions} />}
     </video>
     <div className="guest-scene-body">
-      {unavailable && <p role="status">视频暂时无法播放。原句为 <span lang={scene.lang}>{scene.line}</span></p>}
+      {unavailable && <p role="status">视频暂时无法播放。原句为 <span lang={lang}>{scene.line}</span></p>}
       <h2>{scene.question}</h2>
       <div className="guest-scene-choices">{scene.choices.map((choice, number) => <button type="button" key={choice}
         className="btn small" disabled={picked !== null} aria-pressed={picked === number}
         data-correct={picked !== null && scene.answer === number} onClick={() => setPicked(number)}>{choice}</button>)}</div>
       {picked !== null && <div className="guest-scene-answer" role="status">
         <strong>{picked === scene.answer ? '答对了' : `答案是「${scene.choices[scene.answer]}」`}</strong>
-        <p lang={scene.lang}>{scene.line}</p><p>{scene.lesson}</p>
-        {scene.lang === 'en' && <button className="text-btn" type="button" onClick={() => choose(index === 1 ? 2 : 1)}>换一道</button>}
+        <p lang={lang}>{scene.line}</p><p>{scene.lesson}</p>
+        <button className="text-btn" type="button" onClick={() => choose(lang, (index + 1) % scenes.length)}>换一道</button>
       </div>}
       <details className="guest-scene-credit"><summary>片段来源</summary>
-        <p>{scene.credit}{scene.lang === 'en' && ' · 英语原声节选，含教学翻译。'}</p>
+        <p>{scene.credit}{lang === 'en' && ' · 英语原声节选，含教学翻译。'}</p>
         <a href={scene.source} target="_blank" rel="noreferrer">作品来源</a>{' · '}
-        <a href={`https://creativecommons.org/licenses/by/${scene.license}/`} target="_blank" rel="noreferrer">{scene.lang === 'ja' && '音色许可 · '}CC BY {scene.license}</a>
+        <a href={`https://creativecommons.org/licenses/by/${scene.license}/`} target="_blank" rel="noreferrer">{scene.voiceLicense && '音色许可 · '}CC BY {scene.license}</a>
       </details>
     </div>
   </section>;
