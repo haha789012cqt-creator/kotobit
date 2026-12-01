@@ -52,3 +52,7 @@
 ## 分集预告
 
 《芙莉莲》第 12、13、18、21、23、24、26 集和《学生会也有洞！》第 5 集的官方预告共补入 15 个定位。默认展示主预告与包含当前词的分集；点「查看其他分集预告」可以展开其余预告。片中可见字形和能听出的日语读音分别记录。[分集片源和逐词核对表](anime-episode-cues.md)
+
+## 词汇页的作品封面
+
+词汇页会为已导入的《こうしす！》展示彩色封面，词数取自当前词库。封面来自第 3 话 Part 2 中询问何时恢复行车的驾驶室场景，与词库包内的 `media/kosys-32-62138.webp` 为同一帧。© 2019 OPAP-JP contributors，CC BY 4.0。页面按视口裁切展示，封面下方可展开完整来源。[原片](https://www.youtube.com/watch?v=FzuYg6e4naE) · [逐集署名](https://opap.jp/contributors/kosys_ep03.html) · [许可](https://creativecommons.org/licenses/by/4.0/)

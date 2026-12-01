@@ -219,6 +219,7 @@ export function App() {
         onAuthenticated={me => {
           profileRequest.current?.abort();
           setProfileUnavailable(false);
+          window.scrollTo(0, 0);
           setUser(me);
           setSaved(new Set());
           const destination = allNav.find(item => item.id === hashPage(window.location.hash));

@@ -202,7 +202,7 @@ function WordStage({
       <section className="card related-card">
         <div className="section-row">
           <div className="inline-wrap"><Link2 size={15} /><strong>{word.lang === 'ja' ? '同汉字关联词' : '同词族联想词'}</strong></div>
-          <span className="muted small-copy">本地 6 万词库零成本关联 · 点词跳转</span>
+          <span className="muted small-copy">点关联词查看释义</span>
         </div>
         <div className="related-grid">
           {related.map(item => (

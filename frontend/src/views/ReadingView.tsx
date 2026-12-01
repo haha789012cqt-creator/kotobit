@@ -907,7 +907,7 @@ export default function ReadingView() {
           <div className="section-row">
             <div>
               <strong>粘贴任意外刊、轻小说或字幕进行精读与听读</strong>
-              <p className="muted small-copy">完全免费（0 AI 额度）：自动分句、离线标日语假名、整文 Edge TTS 朗读、点词查 6 万本地词库并一键收生词；进入后也可随时一键让 AI 为本文出题。</p>
+              <p className="muted small-copy">导入后可逐句朗读、查看日语假名、点词查释义和收生词。导入不消耗 AI 额度，可在阅读时按需生成题目。</p>
             </div>
           </div>
           <div className="launchpad-filters">
