@@ -465,7 +465,7 @@ export default function VocabView() {
         <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
       </div>
     </section>
-    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck} />}
+    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck} word={current?.text} />}
     {mode === 'examples' ? <section className="stack">
       <div className="section-row"><h2>例句搜索</h2><span className="muted small-copy">跨词库搜索句子、翻译和来源</span></div>
       {openError && <ErrorNotice message={openError} />}

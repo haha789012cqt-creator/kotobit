@@ -417,6 +417,9 @@ textarea { resize: vertical; }
 .official-video > .section-row { flex-wrap: wrap; }
 .official-video-links { font-size: 13px; color: var(--blue-dark); }
 .official-video-links a { text-decoration: underline; text-underline-offset: 2px; }
+.official-cue { margin: 7px 0 0 10px; padding-left: 10px; border-left: 2px solid var(--line); }
+.official-cue a { font-size: 12px; color: var(--blue-dark); text-decoration: underline; }
+.official-cue small { font-variant-numeric: tabular-nums; }
 .official-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 10px; border: 0; border-radius: 8px; background: #15171b; }
 .example-body { padding: 15px 17px; }
 .example-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
