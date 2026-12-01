@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Zap } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { errorMessage, review, searchExamples, words } from '../lib/api';
+import { ApiError, decks as deckApi, errorMessage, review, searchExamples, words } from '../lib/api';
 import type { Category, Deck, Example, Lang, SourceType, Token, Word, WordInput, WordSummary } from '../lib/api';
 import { audio } from '../lib/audio';
 import { videoExamplesFirst } from '../lib/sceneMedia';
@@ -13,6 +13,8 @@ import { OfficialDeckVideos } from '../components/OfficialDeckVideos';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
+import { parseStudyLink } from '../lib/studyLinks';
+import { StudyShareButton } from '../components/StudyShareButton';
 import { VocabBanner } from '../components/VocabBanner';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
@@ -120,11 +122,12 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
 }
 
 function WordStage({
-  word,
+  word, shareDeck,
   onSelectWordId,
   onInspectToken,
 }: {
   word: Word;
+  shareDeck?: string;
   onSelectWordId: (id: number) => void;
   onInspectToken: (token: Token) => void;
 }) {
@@ -177,6 +180,7 @@ function WordStage({
       <div className="section-row">
         <div className="inline-wrap"><LangBadge lang={word.lang} full /><span className="micro-label">HEADWORD</span></div>
         <div className="inline-wrap">
+          {shareDeck && word.is_public && <StudyShareButton deck={shareDeck} word={word.text} />}
           <button type="button" className={`btn small ${saved ? 'primary' : ''}`} disabled={actionBusy} onClick={() => void toggleSave()}>
             {saved ? <><BookmarkCheck size={14} />已在生词本</> : <><Bookmark size={14} />收入生词本</>}
           </button>
@@ -218,7 +222,10 @@ function WordStage({
   </>;
 }
 
-export default function VocabView() {
+export default function VocabView({ hash = '' }: { hash?: string }) {
+  const link = useMemo(() => parseStudyLink(hash), [hash]);
+  const [linkResult, setLinkResult] = useState<{ hash: string; error?: string } | null>(null);
+  const focusLinkedWord = useRef<number | null>(null);
   const app = useApp();
   const userId = app.user?.id;
   const deckList = app.decks ?? [];
@@ -254,6 +261,48 @@ export default function VocabView() {
   const activeStoryLang = lang || (deckLang === 'en' || deckLang === 'ja' ? deckLang : storyLang);
   useEffect(() => { const timer = window.setTimeout(() => setQuery(search.trim()), 220); return () => window.clearTimeout(timer); }, [search]);
 
+  useEffect(() => {
+    if (!link) {
+      setLinkResult(null);
+      return;
+    }
+    if (linkResult?.hash === hash || !app.decks) return;
+    const target = 'deck' in link ? app.decks.find(item => item.id === link.deck && item.is_public) : undefined;
+    if (!target || 'invalid' in link) {
+      setLinkResult({ hash, error: '学习链接无效，或这本词库未公开。' });
+      return;
+    }
+    const controller = new AbortController();
+    const term = link.word;
+    const nextLang = target.lang === 'mixed' ? '' : target.lang;
+    async function open(targetDeck: Deck) {
+      try {
+        const located = term ? await deckApi.wordPosition(targetDeck.id, term, nextLang || undefined, controller.signal, true) : undefined;
+        if (controller.signal.aborted || window.location.hash !== hash) return;
+        const bookmark = positionsRef.current[positionKey(targetDeck.id, nextLang)];
+        setMode('words');
+        setDeck(targetDeck.id);
+        setCategory(targetDeck.category);
+        setLang(nextLang);
+        setScene(''); setSearch(''); setQuery(''); setPinned(undefined); setOpenError('');
+        setOffset(located ? Math.floor(located.position / pageSize) * pageSize : bookmark?.offset ?? 0);
+        setSelected(located?.word_id ?? bookmark?.wordId);
+        pendingScrollIdRef.current = undefined;
+        focusLinkedWord.current = located?.word_id ?? null;
+        setMobileDetail(Boolean(located || targetDeck.meta?.has_local_video));
+        setOpenVideoDeck(!located && targetDeck.category === 'anime' ? targetDeck.id : null);
+        setLinkResult({ hash });
+      } catch (error) {
+        if (!controller.signal.aborted && window.location.hash === hash) {
+          setLinkResult({ hash, error: error instanceof ApiError && error.status === 404
+            ? '学习链接中的词条已失效，或词条未公开。' : `学习链接暂时无法打开。${errorMessage(error)}` });
+        }
+      }
+    }
+    void open(target);
+    return () => controller.abort();
+  }, [link, hash, linkResult?.hash, app.decks]);
+
   // If saved deck no longer exists once decks load, clear deck gracefully
   useEffect(() => {
     if (!deck || !deckList.length) return;
@@ -288,7 +337,8 @@ export default function VocabView() {
 
   // Persist current deck / language / category and per-deck bookmark position
   useEffect(() => {
-    if (mode !== 'words' || query || scene || pinned) return;
+    if (!catalog.data || (link && (linkResult?.hash !== hash || linkResult.error))
+      || mode !== 'words' || query || scene || pinned) return;
     const key = positionKey(deck, lang);
     const activeWordId = entries.some(w => w.id === selected) ? selected : (current?.id ?? selected);
     positionsRef.current = {
@@ -296,7 +346,7 @@ export default function VocabView() {
       [key]: { offset, wordId: activeWordId },
     };
     writeVocabCache(userId, { lang, category, deck, positions: positionsRef.current });
-  }, [userId, mode, query, scene, pinned, deck, lang, category, offset, selected, current?.id, entries]);
+  }, [userId, mode, query, scene, pinned, deck, lang, category, offset, selected, current?.id, entries, catalog.data, hash, link, linkResult]);
 
   // Smoothly scroll restored bookmark row into view once entries load
   useEffect(() => {
@@ -307,6 +357,13 @@ export default function VocabView() {
       listRef.current?.querySelector<HTMLButtonElement>('.word-row.selected')?.scrollIntoView({ block: 'nearest' });
     });
   }, [entries]);
+
+  useEffect(() => {
+    if (!current || focusLinkedWord.current !== current.id) return;
+    focusLinkedWord.current = null;
+    detailRef.current?.focus({ preventScroll: true });
+    detailRef.current?.scrollIntoView({ block: 'start' });
+  }, [current?.id, linkResult?.hash]);
 
   // A work selected from the banner opens its player after the catalog rows have arrived.
   useEffect(() => {
@@ -327,9 +384,14 @@ export default function VocabView() {
     setOpenVideoDeck(null);
   }, [openVideoDeck, selectedDeck, selected, current?.id, entries, catalog.data, catalog.error]);
 
-  function clearDetail() { setOpenVideoDeck(null); setSelected(undefined); setPinned(undefined); setMobileDetail(false); setOpenError(''); }
+  function browseManually() {
+    if (window.location.hash.startsWith('#vocab?')) window.location.hash = '#vocab';
+  }
+
+  function clearDetail() { browseManually(); setOpenVideoDeck(null); setSelected(undefined); setPinned(undefined); setMobileDetail(false); setOpenError(''); }
   function resetFilters() { setOffset(0); clearDetail(); }
   function restoreDeckBookmark(nextDeck: string, nextLang: Lang | '') {
+    browseManually();
     setOpenVideoDeck(null);
     const saved = positionsRef.current[positionKey(nextDeck, nextLang)];
     setPinned(undefined);
@@ -353,6 +415,7 @@ export default function VocabView() {
     });
   }
   async function openMatch(id: number) {
+    browseManually();
     setOpening(true); setOpenError('');
     try { const word = await words.get(id); setMode('words'); setDeck(''); setSearch(''); setQuery(''); setOffset(0); setPinned(word); setSelected(id); showDetail(); }
     catch (failure) { setOpenError(errorMessage(failure)); }
@@ -414,6 +477,7 @@ export default function VocabView() {
   }
 
   function selectCueWord(wordId: number, position: number) {
+    browseManually();
     setSearch('');
     setQuery('');
     setScene('');
@@ -427,6 +491,7 @@ export default function VocabView() {
 
   return <div className="view-stack">
     <VocabBanner decks={deckList} activeId={mode === 'words' ? deck : ''} total={catalog.data?.total} onOpen={openSceneDeck} />
+    {link && linkResult?.hash === hash && linkResult.error && <ErrorNotice message={linkResult.error} retry={() => setLinkResult(null)} />}
     {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
     <section className="card filter-card" aria-label="词汇筛选">
       <div className="filter-hierarchy-top">
@@ -451,7 +516,10 @@ export default function VocabView() {
             </>
           )}
         </div>
-        {canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} />添加生词</button>}
+        <div className="inline-wrap">
+          {selectedDeck?.is_public && <StudyShareButton deck={selectedDeck.id} />}
+          {canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} />添加生词</button>}
+        </div>
       </div>
       <div className="filter-top">
         <div className="deck-tabs" aria-label="该语言下的词库">
@@ -496,7 +564,7 @@ export default function VocabView() {
             const st = word.review_state;
             const mastery = st.state === 2 && st.stability >= 21 ? 'mastered' : st.state > 0 ? 'learning' : 'new';
             const masteryTitle = mastery === 'mastered' ? '已掌握' : mastery === 'learning' ? '学习中' : '新词';
-            return <button type="button" className={`word-row ${word.id === current?.id ? 'selected' : ''}`} key={word.id} aria-pressed={word.id === current?.id} onClick={() => { setPinned(undefined); setSelected(word.id); showDetail(); }}>
+            return <button type="button" className={`word-row ${word.id === current?.id ? 'selected' : ''}`} key={word.id} aria-pressed={word.id === current?.id} onClick={() => { browseManually(); setPinned(undefined); setSelected(word.id); showDetail(); }}>
               <span className={`mastery-dot mastery-${mastery}`} title={masteryTitle} />
               <div><div className="inline-wrap"><LangBadge lang={word.lang} /><strong lang={word.lang}>{word.text}</strong></div><span>{word.meaning_zh}</span></div><ChevronRight size={16} /></button>;
           })}</div>}
@@ -509,6 +577,8 @@ export default function VocabView() {
             <WordStage
               key={current.id}
               word={current}
+              shareDeck={selectedDeck ? (selectedDeck.is_public && current.deck_ids.includes(selectedDeck.id) ? selectedDeck.id : undefined)
+                : deckList.find(item => item.is_public && current.deck_ids.includes(item.id))?.id}
               onSelectWordId={id => void openMatch(id)}
               onInspectToken={token => setLookupToken({ lang: current.lang, token })}
             />
