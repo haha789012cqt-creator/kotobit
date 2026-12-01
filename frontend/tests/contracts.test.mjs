@@ -181,3 +181,20 @@ test('native scene playback interrupts audio, other clips and pending speech', a
   audio.stop();
   assert.equal(third.paused, true);
 });
+
+test('official trailers need a public deck, a valid YouTube ID, a title and an HTTPS release page', async () => {
+  const { officialVideosForDeck } = await load('sceneMedia');
+  assert.equal(typeof officialVideosForDeck, 'function');
+  const valid = { title: ' 主预告片 1 ', youtube_id: 'SSePdGrgYLA', source_url: 'https://nama-anaru.com/news/?article_id=71068' };
+  const deck = { is_public: true, meta: { official_videos: [valid, { ...valid }, null, 3,
+    { ...valid, youtube_id: '/embed/id00' }, { ...valid, youtube_id: 'nHiaLaCVxmg&autoplay=1' },
+    { ...valid, title: '' }, { ...valid, source_url: 'javascript:void(0)' },
+    { ...valid, title: '预告片 2', youtube_id: 'nHiaLaCVxmg' }] } };
+  assert.deepEqual(officialVideosForDeck(deck), [
+    { title: '主预告片 1', youtube_id: 'SSePdGrgYLA', source_url: valid.source_url },
+    { title: '预告片 2', youtube_id: 'nHiaLaCVxmg', source_url: valid.source_url },
+  ]);
+  assert.deepEqual(officialVideosForDeck({ ...deck, is_public: false }), []);
+  assert.deepEqual(officialVideosForDeck({ meta: deck.meta }), []);
+  assert.deepEqual(officialVideosForDeck({ is_public: true, meta: { official_videos: 'invalid' } }), []);
+});

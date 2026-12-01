@@ -9,6 +9,7 @@ import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
 import { MnemonicCard } from '../components/MnemonicCard';
+import { OfficialDeckVideos } from '../components/OfficialDeckVideos';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
@@ -246,7 +247,8 @@ export default function VocabView() {
   const listRef = useRef<HTMLElement>(null);
   const positionsRef = useRef<Record<string, DeckBookmark>>({ ...initialCache.positions });
   const pendingScrollIdRef = useRef<number | undefined>(initialPos?.wordId);
-  const deckLang = deckList.find(item => item.id === deck)?.lang;
+  const selectedDeck = deckList.find(item => item.id === deck);
+  const deckLang = selectedDeck?.lang;
   const activeStoryLang = lang || (deckLang === 'en' || deckLang === 'ja' ? deckLang : storyLang);
   useEffect(() => { const timer = window.setTimeout(() => setQuery(search.trim()), 220); return () => window.clearTimeout(timer); }, [search]);
 
@@ -463,6 +465,7 @@ export default function VocabView() {
         <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
       </div>
     </section>
+    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck} />}
     {mode === 'examples' ? <section className="stack">
       <div className="section-row"><h2>例句搜索</h2><span className="muted small-copy">跨词库搜索句子、翻译和来源</span></div>
       {openError && <ErrorNotice message={openError} />}

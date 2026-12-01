@@ -1,0 +1,1646 @@
+{
+  "schema": "kotobit-pack-v1",
+  "deck": {
+    "id": "anime-seitokai-ana",
+    "name": "《学生会也有洞！》学生会日语词库",
+    "lang": "ja",
+    "category": "anime",
+    "description": "从会前准备到社团经费、校园活动和新旧干部交接，用六十个词学习学生会里的日语。例句为本站原创校园情景，官方预告片可在词库内观看。",
+    "meta": {
+      "official_videos": [
+        {
+          "title": "主预告片 1",
+          "youtube_id": "SSePdGrgYLA",
+          "source_url": "https://nama-anaru.com/news/?article_id=71068"
+        },
+        {
+          "title": "主预告片 2",
+          "youtube_id": "nHiaLaCVxmg",
+          "source_url": "https://nama-anaru.com/news/?article_id=71302"
+        }
+      ]
+    }
+  },
+  "words": [
+    {
+      "lang": "ja",
+      "text": "議題",
+      "reading": "ぎだい",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "议题，要讨论的事项",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "昼休みは十五分しかないから、今日の議題は二つに絞ろう。",
+          "translation_zh": "午休只剩十五分钟，今天就挑两个议题讨论吧。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-5dd7fbdea54e40a5",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "議案",
+      "reading": "ぎあん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "议案，提交会议审议的具体方案",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "「校門を開ける時間を早める」という議案を、来月の総会に出す予定です。",
+          "translation_zh": "我们打算在下个月的大会上提交提前开校门的议案。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-0b48bcb5d23bc959",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "招集",
+      "reading": "しょうしゅう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "召集人员开会",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "体育館が急に使えなくなり、会長が各クラスの代表を招集した。",
+          "translation_zh": "体育馆突然不能用了，会长召集了各班代表。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-28d326b02dc3226d",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "出欠",
+      "reading": "しゅっけつ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "出席和缺席情况",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "席を並べる前に、出欠を取って何人来るか確かめよう。",
+          "translation_zh": "摆椅子之前先点个名，确认一下有多少人来。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-26e2b1e769bbaeaa",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "欠席届",
+      "reading": "けっせきとどけ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "缺席申请，缺席通知",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "大会で総会に出られない人は、金曜日までに欠席届を出してください。",
+          "translation_zh": "因为参加比赛而无法出席大会的同学，请在星期五前提交缺席申请。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-8bd58517894a99dc",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "下書き",
+      "reading": "したがき",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "草稿，打草稿",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "招待状の下書きを読んだら、肝心の開催日が抜けていた。",
+          "translation_zh": "读邀请函草稿时才发现，最要紧的举办日期漏写了。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-11082165a9e9a13d",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "目を通す",
+      "reading": "めをとおす",
+      "pitch_or_pos": "惯用表达",
+      "meaning_zh": "过目，通读一遍",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "資料に目を通す時間がほしいので、会議の前日に送ってもらえますか。",
+          "translation_zh": "我想留点时间过一遍资料，可以在开会前一天发给我吗？",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-6298da6f9969725b",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "配布",
+      "reading": "はいふ",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "分发材料等物品",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "全員に配布する資料は白い紙、司会用の進行表は青い紙に印刷した。",
+          "translation_zh": "发给大家的资料印在白纸上，主持人用的流程表则印在蓝纸上。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-7ada2b948c3dec98",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "持ち寄る",
+      "reading": "もちよる",
+      "pitch_or_pos": "五段动词",
+      "meaning_zh": "各自带来，凑到一起",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "次の会議には、一人一つずつ文化祭の案を持ち寄ることになった。",
+          "translation_zh": "大家约好下次开会时，每人带来一个文化节的点子。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-3ee7799c79d730f2",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "打ち合わせ",
+      "reading": "うちあわせ",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "碰头商量，事前协调",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会前准备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "放送室で五分だけ打ち合わせをして、合図を出す順番を決めた。",
+          "translation_zh": "我们在广播室碰了五分钟的头，定下了发信号的顺序。",
+          "source_title": "会前准备 · 原创学习例句",
+          "external_key": "seitokai-ana-9fa4ab5afba570c3",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会前准备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "進行役",
+      "reading": "しんこうやく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "负责推进会议或活动的人，主持人",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "話がそれたときは、進行役が「予算の話に戻ろう」と声をかける。",
+          "translation_zh": "讨论跑题时，主持人会提醒大家：“我们回到预算上来吧。”",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-0680423095aee4bd",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "議事録",
+      "reading": "ぎじろく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "会议记录",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "議事録には、決まったことだけでなく、誰がいつまでにやるかも書いておこう。",
+          "translation_zh": "会议记录除了写决定，也把谁负责、什么时候完成记下来吧。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-08b86e3ccd72ee33",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "挙手",
+      "reading": "きょしゅ",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "举手",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "意見がある人は挙手をお願いします。後ろの席からでも見えるように手を高く上げてください。",
+          "translation_zh": "有意见的同学请举手。坐在后排的同学请举高一些，好让我们看见。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-897fa375fe07e572",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "発言",
+      "reading": "はつげん",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "发言，发表意见",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "一年生が発言しようとしたので、会長は次の議題に移るのを少し待った。",
+          "translation_zh": "有位高一同学正想发言，会长就没有马上进入下一个议题。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-b9c1b10d5079f57c",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "多数決",
+      "reading": "たすうけつ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "按多数意见作决定，多数表决",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "意見が二つに割れたので、両方の理由を聞いてから多数決で決めた。",
+          "translation_zh": "大家的意见分成两派，我们听完双方的理由才进行了表决。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-a001e2d2082c2602",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "賛成",
+      "reading": "さんせい",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "赞成",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "図書室を朝も開ける案には賛成です。ただ、鍵を誰が預かるか決めておきましょう。",
+          "translation_zh": "我赞成早上也开放图书室。不过，钥匙由谁保管得先定下来。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-df58ba7484faa00b",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "折衷案",
+      "reading": "せっちゅうあん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "兼顾两方意见的折中方案",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "両方の部が体育館を使えるように、午前と午後で交代する折衷案が出た。",
+          "translation_zh": "为了让两个社团都能使用体育馆，有人提出了上午和下午轮换的折中方案。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-c757d0b3e90e1be5",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "保留",
+      "reading": "ほりゅう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "暂缓决定，搁置",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "見積書がまだ届いていないため、テントを買うかどうかは保留にした。",
+          "translation_zh": "报价单还没到，买不买帐篷暂时搁置了。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-670ec25af8419f48",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "採決",
+      "reading": "さいけつ",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "将议案交付表决",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "質問がなくなったところで、議長は新しい会則の採決に移った。",
+          "translation_zh": "大家都没有问题后，议长便请大家就新会章进行表决。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-0e56e011d0f87083",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "異議",
+      "reading": "いぎ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "异议，反对意见",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "会议讨论"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "「この順番で異議はありませんか」と尋ねると、吹奏楽部から手が上がった。",
+          "translation_zh": "一问“大家对这个顺序有异议吗？”，吹奏乐部就有人举起了手。",
+          "source_title": "会议讨论 · 原创学习例句",
+          "external_key": "seitokai-ana-aa01dd88e1b94827",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "会议讨论",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "掲示板",
+      "reading": "けいじばん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "布告栏，公告板",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "掲示板の前に人が集まっていた。球技大会の組み合わせが出たらしい。",
+          "translation_zh": "布告栏前聚了不少人。看来球类比赛的对阵表出来了。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-a21fdce384d8d7f1",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "回覧",
+      "reading": "かいらん",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "传阅",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "回覧が最後のクラスまで回ったら、確認欄に印を付けて生徒会室へ戻してください。",
+          "translation_zh": "传阅到最后一个班时，请在确认栏做个记号，再送回学生会室。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-cc4ca1665631ac9a",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "締め切り",
+      "reading": "しめきり",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "截止日期，截止时间",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "申込用紙の締め切りは木曜の放課後です。金曜の朝には人数を会場に伝えます。",
+          "translation_zh": "报名表周四放学后截止。周五一早我们就要把人数报给场地方。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-e4e63c53a66d7d87",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "呼びかける",
+      "reading": "よびかける",
+      "pitch_or_pos": "一段动词",
+      "meaning_zh": "呼吁，号召",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "ポスターで協力を呼びかけるだけでは人が集まらず、昼休みに各教室も回った。",
+          "translation_zh": "光靠海报招募帮手没能凑够人，我们又趁午休去了各个教室。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-c50fbc6794706ecc",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "申し出る",
+      "reading": "もうしでる",
+      "pitch_or_pos": "一段动词",
+      "meaning_zh": "主动提出，自告奋勇",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "受付を手伝いたいと申し出る生徒がいて、午前の当番がようやく決まった。",
+          "translation_zh": "有学生主动提出想帮忙接待，上午的值班人选总算定下来了。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-30ba1e581476c399",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "引き受ける",
+      "reading": "ひきうける",
+      "pitch_or_pos": "一段动词",
+      "meaning_zh": "接下工作，承担职责",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "ポスター作りは私が引き受けるから、印刷室の予約をお願いしてもいい？",
+          "translation_zh": "海报制作我来负责，可以麻烦你预约印刷室吗？",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-a1b71818fed28ef6",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "行き違い",
+      "reading": "いきちがい",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "信息传递错位，沟通上的误会",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "集合場所の連絡に行き違いがあり、半分の生徒が旧校舎で待っていた。",
+          "translation_zh": "集合地点的通知出了岔子，一半同学都等在旧教学楼。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-a6d685af88c1bfba",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "念のため",
+      "reading": "ねんのため",
+      "pitch_or_pos": "副词性表达",
+      "meaning_zh": "为慎重起见，以防万一",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "放送は済んだけれど、欠席した人のために、念のため連絡帳にも書いておこう。",
+          "translation_zh": "已经广播过了，不过考虑到请假的同学，保险起见也在联络本上写一下吧。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-3d7f1469043c7091",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "折り返し",
+      "reading": "おりかえし",
+      "pitch_or_pos": "名词・副词",
+      "meaning_zh": "回头立即回复，回电",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "顧問の先生は授業中だったので、業者の方に「後ほど折り返しお電話します」と伝えた。",
+          "translation_zh": "指导老师正在上课，我便告诉供应商：“稍后给您回电。”",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-d3eca11714b3472f",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "取り次ぐ",
+      "reading": "とりつぐ",
+      "pitch_or_pos": "五段动词",
+      "meaning_zh": "代为通报，转接电话",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "公告与联络"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "職員室に電話を取り次ぐ前に、相手の名前と用件をメモした。",
+          "translation_zh": "把电话转到教师办公室之前，我先记下了对方的姓名和来意。",
+          "source_title": "公告与联络 · 原创学习例句",
+          "external_key": "seitokai-ana-fd02a3e4e0f1d366",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "公告与联络",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "役割分担",
+      "reading": "やくわりぶんたん",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "职责分工",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "開場直前に全員が受付に集まってしまい、もう一度役割分担を確認した。",
+          "translation_zh": "即将开场时大家竟全挤在接待处，我们只好重新确认分工。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-90745f24ba263854",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "下見",
+      "reading": "したみ",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "事先实地查看，踩点",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "車いすで通れる入口があるか、会場の下見で確かめてきた。",
+          "translation_zh": "我们去会场踩点时，确认了有没有轮椅可以通行的入口。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-01195931b448d07e",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "動線",
+      "reading": "どうせん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "人或物移动的路线，动线",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "入口と出口が同じだと混み合うので、来場者の動線を一方通行にした。",
+          "translation_zh": "出入口设在一起容易拥堵，我们就把观众的行走路线改成了单向。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-7b933de016a80929",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "設営",
+      "reading": "せつえい",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "搭设场地，布置会场",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "雨が降る前にテントの設営を終えよう。机は後から運べばいい。",
+          "translation_zh": "趁下雨前把帐篷搭好吧。桌子可以待会儿再搬。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-949abd3b96659ace",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "受付",
+      "reading": "うけつけ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "接待处；受理报名等事务",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "受付で名前を伝えると、担当の生徒が見学用の名札を渡してくれた。",
+          "translation_zh": "我在接待处报了姓名，负责的同学便递给我一张参观证。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-0634cc2853b8ef9f",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "誘導",
+      "reading": "ゆうどう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "引导人流，带往指定地点",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "階段の前に誘導の係を一人増やしたら、二階の展示にも人が流れ始めた。",
+          "translation_zh": "在楼梯前增派一人引导后，二楼的展区也开始有观众过去了。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-e5fd03a4a5651239",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "控室",
+      "reading": "ひかえしつ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "休息室，候场室",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "出番の五分前になったら、係の人が控室まで迎えに行きます。",
+          "translation_zh": "轮到你们上场前五分钟，会有工作人员去候场室接你们。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-b378c18c3b6d6384",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "予備日",
+      "reading": "よびび",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "预留日期，备用日期",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "雨で体育祭を開けない場合は、翌週の水曜日を予備日とします。",
+          "translation_zh": "要是下雨导致运动会无法举行，就把下周三作为备用日期。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-f721af33a5324126",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "撤収",
+      "reading": "てっしゅう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "撤走设备，收场",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "撤収は音響班から始めてください。先に机を動かすと、床のケーブルに引っかかります。",
+          "translation_zh": "请音响组先撤设备。要是先搬桌子，会勾到地上的电线。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-d98edb63e8a116cc",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "忘れ物",
+      "reading": "わすれもの",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "遗失物，落下的东西",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "活动筹备"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "片付けの後、忘れ物の水筒を見つけたので、色だけ校内放送で知らせた。",
+          "translation_zh": "收拾完后我们发现有人落下了水壶，于是只在校园广播里报了水壶的颜色。",
+          "source_title": "活动筹备 · 原创学习例句",
+          "external_key": "seitokai-ana-e7e21db247de31e4",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "活动筹备",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "予算",
+      "reading": "よさん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "预算",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "印刷代が予算を超えそうなので、配る部数をもう一度数え直した。",
+          "translation_zh": "印刷费可能会超预算，于是我们又核算了一遍要发多少份。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-e18c54d4fc30f868",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "見積もり",
+      "reading": "みつもり",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "估价，报价",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "同じ大きさの看板でも値段が違うので、二つのお店に見積もりを頼んだ。",
+          "translation_zh": "同样大小的招牌价格也有差别，我们找了两家店报价。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-aaf9cd517b641911",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "領収書",
+      "reading": "りょうしゅうしょ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "收据，收款凭证",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "領収書の宛名は個人名ではなく、「生徒会」でお願いします。",
+          "translation_zh": "收据抬头请写“学生会”，别写个人姓名。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-ab6bf86253ec8dda",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "立て替える",
+      "reading": "たてかえる",
+      "pitch_or_pos": "一段动词",
+      "meaning_zh": "替他人或集体垫付",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "当日に足りなくなった紙コップの代金は、いったん私が立て替えるよ。",
+          "translation_zh": "当天临时要补买纸杯，这笔钱我先垫吧。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-5c5c7da593b0ca98",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "精算",
+      "reading": "せいさん",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "按实际金额结算，报销垫付款",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "飾り付けを買った人は、金曜日までにレシートを会計に出して精算してください。",
+          "translation_zh": "买了装饰品的人请在周五前把小票交给会计，结清垫付的费用。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-c876f8f2c3aab4bc",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "内訳",
+      "reading": "うちわけ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "费用等总数的组成明细",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "「材料費三千円」だけでは分からないので、紙と絵の具の内訳も書いてください。",
+          "translation_zh": "光写“材料费三千日元”看不明白，请把纸和颜料各花了多少钱也写上。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-91fbd83f0d8eb162",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "収支",
+      "reading": "しゅうし",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "收入与支出，收支情况",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "模擬店の収支を計算したら、売上は多かったのに利益は少ししか残らなかった。",
+          "translation_zh": "一算模拟摊位的收支才发现，虽然卖了不少钱，剩下的利润却很少。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-b83d47525d0ffaf5",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "残高",
+      "reading": "ざんだか",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "账户余额，剩余款额",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "通帳の残高と帳簿の金額が百円合わず、全員で記入漏れを探した。",
+          "translation_zh": "存折余额与账本金额差了一百日元，大家便一起排查有没有漏记。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-9dd1109366ea87b7",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "備品",
+      "reading": "びひん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "配备的耐用物品，公用设备",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "借りたマイクは学校の備品なので、使い終わったら番号を確かめて返そう。",
+          "translation_zh": "借来的麦克风是学校的公用设备，用完得核对编号再归还。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-7f2daf9fb017c96b",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "消耗品",
+      "reading": "しょうもうひん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "消耗品，耗材",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "收支与采购"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "のりやテープのような消耗品は、各クラスで使う分だけ倉庫から出してください。",
+          "translation_zh": "胶水和胶带这类耗材，请各班按需要从仓库领取。",
+          "source_title": "收支与采购 · 原创学习例句",
+          "external_key": "seitokai-ana-31080e04777a024f",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "收支与采购",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "要望",
+      "reading": "ようぼう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "希望得到回应的要求或建议，诉求",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "購買部の営業時間を延ばしてほしいという要望が、三つのクラスから届いた。",
+          "translation_zh": "有三个班都提出希望小卖部延长营业时间。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-39bec1c01e8a2035",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "意見箱",
+      "reading": "いけんばこ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "意见箱",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "意見箱を開けると、「傘立てに番号をつけてほしい」という紙が二枚入っていた。",
+          "translation_zh": "打开意见箱，里面有两张纸条，都希望给伞架编上号。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-751ea762f2f4ec62",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "匿名",
+      "reading": "とくめい",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "匿名",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "名前を書きにくい悩みもあるので、アンケートには匿名で答えられるようにした。",
+          "translation_zh": "有些烦恼不方便署名来讲，所以这次问卷允许匿名填写。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-34a917cd44b00b9d",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "集計",
+      "reading": "しゅうけい",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "汇总统计",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "アンケートの集計を終えると、昼休みの売店に関する声が一番多かった。",
+          "translation_zh": "汇总完问卷才发现，大家提得最多的是午休时的小卖部。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-34af9cc6987e7d26",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "見直す",
+      "reading": "みなおす",
+      "pitch_or_pos": "五段动词",
+      "meaning_zh": "重新审视，检查后调整",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "階段が混むという声を受けて、展示を回る順番を見直すことにした。",
+          "translation_zh": "收到楼梯拥堵的反馈后，我们决定重新调整参观顺序。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-9247e661ab2c4552",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "引き継ぎ",
+      "reading": "ひきつぎ",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "工作交接",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "新しい書記への引き継ぎでは、去年の議事録を一緒に開いて保存場所を確かめた。",
+          "translation_zh": "和新任书记交接时，我们一起打开去年的会议记录，确认了文件存放位置。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-4bc4ea3b0d171363",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "任期",
+      "reading": "にんき",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "任期",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "会長の任期は今月末までなので、来月の行事は次の会長と一緒に準備している。",
+          "translation_zh": "会长的任期到本月底，因此下个月的活动正和下任会长一起筹备。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-4e2aaa95165850e3",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "立候補",
+      "reading": "りっこうほ",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "报名参选，作为候选人参选",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "副会長に立候補した二人には、朝の放送で一分ずつ話してもらいます。",
+          "translation_zh": "两位报名竞选副会长的同学都将在晨间广播里各发言一分钟。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-aeb79880fc0b7b3a",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "投票用紙",
+      "reading": "とうひょうようし",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "选票",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "投票用紙には候補者の名前を一人分だけ書いて、入口の箱に入れてください。",
+          "translation_zh": "请在选票上只写一名候选人的名字，然后投入入口处的箱子。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-5b7b99502ee6aa9c",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "開票",
+      "reading": "かいひょう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "开票，清点选票",
+      "register_tag": "daily",
+      "tags": [
+        "anime-seitokai-ana",
+        "意见与交接"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "開票が終わるまで、候補者は廊下で静かに結果を待っていた。",
+          "translation_zh": "在计票结束前，候选人们一直在走廊上安静地等着结果。",
+          "source_title": "意见与交接 · 原创学习例句",
+          "external_key": "seitokai-ana-83cce93c161c8e71",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "意见与交接",
+            "context_style": "original_learning_example",
+            "register": "daily"
+          }
+        }
+      ]
+    }
+  ]
+}
