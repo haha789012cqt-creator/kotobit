@@ -83,6 +83,7 @@ READING_PASSAGE_COLUMNS = f"""
     title_zh TEXT DEFAULT '',
     target_word_ids_json TEXT NOT NULL DEFAULT '[]',
     target_words_json TEXT NOT NULL DEFAULT '[]',
+    episode_window_json TEXT,
     segments_json TEXT NOT NULL DEFAULT '[]',
     questions_json TEXT NOT NULL DEFAULT '[]',
     last_answers_json TEXT DEFAULT NULL,
@@ -294,6 +295,7 @@ def _migrate_reading(conn: sqlite3.Connection) -> None:
     columns = {
         "length": "length TEXT NOT NULL DEFAULT 'short'",
         "source_kind": READING_SOURCE_COLUMN,
+        "episode_window_json": "episode_window_json TEXT",
         "source_label": "source_label TEXT NOT NULL DEFAULT ''",
         "slug": "slug TEXT NOT NULL DEFAULT ''",
     }

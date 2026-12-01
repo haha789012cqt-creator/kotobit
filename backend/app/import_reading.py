@@ -4,12 +4,12 @@ import argparse
 import json
 import sqlite3
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import BaseModel, StringConstraints, TypeAdapter
+from pydantic import BaseModel, StringConstraints, TypeAdapter, model_validator
 
 from .db import connect, init_db, utc_timestamp
-from .schemas import Lang, ReadingContent, ReadingLength, ReadingStyle, ReadingTargetWord
+from .schemas import Lang, ReadingContent, ReadingEpisodeWindow, ReadingLength, ReadingStyle, ReadingTargetWord
 
 NonEmptyText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -31,6 +31,13 @@ class CuratedPassage(ReadingContent):
     topic: str | None = None
     source_label: str
     target_words: list[NonEmptyText | TargetWordInput]
+    episode_window: ReadingEpisodeWindow | None = None
+
+    @model_validator(mode="after")
+    def video_needs_deck(self) -> Self:
+        if self.episode_window and not self.deck_id:
+            raise ValueError("A video lesson must identify its source deck")
+        return self
 
 
 PASSAGES = TypeAdapter(list[CuratedPassage])
@@ -71,8 +78,8 @@ def _upsert_passage(conn: sqlite3.Connection, admin_id: int, passage: CuratedPas
         """INSERT INTO reading_passages (
                slug, user_id, lang, deck_id, deck_name, style, length, difficulty, topic, title, title_zh,
                target_word_ids_json, target_words_json, segments_json, questions_json, source_label,
-               source_kind, is_public, created_at, updated_at
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'curated', 1, ?, ?)
+               episode_window_json, source_kind, is_public, created_at, updated_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'curated', 1, ?, ?)
            ON CONFLICT(slug) WHERE slug <> '' DO UPDATE SET
                lang = excluded.lang, deck_id = excluded.deck_id, deck_name = excluded.deck_name,
                style = excluded.style, length = excluded.length, difficulty = excluded.difficulty,
@@ -80,12 +87,13 @@ def _upsert_passage(conn: sqlite3.Connection, admin_id: int, passage: CuratedPas
                target_word_ids_json = excluded.target_word_ids_json, target_words_json = excluded.target_words_json,
                segments_json = excluded.segments_json, questions_json = excluded.questions_json,
                source_kind = excluded.source_kind, source_label = excluded.source_label,
+               episode_window_json = excluded.episode_window_json,
                is_public = excluded.is_public, updated_at = excluded.updated_at""",
         (passage.slug, admin_id, passage.lang, passage.deck_id or "", passage.deck_name or "", passage.style,
          passage.length, passage.difficulty, passage.topic or "", passage.title, passage.title_zh,
          json.dumps([word.word_id for word in words]), json.dumps([word.model_dump() for word in words], ensure_ascii=False),
          json.dumps(content["segments"], ensure_ascii=False), json.dumps(content["questions"], ensure_ascii=False),
-         passage.source_label, now, now),
+         passage.source_label, passage.episode_window.model_dump_json() if passage.episode_window else None, now, now),
     )
     return len(words)
 

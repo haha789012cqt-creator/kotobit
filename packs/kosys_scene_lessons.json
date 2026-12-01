@@ -1,0 +1,728 @@
+{
+  "passages": [
+    {
+      "slug": "curated-ja-kosys-ep01-station",
+      "lang": "ja",
+      "deck_id": "anime-kosys",
+      "deck_name": "《こうしす！》· 铁路公司的职场日语",
+      "style": "anime_dialogue",
+      "length": "short",
+      "difficulty": "intermediate",
+      "topic": "站台上的评价和催促",
+      "source_label": "《こうしす！》第1话修订版 RC3 · OPAP-JP contributors · CC BY 4.0",
+      "title": "古い電車、まだ走れる？",
+      "title_zh": "站台上，这辆旧电车还能跑吗？",
+      "target_words": [
+        "電車",
+        "もったいない",
+        "直す"
+      ],
+      "episode_window": {
+        "episode_id": "ep01",
+        "start_ms": 67560,
+        "end_ms": 88900
+      },
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "垂水結菜",
+          "voice_gender": "female",
+          "text": "國鉄から古い電車をもらったんだって。",
+          "translation_zh": "听说这辆旧电车是国铁送的。",
+          "start_ms": 67560,
+          "end_ms": 70800
+        },
+        {
+          "index": 1,
+          "speaker": "垂水結菜",
+          "voice_gender": "female",
+          "text": "よく修理して動態復帰させたなあ。",
+          "translation_zh": "真亏他们能把它修好，让它重新跑起来。",
+          "start_ms": 72590,
+          "end_ms": 75730
+        },
+        {
+          "index": 2,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "へえ、これが修理？　ああ、うちのモットーでしたね。",
+          "translation_zh": "咦，这就算修好了？啊，我想起来咱们公司的口号了。",
+          "start_ms": 76350,
+          "end_ms": 81870
+        },
+        {
+          "index": 3,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "もったいない。直せばまだまだ走れます。",
+          "translation_zh": "多可惜啊。修修还能跑很久。",
+          "start_ms": 82000,
+          "end_ms": 85610
+        },
+        {
+          "index": 4,
+          "speaker": "山家宏佳",
+          "voice_gender": "female",
+          "text": "いいから乗るわよ。",
+          "translation_zh": "好了好了，上车吧。",
+          "start_ms": 85610,
+          "end_ms": 87110
+        },
+        {
+          "index": 5,
+          "speaker": "祝園アカネ・垂水結菜",
+          "voice_gender": "female",
+          "text": "はーい。はーい。",
+          "translation_zh": "好——。好——。",
+          "start_ms": 87110,
+          "end_ms": 88900
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 1,
+          "target_word": "",
+          "options": [
+            "下班后该乘哪趟车回家",
+            "一辆旧电车的来历和修复后的样子",
+            "今天列车为什么晚点",
+            "该由哪个车站负责清洁"
+          ],
+          "answer_index": 1,
+          "prompt": "站台上的几个人主要在谈什么？",
+          "explanation_zh": "第2段说车子修好后又能跑了。第1段交代它来自国铁，第3段中茜对它修好后的样子还有些惊讶。"
+        },
+        {
+          "id": "q2",
+          "type": "vocab_context",
+          "segment_index": 3,
+          "target_word": "もったいない",
+          "options": [
+            "只要车龄够长，就应当退役",
+            "所有旧车都应该原样陈列",
+            "与其修理，不如直接买新车",
+            "修好后还能继续跑的车，就别浪费"
+          ],
+          "answer_index": 3,
+          "prompt": "茜复述的公司口号体现了怎样的用车想法？",
+          "explanation_zh": "第4段先说「もったいない」，随后用「直せば」说明还能继续开。惜物是继续使用旧车的理由。"
+        },
+        {
+          "id": "q3",
+          "type": "comprehension",
+          "segment_index": 4,
+          "target_word": "",
+          "options": [
+            "先收起议论，赶快上车",
+            "请他们上车再检查故障",
+            "听完口号再决定要不要坐",
+            "等国铁来人验收后再出发"
+          ],
+          "answer_index": 0,
+          "prompt": "山家说「いいから乗るわよ」时，在催大家做什么？",
+          "explanation_zh": "第5段用「いいから」打住前面的议论，紧接着说「乗るわよ」。第6段两人都应了声“好”。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-kosys-ep02-union",
+      "lang": "ja",
+      "deck_id": "anime-kosys",
+      "deck_name": "《こうしす！》· 铁路公司的职场日语",
+      "style": "anime_dialogue",
+      "length": "short",
+      "difficulty": "intermediate",
+      "topic": "向同事提出折中请求",
+      "source_label": "《こうしす！》第2话修订版 · OPAP-JP contributors · CC BY 4.0",
+      "title": "月田助役に相談する",
+      "title_zh": "在站台上，怎么开口请对方一起想办法？",
+      "target_words": [
+        "状況",
+        "一緒に",
+        "作戦"
+      ],
+      "episode_window": {
+        "episode_id": "ep02",
+        "start_ms": 983610,
+        "end_ms": 1015470
+      },
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "京鉄労組の方が、既に三名も病院送りになっていることはご存じですか？",
+          "translation_zh": "京铁工会已经有三个人进医院了，您知道吗？",
+          "start_ms": 983740,
+          "end_ms": 989000
+        },
+        {
+          "index": 1,
+          "speaker": "月田",
+          "voice_gender": "male",
+          "text": "あ、ああ……。",
+          "translation_zh": "啊，嗯……",
+          "start_ms": 989280,
+          "end_ms": 990590
+        },
+        {
+          "index": 2,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "労組としては、この状況で無理強いするのは、マズいですよね？",
+          "translation_zh": "从工会的立场看，都这样了还硬逼着大家做，不太妥吧？",
+          "start_ms": 990940,
+          "end_ms": 996590
+        },
+        {
+          "index": 3,
+          "speaker": "月田",
+          "voice_gender": "male",
+          "text": "あー、ああ……。",
+          "translation_zh": "呃，是啊……",
+          "start_ms": 996910,
+          "end_ms": 999210
+        },
+        {
+          "index": 4,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "実は、ご要望の機能を作るのでもなく、なくすのでもなく、実現する方法があります。",
+          "translation_zh": "其实，您提出的功能不用另做，也不用取消，一样有办法实现。",
+          "start_ms": 1000410,
+          "end_ms": 1006330
+        },
+        {
+          "index": 5,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "実現のため、一緒に作戦を考えていただけませんか？　よろしくお願いします！",
+          "translation_zh": "能请您跟我一起想个办法，把它办成吗？拜托您了！",
+          "start_ms": 1006840,
+          "end_ms": 1013980
+        },
+        {
+          "index": 6,
+          "speaker": "月田",
+          "voice_gender": "male",
+          "text": "ええ！",
+          "translation_zh": "欸？！",
+          "start_ms": 1014430,
+          "end_ms": 1015160
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 4,
+          "target_word": "",
+          "options": [
+            "要求员工加班，照原计划做完",
+            "先取消功能，以后再补上",
+            "另找实现办法，避免硬逼员工",
+            "把项目整体转交工会"
+          ],
+          "answer_index": 2,
+          "prompt": "茜希望怎样处理工会提出的功能需求？",
+          "explanation_zh": "第5段把“另做”和“取消”两个选项都排除了。第3段交代了理由：已经有人进医院，不宜继续硬逼员工。"
+        },
+        {
+          "id": "q2",
+          "type": "vocab_context",
+          "segment_index": 2,
+          "target_word": "状況",
+          "options": [
+            "工会已有三名成员进了医院",
+            "三名工程师申请去外地培训",
+            "医院向铁路公司提出了需求",
+            "三个部门都拒绝参加会议"
+          ],
+          "answer_index": 0,
+          "prompt": "茜用哪件具体的事说明眼下的「状況」？",
+          "explanation_zh": "第3段的「この状況」指回第1段刚说的事：已有三名京铁工会成员进了医院。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 5,
+          "target_word": "一緒に",
+          "options": [
+            "通知月田方案已经敲定",
+            "责问月田为什么没提前准备",
+            "让月田独自想好再来汇报",
+            "礼貌邀请月田参与商量"
+          ],
+          "answer_index": 3,
+          "prompt": "「一緒に作戦を考えていただけませんか」传达的态度是什么？",
+          "explanation_zh": "第6段的「一緒に」表明是共同商量。「いただけませんか」把要求说成征求意愿的请求。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-kosys-ep03p1-discretion",
+      "lang": "ja",
+      "deck_id": "anime-kosys",
+      "deck_name": "《こうしす！》· 铁路公司的职场日语",
+      "style": "anime_dialogue",
+      "length": "short",
+      "difficulty": "intermediate",
+      "topic": "报告问题与委婉请求",
+      "source_label": "《こうしす！》第3话 Part 1 · OPAP-JP contributors · CC BY 4.0",
+      "title": "この件、内々に……",
+      "title_zh": "电脑出了状况，要不要告诉系统科？",
+      "target_words": [
+        "連絡",
+        "気をつける"
+      ],
+      "episode_window": {
+        "episode_id": "ep03p1",
+        "start_ms": 227230,
+        "end_ms": 251640
+      },
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "英賀保芽依",
+          "voice_gender": "female",
+          "text": "システム課に連絡しないと……。",
+          "translation_zh": "得联系系统科才行……",
+          "start_ms": 227360,
+          "end_ms": 229600
+        },
+        {
+          "index": 1,
+          "speaker": "余部静夫",
+          "voice_gender": "male",
+          "text": "クビになるぞ、君も私も。",
+          "translation_zh": "我们俩都会丢工作的，你和我都是。",
+          "start_ms": 229920,
+          "end_ms": 232920
+        },
+        {
+          "index": 2,
+          "speaker": "余部静夫",
+          "voice_gender": "male",
+          "text": "あの、敬川さん、すみません。今回の件、内々にしていただけませんか。",
+          "translation_zh": "那个，敬川先生，不好意思。这次的事，能请您先别声张吗？",
+          "start_ms": 233400,
+          "end_ms": 237680
+        },
+        {
+          "index": 3,
+          "speaker": "敬川康",
+          "voice_gender": "male",
+          "text": "ああ、いいですよ。次から気をつけてくださいね。",
+          "translation_zh": "啊，没问题。下次要当心哦。",
+          "start_ms": 238840,
+          "end_ms": 243800
+        },
+        {
+          "index": 4,
+          "speaker": "敬川康",
+          "voice_gender": "male",
+          "text": "ウィルス、駆除しておきました。",
+          "translation_zh": "病毒已经帮你清除了。",
+          "start_ms": 245640,
+          "end_ms": 248880
+        },
+        {
+          "index": 5,
+          "speaker": "余部静夫・英賀保芽依",
+          "voice_gender": "male",
+          "text": "ありがとうございました。",
+          "translation_zh": "非常感谢。",
+          "start_ms": 249000,
+          "end_ms": 251629
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 2,
+          "target_word": "",
+          "options": [
+            "两人都想先把电脑送回厂家",
+            "芽依想联系系统科，余部却想私下处理",
+            "余部想公开报告，芽依不同意",
+            "芽依想休假，余部让她先留下"
+          ],
+          "answer_index": 1,
+          "prompt": "就这次的电脑问题，芽依与余部原本打算怎么做？",
+          "explanation_zh": "第3段余部请敬川「内々に」处理；第1段芽依原本想联系系统科。两人的做法不同。"
+        },
+        {
+          "id": "q2",
+          "type": "comprehension",
+          "segment_index": 4,
+          "target_word": "",
+          "options": [
+            "替两人写了说明",
+            "通知了葛城董事",
+            "为电脑申请了更换手续",
+            "把病毒清除了"
+          ],
+          "answer_index": 3,
+          "prompt": "敬川在提醒他们下次小心之后，说自己已经做了什么？",
+          "explanation_zh": "第5段原话是「ウィルス、駆除しておきました」。第4段的提醒和第5段已完成的处理是两回事。"
+        },
+        {
+          "id": "q3",
+          "type": "comprehension",
+          "segment_index": 1,
+          "target_word": "",
+          "options": [
+            "他愿意独自承担处分",
+            "两人应该一同离职",
+            "他认为两个人都会面临丢工作的风险",
+            "系统科只会怪芽依一个人"
+          ],
+          "answer_index": 2,
+          "prompt": "余部特地补上「君も私も」，想让芽依明白什么？",
+          "explanation_zh": "第2段先说「クビになるぞ」，随后用「君も私も」把两个人都算进去。正因担心后果，他才在第3段请求保密。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-kosys-ep03p2-classmate",
+      "lang": "ja",
+      "deck_id": "anime-kosys",
+      "deck_name": "《こうしす！》· 铁路公司的职场日语",
+      "style": "anime_dialogue",
+      "length": "short",
+      "difficulty": "intermediate",
+      "topic": "电话中的熟人和公事",
+      "source_label": "《こうしす！》第3话 Part 2 · OPAP-JP contributors · CC BY 4.0",
+      "title": "久しぶりの電話",
+      "title_zh": "老同学打来电话，茜怎么回话？",
+      "target_words": [
+        "ごぶさた",
+        "高校",
+        "用件",
+        "つれない"
+      ],
+      "episode_window": {
+        "episode_id": "ep03p2",
+        "start_ms": 208800,
+        "end_ms": 232950
+      },
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "篠山砂沙美",
+          "voice_gender": "female",
+          "text": "ごぶさたー！　ささみんだよー。今日は姫路に来てるんだ。",
+          "translation_zh": "好久没联系啦！我是小砂沙美呀。今天我到姬路来了。",
+          "start_ms": 208820,
+          "end_ms": 214540
+        },
+        {
+          "index": 1,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "へっ。こいつ、高校と大学が同じだった人です。",
+          "translation_zh": "呃，这家伙高中和大学都跟我在同一所学校。",
+          "start_ms": 215890,
+          "end_ms": 220950
+        },
+        {
+          "index": 2,
+          "speaker": "篠山砂沙美",
+          "voice_gender": "female",
+          "text": "あ、そうそう。私、國鉄就職したんだ。よろしくねー。",
+          "translation_zh": "啊，对了，我进国铁工作了。以后请多关照呀。",
+          "start_ms": 221330,
+          "end_ms": 225640
+        },
+        {
+          "index": 3,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "はあ。失礼ですが、ご用件は？",
+          "translation_zh": "嗯……不好意思，请问您来电有什么事？",
+          "start_ms": 225690,
+          "end_ms": 230550
+        },
+        {
+          "index": 4,
+          "speaker": "篠山砂沙美",
+          "voice_gender": "female",
+          "text": "もう、つれないなあ。",
+          "translation_zh": "哎呀，你可真冷淡。",
+          "start_ms": 230730,
+          "end_ms": 232950
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 3,
+          "target_word": "",
+          "options": [
+            "两人都采用正式汇报的口吻",
+            "茜想聊近况，篠山只想谈公事",
+            "两人都在用闲聊回避对方的问题",
+            "篠山像在跟老朋友叙旧，茜却问起了正事"
+          ],
+          "answer_index": 3,
+          "prompt": "这通电话里，两人的说话方式有什么不同？",
+          "explanation_zh": "第4段茜正式询问来意。篠山在第1段亲昵地自报昵称，第3段又聊起自己的新工作。"
+        },
+        {
+          "id": "q2",
+          "type": "vocab_context",
+          "segment_index": 1,
+          "target_word": "高校",
+          "options": [
+            "同在国铁参加过入职培训",
+            "高中和大学都念过同一所学校",
+            "都在姬路的同一个车站当过站员",
+            "一起在这家公司的公关科工作过"
+          ],
+          "answer_index": 1,
+          "prompt": "茜说自己和篠山以前有什么交集？",
+          "explanation_zh": "第2段的「高校と大学が同じ」只说明她们曾就读相同的高中和大学，没说两人曾经同事。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 4,
+          "target_word": "つれない",
+          "options": [
+            "自己刚热络地叙旧，茜的回答却有些生分",
+            "茜听不懂她说的是哪座城市",
+            "茜忘了她在电话里交代的任务",
+            "这通外线电话的信号不好"
+          ],
+          "answer_index": 0,
+          "prompt": "篠山最后说「つれないなあ」，是在抱怨什么？",
+          "explanation_zh": "第5段紧接着第4段的敬语「ご用件は」。篠山觉得老同学突然公事公办，有点冷淡。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-kosys-ep03p3-report",
+      "lang": "ja",
+      "deck_id": "anime-kosys",
+      "deck_name": "《こうしす！》· 铁路公司的职场日语",
+      "style": "anime_dialogue",
+      "length": "short",
+      "difficulty": "intermediate",
+      "topic": "确认原因和坦诚回应",
+      "source_label": "《こうしす！》第3话 Part 3 · OPAP-JP contributors · CC BY 4.0",
+      "title": "報告が止まった理由",
+      "title_zh": "调度室里，一次迟来的说明",
+      "target_words": [
+        "正直に",
+        "感謝",
+        "取締役"
+      ],
+      "episode_window": {
+        "episode_id": "ep03p3",
+        "start_ms": 273020,
+        "end_ms": 295910
+      },
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "万能倉まな",
+          "voice_gender": "female",
+          "text": "私が怖いから、報告を止めていたんだな。",
+          "translation_zh": "你是因为怕我，才一直没有报告吧。",
+          "start_ms": 273020,
+          "end_ms": 276410
+        },
+        {
+          "index": 1,
+          "speaker": "八橋次郎",
+          "voice_gender": "male",
+          "text": "え、いや、その……それもあります。でも、葛城取締役が……あ……。",
+          "translation_zh": "呃，不是，那个……也有这方面的原因。可是葛城董事他……啊……",
+          "start_ms": 276500,
+          "end_ms": 288210
+        },
+        {
+          "index": 2,
+          "speaker": "万能倉まな",
+          "voice_gender": "female",
+          "text": "すまない。私が悪かった。",
+          "translation_zh": "对不起，是我的错。",
+          "start_ms": 289920,
+          "end_ms": 292760
+        },
+        {
+          "index": 3,
+          "speaker": "万能倉まな",
+          "voice_gender": "female",
+          "text": "正直に答えてくれたことには感謝する。",
+          "translation_zh": "你肯如实回答，我很感谢。",
+          "start_ms": 293080,
+          "end_ms": 295870
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 0,
+          "target_word": "",
+          "options": [
+            "应该把书面报告交给哪个部门",
+            "是谁最先发现了设备故障",
+            "为什么八桥没有及时报告情况",
+            "下班后由谁继续留守调度室"
+          ],
+          "answer_index": 2,
+          "prompt": "两人正在谈哪件事？",
+          "explanation_zh": "第1段万能仓直接点出「報告を止めていた」，并问起让八桥不敢报告的原因。"
+        },
+        {
+          "id": "q2",
+          "type": "comprehension",
+          "segment_index": 1,
+          "target_word": "",
+          "options": [
+            "他承认怕万能仓是原因之一，但还隐约提到葛城董事",
+            "他否认自己怕万能仓，只担心董事",
+            "他确认葛城董事已经知道全部经过",
+            "他承认没有报告完全是出于自己的疏忽"
+          ],
+          "answer_index": 0,
+          "prompt": "怎样理解八桥所说的「それもあります」？",
+          "explanation_zh": "第2段的「も」表示“这也是原因”。八桥接着提到葛城董事，却没有说完，所以不能断定董事具体做了什么。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 3,
+          "target_word": "感謝",
+          "options": [
+            "他保证从此不再出错",
+            "他替她解释了整起事件",
+            "他答应独自处理所有善后",
+            "他在有顾虑的情况下仍肯说实话"
+          ],
+          "answer_index": 3,
+          "prompt": "万能仓最后说「感謝する」，指的是八桥的哪一点？",
+          "explanation_zh": "第4段把感谢的对象说得很具体：「正直に答えてくれたこと」。第3段她还先承认了自己的责任。"
+        }
+      ]
+    },
+    {
+      "slug": "curated-ja-kosys-ep03p4-return-call",
+      "lang": "ja",
+      "deck_id": "anime-kosys",
+      "deck_name": "《こうしす！》· 铁路公司的职场日语",
+      "style": "anime_dialogue",
+      "length": "short",
+      "difficulty": "intermediate",
+      "topic": "回拨和正式自我介绍",
+      "source_label": "《こうしす！》第3话 Part 4 · OPAP-JP contributors · CC BY 4.0",
+      "title": "切った電話の相手",
+      "title_zh": "挂断的电话，为什么又要回拨？",
+      "target_words": [
+        "突然",
+        "申す"
+      ],
+      "episode_window": {
+        "episode_id": "ep03p4",
+        "start_ms": 39700,
+        "end_ms": 63990
+      },
+      "segments": [
+        {
+          "index": 0,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "朝霧義満先生からですか？　セキュリティ専門家の。",
+          "translation_zh": "来电的是朝雾义满先生吗？就是那位信息安全专家？",
+          "start_ms": 39700,
+          "end_ms": 44380
+        },
+        {
+          "index": 1,
+          "speaker": "英賀保芽依",
+          "voice_gender": "female",
+          "text": "たぶん。イタズラだと思って切っちゃったけど。",
+          "translation_zh": "大概吧。我还以为是恶作剧，就把电话挂了。",
+          "start_ms": 44440,
+          "end_ms": 49550
+        },
+        {
+          "index": 2,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "あっ、突然失礼いたします。京姫鉄道株式会社の祝園と申します。",
+          "translation_zh": "冒昧打扰了。我是京姬铁路株式会社的祝园。",
+          "start_ms": 50890,
+          "end_ms": 58930
+        },
+        {
+          "index": 3,
+          "speaker": "朝霧義満",
+          "voice_gender": "male",
+          "text": "ガルルルル……。",
+          "translation_zh": "（发出低吼声）"
+        },
+        {
+          "index": 4,
+          "speaker": "祝園アカネ",
+          "voice_gender": "female",
+          "text": "うわっ、めっちゃ怒ってるぅ。",
+          "translation_zh": "哇，他可真生气啊……"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "comprehension",
+          "segment_index": 2,
+          "target_word": "",
+          "options": [
+            "把这通电话登记为恶作剧",
+            "自己打给对方，报出单位和姓名",
+            "请芽依以后不要再接外线",
+            "要求对方亲自来公司说明"
+          ],
+          "answer_index": 1,
+          "prompt": "这段对话里，茜弄清来电者可能是谁之后做了什么？",
+          "explanation_zh": "第1段茜先确认来电者的身份。第3段她亲自通话，用「京姫鉄道株式会社の祝園と申します」作自我介绍。"
+        },
+        {
+          "id": "q2",
+          "type": "comprehension",
+          "segment_index": 1,
+          "target_word": "",
+          "options": [
+            "对方要找的人暂时不在",
+            "通话忽然中断，听不清楚",
+            "她把电话当成了恶作剧",
+            "对方当时没有留下姓名"
+          ],
+          "answer_index": 2,
+          "prompt": "芽依说自己为什么挂了此前的电话？",
+          "explanation_zh": "第2段的「イタズラだと思って」说的是她当时的判断，不是证明来电本身就是恶作剧。"
+        },
+        {
+          "id": "q3",
+          "type": "vocab_context",
+          "segment_index": 2,
+          "target_word": "申す",
+          "options": [
+            "一边表明身份，一边礼貌承认自己冒昧来电",
+            "在责备对方没有事先预约",
+            "已经和对方很熟，因此省略客套",
+            "想让对方猜猜自己代表哪家公司"
+          ],
+          "answer_index": 0,
+          "prompt": "回拨时，茜用「突然失礼いたします」「と申します」作开头，给人的感觉是什么？",
+          "explanation_zh": "第3段先说“冒昧打扰”，再用自谦表达「申します」报姓名。这一开头郑重而客气。"
+        }
+      ]
+    }
+  ]
+}

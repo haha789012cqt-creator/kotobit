@@ -530,3 +530,19 @@ def test_only_owner_or_admin_can_delete(client, readers, word_scope, gateway):
     private_url = f"{READING}/{generate(owner)['id']}"
     assert client.delete(private_url).status_code == 204
     assert owner.get(private_url).status_code == 404
+
+
+def test_curated_video_lesson_round_trips_window_and_filters_the_library(client, tmp_path, curated_passage):
+    source = tmp_path / "video-lessons.json"
+    window = {"episode_id": "ep02", "start_ms": 302000, "end_ms": 334000}
+    video = dict(curated_passage, slug="station-announcement", deck_id="anime-kosys", episode_window=window)
+    source.write_text(json.dumps([curated_passage, video]))
+    assert run_reading_import(source).returncode == 0
+    items = client.get(READING, params={"video_only": "true"}).json()["items"]
+    assert len(items) == 1 and items[0]["has_episode"]
+    path = f"{READING}/{items[0]['id']}"
+    assert client.get(path).json()["episode_window"] == window
+    video["episode_window"]["end_ms"] = 10
+    source.write_text(json.dumps([video]))
+    assert run_reading_import(source).returncode != 0
+    assert client.get(path).json()["episode_window"]["end_ms"] == 334000

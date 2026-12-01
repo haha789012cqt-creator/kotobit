@@ -277,7 +277,20 @@ class ReadingContent(ReadingQuestions, ReadingPassageBody):
     pass
 
 
+class ReadingEpisodeWindow(BaseModel):
+    episode_id: Slug
+    start_ms: int = Field(strict=True, ge=0, le=MAX_SQLITE_INTEGER)
+    end_ms: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
+
+    @model_validator(mode="after")
+    def valid_window(self) -> Self:
+        if self.end_ms <= self.start_ms:
+            raise ValueError("A video lesson must end after its start")
+        return self
+
+
 class ReadingPassageSummary(BaseModel):
+    has_episode: bool = False
     id: int
     user_id: int
     lang: Lang
@@ -302,6 +315,7 @@ class ReadingPassageSummary(BaseModel):
 
 
 class ReadingPassageDetail(ReadingPassageSummary):
+    episode_window: ReadingEpisodeWindow | None = None
     target_word_ids: list[int]
     segments: list[ReadingSegment]
     questions: list[ReadingQuestion]

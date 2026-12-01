@@ -110,6 +110,9 @@ def _private_progress(record: dict, viewer_id: int) -> None:
 
 def _detail(row: sqlite3.Row, viewer_id: int) -> ReadingPassageDetail:
     record = dict(row)
+    window = record.pop("episode_window_json")
+    record["episode_window"] = json.loads(window) if window else None
+    record["has_episode"] = bool(window)
     for field in ("target_word_ids", "target_words", "segments", "questions", "last_answers"):
         raw = record.pop(f"{field}_json")
         record[field] = json.loads(raw) if raw is not None else None
@@ -243,6 +246,7 @@ def list_passages(
     conn: Db, user: Reader, lang: Lang | None = None, deck_id: str | None = None,
     scope: PassageScope = "all", source_kind: ReadingSourceKind | None = None,
     limit: PageLimit = 30, offset: PageOffset = 0,
+    video_only: bool = False,
 ) -> ReadingPassagePage:
     filters = {"all": PASSAGE_VISIBILITY, "mine": "user_id = ?", "public": "is_public = 1"}[scope]
     params: list[str | int] = [] if scope == "public" else [user.id]
@@ -252,6 +256,8 @@ def list_passages(
     if deck_id is not None:
         filters += " AND deck_id = ?"
         params.append(deck_id)
+    if video_only:
+        filters += " AND episode_window_json IS NOT NULL AND source_kind = 'curated'"
     if source_kind is not None:
         filters += " AND source_kind = ?"
         params.append(source_kind)
@@ -259,7 +265,7 @@ def list_passages(
     total = conn.execute(f"SELECT count(*) FROM reading_passages WHERE {filters}", params).fetchone()[0]
     items = []
     for row in conn.execute(
-        f"""SELECT {SUMMARY_FIELDS}, json_array_length(questions_json) AS question_count
+        f"""SELECT {SUMMARY_FIELDS}, episode_window_json IS NOT NULL AS has_episode, json_array_length(questions_json) AS question_count
             FROM reading_passages WHERE {filters} ORDER BY id DESC LIMIT ? OFFSET ?""",
         (*params, limit, offset),
     ):

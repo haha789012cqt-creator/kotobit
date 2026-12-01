@@ -16,6 +16,7 @@ import { decksForLang, groupDecksByCategory } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, LangBadge, Loading, ViewHeading } from '../components/Ui';
+import { LessonScene } from '../components/LessonScene';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
 type DisplayMode = 'study' | 'shadow' | 'listen_only';
@@ -99,7 +100,7 @@ function PassageReader({
   onDeleted: (id: number) => void;
 }) {
   const { settings, user, hasPerm } = useApp();
-  const [displayMode, setDisplayMode] = useState<DisplayMode>('study');
+  const [displayMode, setDisplayMode] = useState<DisplayMode>(passage.episode_window ? 'listen_only' : 'study');
   const [showTranslation, setShowTranslation] = useState(false);
   const [highlightTargets, setHighlightTargets] = useState(true);
   const [showMastery, setShowMastery] = useState(true);
@@ -341,6 +342,9 @@ function PassageReader({
           )}
         </div>
       </div>
+
+      {passage.episode_window && passage.source_kind === 'curated' &&
+        <LessonScene key={passage.id} deckId={passage.deck_id} window={passage.episode_window} stopReading={stopAll} />}
 
       {/* Audio & Display Mode Control Ribbon */}
       <section className="card reading-ribbon">
@@ -684,7 +688,8 @@ export default function ReadingView() {
   const canGenerate = hasPerm('ai.story');
   const isAdmin = hasPerm('admin.access');
 
-  const [subTab, setSubTab] = useState<'generate' | 'import' | 'library'>(() => (canGenerate ? 'generate' : 'library'));
+  const videoLibrary = new URLSearchParams(window.location.hash.split('?')[1]).get('source') === 'video';
+  const [subTab, setSubTab] = useState<'generate' | 'import' | 'library'>(() => (canGenerate && !videoLibrary ? 'generate' : 'library'));
   const [activePassage, setActivePassage] = useState<ReadingPassageDetail | null>(null);
 
   // Optional preset words handed over from Mistake Book
@@ -716,7 +721,7 @@ export default function ReadingView() {
 
   // Library state
   const [libLang, setLibLang] = useState<Lang | ''>('');
-  const [libSource, setLibSource] = useState<ReadingSourceKind | ''>('');
+  const [libSource, setLibSource] = useState<ReadingSourceKind | 'video' | ''>(videoLibrary ? 'video' : '');
   const [libScope, setLibScope] = useState<'all' | 'mine' | 'public'>('all');
   const [library, setLibrary] = useState<ReadingPassageSummary[]>([]);
   const [libTotal, setLibTotal] = useState(0);
@@ -733,7 +738,8 @@ export default function ReadingView() {
       const page = await reading.list({
         lang: libLang || undefined,
         scope: libScope,
-        source_kind: libSource || undefined,
+        source_kind: libSource === 'video' ? 'curated' : libSource || undefined,
+        video_only: libSource === 'video' || undefined,
         limit: 40,
       });
       setLibrary(page.items);
@@ -1124,6 +1130,7 @@ export default function ReadingView() {
             <div className="inline-wrap">
               <div className="segments" aria-label="文章来源筛选">
                 <button type="button" aria-pressed={libSource === ''} onClick={() => setLibSource('')}>全部来源</button>
+                <button type="button" aria-pressed={libSource === 'video'} onClick={() => setLibSource('video')}>动漫原声</button>
                 <button type="button" aria-pressed={libSource === 'curated'} onClick={() => setLibSource('curated')}>精选文库（真题·原著）</button>
                 <button type="button" aria-pressed={libSource === 'custom'} onClick={() => setLibSource('custom')}>自定义导入</button>
                 <button type="button" aria-pressed={libSource === 'ai'} onClick={() => setLibSource('ai')}>AI 生成</button>

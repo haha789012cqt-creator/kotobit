@@ -265,6 +265,7 @@ export interface ReadingTargetWord {
   meaning_zh: string;
 }
 export interface ReadingPassageSummary {
+  has_episode?: boolean;
   id: number;
   user_id: number;
   lang: Lang;
@@ -288,6 +289,7 @@ export interface ReadingPassageSummary {
   created_at: string;
 }
 export interface ReadingPassageDetail extends ReadingPassageSummary {
+  episode_window?: { episode_id: string; start_ms: number; end_ms: number } | null;
   segments: ReadingSegment[];
   questions: ReadingQuestion[];
   last_answers: Record<string, number> | null;
@@ -561,7 +563,7 @@ export const reading = {
     request<ReadingPassageDetail>('/reading/import-text', json('POST', data)),
   generateQuestions: (id: number, data: { question_types?: ReadingQuestionType[]; question_count?: number }) =>
     request<ReadingPassageDetail>(`/reading/${id}/questions`, json('POST', data)),
-  list: (filters?: { lang?: Lang; deck_id?: string; scope?: 'all' | 'mine' | 'public'; source_kind?: ReadingSourceKind; limit?: number; offset?: number }, signal?: AbortSignal) =>
+  list: (filters?: { lang?: Lang; deck_id?: string; scope?: 'all' | 'mine' | 'public'; source_kind?: ReadingSourceKind; video_only?: boolean; limit?: number; offset?: number }, signal?: AbortSignal) =>
     request<ReadingPage>(`/reading${query(filters)}`, { signal }),
   get: (id: number, signal?: AbortSignal) => request<ReadingPassageDetail>(`/reading/${id}`, { signal }),
   submit: (id: number, answers: Record<string, number>) => request<ReadingSubmitResponse>(`/reading/${id}/submit`, json('POST', { answers })),
