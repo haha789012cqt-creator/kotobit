@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { ApiError, decks as deckApi, errorMessage, review, searchExamples, words } from '../lib/api';
 import type { Category, Deck, Example, Lang, SourceType, Token, Word, WordInput, WordSummary } from '../lib/api';
 import { audio } from '../lib/audio';
-import { videoExamplesFirst } from '../lib/sceneMedia';
+import { animeVideoDecks, videoExamplesFirst } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
@@ -517,6 +517,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           )}
         </div>
         <div className="inline-wrap">
+          {selectedDeck && app.hasPerm('review.use') && animeVideoDecks([selectedDeck]).length > 0
+            && <a className="btn small" href={`#review?mode=video&deck=${encodeURIComponent(selectedDeck.id)}`}>看片选义</a>}
           {selectedDeck?.is_public && <StudyShareButton deck={selectedDeck.id} />}
           {canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} />添加生词</button>}
         </div>
