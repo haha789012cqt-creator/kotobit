@@ -1388,7 +1388,7 @@
       "text": "regime",
       "reading": "/reɪˈʒiːm/",
       "pitch_or_pos": "n.",
-      "meaning_zh": "n. 政权, 当权期间, 政体, 社会制度, 体制, 情态",
+      "meaning_zh": "n. 政权，政体；管理制度；（锻炼、饮食等）方案",
       "register_tag": "雅思托福",
       "tags": [
         "en-ielts-toefl-core",
@@ -2713,7 +2713,7 @@
       "text": "infection",
       "reading": "/ɪnˈfekʃn/",
       "pitch_or_pos": "n.",
-      "meaning_zh": "n. 传染, 影响, 传染病",
+      "meaning_zh": "n. 感染，传染；感染性疾病",
       "register_tag": "雅思托福",
       "tags": [
         "en-ielts-toefl-core",
@@ -3223,7 +3223,7 @@
         {
           "source_type": "real_life",
           "sentence": "In the debate, her opponent argued strongly against the new policy, citing its high costs. She then calmly presented data showing the long-term benefits, effectively countering his points.",
-          "translation_zh": "在辩论中，她的对手强烈反对新政策， citing 其高昂成本。随后她冷静地展示了数据，表明长期收益，有效地反驳了他的观点。",
+          "translation_zh": "在辩论中，她的对手强烈反对新政策，理由是该政策成本过高。随后她冷静地展示了数据，表明长期收益，有效地反驳了他的观点。",
           "source_title": "高阶考培语境 · 政治辩论",
           "source_meta": {
             "scene": "政治辩论",
@@ -4848,7 +4848,7 @@
         {
           "source_type": "real_life",
           "sentence": "The infant slept peacefully in her mother's arms, unaware of the bustling airport around her. Her tiny fingers curled around a blanket as travelers hurried by.",
-          "translation_zh": "婴儿在母亲怀里安睡，对周围繁忙的机场一无所知。当旅客匆匆走过时，她的小手指蜷缩在毯子里。",
+          "translation_zh": "婴儿在母亲怀里安睡，对周围繁忙的机场一无所知。当旅客匆匆走过时，她的小手指蜷起来，攥着毯子。",
           "source_title": "高阶考培语境 · 机场婴儿",
           "source_meta": {
             "scene": "机场婴儿",
@@ -6338,7 +6338,7 @@
       "text": "barely",
       "reading": "/ˈberli/",
       "pitch_or_pos": "adv.",
-      "meaning_zh": "adv. 几乎不",
+      "meaning_zh": "adv. 几乎没有；刚刚，勉强（够、通过等）",
       "register_tag": "雅思托福",
       "tags": [
         "en-ielts-toefl-core",
@@ -6736,7 +6736,7 @@
     {
       "lang": "en",
       "text": "attribute",
-      "reading": "/ˈætrɪbjuːt/",
+      "reading": "v. /əˈtrɪbjuːt/；n. /ˈætrɪbjuːt/",
       "pitch_or_pos": "n.",
       "meaning_zh": "n. 属性, 标志, 定语；vt. 把...归于, 认为...属于",
       "register_tag": "雅思托福",
@@ -7248,7 +7248,7 @@
         {
           "source_type": "real_life",
           "sentence": "The company focuses on renewable energy sources, namely solar and wind power. These two areas receive the majority of its research funding.",
-          "translation_zh": "该公司专注于可再生能源， namely 太阳能和风能。这两个领域获得了其大部分研究资金。",
+          "translation_zh": "该公司专注于可再生能源，具体来说就是太阳能和风能。这两个领域获得了公司大部分研究经费。",
           "source_title": "高阶考培语境 · 能源聚焦",
           "source_meta": {
             "scene": "能源聚焦",
@@ -7638,7 +7638,7 @@
       "text": "fleet",
       "reading": "/fliːt/",
       "pitch_or_pos": "n.",
-      "meaning_zh": "n. 舰队, 港湾, 小河；a. 快速的, 敏捷的, 浅的, 短暂的",
+      "meaning_zh": "n. 舰队，船队；（同一机构的）车队或机队；adj. 迅捷的",
       "register_tag": "雅思托福",
       "tags": [
         "en-ielts-toefl-core",
@@ -7648,7 +7648,7 @@
         {
           "source_type": "real_life",
           "sentence": "The company expanded its delivery fleet with ten new electric vans to reduce carbon emissions. This move aligns with their sustainability goals.",
-          "translation_zh": "公司扩大了送货 fleet，增加了十辆新的电动货车以减少碳排放。这一举措符合他们的可持续发展目标。",
+          "translation_zh": "公司扩大了配送车队，增加了十辆新的电动货车以减少碳排放。这一举措符合他们的可持续发展目标。",
           "source_title": "高阶考培语境 · 绿色物流",
           "source_meta": {
             "scene": "绿色物流",
@@ -9988,7 +9988,7 @@
       "text": "premium",
       "reading": "/ˈpriːmiəm/",
       "pitch_or_pos": "n.",
-      "meaning_zh": "n. 额外补贴, 奖金, 奖赏, 保险费",
+      "meaning_zh": "n. 溢价，额外费用；保险费；奖金，奖赏",
       "register_tag": "雅思托福",
       "tags": [
         "en-ielts-toefl-core",
@@ -10523,7 +10523,7 @@
         {
           "source_type": "real_life",
           "sentence": "After the storm passed, the crew decided to resume the construction work. They had paused for safety, but with clear skies, they could continue where they left off.",
-          "translation_zh": "暴风雨过后，船员们决定恢复施工。他们为了安全暂停了工作，但天气晴朗后，他们可以继续之前的工作。",
+          "translation_zh": "暴风雨过后，施工队决定复工。他们为了安全暂停了工作，但天气晴朗后，他们可以继续之前的工作。",
           "source_title": "高阶考培语境 · 复工决定",
           "source_meta": {
             "scene": "复工决定",
@@ -14313,7 +14313,7 @@
       "text": "fatal",
       "reading": "/ˈfeɪtl/",
       "pitch_or_pos": "a.",
-      "meaning_zh": "a. 致命的, 重大的, 命运注定的, 粗心的, 不幸的",
+      "meaning_zh": "adj. 致命的；导致失败或灾难性后果的；（文学用语）命中注定的",
       "register_tag": "雅思托福",
       "tags": [
         "en-ielts-toefl-core",
@@ -16161,7 +16161,7 @@
     {
       "lang": "en",
       "text": "elaborate",
-      "reading": "/ɪˈlæbərət/",
+      "reading": "adj. /ɪˈlæbərət/；v. /ɪˈlæbəreɪt/",
       "pitch_or_pos": "a.",
       "meaning_zh": "a. 精细的, 详尽的, 精心计划(或制作)的；vt. 详细地说明, 用心地制作, 发挥",
       "register_tag": "雅思托福",
@@ -16173,7 +16173,7 @@
         {
           "source_type": "real_life",
           "sentence": "The architect presented an elaborate design featuring intricate carvings and a grand staircase. She went on to elaborate on the cultural influences that shaped her vision.",
-          "translation_zh": "建筑师展示了一个精巧的设计， featuring 复杂的雕刻和宏伟的楼梯。她接着详细阐述了影响她视野的文化因素。",
+          "translation_zh": "建筑师展示了一份精心设计的方案，其中有繁复的雕刻和气派的楼梯。随后，她详细说明了哪些文化因素塑造了她的设计构想。",
           "source_title": "高阶考培语境 · 建筑设计",
           "source_meta": {
             "scene": "建筑设计",

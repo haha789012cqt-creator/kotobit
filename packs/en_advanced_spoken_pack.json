@@ -473,7 +473,7 @@
         {
           "source_type": "real_life",
           "sentence": "The lawyer provided legal representation for the client throughout the entire process. Her representation was both professional and compassionate.",
-          "translation_zh": "律师在整个过程中为客户提供了法律代表。她的代表既专业又富有同情心。",
+          "translation_zh": "在整个过程中，这位律师都担任当事人的法律代理人。她提供的代理服务既专业，又体谅当事人。",
           "source_title": "进阶职场日常 · 法律代表",
           "source_meta": {
             "scene": "法律代表",
@@ -1861,7 +1861,7 @@
     {
       "lang": "en",
       "text": "permit",
-      "reading": "/pərˈmɪt/",
+      "reading": "n. /ˈpɝːmɪt/；v. /pɚˈmɪt/",
       "pitch_or_pos": "n.",
       "meaning_zh": "n. 许可证, 许可, 执照, 通行证；vt. 允许, 容许, 可能, 使放手做",
       "register_tag": "职场日常",
@@ -3311,9 +3311,9 @@
     {
       "lang": "en",
       "text": "suspect",
-      "reading": "/səˈspekt/",
+      "reading": "n., adj. /ˈsʌspekt/；v. /səˈspekt/",
       "pitch_or_pos": "n.",
-      "meaning_zh": "n. 被怀疑者, 嫌疑犯；a. 令人怀疑的, 不可信的, 可疑的",
+      "meaning_zh": "n. 嫌疑人；v. 怀疑，猜想；adj. 可疑的",
       "register_tag": "职场日常",
       "tags": [
         "en-advanced-spoken",
@@ -3613,7 +3613,7 @@
       "text": "regime",
       "reading": "/reɪˈʒiːm/",
       "pitch_or_pos": "n.",
-      "meaning_zh": "n. 政权, 当权期间, 政体, 社会制度, 体制, 情态",
+      "meaning_zh": "n. 政权，政体；管理制度；（锻炼、饮食等）方案",
       "register_tag": "职场日常",
       "tags": [
         "en-advanced-spoken",
@@ -3623,7 +3623,7 @@
         {
           "source_type": "real_life",
           "sentence": "Since I started this new exercise regime, I've actually been sleeping much better. The whole regime is pretty strict, but I'm already seeing results.",
-          "translation_zh": "自从我开始这套新的锻炼 regimen 以来，我睡眠好多了。整套 regimen 挺严格的，但我已经看到效果了。",
+          "translation_zh": "自从开始按这套新计划锻炼，我睡得好多了。这套训练方案相当严格，不过我已经看到效果了。",
           "source_title": "进阶职场日常 · 健康生活",
           "source_meta": {
             "scene": "健康生活",
@@ -4036,7 +4036,7 @@
     {
       "lang": "en",
       "text": "export",
-      "reading": "/ɪkˈspɔːrt/",
+      "reading": "n. /ˈekspɔːrt/；v. /ɪkˈspɔːrt/",
       "pitch_or_pos": "n.",
       "meaning_zh": "n. 输出品, 输出；vt. 输出, 出口",
       "register_tag": "职场日常",
@@ -6413,7 +6413,7 @@
       "text": "infection",
       "reading": "/ɪnˈfekʃn/",
       "pitch_or_pos": "n.",
-      "meaning_zh": "n. 传染, 影响, 传染病",
+      "meaning_zh": "n. 感染，传染；感染性疾病",
       "register_tag": "职场日常",
       "tags": [
         "en-advanced-spoken",
@@ -8723,7 +8723,7 @@
         {
           "source_type": "real_life",
           "sentence": "My neighbor is a historian, and he always has the most fascinating stories about our town's past. I could listen to him for hours over a cup of coffee.",
-          "translation_zh": "我邻居是一位历史学家，他总能讲出我们小镇过去最迷人的故事。喝杯咖啡的工夫，我能听他讲上几个小时。",
+          "translation_zh": "我邻居是一位历史学家，他总能讲出我们小镇过去最迷人的故事。我可以边喝咖啡边听他讲上几个小时。",
           "source_title": "进阶职场日常 · 邻里闲聊",
           "source_meta": {
             "scene": "邻里闲聊",

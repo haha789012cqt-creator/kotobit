@@ -388,7 +388,7 @@
       "text": "adjust to",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "调整",
+      "meaning_zh": "适应……，习惯于……",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",
@@ -613,7 +613,7 @@
       "text": "associate with",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "与……相关",
+      "meaning_zh": "与（人）来往，交往",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",
@@ -635,7 +635,7 @@
     },
     {
       "lang": "en",
-      "text": "as far as i know",
+      "text": "as far as I know",
       "reading": "",
       "pitch_or_pos": "phrase",
       "meaning_zh": "就我所知",
@@ -773,7 +773,7 @@
         {
           "source_type": "drama",
           "sentence": "The detective told us the suspect would be cooperative with the investigation only if we promised not to press charges. We agreed, but kept our fingers crossed.",
-          "translation_zh": "侦探告诉我们，只有我们保证不起诉，嫌疑人才会配合调查。我们同意了，但心里直打鼓。",
+          "translation_zh": "侦探告诉我们，只有我们保证不起诉，嫌疑人才会配合调查。我们同意了，但愿事情能顺利。",
           "source_title": "影视地道对话 · 警局交易",
           "source_meta": {
             "scene": "警局交易",
@@ -1163,7 +1163,7 @@
       "text": "beat the traffic",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "避开交通",
+      "meaning_zh": "避开堵车，赶在交通高峰前出发",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",
@@ -1173,7 +1173,7 @@
         {
           "source_type": "drama",
           "sentence": "We left early to beat the traffic, but we still got stuck in a jam. Next time, let's take the back roads to beat the traffic for sure.",
-          "translation_zh": "我们早早出发以避开交通高峰，但还是堵车了。下次我们走小路，肯定能避开交通。",
+          "translation_zh": "我们早早出发以避开交通高峰，但还是堵车了。下次我们走小路，一定要避开拥堵。",
           "source_title": "影视地道对话 · 出行路上",
           "source_meta": {
             "scene": "出行路上",
@@ -1313,7 +1313,7 @@
       "text": "break a hard habit",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "打破一个坏习惯",
+      "meaning_zh": "改掉一个很难戒除的习惯",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",
@@ -1360,7 +1360,7 @@
     },
     {
       "lang": "en",
-      "text": "break record",
+      "text": "break a record",
       "reading": "",
       "pitch_or_pos": "phrase",
       "meaning_zh": "打破记录",
@@ -1438,7 +1438,7 @@
       "text": "by far",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "到目前为止",
+      "meaning_zh": "（加强比较级或最高级）远远地，……得多；无疑（是最……的）",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",
@@ -1663,7 +1663,7 @@
       "text": "Care of",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "照顾",
+      "meaning_zh": "（信件、包裹地址）由……转交，转交给……处代收（c/o）",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",
@@ -2260,7 +2260,7 @@
     },
     {
       "lang": "en",
-      "text": "give into",
+      "text": "give in to",
       "reading": "",
       "pitch_or_pos": "phrase",
       "meaning_zh": "屈服于，让步",
@@ -2272,7 +2272,7 @@
       "examples": [
         {
           "source_type": "drama",
-          "sentence": "I know you're exhausted, but don't give into the temptation to skip your workout. You'll feel so much better once you've done it.",
+          "sentence": "I know you're exhausted, but don't give in to the temptation to skip your workout. You'll feel so much better once you've done it.",
           "translation_zh": "我知道你很累，但别屈服于偷懒不锻炼的诱惑。做完之后你会感觉好多了。",
           "source_title": "影视地道对话 · 健身鼓励",
           "source_meta": {
@@ -2538,7 +2538,7 @@
       "text": "go sailing",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "去航海",
+      "meaning_zh": "去驾帆船，进行帆船运动",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",
@@ -3660,7 +3660,7 @@
     },
     {
       "lang": "en",
-      "text": "in the event",
+      "text": "in the event of",
       "reading": "",
       "pitch_or_pos": "phrase",
       "meaning_zh": "如果发生",
@@ -4963,7 +4963,7 @@
       "text": "on end",
       "reading": "",
       "pitch_or_pos": "phrase",
-      "meaning_zh": "持续不变",
+      "meaning_zh": "（跟在一段时间之后）连续地，一连",
       "register_tag": "影视高频",
       "tags": [
         "en-idioms-drama",

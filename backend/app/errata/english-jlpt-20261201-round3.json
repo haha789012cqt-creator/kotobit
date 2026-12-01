@@ -1,0 +1,1286 @@
+{
+  "schema": "kotobit-content-errata-v3",
+  "rows": [
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 19,
+      "word": "representation",
+      "source_type": "real_life",
+      "source_title": "进阶职场日常 · 法律代表",
+      "source_meta": {
+        "scene": "法律代表",
+        "context_style": "dialogue_passage",
+        "register": "职场日常"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "The lawyer provided legal representation for the client throughout the entire process. Her representation was both professional and compassionate.",
+        "translation_zh": "律师在整个过程中为客户提供了法律代表。她的代表既专业又富有同情心。"
+      },
+      "changes": {
+        "translation_zh": "在整个过程中，这位律师都担任当事人的法律代理人。她提供的代理服务既专业，又体谅当事人。"
+      },
+      "reason": {
+        "translation_zh": "第二句 Her representation 指的是律师的代理工作，旧译“她的代表”变成了另一个人。"
+      }
+    },
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 145,
+      "word": "regime",
+      "source_type": "real_life",
+      "source_title": "进阶职场日常 · 健康生活",
+      "source_meta": {
+        "scene": "健康生活",
+        "context_style": "dialogue_passage",
+        "register": "职场日常"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "Since I started this new exercise regime, I've actually been sleeping much better. The whole regime is pretty strict, but I'm already seeing results.",
+        "translation_zh": "自从我开始这套新的锻炼 regimen 以来，我睡眠好多了。整套 regimen 挺严格的，但我已经看到效果了。"
+      },
+      "changes": {
+        "translation_zh": "自从开始按这套新计划锻炼，我睡得好多了。这套训练方案相当严格，不过我已经看到效果了。"
+      },
+      "reason": {
+        "translation_zh": "中译两次留下英语 regimen。英文里的 exercise regime 表示锻炼计划，保留原文的合法搭配。"
+      }
+    },
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 349,
+      "word": "historian",
+      "source_type": "real_life",
+      "source_title": "进阶职场日常 · 邻里闲聊",
+      "source_meta": {
+        "scene": "邻里闲聊",
+        "context_style": "dialogue_passage",
+        "register": "职场日常"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "My neighbor is a historian, and he always has the most fascinating stories about our town's past. I could listen to him for hours over a cup of coffee.",
+        "translation_zh": "我邻居是一位历史学家，他总能讲出我们小镇过去最迷人的故事。喝杯咖啡的工夫，我能听他讲上几个小时。"
+      },
+      "changes": {
+        "translation_zh": "我邻居是一位历史学家，他总能讲出我们小镇过去最迷人的故事。我可以边喝咖啡边听他讲上几个小时。"
+      },
+      "reason": {
+        "translation_zh": "over a cup of coffee 交代聊天的场合，旧译却把“喝一杯的工夫”和“几个小时”并列成矛盾的时长。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 31,
+      "word": "be cooperative with",
+      "source_type": "drama",
+      "source_title": "影视地道对话 · 警局交易",
+      "source_meta": {
+        "scene": "警局交易",
+        "context_style": "dialogue_passage",
+        "register": "影视高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "The detective told us the suspect would be cooperative with the investigation only if we promised not to press charges. We agreed, but kept our fingers crossed.",
+        "translation_zh": "侦探告诉我们，只有我们保证不起诉，嫌疑人才会配合调查。我们同意了，但心里直打鼓。"
+      },
+      "changes": {
+        "translation_zh": "侦探告诉我们，只有我们保证不起诉，嫌疑人才会配合调查。我们同意了，但愿事情能顺利。"
+      },
+      "reason": {
+        "translation_zh": "keep our fingers crossed 表示希望事情顺利，不是“心里忐忑”。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 47,
+      "word": "beat the traffic",
+      "source_type": "drama",
+      "source_title": "影视地道对话 · 出行路上",
+      "source_meta": {
+        "scene": "出行路上",
+        "context_style": "dialogue_passage",
+        "register": "影视高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "We left early to beat the traffic, but we still got stuck in a jam. Next time, let's take the back roads to beat the traffic for sure.",
+        "translation_zh": "我们早早出发以避开交通高峰，但还是堵车了。下次我们走小路，肯定能避开交通。"
+      },
+      "changes": {
+        "translation_zh": "我们早早出发以避开交通高峰，但还是堵车了。下次我们走小路，一定要避开拥堵。"
+      },
+      "reason": {
+        "translation_zh": "第二句仍是在说避开堵车。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 129,
+      "word": "opponent",
+      "source_type": "real_life",
+      "source_title": "高阶考培语境 · 政治辩论",
+      "source_meta": {
+        "scene": "政治辩论",
+        "context_style": "dialogue_passage",
+        "register": "雅思托福"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "In the debate, her opponent argued strongly against the new policy, citing its high costs. She then calmly presented data showing the long-term benefits, effectively countering his points.",
+        "translation_zh": "在辩论中，她的对手强烈反对新政策， citing 其高昂成本。随后她冷静地展示了数据，表明长期收益，有效地反驳了他的观点。"
+      },
+      "changes": {
+        "translation_zh": "在辩论中，她的对手强烈反对新政策，理由是该政策成本过高。随后她冷静地展示了数据，表明长期收益，有效地反驳了他的观点。"
+      },
+      "reason": {
+        "translation_zh": "中文漏译 citing，与后半句论据的关系应当说清。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 194,
+      "word": "infant",
+      "source_type": "real_life",
+      "source_title": "高阶考培语境 · 机场婴儿",
+      "source_meta": {
+        "scene": "机场婴儿",
+        "context_style": "dialogue_passage",
+        "register": "雅思托福"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "The infant slept peacefully in her mother's arms, unaware of the bustling airport around her. Her tiny fingers curled around a blanket as travelers hurried by.",
+        "translation_zh": "婴儿在母亲怀里安睡，对周围繁忙的机场一无所知。当旅客匆匆走过时，她的小手指蜷缩在毯子里。"
+      },
+      "changes": {
+        "translation_zh": "婴儿在母亲怀里安睡，对周围繁忙的机场一无所知。当旅客匆匆走过时，她的小手指蜷起来，攥着毯子。"
+      },
+      "reason": {
+        "translation_zh": "curled around a blanket 指手指环绕着毯子，不是手指缩在毯子里面。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 290,
+      "word": "namely",
+      "source_type": "real_life",
+      "source_title": "高阶考培语境 · 能源聚焦",
+      "source_meta": {
+        "scene": "能源聚焦",
+        "context_style": "dialogue_passage",
+        "register": "雅思托福"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "The company focuses on renewable energy sources, namely solar and wind power. These two areas receive the majority of its research funding.",
+        "translation_zh": "该公司专注于可再生能源， namely 太阳能和风能。这两个领域获得了其大部分研究资金。"
+      },
+      "changes": {
+        "translation_zh": "该公司专注于可再生能源，具体来说就是太阳能和风能。这两个领域获得了公司大部分研究经费。"
+      },
+      "reason": {
+        "translation_zh": "原译把要学的 namely 留在中文里，漏掉其具体列举作用。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 306,
+      "word": "fleet",
+      "source_type": "real_life",
+      "source_title": "高阶考培语境 · 绿色物流",
+      "source_meta": {
+        "scene": "绿色物流",
+        "context_style": "dialogue_passage",
+        "register": "雅思托福"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "The company expanded its delivery fleet with ten new electric vans to reduce carbon emissions. This move aligns with their sustainability goals.",
+        "translation_zh": "公司扩大了送货 fleet，增加了十辆新的电动货车以减少碳排放。这一举措符合他们的可持续发展目标。"
+      },
+      "changes": {
+        "translation_zh": "公司扩大了配送车队，增加了十辆新的电动货车以减少碳排放。这一举措符合他们的可持续发展目标。"
+      },
+      "reason": {
+        "translation_zh": "delivery fleet 是配送车队。英文词没有译入中文。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 421,
+      "word": "resume",
+      "source_type": "real_life",
+      "source_title": "高阶考培语境 · 复工决定",
+      "source_meta": {
+        "scene": "复工决定",
+        "context_style": "dialogue_passage",
+        "register": "雅思托福"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "After the storm passed, the crew decided to resume the construction work. They had paused for safety, but with clear skies, they could continue where they left off.",
+        "translation_zh": "暴风雨过后，船员们决定恢复施工。他们为了安全暂停了工作，但天气晴朗后，他们可以继续之前的工作。"
+      },
+      "changes": {
+        "translation_zh": "暴风雨过后，施工队决定复工。他们为了安全暂停了工作，但天气晴朗后，他们可以继续之前的工作。"
+      },
+      "reason": {
+        "translation_zh": "在施工语境 crew 即工作班组。句中没有船，把施工队翻译成船员无依据。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 647,
+      "word": "elaborate",
+      "source_type": "real_life",
+      "source_title": "高阶考培语境 · 建筑设计",
+      "source_meta": {
+        "scene": "建筑设计",
+        "context_style": "dialogue_passage",
+        "register": "雅思托福"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "The architect presented an elaborate design featuring intricate carvings and a grand staircase. She went on to elaborate on the cultural influences that shaped her vision.",
+        "translation_zh": "建筑师展示了一个精巧的设计， featuring 复杂的雕刻和宏伟的楼梯。她接着详细阐述了影响她视野的文化因素。"
+      },
+      "changes": {
+        "translation_zh": "建筑师展示了一份精心设计的方案，其中有繁复的雕刻和气派的楼梯。随后，她详细说明了哪些文化因素塑造了她的设计构想。"
+      },
+      "reason": {
+        "translation_zh": "featuring 漏译；her vision 在建筑设计语境是她的构想。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n1-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 282,
+      "word": "剥げる",
+      "source_type": "real_life",
+      "source_title": "JLPT N1 进阶语境 · 老家柱漆剥落",
+      "source_meta": {
+        "scene": "老家柱漆剥落",
+        "context_style": "dialogue_passage",
+        "register": "JLPT高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "実家の柱のペンキがところどころ剥げていて、古びた木目が顔を出していた。それを見るたび、幼い頃の記憶が静かに蘇ってくる。",
+        "translation_zh": "老家柱子的油漆到处剥落，露出了陈旧的木纹。每次看到，儿时的记忆便静静地苏醒过来。"
+      },
+      "changes": {
+        "translation_zh": "老家柱子上的油漆有几处剥落了，露出了陈旧的木纹。每次看到，儿时的记忆便静静地苏醒过来。"
+      },
+      "reason": {
+        "translation_zh": "ところどころ 指零星几处，旧译“到处”扩大了范围。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n1-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 349,
+      "word": "赤らむ",
+      "source_type": "real_life",
+      "source_title": "JLPT N1 进阶语境 · 害羞脸红",
+      "source_meta": {
+        "scene": "害羞脸红",
+        "context_style": "dialogue_passage",
+        "register": "JLPT高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "彼女は褒められるとすぐに顔を赤らめ、うつむいてしまう。その照れ方を見るたび、周りの同僚たちは温かい気持ちになるのだった。",
+        "translation_zh": "她一被表扬就马上脸红，低下头。每次看到她害羞的样子，周围的同事都会感到心里暖暖的。"
+      },
+      "changes": {
+        "sentence": "彼女は褒められるとすぐに顔が赤らみ、うつむいてしまう。その照れ方を見るたび、周りの同僚たちは温かい気持ちになるのだった。"
+      },
+      "reason": {
+        "sentence": "原句顔を赤らめる是另一他动词的活用；改用顔が赤らむ，才能学到词头的自动词及助词。中译已经是脸红。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n1-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 421,
+      "word": "果てる",
+      "source_type": "real_life",
+      "source_title": "JLPT N1 进阶语境 · 临终告别",
+      "source_meta": {
+        "scene": "临终告别",
+        "context_style": "dialogue_passage",
+        "register": "JLPT高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "長い闘病生活の末、祖父は静かに息を引き取った。人生の果てに、家族全員が枕元で見守る中での最期だった。",
+        "translation_zh": "经过漫长的抗病生活，祖父静静地咽下了最后一口气。在人生的终点，全家人都守在枕边送他最后一程。"
+      },
+      "changes": {
+        "sentence": "長い闘病生活の末、祖父の命は静かに果てた。最期は家族全員が枕元で見守っていた。",
+        "translation_zh": "经过漫长的抗病生活，祖父的生命静静地走到了尽头。临终时，全家人都守候在他的枕边。"
+      },
+      "reason": {
+        "sentence": "旧句写名词「人生の果て」及「息を引き取った」，没有示范「果てる」动词。保留闘病、家人守在床边和离世的信息。",
+        "translation_zh": "对应目标动词「命は静かに果てた」的句法。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 118,
+      "word": "思い切り",
+      "source_type": "real_life",
+      "source_title": "JLPT N2 场景对话 · 决心辞职创业",
+      "source_meta": {
+        "scene": "决心辞职创业",
+        "context_style": "dialogue_passage",
+        "register": "JLPT高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "ずっと迷っていたけど、思い切って会社を辞めて自分の店を開くことにしました。今は不安よりワクワクする気持ちが大きいです。",
+        "translation_zh": "一直犹豫不决，但终于下决心辞掉公司开自己的店。现在比起不安，兴奋的心情更强烈。"
+      },
+      "changes": {
+        "sentence": "ずっと迷っていましたが、会社を辞めて自分の店を開くことにしました。これからは思い切りやりたい仕事ができると思うと、不安より楽しみのほうが大きいです。",
+        "translation_zh": "我一直拿不定主意，最后决定辞职开自己的店。一想到今后可以尽情做想做的工作，我就觉得期待多过不安。"
+      },
+      "reason": {
+        "sentence": "原例示范的是动词思い切る的て形「思い切って」，不是本卡名词/副词「思い切り」。新句保留辞职、开店及对未来的期待。",
+        "translation_zh": "让“尽情”明确对应思い切り。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 166,
+      "word": "オノマトペ",
+      "source_type": "real_life",
+      "source_title": "JLPT N2 场景对话 · 日语课堂",
+      "source_meta": {
+        "scene": "日语课堂",
+        "context_style": "dialogue_passage",
+        "register": "JLPT高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "日本語のオノマトペは本当に豊かで、雨の降り方ひとつとっても「しとしと」「ざあざあ」と使い分けるよね。こういう感覚は外国語に訳すのが難しい。",
+        "translation_zh": "日语的拟声词真的很丰富，就连下雨的方式也分「しとしと」「ざあざあ」来用呢。这种感觉很难翻译成外语。"
+      },
+      "changes": {
+        "translation_zh": "日语的拟声拟态词真的很丰富，就连下雨的方式也分「しとしと」「ざあざあ」来用呢。这种感觉很难翻译成外语。"
+      },
+      "reason": {
+        "translation_zh": "与目标词的范围相符。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 228,
+      "word": "家屋",
+      "source_type": "real_life",
+      "source_title": "JLPT N2 场景对话 · 看新闻担心家人",
+      "source_meta": {
+        "scene": "看新闻担心家人",
+        "context_style": "dialogue_passage",
+        "register": "JLPT高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "台風で古い家屋が倒壊したというニュースを見て、祖父母の家が心配になった。すぐに電話したら、幸い被害はなかったけど、屋根の一部が飛ばされたって言ってた。",
+        "translation_zh": "看到台风导致老旧房屋倒塌的新闻，我开始担心祖父母家。马上打电话过去，幸好没有受灾，但说屋顶的一部分被刮飞了。"
+      },
+      "changes": {
+        "sentence": "台風で古い家屋が倒壊したというニュースを見て、祖父母の家が心配になった。すぐに電話したら、幸いけが人はいなかったけど、屋根の一部が飛ばされたって言ってた。",
+        "translation_zh": "看到台风导致老旧房屋倒塌的新闻，我开始担心祖父母家。马上打电话过去，听说幸好没人受伤，不过屋顶有一部分被刮飞了。"
+      },
+      "reason": {
+        "sentence": "前半说完全没有受灾，后半说屋顶被吹掉一部分，互相矛盾。限定为无人受伤，两项信息可并存。",
+        "translation_zh": "与日句同步，分清人员受伤和财产损害。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 379,
+      "word": "本心",
+      "source_type": "real_life",
+      "source_title": "JLPT N2 场景对话 · 朋友间关心",
+      "source_meta": {
+        "scene": "朋友间关心",
+        "context_style": "dialogue_passage",
+        "register": "JLPT高频"
+      },
+      "external_key": "",
+      "before": {
+        "sentence": "彼は「大丈夫」と言っているけど、本心ではかなり無理をしているんじゃないかな。もう少し周りが気を遣ってあげるべきだと思う。",
+        "translation_zh": "他虽然嘴上说“没事”，但真心话是不是在硬撑呢？我觉得周围的人应该多体谅他一些。"
+      },
+      "changes": {
+        "translation_zh": "他虽然嘴上说“没事”，可我觉得他其实是在硬撑吧。我觉得周围的人应该多体谅他一些。"
+      },
+      "reason": {
+        "translation_zh": "无理をしている的主体是人，“真心话在硬撑”把主体错放在话语上。"
+      }
+    }
+  ],
+  "word_rows": [
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 75,
+      "word": "permit",
+      "before": {
+        "reading": "/pərˈmɪt/",
+        "meaning_zh": "n. 许可证, 许可, 执照, 通行证；vt. 允许, 容许, 可能, 使放手做",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "职场日常",
+        "notes": "",
+        "tags": [
+          "en-advanced-spoken",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "reading": "n. /ˈpɝːmɪt/；v. /pɚˈmɪt/"
+      },
+      "reason": {
+        "reading": "特许停车的 a special permit 是名词，常用读音重读第一音节。保留常见的动词读音并注明词性。"
+      }
+    },
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 133,
+      "word": "suspect",
+      "before": {
+        "reading": "/səˈspekt/",
+        "meaning_zh": "n. 被怀疑者, 嫌疑犯；a. 令人怀疑的, 不可信的, 可疑的",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "职场日常",
+        "notes": "",
+        "tags": [
+          "en-advanced-spoken",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "reading": "n., adj. /ˈsʌspekt/；v. /səˈspekt/",
+        "meaning_zh": "n. 嫌疑人；v. 怀疑，猜想；adj. 可疑的"
+      },
+      "reason": {
+        "reading": "第一句 a suspect 是嫌疑人，第二句 I suspect 是猜测。注明常见的词性重音区分，不否认部分地区有次读。",
+        "meaning_zh": "第二句 I suspect 实际示范动词，原释义没有给出动词义。"
+      }
+    },
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 145,
+      "word": "regime",
+      "before": {
+        "reading": "/reɪˈʒiːm/",
+        "meaning_zh": "n. 政权, 当权期间, 政体, 社会制度, 体制, 情态",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "职场日常",
+        "notes": "",
+        "tags": [
+          "en-advanced-spoken",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "n. 政权，政体；管理制度；（锻炼、饮食等）方案"
+      },
+      "reason": {
+        "meaning_zh": "本例的 exercise regime 指锻炼方案，不是政权或当权期间。保留另一词库用到的政治含义。"
+      },
+      "alternate_sources": {
+        "en-ielts-toefl-core": {
+          "reading": "/reɪˈʒiːm/",
+          "meaning_zh": "n. 政权, 当权期间, 政体, 社会制度, 体制, 情态",
+          "pitch_or_pos": "n.",
+          "meaning_en": "",
+          "register_tag": "雅思托福",
+          "notes": "",
+          "tags": [
+            "en-ielts-toefl-core",
+            "context-passage"
+          ]
+        }
+      }
+    },
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 162,
+      "word": "export",
+      "before": {
+        "reading": "/ɪkˈspɔːrt/",
+        "meaning_zh": "n. 输出品, 输出；vt. 输出, 出口",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "职场日常",
+        "notes": "",
+        "tags": [
+          "en-advanced-spoken",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "reading": "n. /ˈekspɔːrt/；v. /ɪkˈspɔːrt/"
+      },
+      "reason": {
+        "reading": "首句 main export 是出口商品，次句 plan to export 是动词。原音标只展现后一常见读法。"
+      }
+    },
+    {
+      "deck_id": "en-advanced-spoken",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 257,
+      "word": "infection",
+      "before": {
+        "reading": "/ɪnˈfekʃn/",
+        "meaning_zh": "n. 传染, 影响, 传染病",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "职场日常",
+        "notes": "",
+        "tags": [
+          "en-advanced-spoken",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "n. 感染，传染；感染性疾病"
+      },
+      "reason": {
+        "meaning_zh": "防流感情境中的 infection 指感染，不能把一般“影响”当作等价释义。"
+      },
+      "alternate_sources": {
+        "en-ielts-toefl-core": {
+          "reading": "/ɪnˈfekʃn/",
+          "meaning_zh": "n. 传染, 影响, 传染病",
+          "pitch_or_pos": "n.",
+          "meaning_en": "",
+          "register_tag": "雅思托福",
+          "notes": "",
+          "tags": [
+            "en-ielts-toefl-core",
+            "context-passage"
+          ]
+        }
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 16,
+      "word": "adjust to",
+      "before": {
+        "reading": "",
+        "meaning_zh": "调整",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "适应……，习惯于……"
+      },
+      "reason": {
+        "meaning_zh": "adjust to the schedule/noise 两处都是人适应新环境；“调整”缺了该搭配的方向。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 25,
+      "word": "associate with",
+      "before": {
+        "reading": "",
+        "meaning_zh": "与……相关",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "与（人）来往，交往"
+      },
+      "reason": {
+        "meaning_zh": "associate with those troublemakers 说的是跟那些人来往。旧释“与……相关”混入 be associated with 的常见含义。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 47,
+      "word": "beat the traffic",
+      "before": {
+        "reading": "",
+        "meaning_zh": "避开交通",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "避开堵车，赶在交通高峰前出发"
+      },
+      "reason": {
+        "meaning_zh": "beat the traffic 是避开繁忙车流，不是笼统地避开交通。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 53,
+      "word": "break a hard habit",
+      "before": {
+        "reading": "",
+        "meaning_zh": "打破一个坏习惯",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "改掉一个很难戒除的习惯"
+      },
+      "reason": {
+        "meaning_zh": "hard 描述习惯难改，不能直接等同 bad。例句里的咬指甲属于坏习惯，不代表 hard 就是“坏”。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 58,
+      "word": "by far",
+      "before": {
+        "reading": "",
+        "meaning_zh": "到目前为止",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "（加强比较级或最高级）远远地，……得多；无疑（是最……的）"
+      },
+      "reason": {
+        "meaning_zh": "by far the best 强调程度。“到目前为止”是 so far 的时间义。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 67,
+      "word": "Care of",
+      "before": {
+        "reading": "",
+        "meaning_zh": "照顾",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "（信件、包裹地址）由……转交，转交给……处代收（c/o）"
+      },
+      "reason": {
+        "meaning_zh": "care of 在此是邮寄地址中的转交标记；另一个词头 take care of 才在本包中示范“照顾”。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 102,
+      "word": "go sailing",
+      "before": {
+        "reading": "",
+        "meaning_zh": "去航海",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "去驾帆船，进行帆船运动"
+      },
+      "reason": {
+        "meaning_zh": "湖上也可 go sailing，不能把这项活动限定成海上远航。"
+      }
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 199,
+      "word": "on end",
+      "before": {
+        "reading": "",
+        "meaning_zh": "持续不变",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "（跟在一段时间之后）连续地，一连"
+      },
+      "reason": {
+        "meaning_zh": "for three days on end 说明持续三个整天，不表示事物的状态或性质始终不变。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 254,
+      "word": "barely",
+      "before": {
+        "reading": "/ˈberli/",
+        "meaning_zh": "adv. 几乎不",
+        "pitch_or_pos": "adv.",
+        "meaning_en": "",
+        "register_tag": "雅思托福",
+        "notes": "",
+        "tags": [
+          "en-ielts-toefl-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "adv. 几乎没有；刚刚，勉强（够、通过等）"
+      },
+      "reason": {
+        "meaning_zh": "barely passed 表明确实通过了，只是很勉强。“几乎不”不能独自表达这一关键肯定结果。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 270,
+      "word": "attribute",
+      "before": {
+        "reading": "/ˈætrɪbjuːt/",
+        "meaning_zh": "n. 属性, 标志, 定语；vt. 把...归于, 认为...属于",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "雅思托福",
+        "notes": "",
+        "tags": [
+          "en-ielts-toefl-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "reading": "v. /əˈtrɪbjuːt/；n. /ˈætrɪbjuːt/"
+      },
+      "reason": {
+        "reading": "Researchers attribute ... to ... 用动词，原来只有首音节重读的名词读法。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 306,
+      "word": "fleet",
+      "before": {
+        "reading": "/fliːt/",
+        "meaning_zh": "n. 舰队, 港湾, 小河；a. 快速的, 敏捷的, 浅的, 短暂的",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "雅思托福",
+        "notes": "",
+        "tags": [
+          "en-ielts-toefl-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "n. 舰队，船队；（同一机构的）车队或机队；adj. 迅捷的"
+      },
+      "reason": {
+        "meaning_zh": "例句里是一组配送车辆。原首项只列舰队、港湾、小河，漏掉了本句的常见集合义。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 400,
+      "word": "premium",
+      "before": {
+        "reading": "/ˈpriːmiəm/",
+        "meaning_zh": "n. 额外补贴, 奖金, 奖赏, 保险费",
+        "pitch_or_pos": "n.",
+        "meaning_en": "",
+        "register_tag": "雅思托福",
+        "notes": "",
+        "tags": [
+          "en-ielts-toefl-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "n. 溢价，额外费用；保险费；奖金，奖赏"
+      },
+      "reason": {
+        "meaning_zh": "首句 pay a premium 是支付比通常更高的价格，不是领取额外补贴；第二句才是保费。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 573,
+      "word": "fatal",
+      "before": {
+        "reading": "/ˈfeɪtl/",
+        "meaning_zh": "a. 致命的, 重大的, 命运注定的, 粗心的, 不幸的",
+        "pitch_or_pos": "a.",
+        "meaning_en": "",
+        "register_tag": "雅思托福",
+        "notes": "",
+        "tags": [
+          "en-ielts-toefl-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "adj. 致命的；导致失败或灾难性后果的；（文学用语）命中注定的"
+      },
+      "reason": {
+        "meaning_zh": "fatal mistake 的 fatal 描述后果，不表示行为人“粗心”。"
+      }
+    },
+    {
+      "deck_id": "en-ielts-toefl-core",
+      "category": "real_life",
+      "lang": "en",
+      "word_number": 647,
+      "word": "elaborate",
+      "before": {
+        "reading": "/ɪˈlæbərət/",
+        "meaning_zh": "a. 精细的, 详尽的, 精心计划(或制作)的；vt. 详细地说明, 用心地制作, 发挥",
+        "pitch_or_pos": "a.",
+        "meaning_en": "",
+        "register_tag": "雅思托福",
+        "notes": "",
+        "tags": [
+          "en-ielts-toefl-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "reading": "adj. /ɪˈlæbərət/；v. /ɪˈlæbəreɪt/"
+      },
+      "reason": {
+        "reading": "同一例句先用形容词 elaborate design，再用动词 elaborate on。词尾元音不同，原来只有形容词读音。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n1-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 67,
+      "word": "相手取る",
+      "before": {
+        "reading": "あいてどる",
+        "meaning_zh": "以⋯⋯为对手",
+        "pitch_or_pos": "④ 名·他动1",
+        "meaning_en": "",
+        "register_tag": "JLPT高频",
+        "notes": "",
+        "tags": [
+          "ja-jlpt-n1-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "pitch_or_pos": "④ 他动1"
+      },
+      "reason": {
+        "pitch_or_pos": "相手取る是以……为对方的他动五段动词。JMdict #1847970 标 exp/v5r/vt，没有普通名词义。保留原东京型重音号。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n1-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 123,
+      "word": "無実",
+      "before": {
+        "reading": "むじつ",
+        "meaning_zh": "没有根据，凭空捏造；冤枉",
+        "pitch_or_pos": "① 名",
+        "meaning_en": "",
+        "register_tag": "JLPT高频",
+        "notes": "",
+        "tags": [
+          "ja-jlpt-n1-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "无罪，清白；指控没有事实根据，冤屈"
+      },
+      "reason": {
+        "meaning_zh": "被告が無実 是被告清白，并非被告“凭空捏造”。原文指控缺乏事实依据的义项可保留。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 9,
+      "word": "苦情",
+      "before": {
+        "reading": "くじょう",
+        "meaning_zh": "牢骚，抱怨；请求，要求",
+        "pitch_or_pos": "⓪ 名",
+        "meaning_en": "",
+        "register_tag": "JLPT高频",
+        "notes": "",
+        "tags": [
+          "ja-jlpt-n2-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "不满，抱怨；投诉，申诉"
+      },
+      "reason": {
+        "meaning_zh": "顾客不满商品质量而苦情を言う。一般的请求或要求不是「苦情」的等价义。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 32,
+      "word": "現に",
+      "before": {
+        "reading": "げんに",
+        "meaning_zh": "实际；亲眼",
+        "pitch_or_pos": "① 副",
+        "meaning_en": "",
+        "register_tag": "JLPT高频",
+        "notes": "",
+        "tags": [
+          "ja-jlpt-n2-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "实际上，确实（举已发生或存在的事实为例）"
+      },
+      "reason": {
+        "meaning_zh": "現に标示事实。例如現にこの目で見た，亲眼来自この目で見た，不能把現に直接释成“亲眼”。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 122,
+      "word": "凹む",
+      "before": {
+        "reading": "へこむ",
+        "meaning_zh": "凹下，陷下；屈服，认输",
+        "pitch_or_pos": "⓪ 自动1",
+        "meaning_en": "",
+        "register_tag": "JLPT高频",
+        "notes": "",
+        "tags": [
+          "ja-jlpt-n2-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "凹下，陷下；（口语）受打击，情绪低落"
+      },
+      "reason": {
+        "meaning_zh": "本例企划被否后ちょっと凹んでいます 是心情受挫，不能直接说已经屈服或认输。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 166,
+      "word": "オノマトペ",
+      "before": {
+        "reading": "オノマトペ",
+        "meaning_zh": "拟声词，象声词",
+        "pitch_or_pos": "③ 名",
+        "meaning_en": "",
+        "register_tag": "JLPT高频",
+        "notes": "",
+        "tags": [
+          "ja-jlpt-n2-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "拟声词、拟态词的总称，用词语模拟声音或描绘状态、感觉"
+      },
+      "reason": {
+        "meaning_zh": "日语オノマトペ也包括擬態語。原释“拟声词，象声词”漏掉一大类。"
+      }
+    },
+    {
+      "deck_id": "ja-jlpt-n2-core",
+      "category": "real_life",
+      "lang": "ja",
+      "word_number": 536,
+      "word": "つまずく",
+      "before": {
+        "reading": "つまずく",
+        "meaning_zh": "跌倒，摔倒；受挫，栽跟头",
+        "pitch_or_pos": "⓪ 自动1",
+        "meaning_en": "",
+        "register_tag": "JLPT高频",
+        "notes": "",
+        "tags": [
+          "ja-jlpt-n2-core",
+          "context-passage"
+        ]
+      },
+      "changes": {
+        "meaning_zh": "绊到，踉跄；受挫，栽跟头"
+      },
+      "reason": {
+        "meaning_zh": "本例はつまずいて転びそうになった：绊了一下，差点跌倒。「つまずく」不必然表示已经摔倒。"
+      }
+    }
+  ],
+  "renames": [
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 26,
+      "word": "as far as i know",
+      "new_word": "as far as I know",
+      "before": {
+        "reading": "",
+        "meaning_zh": "就我所知",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "example": {
+        "source_type": "drama",
+        "source_title": "影视地道对话 · 同事询问",
+        "source_meta": {
+          "scene": "同事询问",
+          "context_style": "dialogue_passage",
+          "register": "影视高频"
+        },
+        "external_key": "",
+        "before": {
+          "sentence": "As far as I know, the meeting is still on for tomorrow. But you might want to double-check.",
+          "translation_zh": "就我所知，明天的会议还照常进行。不过你最好再确认一下。"
+        }
+      },
+      "reason": "作主语的第一人称单数代词写成 I，例句已正确大写。词头改名应保留原有词 ID。"
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 55,
+      "word": "break record",
+      "new_word": "break a record",
+      "before": {
+        "reading": "",
+        "meaning_zh": "打破记录",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "example": {
+        "source_type": "drama",
+        "source_title": "影视地道对话 · 体育训练",
+        "source_meta": {
+          "scene": "体育训练",
+          "context_style": "dialogue_passage",
+          "register": "影视高频"
+        },
+        "external_key": "",
+        "before": {
+          "sentence": "The swimmer is training hard to break the world record in the 200-meter freestyle. If she breaks the record, she'll be the first to do so in a decade.",
+          "translation_zh": "这位游泳运动员正在刻苦训练，以打破200米自由泳的世界纪录。如果她打破记录，她将成为十年来第一个做到的人。"
+        }
+      },
+      "reason": "表示打破一项纪录时 record 是可数单数，通常带 a/the 或其他限定词；例句也写 break the world record。"
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 91,
+      "word": "give into",
+      "new_word": "give in to",
+      "before": {
+        "reading": "",
+        "meaning_zh": "屈服于，让步",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "example": {
+        "source_type": "drama",
+        "source_title": "影视地道对话 · 健身鼓励",
+        "source_meta": {
+          "scene": "健身鼓励",
+          "context_style": "dialogue_passage",
+          "register": "影视高频"
+        },
+        "external_key": "",
+        "before": {
+          "sentence": "I know you're exhausted, but don't give into the temptation to skip your workout. You'll feel so much better once you've done it.",
+          "translation_zh": "我知道你很累，但别屈服于偷懒不锻炼的诱惑。做完之后你会感觉好多了。"
+        },
+        "sentence_after": "I know you're exhausted, but don't give in to the temptation to skip your workout. You'll feel so much better once you've done it."
+      },
+      "reason": "表示屈服的动词短语是 give in，后接介词 to 和对象。"
+    },
+    {
+      "deck_id": "en-idioms-drama",
+      "category": "drama",
+      "lang": "en",
+      "word_number": 147,
+      "word": "in the event",
+      "new_word": "in the event of",
+      "before": {
+        "reading": "",
+        "meaning_zh": "如果发生",
+        "pitch_or_pos": "phrase",
+        "meaning_en": "",
+        "register_tag": "影视高频",
+        "notes": "",
+        "tags": [
+          "en-idioms-drama",
+          "context-passage"
+        ]
+      },
+      "example": {
+        "source_type": "drama",
+        "source_title": "影视地道对话 · 安全演习",
+        "source_meta": {
+          "scene": "安全演习",
+          "context_style": "dialogue_passage",
+          "register": "影视高频"
+        },
+        "external_key": "",
+        "before": {
+          "sentence": "In the event of a fire, please use the stairs and do not take the elevator. We'll have a safety drill tomorrow to make sure everyone knows the procedure.",
+          "translation_zh": "如果发生火灾，请使用楼梯，不要乘坐电梯。我们明天会进行一次安全演习，确保每个人都知道该怎么做。"
+        }
+      },
+      "reason": "本例表示“万一发生火灾”，使用 in the event of + 名词。单独的 in the event 可以指结果如何，两者不能直接互换。"
+    }
+  ]
+}
