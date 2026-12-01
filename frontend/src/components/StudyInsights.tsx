@@ -13,9 +13,11 @@ import { Empty, ErrorNotice, LangBadge, Loading } from './Ui';
 export function StudyPlanBanner({
   decks,
   onStartPlan,
+  loadingQuiz,
 }: {
   decks: Deck[];
-  onStartPlan: (deckId: string, limit: number) => void;
+  onStartPlan: () => void;
+  loadingQuiz: boolean;
 }) {
   const [plan, setPlan] = useState<StudyPlanDetail | null>(null);
   const [editing, setEditing] = useState(false);
@@ -59,7 +61,11 @@ export function StudyPlanBanner({
   if (!plan) return null;
 
   const newPct = Math.min(100, Math.round((plan.today_new_learned / Math.max(1, plan.daily_new_goal)) * 100));
-  const revPct = Math.min(100, Math.round((plan.today_reviewed / Math.max(1, plan.daily_review_goal)) * 100));
+  const reviewed = plan.today_reviewed - plan.today_new_learned;
+  const dueRemaining = Math.min(plan.due_count, Math.max(0, plan.daily_review_goal - reviewed));
+  const newRemaining = Math.min(plan.active_deck?.new_count ?? Infinity, Math.max(0, plan.daily_new_goal - plan.today_new_learned));
+  const available = dueRemaining + newRemaining > 0;
+  const revPct = Math.min(100, Math.round((reviewed / Math.max(1, plan.daily_review_goal)) * 100));
   const deckPct = plan.active_deck && plan.active_deck.total_words
     ? Math.round((plan.active_deck.mastered_count / plan.active_deck.total_words) * 100)
     : 0;
@@ -86,9 +92,10 @@ export function StudyPlanBanner({
           <button
             type="button"
             className="btn primary small"
-            onClick={() => onStartPlan(plan.active_deck_id, Math.min(20, Math.max(10, plan.daily_new_goal)))}
+            disabled={loadingQuiz || !available}
+            onClick={onStartPlan}
           >
-            开始今日计划 <ArrowRight size={14} />
+            {available ? '开始今日计划' : '今日计划已收工'} {available && <ArrowRight size={14} />}
           </button>
         </div>
       </div>
@@ -103,8 +110,8 @@ export function StudyPlanBanner({
         </div>
         <div className="plan-bar-item">
           <div className="section-row small-copy">
-            <span>今日复习总目标（待复习 {plan.due_count}）</span>
-            <b>{plan.today_reviewed} / {plan.daily_review_goal} 次</b>
+            <span>今日旧词复习（已到期 {plan.due_count}）</span>
+            <b>{reviewed} / {plan.daily_review_goal} 次</b>
           </div>
           <div className="meter-track"><div className="meter-fill meter-rev" style={{ width: `${revPct}%` }} /></div>
         </div>
