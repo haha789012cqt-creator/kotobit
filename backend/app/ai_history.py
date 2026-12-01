@@ -6,12 +6,13 @@ import sqlite3
 from collections.abc import Mapping
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 from uuid import uuid4
 
 from .catalog import JsonObject
 from .config import get_settings
 from .db import utc_timestamp
+from .schemas import TranslationOptions
 
 HistoryKind = Literal["translate", "image", "correct"]
 MAX_UNSTARRED = 100
@@ -24,6 +25,7 @@ class HistoryItem(TypedDict):
     input_text: str
     target_lang: str
     thumbnail_url: str
+    translation_options: NotRequired[TranslationOptions]
     result: JsonObject
     starred: bool
     created_at: str
@@ -36,11 +38,15 @@ class HistoryPage(TypedDict):
 
 def _item(row: sqlite3.Row) -> HistoryItem:
     thumbnail = row["thumbnail_path"]
-    return HistoryItem(
+    result = json.loads(row["result_json"])
+    item = HistoryItem(
         id=row["id"], kind=row["kind"], input_text=row["input_text"], target_lang=row["target_lang"],
-        thumbnail_url=f"/media/{thumbnail}" if thumbnail else "", result=json.loads(row["result_json"]),
+        thumbnail_url=f"/media/{thumbnail}" if thumbnail else "", result=result,
         starred=bool(row["starred"]), created_at=row["created_at"],
     )
+    if row["kind"] == "translate" and "translation_options" in result:
+        item["translation_options"] = result.pop("translation_options")
+    return item
 
 
 def _unlink(path: Path) -> None:

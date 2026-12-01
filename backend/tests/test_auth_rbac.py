@@ -139,7 +139,7 @@ def test_ai_quota_day_boundary_failure_and_override(client, monkeypatch):
                      (user["id"], "2026-11-29T15:59:59.000000+00:00"))
     calls = []
 
-    async def translate(text, target, include_vocab):
+    async def translate(text, target, include_vocab, *, context, style):
         calls.append(text)
         if text == "failure":
             raise llm.LLMUpstreamError("mock failure")
@@ -165,7 +165,7 @@ def test_concurrent_ai_calls_cannot_exceed_quota(client, monkeypatch):
     patch_user(client, user, permissions_override=["ai.translate"], daily_ai_quota_override=1)
     entered, release = Event(), Event()
 
-    async def translate(text, target, include_vocab):
+    async def translate(text, target, include_vocab, *, context, style):
         assert not entered.is_set()
         entered.set()
         assert await run_in_threadpool(release.wait, 5)

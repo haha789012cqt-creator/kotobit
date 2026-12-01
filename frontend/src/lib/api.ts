@@ -168,6 +168,8 @@ export interface ReviewStats { today_reviewed: number; due_count: number; master
 export interface Token { surface: string; reading: string; lemma: string; pos: string; is_word: boolean; has_kanji: boolean }
 export interface Speech { audio_url: string; voice: string; cached: boolean }
 export interface VocabItem { lang: Lang; text: string; reading: string; pitch_or_pos: string; meaning_zh: string; register_tag: string; example_sentence: string; example_translation_zh: string }
+export type TranslationStyle = 'natural' | 'literal';
+export interface TranslationOptions { context: string; style: TranslationStyle }
 export interface Translation { source_lang: string; target_lang: string; translation: string; notes: string; vocab: VocabItem[] }
 export interface ImageTranslation { detected_lang: string; original_text: string; translation: string; notes: string; vocab: VocabItem[] }
 export interface Correction {
@@ -326,6 +328,7 @@ export interface AiHistoryItem {
   input_text: string;
   target_lang: string;
   thumbnail_url: string | null;
+  translation_options?: TranslationOptions;
   result: Translation | ImageTranslation | Correction;
   starred: boolean;
   created_at: string;
@@ -519,7 +522,7 @@ export async function compressImage(file: File): Promise<File> {
 }
 
 export const ai = {
-  translate: (data: { text: string; target_lang?: TargetLang; include_vocab?: boolean }, signal?: AbortSignal) => request<Translation>('/ai/translate', json('POST', data, signal)),
+  translate: (data: { text: string; target_lang?: TargetLang; include_vocab?: boolean } & Partial<TranslationOptions>, signal?: AbortSignal) => request<Translation>('/ai/translate', json('POST', data, signal)),
   async translateImage(file: File, target_lang: TargetLang = 'zh', signal?: AbortSignal) {
     const body = new FormData();
     const compressed = await compressImage(file);

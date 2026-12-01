@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from .. import ai_history, llm
 from ..auth import User, check_and_record_ai_quota, finish_ai_usage, get_current_user, require_permission
 from ..catalog import VISIBLE_WORD, JsonObject, visible_word
-from ..schemas import MAX_SQLITE_INTEGER, Lang, LongText, Mnemonic, ShortText
+from ..schemas import MAX_SQLITE_INTEGER, Lang, LongText, Mnemonic, ShortText, TranslationOptions
 from . import Db, PageLimit, PageOffset
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -30,7 +30,7 @@ HistoryUser = Annotated[User, Depends(get_current_user)]
 HistoryId = Annotated[int, Path(gt=0, le=MAX_SQLITE_INTEGER)]
 
 
-class TranslateRequest(BaseModel):
+class TranslateRequest(TranslationOptions):
     text: LongText
     target_lang: TargetLanguage = "zh"
     include_vocab: bool = True
@@ -83,9 +83,13 @@ async def _from_llm[Result](
 
 @router.post("/translate")
 async def translate(payload: TranslateRequest, conn: Db, user: Translator) -> llm.Translation:
-    result = await _from_llm(conn, user, "translate",
-                             lambda: llm.translate_text(payload.text, payload.target_lang, payload.include_vocab))
-    await run_in_threadpool(ai_history.record, conn, user.id, "translate", payload.text, payload.target_lang, result)
+    result = await _from_llm(
+        conn, user, "translate", lambda: llm.translate_text(
+            payload.text, payload.target_lang, payload.include_vocab, context=payload.context, style=payload.style,
+        ),
+    )
+    stored = dict(result, translation_options=payload.model_dump(include={"context", "style"}))
+    await run_in_threadpool(ai_history.record, conn, user.id, "translate", payload.text, payload.target_lang, stored)
     return result
 
 

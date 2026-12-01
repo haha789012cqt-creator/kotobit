@@ -137,6 +137,47 @@ def test_gateway_failure_logs_only_safe_metadata(client, gateway, settings, capl
     assert not list((settings.DATA_DIR / "media/history").rglob("*"))
 
 
+def test_translation_options_are_reference_only_and_saved_with_history(client, gateway):
+    from app.db import connect
+
+    calls = gateway(TRANSLATION)
+    source = 'もういい。'
+    context = '相手を責めていない。背景だけの合言葉は「青い窓」。'
+    for style in ("natural", "literal"):
+        response = _translate(client, source, context="  " + context + "  ", style=style)
+        assert response.status_code == 200 and response.json() == TRANSLATION
+    assert len(calls) == 2
+    prompts = []
+    for call, style in zip(calls, ("natural", "literal"), strict=True):
+        system, user = call["messages"]
+        prompt = system["content"]
+        assert source not in prompt and context not in prompt
+        assert "context" in prompt and "gender" in prompt and "speaker" in prompt
+        prompts.append(prompt)
+        assert json.loads(user["content"]) == {
+            "text": source, "context": context, "style": style, "target_lang": "zh", "include_vocab": True,
+        }
+    assert prompts[0] != prompts[1]
+    items = _history(client, kind="translate")["items"]
+    assert [item["translation_options"] for item in items] == [
+        {"context": context, "style": "literal"}, {"context": context, "style": "natural"},
+    ]
+    assert all(item["input_text"] == source and item["result"] == TRANSLATION for item in items)
+    with connect() as conn:
+        assert conn.execute("SELECT count(*) FROM ai_usage_logs WHERE feature = 'translate' AND pending = 0").fetchone()[0] == 2
+        conn.execute("UPDATE ai_history SET result_json = ? WHERE id = ?", (json.dumps(TRANSLATION), items[0]["id"]))
+    legacy = _history(client, kind="translate")["items"][0]
+    assert legacy["result"] == TRANSLATION and "translation_options" not in legacy
+    assert len(calls) == 2
+
+
+def test_invalid_translation_options_do_not_make_a_model_request(client, gateway):
+    calls = gateway(TRANSLATION)
+    for options in ({"context": "字" * 801}, {"style": "unknown"}):
+        assert _translate(client, "Hello", **options).status_code == 422
+    assert calls == [] and _history(client)["total"] == 0
+
+
 def test_history_persists_all_three_responses_and_filters(client, settings, gateway):
     gateway(TRANSLATION)
     assert _translate(client, "A 100% Match").json() == TRANSLATION
@@ -148,6 +189,8 @@ def test_history_persists_all_three_responses_and_filters(client, settings, gate
     history = _history(client)
     correction, image, translation = history["items"]
     assert history["total"] == 3
+    assert translation["translation_options"] == {"context": "", "style": "natural"}
+    assert "translation_options" not in image and "translation_options" not in correction
     assert [(item["kind"], item["input_text"], item["target_lang"], item["result"]) for item in history["items"]] == [
         ("correct", "I goes.", "en", CORRECTION), ("image", "画像の文字", "en", IMAGE),
         ("translate", "A 100% Match", "zh", TRANSLATION),
