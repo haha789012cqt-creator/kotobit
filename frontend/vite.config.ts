@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -9,12 +11,14 @@ export default defineConfig({
     {
       name: 'precompress-text-assets',
       apply: 'build',
-      generateBundle(_, bundle) {
-        for (const [name, asset] of Object.entries(bundle)) {
-          if (!/\.(js|css)$/.test(name)) continue;
-          const bytes = Buffer.from(asset.type === 'chunk' ? asset.code : asset.source);
-          if (bytes.length >= 1024) this.emitFile({ type: 'asset', fileName: name + '.gz', source: gzipSync(bytes) });
-        }
+      async writeBundle(options, bundle) {
+        if (!options.dir) return;
+        const output = options.dir;
+        await Promise.all(Object.keys(bundle).filter(name => /\.(js|css)$/.test(name)).map(async name => {
+          const file = resolve(output, name);
+          const bytes = await readFile(file);
+          if (bytes.length >= 1024) await writeFile(file + '.gz', gzipSync(bytes));
+        }));
       },
     },
   ],
