@@ -22,10 +22,26 @@ def test_only_installed_public_episode_assets_are_listed(client, settings):
     for media in ("first.mp4", "first.jpg", "first.study.vtt", "first.ja.vtt", "first.zh.vtt"):
         (folder / media).write_bytes(b"installed")
     (folder / "episodes.json").write_text(json.dumps([episode, dict(episode, id="missing", video="absent.mp4")]))
-    assert client.get(route).json() == [episode]
+    returned, = client.get(route).json()
+    assert returned.pop("caption_revision")
+    assert returned == episode
     (folder / "first.zh.vtt").unlink()
     assert "chinese_captions" not in client.get(route).json()[0]
     private = client.get("/api/auth/me").json()["personal_deck_id"]
     assert client.get(f"/api/decks/{private}/episodes").status_code == 404
     (folder / "episodes.json").write_text(json.dumps([dict(episode, video="../first.mp4")]))
     assert client.get(route).status_code == 503
+
+
+def test_updated_subtitles_are_revalidated_without_refetching_unchanged_bytes(client, settings):
+    folder = settings.media_dir / "series" / "test"
+    folder.mkdir(parents=True)
+    captions = folder / "episode.zh.vtt"
+    captions.write_text("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n你好。\n")
+    url = "/media/series/test/episode.zh.vtt"
+    first = client.get(url)
+    assert "no-cache" in first.headers["cache-control"]
+    assert client.get(url, headers={"If-None-Match": first.headers["etag"]}).status_code == 304
+    captions.write_text("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n您好，感谢来电。\n")
+    refreshed = client.get(url, headers={"If-None-Match": first.headers["etag"]})
+    assert refreshed.status_code == 200 and "感谢来电" in refreshed.text

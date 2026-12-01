@@ -49,6 +49,9 @@ class MediaFiles(StaticFiles):
                 response.headers["X-Content-Type-Options"] = "nosniff"
             return response
         response = await super().get_response(path, scope)
+        if root == "series" and PurePosixPath(path).suffix in {".vtt", ".json"}:
+            response.headers["Cache-Control"] = "public, no-cache"
+            return response
         max_age = "31536000, immutable" if path.startswith("tts/") else "604800"
         response.headers["Cache-Control"] = f"public, max-age={max_age}"
         return response

@@ -22,6 +22,7 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
   const bookmark = `kotobit:episode:${user?.id}:${deckId}:${episode.video}`;
   const base = `/media/series/${encodeURIComponent(deckId)}/`;
   const cue = episode.cues[active];
+  const trackVersion = episode.caption_revision ? `?v=${encodeURIComponent(episode.caption_revision)}` : '';
 
   const remember = useCallback((player: HTMLVideoElement) => {
     if (!player.readyState || !Number.isFinite(player.currentTime)) return;
@@ -86,9 +87,9 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
         const ms = event.currentTarget.currentTime * 1000;
         if (ms < episode.cues[loop].start_ms - 1 || ms >= episode.cues[loop].end_ms) setLoop(null);
       }}>
-      {episode.japanese_captions && <track kind="subtitles" src={base + episode.japanese_captions} srcLang="ja" label={episode.caption_scope === 'verified' ? '日语 · 已核对白' : '全篇日文'} />}
-      {episode.chinese_captions && <track kind="subtitles" src={base + episode.chinese_captions} srcLang="zh-Hans" label={episode.caption_scope === 'verified' ? '中文 · 已核对白' : '全篇中文'} />}
-      <track kind="subtitles" src={base + episode.captions} srcLang="ja" label="精选对白 · 日中双语" />
+      {episode.japanese_captions && <track kind="subtitles" src={base + episode.japanese_captions + trackVersion} srcLang="ja" label={episode.caption_scope === 'verified' ? '日语 · 已核对白' : '全篇日文'} />}
+      {episode.chinese_captions && <track kind="subtitles" src={base + episode.chinese_captions + trackVersion} srcLang="zh-Hans" label={episode.caption_scope === 'verified' ? '中文 · 已核对白' : '全篇中文'} />}
+      <track kind="subtitles" src={base + episode.captions + trackVersion} srcLang="ja" label="精选对白 · 日中双语" />
     </video>
     {failed && <ErrorNotice message="这集视频暂时无法播放。" retry={() => { ref.current?.load(); }} />}
     {!!episode.cues.length && <div className="episode-controls">

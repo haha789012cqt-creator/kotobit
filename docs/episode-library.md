@@ -29,4 +29,4 @@ ffmpeg -nostdin -threads 3 -i original.webm -map 0:v:0 -map 0:a:0 -map_metadata 
   -metadata:s:a:0 language=jpn -movflags +faststart output.mp4
 ```
 
-`GET /api/decks/{deck_id}/episodes` 需要词库阅读权限，返回已安装的公共剧集及学习时间点。视频支持 HTTP Range 拖动进度。历史评分、私人词本和个人翻译记录不参与整集素材发布。
+`GET /api/decks/{deck_id}/episodes` 需要词库阅读权限，返回已安装的公共剧集及学习时间点。视频支持 HTTP Range 拖动进度。字幕使用可重新验证的缓存；发布新字幕清单后，播放器使用新版本地址，读者刷新即可看到修订。历史评分、私人词本和个人翻译记录不参与整集素材发布。
