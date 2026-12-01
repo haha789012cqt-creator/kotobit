@@ -155,6 +155,13 @@ CREATE TABLE IF NOT EXISTS user_review_logs (
     rating INTEGER NOT NULL CHECK(rating IN (1, 2, 3, 4)),
     reviewed_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS user_review_receipts (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    request_id TEXT NOT NULL,
+    log_id INTEGER NOT NULL UNIQUE REFERENCES user_review_logs(id) ON DELETE CASCADE,
+    result_json TEXT NOT NULL,
+    PRIMARY KEY (user_id, request_id)
+);
 CREATE TABLE IF NOT EXISTS user_study_plans (
     user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     active_deck_id TEXT NOT NULL DEFAULT '',

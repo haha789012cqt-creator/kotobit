@@ -154,6 +154,7 @@ class ReviewWordRequest(BaseModel):
 
 class ReviewSubmit(ReviewWordRequest):
     rating: int = Field(strict=True, ge=1, le=4)
+    request_id: str | None = Field(default=None, min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")
 
 
 class ReadingSegment(BaseModel):

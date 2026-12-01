@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from collections.abc import Collection
 from contextlib import closing
@@ -171,6 +172,16 @@ def submit_review(payload: ReviewSubmit, conn: Db, user: Reviewer) -> JsonObject
         word = visible_word(conn, payload.word_id, user.id)
         if word is None:
             raise HTTPException(404, "Word not found")
+        if payload.request_id is not None:
+            receipt = conn.execute(
+                """SELECT l.word_id, l.rating, r.result_json FROM user_review_receipts r
+                   JOIN user_review_logs l ON l.id = r.log_id WHERE r.user_id = ? AND r.request_id = ?""",
+                (user.id, payload.request_id),
+            ).fetchone()
+            if receipt:
+                if (receipt["word_id"], receipt["rating"]) != (payload.word_id, payload.rating):
+                    raise HTTPException(409, "Review request ID already used for a different answer")
+                return json.loads(receipt["result_json"])
         row = conn.execute("SELECT * FROM user_review_states WHERE user_id = ? AND word_id = ?",
                            (user.id, payload.word_id)).fetchone()
         now = datetime.now(UTC)
@@ -184,9 +195,13 @@ def submit_review(payload: ReviewSubmit, conn: Db, user: Reviewer) -> JsonObject
                last_review_at = excluded.last_review_at, due_at = excluded.due_at""",
             dict(result, word_id=payload.word_id, user_id=user.id),
         )
-        conn.execute("INSERT INTO user_review_logs (user_id, word_id, rating, reviewed_at) VALUES (?, ?, ?, ?)",
-                     (user.id, payload.word_id, payload.rating, result["last_review_at"]))
-    return dict(result, word_id=payload.word_id, interval_previews=preview_intervals(result, now))
+        log = conn.execute("INSERT INTO user_review_logs (user_id, word_id, rating, reviewed_at) VALUES (?, ?, ?, ?)",
+                           (user.id, payload.word_id, payload.rating, result["last_review_at"]))
+        response = dict(result, word_id=payload.word_id, interval_previews=preview_intervals(result, now))
+        if payload.request_id is not None:
+            conn.execute("INSERT INTO user_review_receipts(user_id, request_id, log_id, result_json) VALUES (?, ?, ?, ?)",
+                         (user.id, payload.request_id, log.lastrowid, json.dumps(response, separators=(",", ":"))))
+    return response
 
 
 @router.get("/stats")

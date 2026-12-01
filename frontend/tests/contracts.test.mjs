@@ -198,3 +198,14 @@ test('official trailers need a public deck, a valid YouTube ID, a title and an H
   assert.deepEqual(officialVideosForDeck({ meta: deck.meta }), []);
   assert.deepEqual(officialVideosForDeck({ is_public: true, meta: { official_videos: 'invalid' } }), []);
 });
+
+test('keyed review requests keep their original payload and abort stalled network reads', async () => {
+  const { review } = await load('api');
+  const requests = [];
+  globalThis.fetch = async (_url, options) => { requests.push(options); return Response.json({}); };
+  const grade = { word_id: 9, rating: 3, request_id: 'same-answer' };
+  await review.submit(grade);
+  await review.submit(grade);
+  assert.deepEqual(requests.map(request => JSON.parse(request.body)), [grade, grade]);
+  for (const request of requests) assert.ok(request.signal instanceof AbortSignal);
+});

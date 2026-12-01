@@ -27,6 +27,12 @@ interface SessionItem {
   isRetry: boolean;
 }
 
+interface GradeAttempt {
+  requestId: string;
+  rating: Rating;
+  status: 'waiting' | 'saving' | 'saved' | 'advanced';
+}
+
 const modeOptions: { id: PracticeMode; name: string; desc: string; icon: typeof Shuffle; badge?: string }[] = [
   { id: 'mix', name: '混合闯关', desc: '自动混排听音、语境填空与拼写，记忆最牢', icon: Shuffle, badge: '推荐' },
   { id: 'listen', name: '听音选义', desc: '先听地道发音再选释义，训练听力反射', icon: Headphones },
@@ -288,7 +294,9 @@ export default function ReviewView() {
   const [typed, setTyped] = useState('');
   const [typeHintLen, setTypeHintLen] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState<{ message: string; retryGrade: boolean } | null>(null);
+  const [answerConfirmed, setAnswerConfirmed] = useState(false);
+  const gradeRef = useRef<GradeAttempt | null>(null);
   const [storyLang, setStoryLang] = useState<Lang>('ja');
 
   const cardShownAt = useRef<number>(Date.now());
@@ -360,7 +368,7 @@ export default function ReviewView() {
       setShowClozeHint(false);
       setTyped('');
       setTypeHintLen(0);
-      setSubmitError('');
+      setSubmitError(null);
       cardShownAt.current = Date.now();
       setActive(true);
     } catch (failure) {
@@ -371,6 +379,7 @@ export default function ReviewView() {
   }
 
   function exitSession() {
+    gradeRef.current = null;
     audio.stop();
     setActive(false);
     stats.refresh();
@@ -381,18 +390,22 @@ export default function ReviewView() {
   useEffect(() => {
     if (!active || mode === 'playlist' || !currentItem || !card) return;
     cardShownAt.current = Date.now();
+    gradeRef.current = null;
+    setSubmitting(false);
+    setAnswerConfirmed(false);
     setAnswered(null);
     setRevealed(false);
     setShowClozeHint(false);
     setTyped('');
     setTypeHintLen(0);
-    setSubmitError('');
+    setSubmitError(null);
     if (currentItem.kind === 'listen' || currentItem.kind === 'type') {
       speakWord(card);
     }
     if (currentItem.kind === 'type') {
       requestAnimationFrame(() => typeInputRef.current?.focus());
     }
+    return () => { gradeRef.current = null; };
   }, [active, mode, cursor, currentItem?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cloze = useMemo(() => (card ? buildClozeParts(card) : null), [card]);
@@ -414,55 +427,79 @@ export default function ReviewView() {
     return deterministicShuffle([correctOption, ...distractors], card.id + cursor * 17);
   }, [card, currentItem, cursor]);
 
-  const recordOutcome = useCallback(async (isCorrect: boolean, usedHint: boolean, picked?: string) => {
-    if (!card || !currentItem || answered) return;
-    setAnswered({ correct: isCorrect, picked });
-    setRevealed(true);
-
-    if (isCorrect) {
-      setStreak(s => {
-        const next = s + 1;
-        setMaxStreak(m => Math.max(m, next));
-        return next;
-      });
-      if (currentItem.kind === 'cloze') speakExample(card);
-      else speakWord(card);
-    } else {
-      setStreak(0);
-      speakWord(card);
-      // Queue for end-of-session retry!
-      setQueue(prev => [...prev, {
-        key: `retry-${card.id}-${prev.length}`,
-        card,
-        kind: currentItem.kind === 'type' ? 'listen' : currentItem.kind,
-        isRetry: true,
-      }]);
-      setRetryCount(n => n + 1);
-    }
-
-    if (!currentItem.isRetry && !submittedIds.current.has(card.id)) {
-      submittedIds.current.add(card.id);
-      setFirstPassTotal(n => n + 1);
-      if (isCorrect) setFirstPassCorrect(n => n + 1);
-      const elapsedSec = (Date.now() - cardShownAt.current) / 1000;
-      const autoRating: Rating = !isCorrect ? 1 : (!usedHint && elapsedSec < 4.5 ? 4 : 3);
-      try {
-        await review.submit({ word_id: card.id, rating: autoRating });
-      } catch (failure) {
-        setSubmitError(errorMessage(failure));
-      }
-    }
-  }, [answered, card, currentItem, speakExample, speakWord]);
-
-  const goNext = useCallback(() => {
+  function goNext() {
+    const grade = gradeRef.current;
+    if (grade?.status !== 'saved') return;
+    grade.status = 'advanced';
     audio.stop();
     setCursor(c => c + 1);
-  }, []);
+  }
+
+  async function saveGrade(grade: GradeAttempt) {
+    if (!card || !currentItem || grade !== gradeRef.current || grade.status !== 'waiting') return;
+    grade.status = 'saving';
+    setSubmitting(true);
+    setSubmitError(null);
+    const firstPass = !currentItem.isRetry && !submittedIds.current.has(card.id);
+    const flashcard = currentItem.kind === 'flashcard';
+    try {
+      if (firstPass || flashcard) {
+        await review.submit({ word_id: card.id, rating: grade.rating, request_id: grade.requestId });
+      }
+    } catch (failure) {
+      if (grade === gradeRef.current) {
+        grade.status = 'waiting';
+        setSubmitting(false);
+        const detail = failure instanceof DOMException && failure.name === 'TimeoutError'
+          ? '连接超时。' : errorMessage(failure);
+        setSubmitError({ message: `评分尚未确认，可重试保存。${detail}`, retryGrade: true });
+      }
+      return;
+    }
+    if (grade !== gradeRef.current) return;
+    grade.status = 'saved';
+    if (firstPass) {
+      submittedIds.current.add(card.id);
+      setFirstPassTotal(n => n + 1);
+      if (grade.rating >= 3) setFirstPassCorrect(n => n + 1);
+    }
+    if (grade.rating === 1) {
+      setStreak(0);
+      setQueue(prev => [...prev, { key: `retry-${card.id}-${prev.length}`, card,
+        kind: currentItem.kind === 'type' ? 'listen' : currentItem.kind, isRetry: true }]);
+      setRetryCount(n => n + 1);
+    } else {
+      setStreak(streak + 1);
+      setMaxStreak(best => Math.max(best, streak + 1));
+    }
+    setSubmitting(false);
+    setAnswerConfirmed(true);
+    if (flashcard) goNext();
+  }
+
+  function startGrade(rating: Rating) {
+    if (gradeRef.current || submitting) return;
+    // getRandomValues also works on a self-hosted HTTP origin.
+    const requestId = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+    const grade: GradeAttempt = { requestId, rating, status: 'waiting' };
+    gradeRef.current = grade;
+    void saveGrade(grade);
+  }
+
+  function recordOutcome(isCorrect: boolean, usedHint: boolean, picked?: string) {
+    if (!card || !currentItem || answered || gradeRef.current || submitting) return;
+    setAnswered({ correct: isCorrect, picked });
+    setRevealed(true);
+    if (isCorrect && currentItem.kind === 'cloze') speakExample(card);
+    else speakWord(card);
+    const elapsedSec = (Date.now() - cardShownAt.current) / 1000;
+    startGrade(!isCorrect ? 1 : !usedHint && elapsedSec < 4.5 ? 4 : 3);
+  }
 
   const zapMasterCurrent = useCallback(async () => {
-    if (!card || !currentItem || submitting) return;
+    if (!card || !currentItem || submitting || gradeRef.current) return;
     setSubmitting(true);
-    setSubmitError('');
+    setSubmitError(null);
     try {
       await review.master(card.id);
       if (!currentItem.isRetry && !submittedIds.current.has(card.id)) {
@@ -475,43 +512,14 @@ export default function ReviewView() {
         setMaxStreak(m => Math.max(m, next));
         return next;
       });
-      goNext();
+      audio.stop();
+      setCursor(c => c + 1);
     } catch (failure) {
-      setSubmitError(errorMessage(failure));
+      setSubmitError({ message: errorMessage(failure), retryGrade: false });
     } finally {
       setSubmitting(false);
     }
-  }, [card, currentItem, goNext, submitting]);
-
-  async function submitFlashcardRating(rating: Rating) {
-    if (!card || !currentItem || submitting) return;
-    setSubmitting(true);
-    setSubmitError('');
-    try {
-      await review.submit({ word_id: card.id, rating });
-      if (!currentItem.isRetry && !submittedIds.current.has(card.id)) {
-        submittedIds.current.add(card.id);
-        setFirstPassTotal(n => n + 1);
-        if (rating >= 3) setFirstPassCorrect(n => n + 1);
-      }
-      if (rating === 1) {
-        setStreak(0);
-        setQueue(prev => [...prev, { key: `retry-${card.id}-${prev.length}`, card, kind: 'flashcard', isRetry: true }]);
-        setRetryCount(n => n + 1);
-      } else {
-        setStreak(s => {
-          const next = s + 1;
-          setMaxStreak(m => Math.max(m, next));
-          return next;
-        });
-      }
-      goNext();
-    } catch (failure) {
-      setSubmitError(errorMessage(failure));
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  }, [card, currentItem, submitting]);
 
   function handleTypingSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -548,11 +556,12 @@ export default function ReviewView() {
           speakWord(card);
         } else if (revealed && /^[1-4]$/.test(event.key)) {
           event.preventDefault();
-          void submitFlashcardRating(Number(event.key) as Rating);
+          startGrade(Number(event.key) as Rating);
         }
         return;
       }
       if (answered) {
+        if (!answerConfirmed) return;
         if ((event.key === 'Enter' || event.code === 'Space') && !inInput) {
           event.preventDefault();
           goNext();
@@ -642,7 +651,7 @@ export default function ReviewView() {
             <button
               type="button"
               className="btn small"
-              disabled={submitting}
+              disabled={submitting || Boolean(answered) || submitError?.retryGrade}
               title="标记为已完全熟悉，不再推送（快捷键 K）"
               onClick={() => void zapMasterCurrent()}
             >
@@ -780,6 +789,7 @@ export default function ReviewView() {
               {choices.map((opt, idx) => {
                 let stateClass = '';
                 if (answered) {
+        if (!answerConfirmed) return;
                   if (opt.isCorrect) stateClass = 'is-correct';
                   else if (answered.picked === opt.id) stateClass = 'is-wrong';
                   else stateClass = 'is-dim';
@@ -803,6 +813,11 @@ export default function ReviewView() {
             </div>
           )}
 
+          {submitError && <ErrorNotice message={submitError.message} retry={submitError.retryGrade ? () => {
+            const grade = gradeRef.current;
+            if (grade) void saveGrade(grade);
+          } : undefined} />}
+
           {/* Answer Reveal Strip & Mnemonic (inside same centered card!) */}
           {(answered || (currentItem.kind === 'flashcard' && revealed)) && (
             <div className="reveal-drawer stack">
@@ -810,7 +825,7 @@ export default function ReviewView() {
                 <div className={`feedback-strip ${answered.correct ? 'is-ok' : 'is-bad'}`}>
                   {answered.correct ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
                   <div>
-                    <strong>{answered.correct ? '答对了！已自动记录 FSRS 进度' : '记错了，已加入本轮末尾错题回炉'}</strong>
+                    <strong>{answered.correct ? '答对了！' : '记错了。'}{answerConfirmed && (answered.correct ? (currentItem.isRetry ? '本次回炉已完成' : '已记录 FSRS 进度') : '已加入本轮末尾错题回炉')}</strong>
                     <p className="small-copy">
                       <span lang={card.lang} className="feedback-word">{card.text}</span>
                       {card.reading && <> · <span lang={card.lang}>{card.reading}</span></>}
@@ -834,12 +849,12 @@ export default function ReviewView() {
 
               <MnemonicCard word={card} compact />
 
-              {submitError && <ErrorNotice message={submitError} />}
+              {submitting && <p role="status" className="muted small-copy">正在保存评分…</p>}
 
               {currentItem.kind === 'flashcard' ? (
                 <div className="rating-grid" aria-label="记忆评分">
                   {ratings.map(({ id, name }) => (
-                    <button className={`rating rate-${id}`} key={id} disabled={submitting} onClick={() => void submitFlashcardRating(id)}>
+                    <button className={`rating rate-${id}`} key={id} disabled={submitting || submitError?.retryGrade} onClick={() => startGrade(id)}>
                       <span><kbd>{id}</kbd>{name}</span>
                       <small>{card.interval_previews[id]}</small>
                     </button>
@@ -847,8 +862,8 @@ export default function ReviewView() {
                 </div>
               ) : (
                 <div className="practice-next-row">
-                  <span className="muted small-copy"><Keyboard size={13} /> 按 Enter 或 Space 继续</span>
-                  <button type="button" className="btn primary" onClick={goNext}>
+                  {answerConfirmed && <span className="muted small-copy"><Keyboard size={13} /> 按 Enter 或 Space 继续</span>}
+                  <button type="button" className="btn primary" disabled={!answerConfirmed} onClick={goNext}>
                     {cursor + 1 >= queue.length ? '完成本轮' : '下一题'} <ArrowRight size={16} />
                   </button>
                 </div>

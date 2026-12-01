@@ -12,7 +12,7 @@ Kotobit 通过两类字段实现「公共资源全站共享、个人数据彻底
 
 ---
 
-## 2. 表结构总览（14 张实体业务表 + 2 张 FTS5 虚拟表）
+## 2. 表结构总览（15 张实体业务表 + 2 张 FTS5 虚拟表）
 
 ### 2.1 用户、角色与鉴权（4 张）
 | 表名 | 主键 / 唯一约束 | 核心字段 | 说明 |
@@ -33,12 +33,18 @@ Kotobit 通过两类字段实现「公共资源全站共享、个人数据彻底
 | `words_fts` *(FTS5)* | 外部内容表 `content='words'` | `text`, `reading`, `meaning_zh`, `meaning_en` (`tokenize='trigram'`) | 词条三元组全文检索索引，3 字符以上检索耗时 `< 40ms` |
 | `examples_fts` *(FTS5)* | 外部内容表 `content='examples'` | `sentence`, `translation_zh`, `source_title` (`tokenize='trigram'`) | 例句三元组全文检索索引，通过触发器自动同步 |
 
-### 2.3 FSRS 间隔记忆与学习计划（3 张）
+### 2.3 FSRS 间隔记忆与学习计划（4 张）
+
 | 表名 | 主键 | 核心字段 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `user_review_states` | `(user_id, word_id)` | `state`(0新/1学/2复/3重), `stability`, `difficulty`, `reps`, `lapses`, `last_review_at`, `due_at` | FSRS-5 记忆状态；「一键斩词标熟」将 `stability` 置为 3650 天；`lapses >= 1` 汇总入顽固错题本 |
 | `user_review_logs` | `id` (PK) | `user_id`, `word_id`, `rating`(1–4), `reviewed_at` | 每次复习评分流水，支撑今日复习统计、连续打卡天数与 90 天热力图 |
+| `user_review_receipts` | `(user_id, request_id)` | `log_id`（唯一）、`result_json` | 保存一次评分的原始回执，关联的复习流水删除时同步删除 |
 | `user_study_plans` | `user_id` (PK) | `active_deck_id`, `daily_new_goal`, `daily_review_goal`, `updated_at` | 每位用户的每日学习计划与主攻词书配置 |
+
+刷题时，选择题、听写和闪卡先保存评分，再更新本轮计数和错题队列。网络失败或请求超时后，可以在当前题点「重试」。客户端沿用同一评分和请求编号，收到保存回执后即可继续。正常的闪卡回炉会创建新评分。
+
+`POST /api/review/submit` 的可选字段 `request_id` 接受 1 至 80 位英文字母、数字、连字符或下划线。同一用户再次提交相同请求，服务端返回第一次的结果。将同一编号用于不同词或评分会得到 HTTP 409。评分流水、FSRS 状态与回执在同一事务内写入。已有数据库在启动时自动创建回执表，旧客户端可以继续省略请求编号。
 
 ### 2.4 AI 历史与阅读理解（2 张）
 | 表名 | 主键 / 唯一约束 | 核心字段 | 说明 |
