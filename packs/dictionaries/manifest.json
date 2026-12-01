@@ -1,0 +1,54 @@
+{
+  "format": "kotobit-dictionaries-v1",
+  "dictionaries": [
+    {
+      "id": "zhwiktionary",
+      "archive": "zhwiktionary-20261101.sqlite3.xz",
+      "archive_sha256": "f883bbe75f5fbadada2f56405ffb9e07f6b7c4cc2a9fc2f4a842fdc2fede0520",
+      "archive_bytes": 9527684,
+      "sqlite_sha256": "13c17022a46947595b4c21ec3373a7ebf36cf510bacf51d8304b23a7a1f60d76",
+      "sqlite_bytes": 40140800,
+      "source_snapshot": "2026-11-01",
+      "source_sha256": "600f8dd8050369d614cd39c17d12ab24b8ce8b8bf97c7275f424ace0417220ea",
+      "source": "https://kaikki.org/zhwiktionary/",
+      "source_download": "https://kaikki.org/zhwiktionary/raw-wiktextract-data.jsonl.gz",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "中文維基詞典貢獻者；Kaikki / Wiktextract 提取。本站整理詞頭、讀音、詞性、中文釋義和詞形索引。",
+      "counts": {
+        "en": {
+          "entries": 87149,
+          "headwords": 86905,
+          "search_keys": 112949
+        },
+        "ja": {
+          "entries": 117945,
+          "headwords": 112302,
+          "search_keys": 216629
+        }
+      }
+    },
+    {
+      "id": "ecdict",
+      "archive": "ecdict-39cfb967.sqlite3.xz",
+      "archive_sha256": "b078d8269b456afc00fc56f59fcb16e0656d7529405697a9ce329dac3471fb0d",
+      "archive_bytes": 30998424,
+      "sqlite_sha256": "d118577f587b0ef5611f82c751c4cb49d4f86f5556fa55ab4dcbf79c6945bbff",
+      "sqlite_bytes": 117624832,
+      "source_snapshot": "39cfb9672c0906b63569e0453c2e6abfb9ab182a",
+      "source_sha256": "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc",
+      "source": "https://github.com/skywind3000/ECDICT",
+      "source_download": "https://raw.githubusercontent.com/skywind3000/ECDICT/39cfb9672c0906b63569e0453c2e6abfb9ab182a/ecdict.csv",
+      "license": "MIT",
+      "license_url": "https://github.com/skywind3000/ECDICT/blob/39cfb9672c0906b63569e0453c2e6abfb9ab182a/LICENSE",
+      "attribution": "ECDICT · skywind3000 与贡献者。Copyright (c) 2025 Linwei。本站整理中文释义、来源音标和项目标注的词形。",
+      "counts": {
+        "en": {
+          "entries": 769015,
+          "headwords": 769015,
+          "search_keys": 769316
+        }
+      }
+    }
+  ]
+}

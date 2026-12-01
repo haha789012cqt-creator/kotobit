@@ -37,3 +37,14 @@ def test_install_checks_artifact_and_keeps_a_working_dictionary_on_failure(tmp_p
     assert install(reserve=10**18).returncode!=0 and target.stat().st_ino==inode
     spec["archive"]="../index.xz"
     assert install().returncode!=0 and target.read_bytes()==payload
+
+
+def test_distributed_dictionary_archives_match_the_manifest():
+    root=Path(__file__).parents[2] / "packs/dictionaries"
+    release=json.loads((root/"manifest.json").read_text())
+    assert {entry["id"] for entry in release["dictionaries"]}=={"ecdict","zhwiktionary"}
+    for entry in release["dictionaries"]:
+        archive=root/entry["archive"]
+        assert archive.stat().st_size==entry["archive_bytes"]
+        with archive.open("rb") as data:
+            assert hashlib.file_digest(data,"sha256").hexdigest()==entry["archive_sha256"]
