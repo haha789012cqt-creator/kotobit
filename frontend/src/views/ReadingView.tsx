@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ApiError, errorMessage, nlp, reading, review, words } from '../lib/api';
+import { ApiError, errorMessage, nlp, reading, words } from '../lib/api';
 import type {
   Lang, MasteryStatus, ReadingLength, ReadingPassageDetail, ReadingPassageSummary, ReadingQuestionType,
   ReadingSegment, ReadingSourceKind, ReadingStyle, ReadingSubmitResponse, Token,
@@ -17,6 +17,7 @@ import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, LangBadge, Loading, ViewHeading } from '../components/Ui';
 import { LessonScene } from '../components/LessonScene';
+import { ReadingWordRating } from '../components/ReadingWordRating';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
 type DisplayMode = 'study' | 'shadow' | 'listen_only';
@@ -142,7 +143,6 @@ function PassageReader({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [newQuestions, setNewQuestions] = useState(false);
-  const [fsrsMarked, setFsrsMarked] = useState<Record<number, 'good' | 'again'>>({});
   const [actionBusy, setActionBusy] = useState(false);
 
   const isDialogue = passage.style === 'dialogue' || passage.style === 'anime_dialogue';
@@ -271,13 +271,6 @@ function PassageReader({
     try { onUpdated(await reading.get(passage.id)); }
     catch (error) { setSubmitError(errorMessage(error)); }
     finally { setSubmitting(false); }
-  }
-
-  async function markWordFsrs(wordId: number, outcome: 'good' | 'again') {
-    try {
-      await review.submit({ word_id: wordId, rating: outcome === 'good' ? 3 : 1 });
-      setFsrsMarked(prev => ({ ...prev, [wordId]: outcome }));
-    } catch { /* ignore */ }
   }
 
   async function togglePublic() {
@@ -637,7 +630,6 @@ function PassageReader({
           </div>
           <div className="target-word-grid">
             {passage.target_words.map(w => {
-              const mark = fsrsMarked[w.word_id];
               return (
                 <div className="target-word-chip" key={w.word_id}>
                   <div className="section-row">
@@ -648,25 +640,8 @@ function PassageReader({
                     <SpeakButton text={w.text} lang={passage.lang} reading={w.reading} />
                   </div>
                   <p className="muted small-copy">{w.meaning_zh}</p>
-                  {hasPerm('review.use') && (
-                    <div className="inline-wrap target-fsrs-btns">
-                      <button
-                        type="button"
-                        className={`btn small ${mark === 'good' ? 'primary' : ''}`}
-                        onClick={() => void markWordFsrs(w.word_id, 'good')}
-                      >
-                        ✓ 已掌握
-                      </button>
-                      <button
-                        type="button"
-                        className="btn small"
-                        aria-pressed={mark === 'again'}
-                        onClick={() => void markWordFsrs(w.word_id, 'again')}
-                      >
-                        ↻ 需加强
-                      </button>
-                    </div>
-                  )}
+                  {user && hasPerm('review.use') && <ReadingWordRating key={`${user.id}/${passage.id}/${w.word_id}`}
+                    owner={user.id} passageId={passage.id} wordId={w.word_id} />}
                 </div>
               );
             })}

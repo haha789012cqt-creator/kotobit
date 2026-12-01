@@ -479,7 +479,7 @@ export const review = {
   ),
   stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
   master: (word_id: number, expected_user_id?: number) => request<ReviewState>('/review/master', json('POST', { word_id, expected_user_id })),
-  unmaster: (word_id: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id })),
+  unmaster: (word_id: number, expected_user_id?: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id, expected_user_id })),
   mistakes: (filters?: { lang?: Lang; deck_id?: string; limit?: number; offset?: number }, signal?: AbortSignal) =>
     request<WordPage>(`/review/mistakes${query(filters)}`, { signal }),
   plan: {
