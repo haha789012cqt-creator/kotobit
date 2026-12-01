@@ -82,6 +82,24 @@ PYTHONPATH=backend python3 -m app.bulk_import packs/anime_kusuriya_pack.json
 docker exec kotobit sh -c "PYTHONPATH=/app/backend python3 -m app.bulk_import /data/import_staging/*.json"
 ```
 
+### 将文本词库升级为影视原声片段
+
+在仓库根目录运行。需要 Python 3.12 和支持 WebP、MP3 编码的 `ffmpeg`。`--words` 可传同语种的词条 JSON 数组，也可直接传已有的 `kotobit-pack-v1` JSON；输出词库由 `--deck-id`、`--deck-name` 和 `--category` 指定。
+
+```bash
+python3.12 tools/clip_pack_builder.py \
+  --video episode-01.mkv --srt episode-01.ja.ass --zh-srt episode-01.zh.srt \
+  --words packs/anime_frieren_pack.json --lang ja --category anime \
+  --deck-id anime-frieren-clips --deck-name '葬送的芙莉莲 · 原声例句' \
+  --context-before 1 --context-after 2 --context-gap-ms 4500 --max-clip-ms 18000 \
+  --keep-unmatched --output frieren-clips.zip
+```
+
+- **一段话切片**：两种字幕参数都接受 UTF-8 的 SRT、ASS、SSA。不指定上下文时，每个命中字幕单独切片，取重叠最多的中文字幕。设定 `--context-before` 或 `--context-after` 后，先向前、再向后扩展；相邻字幕间隔默认不超过 4.5 秒，整段默认不超过 18 秒。原声音频覆盖整个窗口，中文字幕按时间拼接窗口内重叠的内容，截图仍取命中字幕的中点。`source_meta` 记录窗口与命中字幕的起止毫秒数及窗口字幕条数。
+- **词条和例句**：保留读音、词性、标签等词条字段。命中的词使用新片段；`--keep-unmatched` 保留未命中词和原有文本例句，不复制 JSON 中引用的媒体。`--max-examples-per-word` 默认跨集保留每词前 2 个片段。日语可用 `fugashi` 和 `unidic-lite` 匹配词典形（例如「描く」命中「描いて」）；未安装时仍可按字面匹配。
+- **多集输入**：重复 `--video`、`--srt`，按顺序配对；`--zh-srt` 也按顺序，缺失位置可填 `-`。单个 `--source-title` 用于多个命令行剧集时会加上文件名或集序号。也可使用 `--episodes-manifest episodes.json`，文件内容例如 `[{"video":"ep1.mkv","srt":"ep1.ja.ass","zh_srt":"ep1.zh.srt","source_title":"第 1 集"}]`；后两个字段可省略，路径相对于清单文件。两种方式可混用，命令行剧集排在清单剧集之前。
+- **导入**：网页上传上限为 50 MiB。仅在直接导入服务器时用 `--no-size-limit` 跳过该上限；ZIP 仍须符合 2,000 个条目和解压后 60 MiB 的限制。用 `PYTHONPATH=backend python3.12 -m app.bulk_import frieren-clips.zip` 导入公共词库，确保 `DATA_DIR` 与服务一致。
+
 ---
 
 ## 3. 静态精选阅读文章导入（`import_reading`）
