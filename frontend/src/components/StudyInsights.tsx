@@ -309,7 +309,8 @@ export function AnalyticsPanel() {
     const map = new Map<string, number>();
     for (const d of data?.heatmap ?? []) map.set(d.date, d.count);
     const out: { date: string; count: number; level: number }[] = [];
-    const today = new Date();
+    if (!data) return out;
+    const today = new Date(data.through_date + 'T00:00:00Z');
     for (let i = 89; i >= 0; i--) {
       const d = new Date(today.getTime() - i * 86400_000);
       const iso = d.toISOString().slice(0, 10);

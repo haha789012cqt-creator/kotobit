@@ -216,6 +216,7 @@ export interface StudyPlanDetail {
 }
 export interface ReviewHeatmapDay { date: string; count: number }
 export interface ReviewAnalytics {
+  through_date: string;
   heatmap: ReviewHeatmapDay[];
   deck_progress: DeckProgress[];
   totals: {

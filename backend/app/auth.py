@@ -96,8 +96,12 @@ def _user_access(row: sqlite3.Row) -> User:
     ))
 
 
+def study_day_start(now: datetime) -> datetime:
+    return now.astimezone(SHANGHAI).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def _day_bounds(now: datetime | None = None) -> tuple[str, str]:
-    start = (now or datetime.now(UTC)).astimezone(SHANGHAI).replace(hour=0, minute=0, second=0, microsecond=0)
+    start = study_day_start(now or datetime.now(UTC))
     return tuple(bound.astimezone(UTC).isoformat(timespec="seconds") for bound in (start, start + timedelta(days=1)))
 
 

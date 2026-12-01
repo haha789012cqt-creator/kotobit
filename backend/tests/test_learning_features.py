@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.auth import study_day_start
 from app.db import connect, utc_timestamp
 from test_auth_rbac import patch_user, register
 
@@ -169,7 +170,7 @@ def test_study_plan_defaults_patch_and_deleted_deck_fallback(learner, client):
     session, user = learner
     admin_id = client.get("/api/auth/me").json()["id"]
     endpoint = "/api/review/plan"
-    today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    today = study_day_start(datetime.now(UTC))
     yesterday = today - timedelta(days=1)
     add_deck("study-plan")
     add_deck("private-plan", admin_id)
@@ -270,7 +271,7 @@ def test_mistakes_filter_order_and_pagination(learner, client):
 def test_review_analytics_period_retention_streak_and_distinct_totals(learner, client):
     session, user = learner
     admin = client.get("/api/auth/me").json()
-    today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    today = study_day_start(datetime.now(UTC))
     add_deck("analytics-active")
     add_deck("analytics-empty")
     mastered = add_word("AnalyticsMastered", deck_id="analytics-active")
@@ -348,3 +349,30 @@ def test_daily_plan_limits_new_and_due_independently(learner):
     session.post("/api/review/submit", json={"word_id": new[0], "rating": 3}).raise_for_status()
     assert queue() == []
     assert session.get("/api/review/quiz", params={"deck_id": "bounded-plan"}).json()
+
+
+def test_local_midnight_aligns_plan_heatmap_and_streak(learner, monkeypatch):
+    from app.routers import review as review_router
+
+    class AtShanghaiMidnight(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 1, 16, 0, 2, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(review_router, "datetime", AtShanghaiMidnight)
+    session, learner_user = learner
+    first = add_word("midnight-one")
+    second = add_word("midnight-two")
+    with connect() as db:
+        db.executemany("INSERT INTO user_review_logs(user_id,word_id,rating,reviewed_at) VALUES (?,?,3,?)", [
+            (learner_user["id"], first, "2026-12-01T15:59:59.999999+00:00"),
+            (learner_user["id"], second, "2026-12-01T16:00:00.000000+00:00"),
+        ])
+    stats = session.get("/api/review/stats").json()
+    assert (stats["today_reviewed"], stats["streak"]) == (1, 2)
+    plan = session.get("/api/review/plan").json()
+    assert (plan["today_new_learned"], plan["today_reviewed"]) == (1, 1)
+    analytics = session.get("/api/review/analytics").json()
+    assert analytics["through_date"] == "2026-12-02"
+    assert analytics["heatmap"] == [{"date": "2026-12-01", "count": 1}, {"date": "2026-12-02", "count": 1}]
+    assert analytics["totals"]["streak"] == 2

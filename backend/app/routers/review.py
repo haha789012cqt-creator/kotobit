@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from ..auth import User, require_permission
+from ..auth import User, require_permission, study_day_start
 from ..catalog import VISIBLE_DECK, VISIBLE_WORD, JsonObject, new_review_state, visible_word, word_details
 from ..db import utc_timestamp
 from ..fsrs import MASTERED_STABILITY_DAYS, NEW, RELEARNING, REVIEW, preview_intervals, schedule_review
@@ -27,6 +27,8 @@ DUE_STATE = f"(r.state > {NEW} AND r.due_at <= ?)"
 ZAP_DAYS = 3650
 DEFAULT_DAILY_NEW_GOAL = 20
 DEFAULT_DAILY_REVIEW_GOAL = 40
+# Stored timestamps are UTC. Remove fractions before SQLite can round a late review into the next day.
+LOCAL_REVIEW_DATE = "date(substr(reviewed_at, 1, 19), '+8 hours')"
 
 
 def _queue_words(
@@ -230,7 +232,7 @@ def submit_review(payload: ReviewSubmit, conn: Db, user: Reviewer) -> JsonObject
 @router.get("/stats")
 def review_stats(conn: Db, user: Reviewer) -> dict[str, int]:
     now = datetime.now(UTC)
-    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_start = study_day_start(now)
     conn.execute("BEGIN")
     logs = (f"FROM user_review_logs l JOIN words w ON w.id = l.word_id WHERE l.user_id = ? AND {VISIBLE_WORD}")
     states = (f"FROM user_review_states r JOIN words w ON w.id = r.word_id WHERE r.user_id = ? AND {VISIBLE_WORD}")
@@ -242,9 +244,9 @@ def review_stats(conn: Db, user: Reviewer) -> dict[str, int]:
     mastered = conn.execute(f"SELECT count(*) {states} AND state = ? AND stability >= ?",
                             (user.id, user.id, REVIEW, MASTERED_STABILITY_DAYS)).fetchone()[0]
     streak = 0
-    current_day = now.date() - timedelta(days=int(not today_reviewed))
+    current_day = today_start.date() - timedelta(days=int(not today_reviewed))
     for row in conn.execute(
-        f"SELECT DISTINCT substr(reviewed_at, 1, 10) AS day {logs} AND reviewed_at < ? ORDER BY day DESC",
+        f"SELECT DISTINCT {LOCAL_REVIEW_DATE} AS day {logs} AND reviewed_at < ? ORDER BY day DESC",
         (user.id, user.id, tomorrow),
     ):
         if row["day"] != current_day.isoformat():
@@ -297,7 +299,7 @@ def _study_plan(conn: sqlite3.Connection, user_id: int, now: datetime) -> StudyP
         f"""SELECT count(*) FROM user_review_states r JOIN words w ON w.id = r.word_id
             WHERE r.user_id = ? AND {VISIBLE_WORD} AND {DUE_STATE}""", (user_id, user_id, utc_timestamp(now)),
     ).fetchone()[0]
-    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today = study_day_start(now)
     start, end = utc_timestamp(today), utc_timestamp(today + timedelta(days=1))
     reviewed, new_learned = conn.execute(
         """WITH today_words AS (
@@ -394,9 +396,9 @@ def review_mistakes(
 
 
 def _analytics_streak(conn: sqlite3.Connection, user_id: int, now: datetime, end: str) -> int:
-    streak, day = 0, now.date()
+    streak, day = 0, study_day_start(now).date()
     for row in conn.execute(
-        """SELECT DISTINCT substr(reviewed_at, 1, 10) AS day FROM user_review_logs
+        f"""SELECT DISTINCT {LOCAL_REVIEW_DATE} AS day FROM user_review_logs
            WHERE user_id = ? AND reviewed_at < ? ORDER BY day DESC""", (user_id, end),
     ):
         if not streak and row["day"] != day.isoformat():
@@ -411,12 +413,12 @@ def _analytics_streak(conn: sqlite3.Connection, user_id: int, now: datetime, end
 @router.get("/analytics")
 def review_analytics(conn: Db, user: Reviewer, days: Annotated[int, Query(ge=7, le=365)] = 90) -> ReviewAnalytics:
     now = datetime.now(UTC)
-    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today = study_day_start(now)
     start = utc_timestamp(today - timedelta(days=days - 1))
     end = utc_timestamp(today + timedelta(days=1))
     conn.execute("BEGIN")
     heatmap = conn.execute(
-        """SELECT substr(reviewed_at, 1, 10) AS date, count(*) AS count, count(*) FILTER (WHERE rating >= 2) AS retained
+        f"""SELECT {LOCAL_REVIEW_DATE} AS date, count(*) AS count, count(*) FILTER (WHERE rating >= 2) AS retained
            FROM user_review_logs WHERE user_id = ? AND reviewed_at >= ? AND reviewed_at < ? GROUP BY date ORDER BY date""",
         (user.id, start, end),
     ).fetchall()
@@ -431,6 +433,7 @@ def review_analytics(conn: Db, user: Reviewer, days: Annotated[int, Query(ge=7, 
     ).fetchone()
     _, new_goal, _ = _study_preferences(conn, user.id)
     return ReviewAnalytics(
+        through_date=today.date(),
         heatmap=[dict(date=row["date"], count=row["count"]) for row in heatmap],
         deck_progress=_deck_progress(conn, user.id, now, new_goal),
         totals=dict(**dict(states), total_reviews_period=total_reviews, streak=_analytics_streak(conn, user.id, now, end),

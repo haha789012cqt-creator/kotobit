@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -376,6 +376,7 @@ class ReviewAnalyticsTotals(BaseModel):
 
 
 class ReviewAnalytics(BaseModel):
+    through_date: date
     heatmap: list[ReviewHeatmapDay]
     deck_progress: list[DeckProgress]
     totals: ReviewAnalyticsTotals
