@@ -14,6 +14,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 from pydantic import TypeAdapter
 
 from .catalog import JsonObject
+from .media_storage import capacity_errors, media_write
 from .packs import PackReport, import_pack_dict, safe_relative_path
 from .schemas import Slug
 
@@ -85,17 +86,24 @@ class _ArchiveMedia:
         self.destination = destination
         self.files: dict[str, Path] = {}
 
-    def extract(self, value: str) -> str:
+    def reference(self, value: str) -> str:
         path = safe_relative_path(value)
         entry = self.index.get(self.prefix + path)
         if entry is None or entry.is_dir():
             raise ValueError("Referenced media is missing from the ZIP")
         if path not in self.files:
-            staged = self.staging / f"media-{len(self.files)}"
-            with self.archive.open(entry) as source, staged.open("xb") as destination:
-                shutil.copyfileobj(source, destination, length=64 * 1024)
-            self.files[path] = staged
+            self.files[path] = self.staging / f"media-{len(self.files)}"
         return str(self.destination / path)
+
+    def stage_and_publish(self, data_dir: Path, undo: ExitStack) -> None:
+        if not self.files:
+            return
+        size = sum(self.index[self.prefix + path].file_size for path in self.files)
+        with media_write(data_dir, size):
+            for path, staged in self.files.items():
+                with self.archive.open(self.index[self.prefix + path]) as source, staged.open("xb") as destination:
+                    shutil.copyfileobj(source, destination, length=64 * 1024)
+            self.publish(data_dir, undo)
 
     def publish(self, data_dir: Path, undo: ExitStack) -> None:
         for index, (path, staged) in enumerate(self.files.items()):
@@ -136,13 +144,13 @@ def import_zip_pack(
         deck_id = DECK_SLUG.validate_python(deck.get("id"))
         destination = (PurePosixPath("clips", deck_id) if owner_user_id is None else
                        PurePosixPath("private-clips", str(owner_user_id), deck_id))
-        with TemporaryDirectory(prefix=".pack-", dir=data_dir) as staging, conn:
+        with capacity_errors(), TemporaryDirectory(prefix=".pack-", dir=data_dir) as staging, conn:
             conn.execute("BEGIN IMMEDIATE")
             media = _ArchiveMedia(archive, index, prefix, Path(staging), destination)
-            report = import_pack_dict(conn, data, media.extract, owner_user_id=owner_user_id,
+            report = import_pack_dict(conn, data, media.reference, owner_user_id=owner_user_id,
                                       keep_existing_words=keep_existing_words)
             with ExitStack() as undo:
-                media.publish(data_dir, undo)
+                media.stage_and_publish(data_dir, undo)
                 conn.commit()
                 undo.pop_all()
             return report

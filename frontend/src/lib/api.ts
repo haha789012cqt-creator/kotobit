@@ -421,6 +421,9 @@ export const auth = {
 };
 
 export const admin = {
+  storage: (signal?: AbortSignal) => request<{ free_bytes: number; reserve_bytes: number; media_available_bytes: number }>(
+    '/admin/storage', { signal },
+  ),
   permissions: (signal?: AbortSignal) => request<PermissionDef[]>('/admin/permissions', { signal }),
   roles: {
     list: (signal?: AbortSignal) => request<RoleDetail[]>('/admin/roles', { signal }),

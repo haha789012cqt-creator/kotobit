@@ -7,3 +7,4 @@ unidic-lite
 httpx
 python-multipart
 pytest
+filelock>=3.13,<4

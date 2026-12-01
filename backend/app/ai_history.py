@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from .catalog import JsonObject
 from .config import get_settings
+from .media_storage import MediaCapacityError, media_write
 from .db import utc_timestamp
 from .schemas import TranslationOptions
 
@@ -63,16 +64,22 @@ def _remove_thumbnail(relative: str) -> None:
 
 def _save_thumbnail(user_id: int, data: bytes, extension: str) -> str:
     relative = f"history/u{user_id}/{uuid4().hex}.{extension}"
-    target = get_settings().media_dir / relative
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as file:
-        temporary = Path(file.name)
-        try:
-            file.write(data)
-            file.close()
-            temporary.replace(target)
-        finally:
-            _unlink(temporary)
+    root = get_settings().DATA_DIR
+    target = root / "media" / relative
+    try:
+        with media_write(root, len(data)):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as file:
+                temporary = Path(file.name)
+                try:
+                    file.write(data)
+                    file.close()
+                    temporary.replace(target)
+                finally:
+                    _unlink(temporary)
+    except MediaCapacityError:
+        _unlink(target)
+        return ""
     return relative
 
 

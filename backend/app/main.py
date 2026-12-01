@@ -9,12 +9,13 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 from starlette.types import Scope
 
 from .auth import SESSION_COOKIE, session_user
 from .config import PROJECT_DIR, get_settings
 from .db import connect, init_db, seed_if_empty
+from .media_storage import MediaCapacityError
 from .routers import Db, admin, ai, auth, decks, nlp, packs, reading, review, tts, words
 
 VERSION = "0.1.0"
@@ -92,6 +93,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(frontend_dir: Path = PROJECT_DIR / "frontend" / "dist") -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="Kotobit", version=VERSION, lifespan=lifespan)
+    @app.exception_handler(MediaCapacityError)
+    async def insufficient_media_storage(request: Request, exc: MediaCapacityError) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=507)
+
     if settings.APP_ENV == "development":
         app.add_middleware(
             CORSMiddleware,

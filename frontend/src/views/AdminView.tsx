@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { admin, errorMessage } from '../lib/api';
 import type { AdminUserDetail, PermissionDef, PermissionKey, RoleDetail } from '../lib/api';
 import { useApp } from '../lib/settings';
+import { useLoad } from '../lib/ui';
 import { Empty, ErrorNotice, Loading, Modal, ViewHeading } from '../components/Ui';
 
 type AdminTab = 'users' | 'roles';
@@ -554,6 +555,31 @@ function RoleCard({
   );
 }
 
+const diskNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+
+function formatBytes(bytes: number) {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+  const power = bytes > 0 ? Math.min(units.length - 1, Math.floor(Math.log2(bytes) / 10)) : 0;
+  return `${diskNumber.format(bytes / 1024 ** power)} ${units[power]}`;
+}
+
+function StoragePanel() {
+  const storage = useLoad(admin.storage);
+  return <section className="card storage-panel" aria-label="媒体存储">
+    <div className="section-row"><h2>媒体存储</h2>
+      <button type="button" className="btn small" onClick={storage.retry}>刷新容量</button>
+    </div>
+    {storage.error ? <ErrorNotice message={storage.error} /> : !storage.data ? <Loading /> : <>
+      <dl>
+        <div><dt>磁盘可用</dt><dd>{formatBytes(storage.data.free_bytes)}</dd></div>
+        <div><dt>系统预留</dt><dd>{formatBytes(storage.data.reserve_bytes)}</dd></div>
+        <div><dt>媒体可写</dt><dd>{formatBytes(storage.data.media_available_bytes)}</dd></div>
+      </dl>
+      {storage.data.media_available_bytes === 0 && <p role="status">已达到系统预留空间，新媒体写入已暂停。</p>}
+    </>}
+  </section>;
+}
+
 export default function AdminView() {
   const { user: currentUser, refreshUser } = useApp();
   const [tab, setTab] = useState<AdminTab>('users');
@@ -613,6 +639,8 @@ export default function AdminView() {
         <div className="card stat"><div className="stat-icon"><Shield size={19} /></div><div><p>角色数量</p><strong>{roles.length}</strong></div></div>
         <div className="card stat"><div className="stat-icon"><Sliders size={19} /></div><div><p>今日全站 AI</p><strong>{totalAiToday}</strong></div></div>
       </div>
+
+      <StoragePanel />
 
       {toast && (
         <div className="notice success-notice" role="status">
