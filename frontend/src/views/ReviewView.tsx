@@ -5,9 +5,11 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { errorMessage, review } from '../lib/api';
+import { ApiError, errorMessage, review } from '../lib/api';
 import type { Lang, QuizCard, Rating } from '../lib/api';
 import { audio } from '../lib/audio';
+import { finishQuestion, newRound, readRound, roundKey, writeRound } from '../lib/reviewResume';
+import type { CardKind, PracticeMode, ReviewRound } from '../lib/reviewResume';
 import { animeVideoDecks } from '../lib/sceneMedia';
 import { VideoQuestion } from '../components/VideoQuestion';
 import { useApp, useAudio } from '../lib/settings';
@@ -18,9 +20,6 @@ import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { AnalyticsPanel, MistakeBookPanel, StudyPlanBanner } from '../components/StudyInsights';
 import { Empty, ErrorNotice, LangBadge, ViewHeading } from '../components/Ui';
-
-type PracticeMode = 'mix' | 'listen' | 'cloze' | 'type' | 'flashcard' | 'playlist' | 'video';
-type CardKind = 'listen' | 'cloze' | 'type' | 'flashcard' | 'video';
 
 interface SessionItem {
   key: string;
@@ -42,7 +41,7 @@ const modeOptions: { id: PracticeMode; name: string; desc: string; icon: typeof 
   { id: 'cloze', name: '语境填空', desc: '用动漫/生活例句挖空 4 选 1，练实战语感', icon: BookOpenCheck },
   { id: 'type', name: '拼写听写', desc: '看释义听发音，输入英文或日语假名', icon: PenLine },
   { id: 'flashcard', name: '极简闪卡', desc: '居中专注快刷，Space 翻面 + 1–4 评分', icon: Layers3 },
-  { id: 'playlist', name: '磨耳朵连播', desc: '单词 + 例句自动连续轮播，解放双手', icon: ListMusic },
+  { id: 'playlist', name: '磨耳朵连播', desc: '单词与例句连续播放，退出后从头开始', icon: ListMusic },
 ];
 
 const ratings: { id: Rating; name: string }[] = [
@@ -115,6 +114,10 @@ function deterministicShuffle<T>(items: T[], seed: number): T[] {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+function typingTarget(card: QuizCard) {
+  return card.lang === 'ja' && card.reading ? card.reading : card.text;
 }
 
 function normalizeAnswer(value: string, lang: Lang) {
@@ -270,6 +273,11 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
 }
 
 export default function ReviewView() {
+  const { user } = useApp();
+  return user ? <ReviewPractice key={user.id} owner={user.id} /> : null;
+}
+
+function ReviewPractice({ owner }: { owner: number }) {
   const app = useApp();
   const audioSnap = useAudio();
   const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>('practice');
@@ -286,11 +294,15 @@ export default function ReviewView() {
   const [rawCards, setRawCards] = useState<QuizCard[]>([]);
   const [queue, setQueue] = useState<SessionItem[]>([]);
   const [cursor, setCursor] = useState(0);
-  const [streak, setStreak] = useState(0);
-  const [maxStreak, setMaxStreak] = useState(0);
-  const [firstPassCorrect, setFirstPassCorrect] = useState(0);
-  const [firstPassTotal, setFirstPassTotal] = useState(0);
-  const [retryCount, setRetryCount] = useState(0);
+  const [round, setRound] = useState<ReviewRound | null>(() => readRound(owner));
+  const latest = useRef(round);
+  const [resumeOffset, setResumeOffset] = useState(0);
+  const [storageUnavailable, setStorageUnavailable] = useState(false);
+  const noStorage = useRef(false);
+  const mounted = useRef(false);
+  const loadingSequence = useRef(0);
+  const firstPassTotal = round?.firstPassTotal ?? 0, firstPassCorrect = round?.firstPassCorrect ?? 0;
+  const maxStreak = round?.best ?? 0, streak = round?.streak ?? 0, retryCount = round?.retries ?? 0;
 
   // Per-card interaction state
   const [answered, setAnswered] = useState<null | { correct: boolean; picked?: string }>(null);
@@ -305,7 +317,6 @@ export default function ReviewView() {
   const [storyLang, setStoryLang] = useState<Lang>('ja');
 
   const cardShownAt = useRef<number>(Date.now());
-  const submittedIds = useRef<Set<number>>(new Set());
   const typeInputRef = useRef<HTMLInputElement>(null);
   const story = useStory();
 
@@ -328,6 +339,46 @@ export default function ReviewView() {
     }
   }, [linkedDeck, works]);
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; gradeRef.current = null; };
+  }, []);
+
+  function acceptExternal() {
+    const saved = readRound(owner);
+    latest.current = saved;
+    setRound(saved);
+    gradeRef.current = null;
+    audio.stop();
+    setActive(false);
+    setLoadError('这轮练习已在其他页面更新，请从大厅继续。');
+  }
+
+  useEffect(() => {
+    function changed(event: StorageEvent) {
+      if (event.key !== roundKey(owner) && event.key !== null) return;
+      const saved = readRound(owner);
+      if (saved?.id === latest.current?.id && saved?.version === latest.current?.version) return;
+      if (active && mode !== 'playlist') acceptExternal();
+      else { latest.current = saved; setRound(saved); }
+    }
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [owner, active, mode]);
+
+  function remember(next: ReviewRound | null): boolean {
+    if (!mounted.current) return false;
+    const previous = latest.current?.remaining.length ? latest.current : null;
+    if (!noStorage.current) {
+      const status = writeRound(owner, next, previous);
+      if (status === 'changed') { acceptExternal(); return false; }
+      if (status === 'unavailable') { noStorage.current = true; setStorageUnavailable(true); }
+    }
+    latest.current = next;
+    setRound(next);
+    return true;
+  }
+
   function chooseMode(next: PracticeMode) {
     if (next === 'video' && !works.some(item => item.id === deck)) {
       const work = works.find(item => item.lang === lang) ?? works[0];
@@ -340,7 +391,7 @@ export default function ReviewView() {
 
   const currentItem = queue[cursor];
   const card = currentItem?.card;
-  const complete = active && mode !== 'playlist' && queue.length > 0 && cursor >= queue.length;
+  const complete = active && mode !== 'playlist' && rawCards.length > 0 && cursor >= queue.length;
 
   const speakWord = useCallback((c: QuizCard) => {
     void audio.playText(c.text, c.lang, {
@@ -365,6 +416,7 @@ export default function ReviewView() {
   async function startSession(override?: { dailyPlan?: boolean; wordIds?: number[] }) {
     audio.stop();
     story.reset();
+    const sequence = ++loadingSequence.current;
     setLoadingQuiz(true);
     setLoadError('');
     try {
@@ -374,7 +426,8 @@ export default function ReviewView() {
         : override?.wordIds?.length
           ? { word_ids: override.wordIds.join(',') }
           : { deck_id: deck || undefined, lang: lang || undefined, limit, video_only: mode === 'video' ? true : undefined };
-      const cards = await review.quiz(params);
+      const cards = await review.quiz({ ...params, expected_user_id: owner });
+      if (!mounted.current || sequence !== loadingSequence.current) return;
       if (!cards.length) {
         setLoadError(dailyPlan ? '今天的计划里暂时没有待学词。你可以在下方自由练习。' : mode === 'video'
           ? '这部作品目前没有到期或未学的视频词。可换一部作品继续。' : '当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
@@ -390,14 +443,14 @@ export default function ReviewView() {
         kind: resolveKind(sessionMode, c, idx),
         isRetry: false,
       }));
+      if (sessionMode !== 'playlist') {
+        const fresh = newRound(owner, sessionMode, params.deck_id ?? '', lang, limit, dailyPlan,
+          items.map(item => ({ id: item.card.id, kind: item.kind, retry: false })));
+        if (!remember(fresh)) return;
+      }
       setQueue(items);
       setCursor(0);
-      setStreak(0);
-      setMaxStreak(0);
-      setFirstPassCorrect(0);
-      setFirstPassTotal(0);
-      setRetryCount(0);
-      submittedIds.current = new Set();
+      setResumeOffset(0);
       setAnswered(null);
       setRevealed(false);
       setShowClozeHint(false);
@@ -407,9 +460,53 @@ export default function ReviewView() {
       cardShownAt.current = Date.now();
       setActive(true);
     } catch (failure) {
-      setLoadError(errorMessage(failure));
+      if (mounted.current && sequence === loadingSequence.current) setLoadError(errorMessage(failure));
     } finally {
-      setLoadingQuiz(false);
+      if (mounted.current && sequence === loadingSequence.current) setLoadingQuiz(false);
+    }
+  }
+
+  async function resumeSession() {
+    const saved = latest.current;
+    if (!saved?.remaining.length || loadingQuiz) return;
+    const sequence = ++loadingSequence.current;
+    setLoadingQuiz(true); setLoadError('');
+    try {
+      const cards = await review.quiz({ resume: true, expected_user_id: owner, word_ids: saved.ids.join(','),
+        deck_id: saved.deck || undefined, video_only: saved.mode === 'video' || undefined });
+      if (!mounted.current || sequence !== loadingSequence.current || latest.current !== saved) return;
+      const byId = new Map(cards.map(c => [c.id, c]));
+      if (saved.ids.some(id => !byId.has(id))) {
+        setLoadError('这轮的词条、词库或视频已移除，或当前账号已无权读取。请放弃本轮或重新开始练习。');
+        return;
+      }
+      let restored = saved;
+      if (saved.pending?.action === 'master') {
+        // Master has no request receipt. Reconcile its current server state without repeating the write.
+        const state = byId.get(saved.remaining[0].id)!.review_state;
+        restored = state.state === 2 && state.stability === 3650 ? finishQuestion(saved, 4)
+          : { ...saved, version: saved.version + 1, pending: null };
+        if (!remember(restored)) return;
+      }
+      if (restored.remaining.some(slot => slot.kind === 'cloze' && !buildClozeParts(byId.get(slot.id)!))) {
+        setLoadError('本轮填空题的例句已变更，无法恢复原题。请放弃本轮或重新开始练习。');
+        return;
+      }
+      const items = restored.remaining.map((slot, index) => ({
+        key: `restored-${restored.done + index}-${slot.id}`, card: byId.get(slot.id)!, kind: slot.kind, isRetry: slot.retry,
+      }));
+      audio.stop(); story.reset();
+      appliedLink.current = linkedDeck;
+      setDeck(restored.deck); setLang(restored.lang); setLimit(restored.limit); setMode(restored.mode);
+      setPlanSession(restored.plan); setRawCards(restored.ids.map(id => byId.get(id)!));
+      setQueue(items); setCursor(0); setResumeOffset(restored.done); setActive(true);
+    } catch (failure) {
+      if (mounted.current && sequence === loadingSequence.current) setLoadError(
+        failure instanceof ApiError && (failure.status === 404 || failure.status === 403)
+          ? '当前无法访问本轮词库或视频。已确认的评分仍保留，可以放弃本轮或稍后重试。' : errorMessage(failure),
+      );
+    } finally {
+      if (mounted.current && sequence === loadingSequence.current) setLoadingQuiz(false);
     }
   }
 
@@ -434,6 +531,26 @@ export default function ReviewView() {
     setTyped('');
     setTypeHintLen(0);
     setSubmitError(null);
+    const saved = latest.current;
+    if (saved?.pending?.action === 'grade' && saved.remaining[0]?.id === card.id) {
+      const rating = saved.pending.rating;
+      gradeRef.current = { requestId: `${saved.id}-${saved.done}`, rating, status: 'waiting' };
+      if (currentItem.kind !== 'flashcard') setAnswered({ correct: rating >= 3 });
+      setRevealed(true);
+      setSubmitError({ message: '上次评分的回执未确认。重试会核对同一次评分。', retryGrade: true });
+      return () => { gradeRef.current = null; };
+    }
+    if (saved && saved.remaining[0]?.id === card.id) {
+      const details = saved.cardState ?? { shownAt: Date.now(), hints: 0, flipped: false };
+      if (!saved.cardState && !remember({ ...saved, version: saved.version + 1, cardState: details })) return;
+      cardShownAt.current = details.shownAt;
+      setRevealed(currentItem.kind === 'flashcard' && details.flipped);
+      setShowClozeHint(currentItem.kind === 'cloze' && details.hints > 0);
+      if (currentItem.kind === 'type' && details.hints) {
+        setTypeHintLen(details.hints);
+        setTyped(typingTarget(card).slice(0, details.hints));
+      }
+    }
     if (currentItem.kind === 'listen' || currentItem.kind === 'type') {
       speakWord(card);
     }
@@ -460,8 +577,8 @@ export default function ReviewView() {
       label: chooseMeaning ? d.meaning_zh : d.text,
       sub: chooseMeaning ? '' : d.reading,
     }));
-    return deterministicShuffle([correctOption, ...distractors], card.id + cursor * 17);
-  }, [card, currentItem, cursor]);
+    return deterministicShuffle([correctOption, ...distractors], card.id + (resumeOffset + cursor) * 17);
+  }, [card, currentItem, cursor, resumeOffset]);
 
   function goNext() {
     const grade = gradeRef.current;
@@ -473,14 +590,16 @@ export default function ReviewView() {
 
   async function saveGrade(grade: GradeAttempt) {
     if (!card || !currentItem || grade !== gradeRef.current || grade.status !== 'waiting') return;
+    const saved = latest.current;
+    if (!saved || saved.remaining[0]?.id !== card.id || saved.pending?.action !== 'grade') return;
     grade.status = 'saving';
     setSubmitting(true);
     setSubmitError(null);
-    const firstPass = !currentItem.isRetry && !submittedIds.current.has(card.id);
+    const firstPass = !currentItem.isRetry;
     const flashcard = currentItem.kind === 'flashcard';
     try {
       if (firstPass || flashcard) {
-        await review.submit({ word_id: card.id, rating: grade.rating, request_id: grade.requestId });
+        await review.submit({ word_id: card.id, rating: grade.rating, request_id: grade.requestId, expected_user_id: owner });
       }
     } catch (failure) {
       if (grade === gradeRef.current) {
@@ -492,21 +611,11 @@ export default function ReviewView() {
       }
       return;
     }
-    if (grade !== gradeRef.current) return;
+    if (grade !== gradeRef.current || latest.current !== saved || !remember(finishQuestion(saved, grade.rating))) return;
     grade.status = 'saved';
-    if (firstPass) {
-      submittedIds.current.add(card.id);
-      setFirstPassTotal(n => n + 1);
-      if (grade.rating >= 3) setFirstPassCorrect(n => n + 1);
-    }
     if (grade.rating === 1) {
-      setStreak(0);
       setQueue(prev => [...prev, { key: `retry-${card.id}-${prev.length}`, card,
         kind: currentItem.kind === 'type' ? 'listen' : currentItem.kind, isRetry: true }]);
-      setRetryCount(n => n + 1);
-    } else {
-      setStreak(streak + 1);
-      setMaxStreak(best => Math.max(best, streak + 1));
     }
     setSubmitting(false);
     setAnswerConfirmed(true);
@@ -515,8 +624,10 @@ export default function ReviewView() {
 
   function startGrade(rating: Rating) {
     if (gradeRef.current || submitting) return;
-    // getRandomValues also works on a self-hosted HTTP origin.
-    const requestId = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+    const saved = latest.current;
+    if (!saved || saved.pending || saved.remaining[0]?.id !== card?.id) return;
+    const requestId = `${saved.id}-${saved.done}`;
+    if (!remember({ ...saved, version: saved.version + 1, pending: { action: 'grade', rating } })) return;
     const grade: GradeAttempt = { requestId, rating, status: 'waiting' };
     gradeRef.current = grade;
     void saveGrade(grade);
@@ -532,30 +643,36 @@ export default function ReviewView() {
     startGrade(!isCorrect ? 1 : !usedHint && elapsedSec < 4.5 ? 4 : 3);
   }
 
-  const zapMasterCurrent = useCallback(async () => {
-    if (!card || !currentItem || submitting || gradeRef.current) return;
-    setSubmitting(true);
-    setSubmitError(null);
+  async function zapMasterCurrent() {
+    const saved = latest.current;
+    if (!card || !currentItem || submitting || gradeRef.current || !saved || saved.pending) return;
+    const pending: ReviewRound = { ...saved, version: saved.version + 1, pending: { action: 'master' } };
+    if (!remember(pending)) return;
+    setSubmitting(true); setSubmitError(null);
     try {
-      await review.master(card.id);
-      if (!currentItem.isRetry && !submittedIds.current.has(card.id)) {
-        submittedIds.current.add(card.id);
-        setFirstPassTotal(n => n + 1);
-        setFirstPassCorrect(n => n + 1);
-      }
-      setStreak(s => {
-        const next = s + 1;
-        setMaxStreak(m => Math.max(m, next));
-        return next;
-      });
+      await review.master(card.id, owner);
+      if (!mounted.current || latest.current !== pending || !remember(finishQuestion(pending, 4))) return;
       audio.stop();
       setCursor(c => c + 1);
     } catch (failure) {
-      setSubmitError({ message: errorMessage(failure), retryGrade: false });
+      if (mounted.current && latest.current === pending) {
+        exitSession();
+        setLoadError(`${errorMessage(failure)} 上次斩词尚未确认，点击继续以核对服务器上的熟识状态。`);
+      }
     } finally {
-      setSubmitting(false);
+      if (mounted.current) setSubmitting(false);
     }
-  }, [card, currentItem, submitting]);
+  }
+
+  function rememberCard(patch: { hints?: number; flipped?: boolean }) {
+    const saved = latest.current;
+    if (!saved?.cardState || saved.pending || saved.remaining[0]?.id !== card?.id) return false;
+    return remember({ ...saved, version: saved.version + 1, cardState: { ...saved.cardState, ...patch } });
+  }
+
+  function flipCard() {
+    if (card && rememberCard({ flipped: true })) { setRevealed(true); speakWord(card); }
+  }
 
   function handleTypingSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -588,8 +705,7 @@ export default function ReviewView() {
         if (inInput) return;
         if (event.code === 'Space' && !revealed) {
           event.preventDefault();
-          setRevealed(true);
-          speakWord(card);
+          flipCard();
         } else if (revealed && /^[1-4]$/.test(event.key)) {
           event.preventDefault();
           startGrade(Number(event.key) as Rating);
@@ -675,10 +791,10 @@ export default function ReviewView() {
     return (
       <div className="practice-shell">
         <div className="practice-hud">
-          <button type="button" className="btn small" onClick={exitSession}><ArrowLeft size={15} />退出</button>
+          <button type="button" className="btn small" title="退出到大厅，保留本轮进度" onClick={exitSession}><ArrowLeft size={15} />退出</button>
           <div className="hud-progress">
-            <span>第 <b>{Math.min(cursor + 1, queue.length)}</b> / {queue.length} 题</span>
-            <progress value={cursor} max={queue.length} />
+            <span>第 <b>{resumeOffset + Math.min(cursor + 1, queue.length)}</b> / {resumeOffset + queue.length} 题</span>
+            <progress value={resumeOffset + cursor} max={resumeOffset + queue.length} />
           </div>
           <div className="hud-badges">
             {streak >= 2 && <span className="badge streak-badge"><Flame size={12} /> {streak} 连对</span>}
@@ -696,6 +812,7 @@ export default function ReviewView() {
           </div>
         </div>
 
+        {storageUnavailable && <p role="status" className="muted small-copy">浏览器未允许保存本轮进度，刷新后需要重新开始。</p>}
         <article className={`card practice-card word-${card.lang}`}>
           {/* Question Prompt */}
           {currentItem.kind === 'video' && <VideoQuestion key={currentItem.key} card={card} deckId={deck}
@@ -736,7 +853,7 @@ export default function ReviewView() {
               {showClozeHint || answered ? (
                 <p className="muted cloze-zh">{cloze.translation}</p>
               ) : (
-                <button type="button" className="text-btn small-copy" onClick={() => setShowClozeHint(true)}>
+                <button type="button" className="text-btn small-copy" onClick={() => { if (rememberCard({ hints: 1 })) setShowClozeHint(true); }}>
                   <HelpCircle size={13} /> 需要提示？查看中文意思
                 </button>
               )}
@@ -774,8 +891,9 @@ export default function ReviewView() {
                       type="button"
                       className="btn small"
                       onClick={() => {
-                        const targetStr = card.lang === 'ja' && card.reading ? card.reading : card.text;
+                        const targetStr = typingTarget(card);
                         const nextLen = Math.min(targetStr.length, typeHintLen + 1);
+                        if (!rememberCard({ hints: nextLen })) return;
                         setTypeHintLen(nextLen);
                         setTyped(targetStr.slice(0, nextLen));
                         typeInputRef.current?.focus();
@@ -808,7 +926,7 @@ export default function ReviewView() {
               {!revealed ? (
                 <div className="flashcard-front-actions">
                   <p className="muted">先在脑中回想读音与意思，再点击翻面</p>
-                  <button type="button" className="btn primary" onClick={() => { setRevealed(true); speakWord(card); }}>
+                  <button type="button" className="btn primary" onClick={flipCard}>
                     <Eye size={16} />翻看答案 <kbd>Space</kbd>
                   </button>
                 </div>
@@ -943,6 +1061,15 @@ export default function ReviewView() {
         <AnalyticsPanel />
       ) : (
         <>
+          {round?.remaining.length ? <section className="card form-card" aria-label="上次练习">
+            <h2>上次练习</h2>
+            <p>{modeOptions.find(o => o.id === round.mode)?.name} · 已完成 {round.done} 题 · 剩余 {round.remaining.length} 题</p>
+            {round.pending && <p className="muted small-copy">有一次操作等待确认，继续后可核对。</p>}
+            <div className="inline-wrap"><button type="button" className="btn primary" disabled={loadingQuiz} onClick={() => void resumeSession()}>继续上次练习</button>
+              <button type="button" className="btn small" disabled={loadingQuiz} onClick={() => { if (remember(null)) setLoadError(''); }}>放弃本轮</button></div>
+            <p className="muted small-copy">开始新的评分练习会替换此记录，已保存的复习评分会保留。</p>
+            {loadError && <ErrorNotice message={loadError} />}
+          </section> : null}
           <StudyPlanBanner
             decks={app.decks ?? []}
             loadingQuiz={loadingQuiz}
@@ -1027,7 +1154,7 @@ export default function ReviewView() {
           </div>
         </div>
 
-        {loadError && <ErrorNotice message={loadError} />}
+        {loadError && !round?.remaining.length && <ErrorNotice message={loadError} />}
 
         <div className="launchpad-cta">
           <span className="muted small-copy">

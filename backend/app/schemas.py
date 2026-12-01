@@ -155,6 +155,7 @@ class WordCreate(WordInput):
 
 
 class ReviewWordRequest(BaseModel):
+    expected_user_id: int | None = Field(default=None, strict=True, gt=0, le=MAX_SQLITE_INTEGER)
     word_id: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
 
 

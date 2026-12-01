@@ -32,6 +32,11 @@ DEFAULT_DAILY_REVIEW_GOAL = 40
 LOCAL_REVIEW_DATE = "date(substr(reviewed_at, 1, 19), '+8 hours')"
 
 
+def _check_round_owner(user: User, expected_user_id: int | None) -> None:
+    if expected_user_id is not None and user.id != expected_user_id:
+        raise HTTPException(409, "Practice account changed")
+
+
 def _queue_words(
     conn: sqlite3.Connection, user_id: int, now: datetime, deck_id: str | None, lang: Lang | None, limit: int,
     kind: Literal["due", "new"] | None = None, *, video_cues: dict[str, JsonObject] | None = None,
@@ -83,7 +88,7 @@ def review_queue(
     return _review_cards(conn, _queue_words(conn, user.id, now, deck_id, lang, limit), user.id, now)
 
 
-def _custom_words(conn: sqlite3.Connection, user_id: int, word_ids: str) -> list[sqlite3.Row]:
+def _custom_words(conn: sqlite3.Connection, user_id: int, word_ids: str, deck_id: str | None = None) -> list[sqlite3.Row]:
     parts = word_ids.split(",", 30)
     if len(parts) > 30:
         raise HTTPException(422, "word_ids must contain 1 to 30 positive integer IDs")
@@ -94,9 +99,13 @@ def _custom_words(conn: sqlite3.Connection, user_id: int, word_ids: str) -> list
             raise HTTPException(422, "word_ids must contain 1 to 30 positive integer IDs")
         ids.append(int(token))
     placeholders = ",".join("?" for _ in ids)
-    rows = {row["id"]: row for row in conn.execute(
-        f"SELECT w.* FROM words w WHERE w.id IN ({placeholders}) AND {VISIBLE_WORD}", (*ids, user_id),
-    )}
+    sql = f"SELECT w.* FROM words w WHERE w.id IN ({placeholders}) AND {VISIBLE_WORD}"
+    args: list[int | str] = [*ids, user_id]
+    if deck_id is not None:
+        sql += f""" AND EXISTS (SELECT 1 FROM deck_words dw JOIN decks d ON d.id = dw.deck_id
+                               WHERE dw.word_id = w.id AND d.id = ? AND {VISIBLE_DECK})"""
+        args.extend([deck_id, user_id])
+    rows = {row["id"]: row for row in conn.execute(sql, args)}
     return [rows[word_id] for word_id in ids if word_id in rows]
 
 
@@ -181,19 +190,26 @@ def _daily_plan_words(conn: sqlite3.Connection, user_id: int, now: datetime, lim
 @router.get("/quiz", response_model=list[QuizCard], response_model_exclude_unset=True)
 def review_quiz(
     conn: Db, user: Reviewer, deck_id: str | None = None, lang: Lang | None = None, limit: PageLimit = 15,
-    word_ids: str | None = None, daily_plan: bool = False, video_only: bool = False,
+    word_ids: str | None = None, daily_plan: bool = False, video_only: bool = False, resume: bool = False,
+    expected_user_id: int | None = None,
 ) -> list[JsonObject]:
+    _check_round_owner(user, expected_user_id)
     now = datetime.now(UTC)
     conn.execute("BEGIN")
     cues = None
+    if resume and (not word_ids or daily_plan):
+        raise HTTPException(422, "A resumed quiz requires saved word IDs")
     if video_only:
-        if not deck_id or daily_plan or word_ids is not None:
+        if not deck_id or daily_plan or (word_ids is not None and not resume):
             raise HTTPException(422, "A video quiz requires one selected anime deck")
         deck = conn.execute("SELECT meta_json FROM decks WHERE id = ? AND owner_user_id IS NULL AND category = 'anime'",
                             (deck_id,)).fetchone()
         if deck is None:
             raise HTTPException(404, "Anime deck not found")
         cues = verified_video_cues(json.loads(deck["meta_json"]))
+    if resume and word_ids:
+        rows = _custom_words(conn, user.id, word_ids, deck_id)
+    elif video_only:
         rows = _queue_words(conn, user.id, now, deck_id, lang, limit, video_cues=cues)
     elif daily_plan:
         if word_ids is not None or lang is not None or deck_id is not None:
@@ -214,6 +230,7 @@ def review_quiz(
 
 @router.post("/submit")
 def submit_review(payload: ReviewSubmit, conn: Db, user: Reviewer) -> JsonObject:
+    _check_round_owner(user, payload.expected_user_id)
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         word = visible_word(conn, payload.word_id, user.id)
@@ -368,6 +385,7 @@ def patch_study_plan(payload: StudyPlanPatch, conn: Db, user: Reviewer) -> Study
 
 @router.post("/master")
 def master_word(payload: ReviewWordRequest, conn: Db, user: Reviewer) -> ReviewState:
+    _check_round_owner(user, payload.expected_user_id)
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         if visible_word(conn, payload.word_id, user.id) is None:
@@ -387,6 +405,7 @@ def master_word(payload: ReviewWordRequest, conn: Db, user: Reviewer) -> ReviewS
 
 @router.post("/unmaster")
 def unmaster_word(payload: ReviewWordRequest, conn: Db, user: Reviewer) -> ReviewState:
+    _check_round_owner(user, payload.expected_user_id)
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         word = visible_word(conn, payload.word_id, user.id)

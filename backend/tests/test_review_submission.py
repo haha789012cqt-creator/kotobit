@@ -39,3 +39,15 @@ def test_existing_review_logs_accept_keyed_and_legacy_requests_after_upgrade(cli
     assert client.post(submit, json=payload).json()["reps"] == 3
     for invalid in ("", "x" * 81, "two words"):
         assert client.post(submit, json={**payload, "request_id": invalid}).status_code == 422
+
+
+def test_account_switched_in_another_tab_cannot_grade_or_restore_another_accounts_round(client):
+    user_id = client.get("/api/auth/me").json()["id"]
+    word_id = client.get("/api/review/queue?limit=1").json()[0]["id"]
+    learner, other = register(client.app, "18217778087")
+    patch_user(client, other, permissions_override=["review.use"])
+    assert learner.get("/api/review/quiz", params={"word_ids":word_id, "resume":True, "expected_user_id":user_id}).status_code == 409
+    assert learner.post("/api/review/submit", json={"word_id":word_id,"rating":1,"request_id":"same-device",
+                                                    "expected_user_id":user_id}).status_code == 409
+    assert learner.post("/api/review/master", json={"word_id":word_id,"expected_user_id":user_id}).status_code == 409
+    assert learner.get("/api/review/stats").json()["today_reviewed"] == 0

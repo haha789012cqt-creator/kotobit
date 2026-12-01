@@ -72,3 +72,18 @@ def test_video_scope_preserves_permissions_and_plan_queue(client, anime_packs):
     assert member.get(endpoint, params={"deck_id":LOCAL,"video_only":True,"limit":1}).is_success
     assert member.get(endpoint, params={"deck_id":"saved-u1","video_only":True}).status_code == 404
     assert member.get(endpoint, params={"daily_plan":True,"limit":1}).is_success
+
+
+def test_resume_video_quiz_reloads_exact_already_rated_words_only_in_the_original_deck(client, anime_packs):
+    url = "/api/review/quiz"
+    scope = {"deck_id": LOCAL, "video_only": True}
+    cards = client.get(url, params={**scope, "limit": 2}).json()
+    ids = [c["id"] for c in cards]
+    assert client.post("/api/review/submit", json={"word_id": ids[0], "rating": 4, "request_id": "resume-one"}).is_success
+    params = {**scope, "resume": True, "word_ids": ",".join(map(str, reversed(ids)))}
+    res = client.get(url, params=params)
+    assert res.is_success, res.text
+    assert [c["id"] for c in res.json()] == ids[::-1]
+    assert all(c["examples"][0]["video_url"].startswith("/media/clips/anime-kosys/") for c in res.json())
+    outside = client.get("/api/review/quiz", params={"deck_id": OFFICIAL, "video_only": True, "limit": 1}).json()[0]["id"]
+    assert client.get(url, params={**params, "word_ids": str(outside)}).json() == []
