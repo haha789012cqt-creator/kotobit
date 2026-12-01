@@ -164,6 +164,7 @@ export interface QuizDistractor { word_id: number; text: string; reading: string
 
 export interface ReviewState { state: number; stability: number; difficulty: number; reps: number; lapses: number; last_review_at: string | null; due_at: string }
 export interface Word extends Required<WordInput> {
+  dictionary_credit?: DictionaryCredit | null;
   is_public: boolean;
   id: number; created_at: string; updated_at: string; deck_ids: string[]; examples: Example[]; review_state: ReviewState;
   mnemonic?: Mnemonic | null;
@@ -202,7 +203,15 @@ export interface WordSummary {
   pitch_or_pos: string;
   meaning_zh: string;
 }
+export type DictionaryId = 'zhwiktionary' | 'ecdict';
+export interface DictionaryCredit { attribution: string; url: string; license: string; license_url: string; dataset: string }
+export interface DictionaryEntry {
+  source_id: DictionaryId; id: number; lang: Lang; headword: string; reading: string;
+  senses: { pos: string; gloss: string }[]; credit: DictionaryCredit; fingerprint: string;
+  match: 'headword' | 'form' | 'lemma' | 'reading'; different_reading?: boolean;
+}
 export interface WordLookupResult {
+  dictionary_entries?: DictionaryEntry[];
   found: boolean;
   word: Word | null;
   in_saved_deck: boolean;
@@ -362,6 +371,9 @@ export class ApiError extends Error {
 const errorLabels: Record<string, string> = {
   'Translation account changed': '登录账号已变更，请刷新页面，以当前账号继续。',
   'Practice account changed': '登录账号已变更，请刷新页面，以当前账号继续。',
+  'Dictionary account changed': '登录账号已变更，请刷新后重新查词。',
+  'Dictionary entry unavailable': '当前词典条目不可用，请重新查词。',
+  'Dictionary entry changed': '词典数据已更新，请重新查词再收藏。',
   'Deck not found': '找不到这个词库。',
   'Word not found': '找不到这个词条。',
   'Deck ID already exists': '此词库标识已被使用。',
@@ -463,17 +475,21 @@ export const decks = {
 };
 export const words = {
   list: (filters?: WordFilters, signal?: AbortSignal) => request<WordPage>(`/words${query(filters)}`, { signal }),
-  get: (id: number, signal?: AbortSignal) => request<Word>(`/words/${id}`, { signal }),
+  get: (id: number, signal?: AbortSignal, expected_user_id?: number) => request<Word>(`/words/${id}${query({expected_user_id})}`, { signal }),
   create: (data: WordCreate) => request<Word>('/words', json('POST', data)),
   patch: (id: number, data: WordPatch) => request<Word>(`/words/${id}`, json('PATCH', data)),
   delete: (id: number) => request<void>(`/words/${id}`, { method: 'DELETE' }),
   addExample: (id: number, data: ExampleCreate) => request<Example>(`/words/${id}/examples`, json('POST', data)),
-  lookup: (params: { lang: Lang; q: string; lemma?: string }, signal?: AbortSignal) =>
+  lookup: (params: { lang: Lang; q: string; lemma?: string; reading?: string; expected_user_id?: number }, signal?: AbortSignal) =>
     request<WordLookupResult>(`/words/lookup${query(params)}`, { signal }),
+  saveDictionary: (entry: DictionaryEntry, expected_user_id: number) =>
+    request<{ word_id: number; created: boolean }>('/words/dictionary/save', json('POST', {
+      source_id: entry.source_id, entry_id: entry.id, fingerprint: entry.fingerprint, expected_user_id,
+    })),
   masteryBatch: (data: { lang: Lang; terms: string[] }, signal?: AbortSignal) =>
     request<MasteryBatchResponse>('/words/mastery-batch', json('POST', data, signal)),
-  save: (id: number) => request<SaveWordResult>(`/words/${id}/save`, { method: 'POST' }),
-  unsave: (id: number) => request<SaveWordResult>(`/words/${id}/save`, { method: 'DELETE' }),
+  save: (id: number, expected_user_id?: number) => request<SaveWordResult>(`/words/${id}/save${query({expected_user_id})}`, { method: 'POST' }),
+  unsave: (id: number, expected_user_id?: number) => request<SaveWordResult>(`/words/${id}/save${query({expected_user_id})}`, { method: 'DELETE' }),
   related: (id: number, limit = 12, signal?: AbortSignal) =>
     request<WordSummary[]>(`/words/${id}/related${query({ limit })}`, { signal }),
 };
@@ -486,7 +502,7 @@ export const review = {
   ),
   stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
   master: (word_id: number, expected_user_id?: number) => request<ReviewState>('/review/master', json('POST', { word_id, expected_user_id })),
-  unmaster: (word_id: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id })),
+  unmaster: (word_id: number, expected_user_id?: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id, expected_user_id })),
   mistakes: (filters?: { lang?: Lang; deck_id?: string; limit?: number; offset?: number }, signal?: AbortSignal) =>
     request<WordPage>(`/review/mistakes${query(filters)}`, { signal }),
   plan: {

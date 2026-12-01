@@ -453,7 +453,48 @@ class Mnemonic(BaseModel):
     tip: str
 
 
+DictionaryId = Literal["zhwiktionary", "ecdict"]
+DictionaryMatch = Literal["headword", "form", "lemma", "reading"]
+
+
+class DictionaryCredit(BaseModel):
+    attribution: str
+    url: str
+    license: str
+    license_url: str
+    dataset: str
+
+    def note(self) -> str:
+        return f"{self.attribution} · {self.url} · {self.license}（{self.license_url}）· {self.dataset}"
+
+
+class DictionarySense(BaseModel):
+    pos: str
+    gloss: str
+
+
+class DictionaryEntry(BaseModel):
+    source_id: DictionaryId
+    id: int
+    lang: Lang
+    headword: str
+    reading: str
+    senses: list[DictionarySense]
+    credit: DictionaryCredit
+    fingerprint: str
+    match: DictionaryMatch
+    different_reading: bool = False
+
+
+class DictionarySave(BaseModel):
+    source_id: DictionaryId
+    entry_id: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
+    fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    expected_user_id: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
+
+
 class WordDetail(WordInput):
+    dictionary_credit: DictionaryCredit | None = None
     is_public: bool
     id: int
     created_at: datetime
@@ -474,6 +515,7 @@ class WordSummary(BaseModel):
 
 
 class WordLookupResult(BaseModel):
+    dictionary_entries: list[DictionaryEntry] = Field(default_factory=list)
     found: bool
     word: WordDetail | None
     in_saved_deck: bool

@@ -8,6 +8,7 @@ import { animeVideoDecks, videoExamplesFirst } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
+import { DictionaryCredit } from '../components/DictionaryCredit';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { EpisodeStudy } from '../components/EpisodeStudy';
 import { OfficialDeckVideos } from '../components/OfficialDeckVideos';
@@ -200,6 +201,7 @@ function WordStage({
       <div className="headword-line"><h2 lang={word.lang}><button onClick={() => void audio.playText(word.text, word.lang, { reading: word.reading, rate: settings.rate, voice: settings.voices[word.lang] || undefined })} title="朗读词汇">{word.text}</button></h2><SpeakButton text={word.text} lang={word.lang} reading={word.reading} filled /></div>
       <div className="inline-wrap word-meta">{word.reading && <span lang={word.lang} className="reading">{word.reading}</span>}{word.pitch_or_pos && <span className="badge neutral">{word.pitch_or_pos}</span>}{word.register_tag && <span className="badge neutral">{registerLabel(word.register_tag)}</span>}</div>
       <p className="word-meaning">{word.meaning_zh}</p>
+      {word.dictionary_credit && <DictionaryCredit credit={word.dictionary_credit} />}
       {word.notes && <p className="word-notes">{word.notes}</p>}
     </section>
     <MnemonicCard word={word} />

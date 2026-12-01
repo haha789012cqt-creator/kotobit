@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from .. import nlp
+from .. import nlp, offline_dictionary
 from ..auth import User, require_permission
 from ..catalog import (
     EXAMPLE_SELECT, VISIBLE_DECK, VISIBLE_WORD, JsonObject, attach_word, example_detail, review_states_for,
@@ -13,8 +13,8 @@ from ..catalog import (
 from ..db import ensure_personal_deck
 from ..fsrs import MASTERED_STABILITY_DAYS, NEW, REVIEW
 from ..schemas import (
-    ExampleCreate, ExampleDetail, ExampleSearchHit, Lang, MasteryBatchRequest, MasteryBatchResponse, MasteryStatus,
-    SourceType, WordCreate, WordDetail, WordLookupResult, WordPage, WordPatch, WordSaveResult, WordSummary,
+    DictionarySave, ExampleCreate, ExampleDetail, ExampleSearchHit, Lang, MasteryBatchRequest, MasteryBatchResponse, MasteryStatus,
+    SourceType, WordCreate, WordDetail, WordInput, WordLookupResult, WordPage, WordPatch, WordSaveResult, WordSummary,
 )
 from . import Db, PageLimit, PageOffset, WordId
 
@@ -81,15 +81,21 @@ def list_words(
 
 def _exact_lookup(
     conn: sqlite3.Connection, user_id: int, lang: Lang, query: str, *, match_reading: bool = False,
+    hint: str = "",
 ) -> sqlite3.Row | None:
     match = "lower(w.text) = lower(?)"
+    where = f"({match} OR w.reading = ?)" if match_reading else match
+    values = [lang, user_id, query]
+    order = []
     if match_reading:
-        return conn.execute(
-            f"""SELECT w.* FROM words w WHERE w.lang = ? AND {VISIBLE_WORD} AND ({match} OR w.reading = ?)
-                ORDER BY ({match}) DESC, w.id LIMIT 1""", (lang, user_id, query, query, query),
-        ).fetchone()
-    return conn.execute(f"SELECT w.* FROM words w WHERE w.lang = ? AND {VISIBLE_WORD} AND {match} ORDER BY w.id LIMIT 1",
-                        (lang, user_id, query)).fetchone()
+        values.extend((query, query))
+        order.append(f"({match}) DESC")
+    if hint:
+        order.append("(dictionary_reading(w.reading) = ?) DESC")
+        values.append(hint)
+    order.append("w.id")
+    return conn.execute(f"SELECT w.* FROM words w WHERE w.lang = ? AND {VISIBLE_WORD} AND {where} "
+                        f"ORDER BY {', '.join(order)} LIMIT 1", values).fetchone()
 
 
 def _lookup_candidates(conn: sqlite3.Connection, user_id: int, lang: Lang, query: str) -> list[JsonObject]:
@@ -108,22 +114,84 @@ def _lookup_candidates(conn: sqlite3.Connection, user_id: int, lang: Lang, query
     )]
 
 
-@router.get("/words/lookup", response_model=WordLookupResult)
-def lookup_word(conn: Db, user: Reader, lang: Lang, q: LookupQuery, lemma: str | None = None) -> JsonObject:
+def _check_lookup_owner(user: User, expected_user_id: int | None) -> None:
+    if expected_user_id is not None and expected_user_id != user.id:
+        raise HTTPException(409, "Dictionary account changed")
+
+
+@router.get("/words/lookup", response_model=WordLookupResult, response_model_exclude_unset=True)
+def lookup_word(conn: Db, user: Reader, lang: Lang, q: LookupQuery, lemma: str | None = None,
+                reading: str | None = None, expected_user_id: int | None = None) -> JsonObject:
+    _check_lookup_owner(user, expected_user_id)
     conn.execute("BEGIN")
     query = q.strip()
-    word = _exact_lookup(conn, user.id, lang, query, match_reading=True) if query else None
-    if word is None and lemma and (given_lemma := lemma.strip()):
-        word = _exact_lookup(conn, user.id, lang, given_lemma)
+    hint = offline_dictionary.reading_hint(lang, reading)
+    if hint:
+        conn.create_function("dictionary_reading", 1, lambda value: offline_dictionary.form_key("ja", value or ""), deterministic=True)
+    word = _exact_lookup(conn, user.id, lang, query, match_reading=True, hint=hint) if query else None
+    normalized = offline_dictionary.form_key(lang, query)
+    if word is None and normalized != query:
+        word = _exact_lookup(conn, user.id, lang, normalized, match_reading=True, hint=hint)
+    lemmas = [lemma.strip()] if lemma and len(lemma) <= 200 and lemma.strip() else []
+    if word is None and lemmas:
+        word = _exact_lookup(conn, user.id, lang, lemmas[0], hint=hint)
+    legacy_prefix = None
     if word is None and lang == "ja" and query:
-        token = next((token for token in nlp.analyze_text(query, "ja") if token["is_word"]), None)
-        if token and token["lemma"] and token["lemma"] != query:
-            word = _exact_lookup(conn, user.id, lang, token["lemma"])
+        tokens = [t for t in nlp.analyze_text(query, "ja") if t["is_word"]]
+        inferred = tokens[0]["lemma"] if tokens else None
+        if inferred and inferred != query:
+            if any(t.get("pos") not in {"助動詞", "助詞"} for t in tokens[1:]):
+                # The first token of 改札口 is 改札. A whole-form dictionary hit is more specific.
+                legacy_prefix = inferred
+            else:
+                if len(tokens) > 1 or not offline_dictionary.reading_hint(lang, query):
+                    lemmas.append(inferred)
+                word = _exact_lookup(conn, user.id, lang, inferred, hint=hint)
+    entries = []
     if word is None:
-        candidates = _lookup_candidates(conn, user.id, lang, query) if query else []
-        return dict(found=False, word=None, in_saved_deck=False, candidates=candidates)
+        entries = offline_dictionary.lookup(lang, query, lemmas, reading)
+        if entries and entries[0].match != "reading" and entries[0].headword != query:
+            word = _exact_lookup(conn, user.id, lang, entries[0].headword, hint=hint)
+        elif not entries and legacy_prefix:
+            word = _exact_lookup(conn, user.id, lang, legacy_prefix, hint=hint)
+    if word is None:
+        result = dict(found=False, word=None, in_saved_deck=False,
+                      candidates=_lookup_candidates(conn, user.id, lang, query) if query else [])
+        if entries:
+            result["dictionary_entries"] = entries
+        return result
     details = word_details(conn, [word], user.id)[0]
     return dict(found=True, word=details, in_saved_deck=user.personal_deck_id in details["deck_ids"], candidates=[])
+
+
+@router.post("/words/dictionary/save")
+def save_dictionary_word(payload: DictionarySave, conn: Db, user: Writer) -> JsonObject:
+    _check_lookup_owner(user, payload.expected_user_id)
+    entry = offline_dictionary.by_id(payload.source_id, payload.entry_id)
+    if entry is None:
+        raise HTTPException(404, "Dictionary entry unavailable")
+    if entry.fingerprint != payload.fingerprint:
+        raise HTTPException(409, "Dictionary entry changed")
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        existing = conn.execute("SELECT id FROM words WHERE owner_user_id=? AND lang=? AND text=?",
+                                (user.id, entry.lang, entry.headword)).fetchone()
+        if existing is None:
+            conn.create_function("dictionary_key", 1, lambda text: offline_dictionary.form_key(entry.lang, text), deterministic=True)
+            existing = conn.execute("""SELECT id FROM words WHERE owner_user_id=? AND lang=? AND dictionary_key(text)=?
+                                       ORDER BY id LIMIT 1""",
+                                    (user.id, entry.lang, offline_dictionary.form_key(entry.lang, entry.headword))).fetchone()
+        if existing is None:
+            meaning = "；".join(f"{s.pos} · {s.gloss}" if s.pos else s.gloss for s in entry.senses)
+            part = " / ".join(dict.fromkeys(s.pos for s in entry.senses if s.pos))
+            wid = upsert_word(conn, WordInput(lang=entry.lang, text=entry.headword, reading=entry.reading, meaning_zh=meaning[:5000],
+                                               pitch_or_pos=part), owner_user_id=user.id)
+            conn.execute("UPDATE words SET dictionary_credit_json=? WHERE id=?", (entry.credit.model_dump_json(), wid))
+        else:
+            wid = existing["id"]
+        ensure_personal_deck(conn, user.id)
+        attach_word(conn, user.personal_deck_id, wid)
+    return {"word_id": wid, "created": existing is None}
 
 
 @router.post("/words/mastery-batch")
@@ -175,12 +243,14 @@ def _set_word_saved(conn: sqlite3.Connection, word_id: int, user: User, saved: b
 
 
 @router.post("/words/{word_id}/save")
-def save_word(word_id: WordId, conn: Db, user: Reader) -> WordSaveResult:
+def save_word(word_id: WordId, conn: Db, user: Reader, expected_user_id: int | None = None) -> WordSaveResult:
+    _check_lookup_owner(user, expected_user_id)
     return _set_word_saved(conn, word_id, user, True)
 
 
 @router.delete("/words/{word_id}/save")
-def unsave_word(word_id: WordId, conn: Db, user: Reader) -> WordSaveResult:
+def unsave_word(word_id: WordId, conn: Db, user: Reader, expected_user_id: int | None = None) -> WordSaveResult:
+    _check_lookup_owner(user, expected_user_id)
     return _set_word_saved(conn, word_id, user, False)
 
 
@@ -221,7 +291,8 @@ def related_words(
 
 
 @router.get("/words/{word_id}", response_model=WordDetail)
-def get_word(word_id: WordId, conn: Db, user: Reader) -> JsonObject:
+def get_word(word_id: WordId, conn: Db, user: Reader, expected_user_id: int | None = None) -> JsonObject:
+    _check_lookup_owner(user, expected_user_id)
     conn.execute("BEGIN")
     return word_details(conn, [_word_or_404(conn, word_id, user)], user.id)[0]
 
