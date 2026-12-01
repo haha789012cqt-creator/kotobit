@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     APP_ENV: str = "development"
     DATA_DIR: Path = PROJECT_DIR / "data"
+    MEDIA_MIN_FREE_BYTES: int = Field(default=2 * 1024**3, ge=0)
     PORT: int = Field(default=8000, ge=1, le=65535)
     ADMIN_PHONE: str = ""
     ADMIN_PASSWORD: SecretStr = SecretStr("")

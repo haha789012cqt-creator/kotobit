@@ -73,28 +73,30 @@ test('audio cancels stale playback and reuses cached URLs with new settings', as
   assert.equal(audio.getSnapshot().currentlyPlayingKey, null);
 });
 
-test('transient TTS failure uses browser speech and stops its loop on cancel', async () => {
-  const { audio, textKey } = await load('audio');
-  const utterances = [];
-  let canceled = 0;
-  globalThis.window = { speechSynthesis: {
-    getVoices: () => [], speak: utterance => utterances.push(utterance), cancel: () => { canceled++; },
-  } };
-  globalThis.SpeechSynthesisUtterance = class {
-    constructor(text) { this.text = text; }
-  };
-  globalThis.fetch = async () => Response.json({ detail: 'Speech synthesis is unavailable' }, { status: 502 });
-  await audio.playText('大丈夫', 'ja', { voice: 'ja-JP-KeitaNeural', rate: 0.75, loop: true });
-  assert.equal(audio.getSnapshot().currentlyPlayingKey, textKey('大丈夫', 'ja', 'ja-JP-KeitaNeural'));
-  assert.equal(utterances[0].lang, 'ja-JP');
-  assert.equal(utterances[0].rate, 0.75);
-  utterances[0].onend();
-  assert.equal(utterances.length, 2);
-  audio.stop();
-  utterances[1].onend();
-  assert.equal(canceled, 1);
-  assert.equal(utterances.length, 2);
-});
+for (const status of [502, 507]) {
+  test(`TTS ${status} uses browser speech and stops its loop on cancel`, async () => {
+    const { audio, textKey } = await load('audio');
+    const utterances = [];
+    let canceled = 0;
+    globalThis.window = { speechSynthesis: {
+      getVoices: () => [], speak: utterance => utterances.push(utterance), cancel: () => { canceled++; },
+    } };
+    globalThis.SpeechSynthesisUtterance = class {
+      constructor(text) { this.text = text; }
+    };
+    globalThis.fetch = async () => Response.json({ detail: 'Speech synthesis is unavailable' }, { status });
+    await audio.playText('大丈夫', 'ja', { voice: 'ja-JP-KeitaNeural', rate: 0.75, loop: true });
+    assert.equal(audio.getSnapshot().currentlyPlayingKey, textKey('大丈夫', 'ja', 'ja-JP-KeitaNeural'));
+    assert.equal(utterances[0].lang, 'ja-JP');
+    assert.equal(utterances[0].rate, 0.75);
+    utterances[0].onend();
+    assert.equal(utterances.length, 2);
+    audio.stop();
+    utterances[1].onend();
+    assert.equal(canceled, 1);
+    assert.equal(utterances.length, 2);
+  });
+}
 
 test('image translation uploads JPEG with its longest side capped at 1280px and a 320px thumbnail', async () => {
   const { ai } = await load('api');

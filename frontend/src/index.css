@@ -1084,3 +1084,10 @@ kbd { font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; bord
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.storage-panel { padding: 15px 18px; }
+.storage-panel h2 { font-size: 16px; }
+.storage-panel dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.storage-panel dt, .storage-panel p { color: var(--muted); font-size: 13px; }
+.storage-panel dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.storage-panel p { margin-top: 10px; }

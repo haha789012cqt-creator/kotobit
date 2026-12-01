@@ -8,6 +8,8 @@ from ..auth import (
     ALL_PERMISSION_KEYS, PERMISSION_CATALOG, USER_SELECT, User, admin_user_details, create_user,
     effective_permissions, encode_permissions, hash_password, load_user, require_permission,
 )
+from ..config import get_settings
+from ..media_storage import StorageStatus, storage_status
 from ..schemas import MAX_SQLITE_INTEGER, AdminUserCreate, AdminUserDetail, AdminUserPatch, RoleCreate, RoleDetail, RolePatch
 from . import CredentialRoute, Db
 
@@ -18,6 +20,11 @@ router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(admin_
 ROLE_SELECT = """
     SELECT r.*, (SELECT count(*) FROM users u WHERE u.role_id = r.id) AS user_count FROM roles r
 """
+
+
+@router.get("/storage")
+def admin_storage() -> StorageStatus:
+    return storage_status(get_settings().DATA_DIR)
 
 
 def _role_or_404(conn: sqlite3.Connection, role_id: str) -> sqlite3.Row:
