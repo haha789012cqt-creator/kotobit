@@ -57,8 +57,10 @@ def test_episode_seek_subtitles_word_and_resume(browser):
         expect(panel.get_by_role("link", name="電話", exact=True)).to_have_attribute("href", "#vocab?deck=anime-show&word=%E9%9B%BB%E8%A9%B1")
         player.evaluate("v => v.pause()")
         saved = player.evaluate("v => v.currentTime")
+        player.evaluate("v => { window.closedEpisode = v }")
         panel.get_by_role("button", name="收起整集").click()
         expect(panel.locator("video")).to_have_count(0)
+        assert page.evaluate("window.closedEpisode.getAttribute('src')") is None
         page.evaluate("document.addEventListener('play', e => e.target.pause(), {capture:true,once:true})")
         panel.get_by_role("button", name="观看第 1 话").click()
         page.wait_for_function("document.querySelector('.episode-study video').readyState >= 1")

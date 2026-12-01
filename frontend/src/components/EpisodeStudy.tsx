@@ -36,7 +36,14 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
     if (!player) return;
     const save = () => remember(player);
     window.addEventListener('pagehide', save);
-    return () => { save(); audio.releaseVideo(player); window.removeEventListener('pagehide', save); };
+    return () => {
+      save();
+      window.removeEventListener('pagehide', save);
+      player.pause();
+      audio.releaseVideo(player);
+      player.removeAttribute('src');
+      player.load();
+    };
   }, [remember]);
 
   function restore(player: HTMLVideoElement) {
