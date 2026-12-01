@@ -333,3 +333,14 @@ def test_video_flag_enforces_archive_entry_cap_before_encoding(tmp_path, cli, mo
     with pytest.raises(SystemExit, match="1"):
         run(*episode, "--include-video")
     assert commands == []
+
+
+def test_episode_credits_travel_with_each_example(tmp_path, cli):
+    run, _, _ = cli
+    _, video, _, subtitle = local_episode(tmp_path, "film", (1000, 2000, "A match!"))
+    credits = {"attribution": "Example Film · CC BY 3.0 · excerpt and translation",
+               "source_url": "https://example.org/film", "license_url": "https://creativecommons.org/licenses/by/3.0/"}
+    path = write_json(tmp_path / "film.json", [dict(video=video.name, srt=subtitle.name, **credits)])
+    manifest, _ = run("--episodes-manifest", path)
+    meta = manifest["words"][0]["examples"][0]["source_meta"]
+    assert {field: meta.get(field) for field in credits} == credits

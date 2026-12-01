@@ -53,6 +53,7 @@ class Episode:
     srt: Path
     zh_srt: Path | None
     title: str
+    credits: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -252,9 +253,12 @@ def _manifest_episodes(path: Path) -> Iterable[Episode]:
         if (chinese is not None and (not isinstance(chinese, str) or not chinese.strip())
                 or title is not None and not isinstance(title, str)):
             raise ValueError(f"Manifest episode {number}: zh_srt and source_title must be strings or null")
+        credits = {key: entry[key] for key in ("attribution", "source_url", "license_url") if key in entry}
+        if any(not isinstance(value, str) or not value.strip() for value in credits.values()):
+            raise ValueError(f"Manifest episode {number}: credits must be non-empty strings")
         video = path.parent / entry["video"]
         yield Episode(video, path.parent / entry["srt"], path.parent / chinese if chinese else None,
-                      title or video.stem)
+                      title or video.stem, credits)
 
 
 def read_episodes(options: Options) -> list[Episode]:
@@ -402,7 +406,7 @@ def _plan_clips(options: Options, episodes: list[Episode], targets: list[Target]
                 "source_title": episode.title,
                 "source_meta": {"start_ms": window.start_ms, "end_ms": window.end_ms,
                                 "match_start_ms": cue.start_ms, "match_end_ms": cue.end_ms,
-                                "context_cues": cue_count},
+                                "context_cues": cue_count, **episode.credits},
                 "media": {"audio": clip.audio_path, "image": clip.image_path,
                           "duration_ms": window.end_ms - window.start_ms},
             }
