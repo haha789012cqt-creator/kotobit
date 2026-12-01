@@ -132,3 +132,5 @@ docker exec kotobit sh -c "PYTHONPATH=/app/backend python3 -m app.import_reading
 ```
 
 导入的文章会自动标记为 `source_kind = 'curated'`、`is_public = 1`，在前端阅读文库中与 `AI 生成`、`自定义导入` 文章清晰分区展示。
+
+已安装的旧动漫包若需要校订日文和中译，请参见[旧例句原位修订](anime-example-errata.md)。该流程保留数据库中原有的例句编号。
