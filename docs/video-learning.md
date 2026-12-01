@@ -11,6 +11,12 @@
 
 素材源自 [Tears of Steel 720p](https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov)、[官方英语字幕](https://download.blender.org/demo/movies/ToS/subtitles/TOS-en.srt) 和 [Elephants Dream 720p](https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov)。详细许可证见 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 和 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)。
 
+## 日本生活实拍
+
+「日本生活实拍 · 看场景记日语」收录 9 段实拍、25 个词。涩谷过街、地铁进站、公园划船等画面配原创日语场景描述、假名及中译，便于将「一斉に渡る」「ボートをこぐ」这样的搭配和动作对应起来。每条例句均标明合成旁白。
+
+画面来自 Wikimedia Commons。每段的文件页、作者、具体许可与加工说明可在视频卡的「素材来源」或包内的 `pack.json` 查看。配音由 Open JTalk 使用 Mei 音色合成。音色署名为 © 2009–2013 Nagoya Institute of Technology, Department of Computer Science / MMDAgent Project Team。[音色许可声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+
 ## 制作与导入
 
 给现有切片命令加上 `--include-video`，每个字幕窗口会同时输出 H.264/AAC MP4、WebP 截图和 MP3。MP4 最多 854 × 480 像素，保持原始比例，文件头位于前端，手机可以边缓冲边播放。每个 ZIP 继续遵守解压后 60 MiB、2,000 项和网页上传 50 MiB 的限制。超过限制时按作品或章节分包。
@@ -18,7 +24,7 @@
 每部影片可在 `--episodes-manifest` 的条目中指定 `attribution`、`source_url`、`license_url`。生成器把署名和来源保存在每条例句的 `source_meta`，原片内的起止毫秒也保存在此。视频卡可以查看这些信息。
 
 ```sh
-PYTHONPATH=backend python3.12 -m app.bulk_import --keep-existing-words packs/en-scene-clips.zip
+PYTHONPATH=backend python3.12 -m app.bulk_import --keep-existing-words packs/en-scene-clips.zip packs/ja-scene-clips.zip
 ```
 
 导入目标是服务实际使用的 `DATA_DIR`。此选项将视频例句关联到已有公共词，保留其释义、读音与笔记。私有词本和复习记录独立保存。服务器只需要成品，完整影片的下载、切片和转码可在本机完成。
