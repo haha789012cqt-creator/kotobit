@@ -68,3 +68,36 @@ def test_episode_seek_subtitles_word_and_resume(browser):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     finally:
         page.close()
+
+
+def test_switching_works_keeps_only_the_current_interactive_episode_directory(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    decks = [{"id": key, "name": title, "lang": "ja", "category": "anime", "word_count": 1, "is_public": True,
+              "meta": {"has_local_video": True, "has_episode_library": True}} for key, title in
+             [("first-show", "第一部作品"), ("next-show", "第二部作品")]]
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path.endswith("/episodes"):
+            title = "第一集甲" if "first-show" in path else "第一集乙"
+            return route.fulfill(json=[{"id": "one", "title": title, "video":"sample.mp4", "poster":"sample.jpg",
+                                        "captions": "sample.vtt", "duration_ms": 3000, "cues": []}])
+        data = {"/api/auth/me": {"id": 3, "role_id": "user", "permissions": ["vocab.read"], "daily_ai_quota": 0},
+                "/api/health": {"llm_configured": False}, "/api/tts/voices": {"en": [], "ja": []},
+                "/api/decks": decks, "/api/words": {"items": [], "total": 0}}
+        route.fulfill(json=data[path])
+
+    try:
+        page.route("**/api/**", serve)
+        page.goto(URL + "/#vocab")
+        works = page.get_by_role("group", name="动漫作品")
+        panel = page.get_by_role("region", name="整集学习", exact=True)
+        works.get_by_role("button", name="第一部作品", exact=False).click()
+        expect(panel.get_by_role("button", name="观看第一集甲")).to_be_visible()
+        works.get_by_role("button", name="第二部作品", exact=False).click()
+        expect(page.get_by_role("button", name="观看第一集乙")).to_be_visible()
+        expect(panel).to_have_count(1)
+        expect(page.get_by_role("button", name="观看第一集甲")).to_have_count(0)
+        panel.get_by_role("button", name="观看第一集乙").click()
+        expect(panel.locator("video")).to_have_attribute("src", "/media/series/next-show/sample.mp4")
+    finally:
+        page.close()

@@ -546,8 +546,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
       </div>
     </section>
     {mode === 'words' && selectedDeck?.is_public && selectedDeck.meta?.has_episode_library === true &&
-      <EpisodeStudy key={selectedDeck.id} deckId={selectedDeck.id} />}
-    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck}
+      <EpisodeStudy key={`episodes:${selectedDeck.id}`} deckId={selectedDeck.id} />}
+    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={`trailers:${selectedDeck.id}`} deck={selectedDeck}
       word={current?.text} lang={lang || undefined} onPick={selectCueWord} />}
     {mode === 'examples' ? <section className="stack">
       <div className="section-row"><h2>例句搜索</h2><span className="muted small-copy">跨词库搜索句子、翻译和来源</span></div>
