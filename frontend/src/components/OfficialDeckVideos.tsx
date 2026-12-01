@@ -72,7 +72,7 @@ export function OfficialDeckVideos({ deck, word, lang, onPick }: {
     </div>}
     {videos.length > relevant.length && <button type="button" className="text-btn" aria-expanded={expanded}
       onClick={() => { if (expanded) setPlaying(null); setExpanded(!expanded); }}>
-      {expanded ? '收起其他分集预告' : `查看其他分集预告（${videos.length - relevant.length}）`}
+      {expanded ? '收起其他预告' : `查看其他预告（${videos.length - relevant.length}）`}
     </button>}
     {shown.map(video => {
       const active = playing?.id === video.youtube_id && (!playing.cue || playing.cue.word === word);
@@ -91,6 +91,11 @@ export function OfficialDeckVideos({ deck, word, lang, onPick }: {
               target="_blank" rel="noopener noreferrer">在 YouTube 观看</a>
           </div>
         </div>
+        {!!video.profile_words?.length && <div className="inline-wrap official-cue">
+          <small>官方角色资料用词</small>
+          {video.profile_words.map(term => <button type="button" className="text-btn" key={term} lang="ja"
+            disabled={loadingWord === term} aria-pressed={word === term} onClick={() => void jumpToWord(term)}>{term}</button>)}
+        </div>}
         {video.cues?.filter(item => item.word === word).map(item => {
           const label = item.kind === 'spoken' ? '听到' : item.kind === 'onscreen' ? '画面文字' : '原片定位';
           const range = `${timestamp(item.start)}–${timestamp(item.end)}`;

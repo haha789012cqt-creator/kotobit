@@ -75,3 +75,14 @@ test('anime cards distinguish the work soundtrack, added narration and thematic 
   assert.equal(animeExampleLabel(card({audio_source:'原创日语合成旁白，原片无声'}, '/media/example.mp4')), '动画画面 · 合成旁白');
   assert.equal(animeExampleLabel(card({context_style:'dialogue_passage'}, null, 'real_life')), undefined);
 });
+
+test('character profile terms lead to their own preview without becoming timed dialogue', async () => {
+  const {officialVideosForDeck, previewsForWord, officialCueWords} = await import('../src/lib/sceneMedia.ts');
+  const deck = {is_public:true, meta:{official_videos:[{title:'角色预告 · 水之江梅', youtube_id:'uhVuFcGyh9E',
+    source_url:'https://nama-anaru.com/news/?article_id=70765', group:'character', profile_words:['書記','書記','',9,'国語'] }]}};
+  const videos = officialVideosForDeck(deck,{allWords:true});
+  assert.deepEqual(videos[0].profile_words, ['書記','国語']);
+  assert.deepEqual(previewsForWord(videos,'数学'), []);
+  assert.equal(previewsForWord(videos,'書記')[0].youtube_id, 'uhVuFcGyh9E');
+  assert.deepEqual(officialCueWords(videos), []);
+});

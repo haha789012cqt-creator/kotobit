@@ -5,7 +5,7 @@
     "name": "《学生会也有洞！》学生会日语词库",
     "lang": "ja",
     "category": "anime",
-    "description": "从会前准备、社团经费到活动交接，学习六十个学生会用语。另有十六个词可跳到两支官方预告，听角色在原片中的用法。每词附原创校园例句和中文释义。",
+    "description": "从学生会职务与学科到活动筹备、经费和交接，结合原创校园例句、官方预告原声词位与角色资料学习日语。",
     "meta": {
       "official_videos": [
         {
@@ -130,6 +130,71 @@
               "end": 15,
               "kind": "spoken"
             }
+          ]
+        },
+        {
+          "title": "角色预告 · 水之江梅",
+          "source_url": "https://nama-anaru.com/news/?article_id=70765",
+          "youtube_id": "uhVuFcGyh9E",
+          "group": "character",
+          "profile_words": [
+            "書記",
+            "国語",
+            "高等部"
+          ]
+        },
+        {
+          "title": "角色预告 · 古都吹寿子",
+          "source_url": "https://nama-anaru.com/news/?article_id=70810",
+          "youtube_id": "oywaxKaIPIE",
+          "group": "character",
+          "profile_words": [
+            "生徒会長",
+            "英語",
+            "役職"
+          ]
+        },
+        {
+          "title": "角色预告 · 陸奥こまろ",
+          "source_url": "https://nama-anaru.com/news/?article_id=70859",
+          "youtube_id": "lD7OA3WIAKM",
+          "group": "character",
+          "profile_words": [
+            "庶務",
+            "数学",
+            "得意科目"
+          ]
+        },
+        {
+          "title": "角色预告 · 尾鳥たん",
+          "source_url": "https://nama-anaru.com/news/?article_id=70906",
+          "youtube_id": "pIUlXRRdLNg",
+          "group": "character",
+          "profile_words": [
+            "広報",
+            "情報",
+            "中等部"
+          ]
+        },
+        {
+          "title": "角色预告 · 照井有栖",
+          "source_url": "https://nama-anaru.com/news/?article_id=70945",
+          "youtube_id": "ZXpeb0w5qN4",
+          "group": "character",
+          "profile_words": [
+            "会計",
+            "化学"
+          ]
+        },
+        {
+          "title": "角色预告 · 平塚敏深",
+          "source_url": "https://nama-anaru.com/news/?article_id=70986",
+          "youtube_id": "stb9_jo-MEY",
+          "group": "character",
+          "profile_words": [
+            "担任",
+            "学年主任",
+            "生物"
           ]
         }
       ]
@@ -2185,6 +2250,397 @@
             "context_style": "original_learning_example",
             "register": "daily"
           }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "書記",
+      "reading": "しょき",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "书记；会议记录员",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-77fa74f97be675",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "書記は、決まったことを議事録にまとめて全員に送った。",
+          "translation_zh": "书记把议定事项整理成会议记录，发给了所有人。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "国語",
+      "reading": "こくご",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "日本学校的国语课，主要学习日语语言与文学",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-1587642bb4f511",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "国語の授業で、同じ言葉でも前後の文で意味が変わると習った。",
+          "translation_zh": "我们在国语课上学到，同一个词也会随上下文改变意思。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "高等部",
+      "reading": "こうとうぶ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "一贯制学校的高中部",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-00f0d5453b55fa",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "高等部の文化祭に、中等部の生徒も招待することになった。",
+          "translation_zh": "高中部的文化节决定也邀请初中部学生参加。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "生徒会長",
+      "reading": "せいとかいちょう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "学生会会长",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-b69f7b5ac5b6b2",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "予算案について意見が割れたので、生徒会長が一人ずつ意見を聞いた。",
+          "translation_zh": "大家对预算案意见不一，学生会会长便逐一听取意见。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "英語",
+      "reading": "えいご",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "英语；英语课",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-57b8fc274f106b",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "英語の案内も作れば、留学生が教室を見つけやすくなるね。",
+          "translation_zh": "如果也做一份英文指南，留学生就更容易找到教室了。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "庶務",
+      "reading": "しょむ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "庶务，日常行政杂务",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-27e043e5b0263f",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "庶務の担当者が会場の鍵を受け取り、足りない分の椅子を運んできた。",
+          "translation_zh": "负责庶务的同学领了会场钥匙，又搬来了缺的几把椅子。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "数学",
+      "reading": "すうがく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "数学；数学课",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-872c1fa141b5ed",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "数学が得意な友達に、アンケートの結果をグラフにする方法を教わった。",
+          "translation_zh": "我向擅长数学的朋友学了怎样把问卷结果制成图表。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "中等部",
+      "reading": "ちゅうとうぶ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "一贯制学校的初中部",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-6a31cf361effb3",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "中等部の委員にも、昼の放送で意見を紹介してもらおう。",
+          "translation_zh": "也请初中部的委员在午间广播里介绍一下他们的意见吧。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "広報",
+      "reading": "こうほう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "宣传、公关；负责对外发布信息的人或部门",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-9fe8b1c7ccf8f0",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "広報の仕事は、行事の変更を短く分かりやすく伝えることだ。",
+          "translation_zh": "宣传工作的任务之一，是简明地告知大家活动有哪些变动。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "情報",
+      "reading": "じょうほう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "信息；日本高中的信息技术科目",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-3790ac522141a5",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "情報の授業で習った表計算ソフトを使って、集まった意見を整理した。",
+          "translation_zh": "我们用信息课上学过的电子表格软件整理了征集到的意见。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "会計",
+      "reading": "かいけい",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "会计；负责收支的人",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-1822aa2f0bf7f0",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "会計は領収書を確かめて、残りの予算をノートに書き込んだ。",
+          "translation_zh": "负责会计的同学核对了收据，把剩余预算记在了本子上。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "化学",
+      "reading": "かがく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "化学；化学课",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-0316d311b860e2",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "化学の実験が終わってから、放課後の会議に向かった。",
+          "translation_zh": "做完化学实验后，我赶去参加放学后的会议。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "担任",
+      "reading": "たんにん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "班主任；负责某班或某科教学",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-111475d791d93c",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "欠席する委員の代わりを誰に頼むか、担任の先生に相談した。",
+          "translation_zh": "有位委员要缺席，我们就找谁代替向班主任征求了意见。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "学年主任",
+      "reading": "がくねんしゅにん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "年级主任",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-e1e415752c48c0",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "学年主任の先生に、一年生全体の行事予定を確認した。",
+          "translation_zh": "我向年级主任确认了一年级全体的活动安排。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "生物",
+      "reading": "せいぶつ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "生物；这里指学校的生物课",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-61aacd674a2c75",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "生物の授業で育てた植物を、文化祭の展示に使うことになった。",
+          "translation_zh": "我们决定把生物课上栽培的植物用于文化节展览。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "役職",
+      "reading": "やくしょく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "组织中的职务、职位",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-c4893e43a8e160",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "同じ生徒会でも、役職によって受け持つ仕事が違う。",
+          "translation_zh": "同是学生会成员，职务不同，负责的工作也不同。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "得意科目",
+      "reading": "とくいかもく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "擅长的学科",
+      "tags": [
+        "学生会",
+        "角色资料"
+      ],
+      "examples": [
+        {
+          "external_key": "seitokai-profile-3d5713dcf2a3c6",
+          "source_type": "anime",
+          "source_title": "《学生会也有洞！》· 校园职务与学科",
+          "source_meta": {
+            "context_style": "original_learning_example"
+          },
+          "sentence": "自己紹介の紙には、名前と得意科目を一つ書いてください。",
+          "translation_zh": "请在自我介绍单上填写姓名，并写一门自己擅长的学科。"
         }
       ]
     }

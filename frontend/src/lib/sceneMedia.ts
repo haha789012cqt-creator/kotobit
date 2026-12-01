@@ -29,6 +29,8 @@ export interface OfficialCue {
 }
 
 interface OfficialVideo {
+  group?: 'character';
+  profile_words?: string[];
   episode?: number;
   title: string;
   youtube_id: string;
@@ -75,6 +77,13 @@ export function officialVideosForDeck(deck: Deck, selection?: CueSelection): Off
       seen.add(youtube_id);
       const cues = selectCues(entry.cues, selection);
       const video: OfficialVideo = { title: title.trim(), youtube_id, source_url: source };
+      if (entry.group === 'character') {
+        video.group = 'character';
+        if (Array.isArray(entry.profile_words)) {
+          video.profile_words = [...new Set(entry.profile_words.filter((term): term is string =>
+            typeof term === 'string' && !!term.trim() && [...term].length <= 200))];
+        }
+      }
       if (typeof entry.episode === 'number' && Number.isSafeInteger(entry.episode) && entry.episode > 0) video.episode = entry.episode;
       if (cues.length) video.cues = cues;
       videos.push(video);
@@ -89,7 +98,8 @@ export function officialCueWords(videos: OfficialVideo[]): string[] {
 
 
 export function previewsForWord(videos: OfficialVideo[], word?: string) {
-  return videos.filter(video => !video.episode || video.cues?.some(cue => cue.word === word));
+  return videos.filter(video => (!video.episode && video.group !== 'character')
+    || video.cues?.some(cue => cue.word === word) || (word && video.profile_words?.includes(word)));
 }
 
 export function animeExampleLabel(example: Example): string | undefined {
