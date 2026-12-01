@@ -87,7 +87,7 @@ def test_switching_works_keeps_only_the_current_interactive_episode_directory(br
                                         "captions": "sample.vtt", "duration_ms": 3000, "cues": []}])
         data = {"/api/auth/me": {"id": 3, "role_id": "user", "permissions": ["vocab.read"], "daily_ai_quota": 0},
                 "/api/health": {"llm_configured": False}, "/api/tts/voices": {"en": [], "ja": []},
-                "/api/decks": decks, "/api/words": {"items": [], "total": 0}}
+                "/api/decks": decks, "/api/decks/daily-scene": None, "/api/words": {"items": [], "total": 0}}
         route.fulfill(json=data[path])
 
     try:
