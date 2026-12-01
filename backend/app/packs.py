@@ -72,15 +72,23 @@ def _save_media(
     audio = extract(media.audio, {".mp3", ".ogg", ".opus", ".m4a", ".wav"})
     image = extract(media.image, {".webp", ".jpg", ".jpeg", ".png"})
     video = extract(media.video, {".mp4"})
+    asset_id = str(uuid5(NAMESPACE_URL, identity))
+    columns = {"audio": "audio_path", "image": "image_path", "video": "video_path",
+               "duration_ms": "duration_ms", "mime_audio": "mime_audio"}
+    values = {"asset_id": asset_id, "audio_path": audio, "image_path": image, "video_path": video,
+              "duration_ms": media.duration_ms, "mime_audio": media.mime_audio}
+    # Older manifests omit newer media slots. Only explicitly supplied fields edit an existing asset.
+    updates = [f"{column} = :{column}" for field, column in columns.items() if field in media.model_fields_set]
+    if updates:
+        updated = conn.execute(f"UPDATE media_assets SET {', '.join(updates)} WHERE id = :asset_id", values)
+        if updated.rowcount:
+            return asset_id
     if not (audio or image or video):
         return None
-    asset_id = str(uuid5(NAMESPACE_URL, identity))
     conn.execute(
         """INSERT INTO media_assets(id, audio_path, image_path, video_path, duration_ms, mime_audio, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET audio_path = excluded.audio_path,
-           image_path = excluded.image_path, video_path = excluded.video_path,
-           duration_ms = excluded.duration_ms, mime_audio = excluded.mime_audio""",
-        (asset_id, audio, image, video, media.duration_ms, media.mime_audio, utc_timestamp()),
+           VALUES (:asset_id, :audio_path, :image_path, :video_path, :duration_ms, :mime_audio, :created_at)""",
+        {**values, "created_at": utc_timestamp()},
     )
     return asset_id
 

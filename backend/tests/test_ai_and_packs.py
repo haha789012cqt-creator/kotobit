@@ -267,6 +267,32 @@ def test_video_only_zip_serves_seekable_mp4_and_exports_media(client: TestClient
     assert exported["media"]["duration_ms"] == 2000
 
 
+def test_partial_zip_reimports_keep_omitted_media_and_clear_explicit_empty_slots(client: TestClient) -> None:
+    pack = _pack()
+    example = pack["words"][0]["examples"][0]
+
+    def import_media(media, files):
+        example["media"] = media
+        response = _upload(client, "clip.zip", _archive(pack, files))
+        assert response.is_success, response.text
+        return client.get("/api/words", params={"deck_id": "clip-demo"}).json()["items"][0]["examples"][0]
+
+    import_media({"audio": "old.ogg", "image": "poster.png", "video": "scene.mp4", "duration_ms": 980,
+                  "mime_audio": "audio/ogg"}, {"old.ogg": b"sound", "poster.png": PNG, "scene.mp4": b"movie"})
+    sound = import_media({"audio": "new.ogg"}, {"new.ogg": b"new sound"})
+    assert sound["video_url"] == "/media/clips/clip-demo/scene.mp4"
+    assert sound["image_url"] == "/media/clips/clip-demo/poster.png"
+    assert (sound["mime_audio"], sound["duration_ms"]) == ("audio/ogg", 980)
+    video = import_media({"video": "new.mp4"}, {"new.mp4": b"new movie"})
+    assert video["audio_url"] == "/media/clips/clip-demo/new.ogg"
+    cleared = import_media({"image": "", "duration_ms": 0}, {})
+    assert cleared["image_url"] is None
+    assert cleared["video_url"] == "/media/clips/clip-demo/new.mp4"
+    assert (cleared["mime_audio"], cleared["duration_ms"]) == ("audio/ogg", 0)
+    empty = import_media({"video": None, "audio": ""}, {})
+    assert all(empty[f"{slot}_url"] is None for slot in ("audio", "image", "video"))
+
+
 @pytest.mark.parametrize(("kind", "path"), [("video", "clip.mp3"), ("audio", "still.png"), ("image", "clip.mp4")])
 def test_zip_rejects_mismatched_media_types(client: TestClient, kind: str, path: str) -> None:
     pack = _pack()
