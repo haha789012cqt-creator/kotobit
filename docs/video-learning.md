@@ -10,6 +10,12 @@
 
 画面与声音按原版的 CC BY 4.0 使用。© OPAP-JP contributors，Kotobit 节选、转码并配学习译文。第 2 话使用的 Music is VFR 及其他贡献者名单保存在对应例句署名中。[原版授权](https://kosys.opap.jp/introduction/) · [制作团队](https://opap.jp/contributors) · [第 2 话署名](https://opap.jp/contributors/kosys_ep02.html) · [第 3 话署名](https://opap.jp/contributors/kosys_ep03.html)
 
+## 《Sol Levante》的奇幻画面
+
+《Sol Levante》是 Akira Saitoh 执导、Production I.G 与 Netflix 制作的日本动画短片。专属词库 `packs/anime-sol-levante.zip` 取 17 段本作镜头，关联 46 个词。比如第 69 秒的飞鸟对应「翼を広げる」，第 132 秒的光束对应「一筋の光が差し込む」。每段配原创日语场景旁白、假名和中文；卡片标注为学习旁白。
+
+影片使用 Netflix Open Content 的 CC BY 4.0 授权；片源为 Wikimedia Commons 列出的 Alexis Lours 编码版。Kotobit 截取画面并将音轨替换为教学旁白，语音使用名古屋工业大学 / MMDAgent Project Team 的 Mei 音色（CC BY 3.0）。[Netflix 官方素材库](https://opencontent.netflix.com/) · [原片及编码署名](https://commons.wikimedia.org/wiki/File:Sol_Levante.webm) · [影片许可原文](https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/creative-commons-attribution-4-intl-public-license.txt) · [Mei 音色声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
+
 ## 日本动画《太郎的火车》
 
 村田安司 1929 年的《太郎さんの汽車》由真人序幕与动画构成。专属词库 `packs/anime-taro-train.zip` 精选 15 段作品中的动画，38 个词覆盖汽車、鉄橋、車輪、洗面台等。所有镜头均为本站自托管。原片无声，站内日语旁白为原创场景描述，附假名和中文。卡片提供画面与音色署名、原片时间和作品链接。Wikimedia Commons 的原始文件页将影片标为公有领域。[作品与授权](https://commons.wikimedia.org/wiki/File:Tar%C3%B4-san_no_kisha_(1929).webm) · [Mei 音色声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
