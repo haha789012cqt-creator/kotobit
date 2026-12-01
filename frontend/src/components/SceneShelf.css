@@ -1,3 +1,4 @@
+.scene-shelf, .scene-shelf-preview { scroll-margin-block-start: 76px; }
 .scene-shelf { padding: clamp(12px, 2vw, 24px); }
 .scene-shelf h2 { display: flex; gap: 10px; align-items: baseline; font-size: 20px; }
 .scene-shelf h2 small, .scene-tile > span:last-child { font-size: 12px; font-weight: 500; color: var(--muted); }

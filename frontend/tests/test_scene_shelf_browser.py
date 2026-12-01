@@ -17,7 +17,9 @@ def test_scene_shelf_loads_one_preview_and_links_each_word_back_to_its_example(b
             "is_public":True,"deck_ids":[deck["id"]],"examples":[dict(example,id=t["example_id"],word_id=t["word_id"])],
             "review_state":{"state":0,"stability":0}} for t in terms]
     routes={"/api/auth/me":{"id":1,"role_id":"user","permissions":["vocab.read"]},"/api/health":{},
-            "/api/decks":[deck],"/api/decks/daily-scene":None,"/api/words":{"items":words,"total":2,"offset":0,"limit":20},
+            "/api/decks":[dict(deck,id="anime-kosys",name="《こうしす！》"),deck,
+                           *[dict(deck,id=f"show-{i}",name=f"《同作片段 {i}》") for i in range(6)]],
+            "/api/decks/daily-scene":None,"/api/words":{"items":words,"total":2,"offset":0,"limit":20},
             "/api/tts/voices":{},"/api/nlp/analyze":{"tokens":[]},"/api/words/1/related":[],"/api/words/2/related":[],
             "/api/decks/anime-show/scenes":{"items":[{"example":example,"words":terms}],"total":1,"limit":12,"offset":0},
             "/api/decks/anime-show/word-position":{"word_id":2,"position":1}}
@@ -28,6 +30,9 @@ def test_scene_shelf_loads_one_preview_and_links_each_word_back_to_its_example(b
         page.goto(URL+"/#vocab?deck=anime-show&view=scenes")
         shelf=page.get_by_role("region",name="本作片段索引")
         expect(shelf).to_be_visible()
+        expect(shelf).to_be_focused()
+        expect(shelf.get_by_role("heading", name="本作片段", exact=False)).to_be_in_viewport()
+        assert shelf.locator("h2").bounding_box()["y"] >= page.locator(".topbar").bounding_box()["height"] - 1
         assert shelf.locator("video").count()==0 and media==[]
         shelf.get_by_role("button",name="打开片段：電車が来ます。").click()
         expect(shelf.locator("video")).to_have_attribute("preload","none")

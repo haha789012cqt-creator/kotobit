@@ -17,7 +17,15 @@ export function SceneShelf({ deck, onToken, onPrivateWord }: {
   const [offset, setOffset] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [jumpError, setJumpError] = useState('');
+  const shelf = useRef<HTMLElement>(null);
   const detail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      shelf.current?.focus({preventScroll:true});
+      shelf.current?.scrollIntoView({block:'start'});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [deck.id]);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const lookup = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -50,8 +58,10 @@ export function SceneShelf({ deck, onToken, onPrivateWord }: {
   }
   function turnPage(next: number) {
     audio.stop(); setChosen(null); setOffset(next);
+    shelf.current?.focus({preventScroll:true});
+    shelf.current?.scrollIntoView({block:'start'});
   }
-  return <section className="card scene-shelf stack" aria-label="本作片段索引">
+  return <section className="card scene-shelf stack" ref={shelf} tabIndex={-1} aria-label="本作片段索引">
     <div className="section-row scene-shelf-bar">
       <h2>本作片段{page.data && <small>{page.data.total} 段</small>}</h2>
       <label className="search-input"><Search size={16} /><input aria-label="搜索本作片段" value={search} maxLength={200}
@@ -64,7 +74,7 @@ export function SceneShelf({ deck, onToken, onPrivateWord }: {
         <div className="inline-wrap"><strong>本段词条</strong>{active.words.map(term => deck.is_public
           ? <a key={term.word_id} className="btn small" lang={active.example.lang} href={studyHash(deck.id, term.text, term.example_id)}>{term.text}</a>
           : <button key={term.word_id} type="button" className="btn small" onClick={() => void openPrivateWord(term)}>{term.text}</button>)}
-          <button className="text-btn" type="button" onClick={() => { audio.stop(); setChosen(null); trigger.current?.focus({preventScroll:true}); }}>收起播放区</button>
+          <button className="text-btn" type="button" onClick={() => { audio.stop(); setChosen(null); requestAnimationFrame(() => { trigger.current?.focus({preventScroll:true}); trigger.current?.scrollIntoView({block:'nearest'}); }); }}>收起播放区</button>
         </div>
         {jumpError && <ErrorNotice message={jumpError} />}
       </div>}
