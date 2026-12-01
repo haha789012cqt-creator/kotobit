@@ -74,6 +74,22 @@ def test_seed_and_connection(settings):
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
+def test_media_migration_keeps_existing_sound_and_image_paths(settings):
+    from app.db import connect, init_db
+
+    settings.media_dir
+    with connect() as conn:
+        conn.execute("""CREATE TABLE media_assets (id TEXT PRIMARY KEY, audio_path TEXT, image_path TEXT,
+                     duration_ms INTEGER, mime_audio TEXT, created_at TEXT NOT NULL)""")
+        conn.execute("INSERT INTO media_assets VALUES ('old', 'a.mp3', 'i.png', 900, 'audio/mpeg', '2020-01-01')")
+    for _ in range(2):
+        init_db()
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM media_assets WHERE id = 'old'").fetchone()
+        assert "video_path" in row.keys()
+        assert (row["audio_path"], row["image_path"], row["video_path"]) == ("a.mp3", "i.png", "")
+
+
 def test_pack_reimport_and_fts_triggers(settings):
     from app.db import connect, init_db
     from app.packs import import_pack_dict

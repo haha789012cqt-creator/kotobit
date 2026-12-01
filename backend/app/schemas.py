@@ -388,6 +388,7 @@ class ExampleDetail(ExampleCreate):
     media_id: str | None
     audio_url: str | None
     image_url: str | None
+    video_url: str | None
     duration_ms: int | None
     mime_audio: str | None
 

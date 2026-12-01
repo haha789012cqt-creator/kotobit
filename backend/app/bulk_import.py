@@ -16,6 +16,8 @@ from .packs import import_pack_dict
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Import kotobit-pack-v1 JSON or ZIP packs as public packs.")
     parser.add_argument("packs", metavar="PACK", type=Path, nargs="+")
+    parser.add_argument("--keep-existing-words", action="store_true",
+                        help="Preserve existing public word fields while adding deck membership and examples.")
     args = parser.parse_args(argv)
 
     start = perf_counter()
@@ -25,9 +27,10 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 with path.open("rb") as file:
                     if path.suffix.lower() == ".zip":
-                        report = import_zip_pack(conn, file, get_settings().DATA_DIR)
+                        report = import_zip_pack(conn, file, get_settings().DATA_DIR,
+                                                 keep_existing_words=args.keep_existing_words)
                     else:
-                        report = import_pack_dict(conn, read_pack(file))
+                        report = import_pack_dict(conn, read_pack(file), keep_existing_words=args.keep_existing_words)
             except (OSError, ValueError, sqlite3.Error, BadZipFile, EOFError, NotImplementedError, zlib.error) as exc:
                 parser.exit(1, f"{path}: {exc}\n")
             print(f"{report['deck_id']}: {report['words_upserted']} words, {report['examples_upserted']} examples")

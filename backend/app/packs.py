@@ -29,6 +29,7 @@ class PackDeck(DeckCreate):
 class PackMedia(BaseModel):
     audio: str = ""
     image: str = ""
+    video: str | None = None
     duration_ms: int = Field(default=0, ge=0, le=MAX_SQLITE_INTEGER)
     mime_audio: str = "audio/mpeg"
 
@@ -60,23 +61,33 @@ def safe_relative_path(path: str) -> str:
 def _save_media(
     conn: sqlite3.Connection, media: PackMedia, extractor: MediaExtractor, identity: str,
 ) -> str | None:
-    audio = safe_relative_path(extractor(safe_relative_path(media.audio))) if media.audio else ""
-    image = safe_relative_path(extractor(safe_relative_path(media.image))) if media.image else ""
-    if not audio and not image:
+    def extract(path: str | None, suffixes: set[str]) -> str:
+        if not path:
+            return ""
+        relative = safe_relative_path(path)
+        if PurePosixPath(relative).suffix.lower() not in suffixes:
+            raise ValueError("Unsupported media type in content pack")
+        return safe_relative_path(extractor(relative))
+
+    audio = extract(media.audio, {".mp3", ".ogg", ".opus", ".m4a", ".wav"})
+    image = extract(media.image, {".webp", ".jpg", ".jpeg", ".png"})
+    video = extract(media.video, {".mp4"})
+    if not (audio or image or video):
         return None
     asset_id = str(uuid5(NAMESPACE_URL, identity))
     conn.execute(
-        """INSERT INTO media_assets(id, audio_path, image_path, duration_ms, mime_audio, created_at)
-           VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET audio_path = excluded.audio_path,
-           image_path = excluded.image_path, duration_ms = excluded.duration_ms, mime_audio = excluded.mime_audio""",
-        (asset_id, audio, image, media.duration_ms, media.mime_audio, utc_timestamp()),
+        """INSERT INTO media_assets(id, audio_path, image_path, video_path, duration_ms, mime_audio, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET audio_path = excluded.audio_path,
+           image_path = excluded.image_path, video_path = excluded.video_path,
+           duration_ms = excluded.duration_ms, mime_audio = excluded.mime_audio""",
+        (asset_id, audio, image, video, media.duration_ms, media.mime_audio, utc_timestamp()),
     )
     return asset_id
 
 
 def import_pack_dict(
     conn: sqlite3.Connection, pack_data: dict[str, Any], media_extractor: MediaExtractor | None = None,
-    *, owner_user_id: int | None = None,
+    *, owner_user_id: int | None = None, keep_existing_words: bool = False,
 ) -> PackReport:
     """Import one pack atomically in SQLite. The extractor maps a pack path to a saved media-relative path."""
     pack = Pack.model_validate(pack_data)
@@ -87,7 +98,7 @@ def import_pack_dict(
     try:
         save_deck(conn, pack.deck, pack.deck.category, owner_user_id=owner_user_id, upsert=True)
         for order, word in enumerate(pack.words):
-            word_id = upsert_word(conn, word, owner_user_id=owner_user_id)
+            word_id = upsert_word(conn, word, owner_user_id=owner_user_id, keep_existing_words=keep_existing_words)
             attach_word(conn, pack.deck.id, word_id, order)
             report["words_upserted"] += 1
             for example in word.examples:
@@ -118,9 +129,10 @@ def export_pack(conn: sqlite3.Connection, deck_id: str, user_id: int) -> Pack | 
             WHERE dw.deck_id = ? AND {VISIBLE_WORD} ORDER BY e.id""", (deck_id, user_id),
     ):
         fields = dict(row, source_meta=json.loads(row["source_meta_json"]))
-        if row["audio_path"] or row["image_path"]:
+        if row["audio_path"] or row["image_path"] or row["video_path"]:
             fields["media"] = PackMedia(audio=row["audio_path"], image=row["image_path"],
-                                        duration_ms=row["duration_ms"], mime_audio=row["mime_audio"])
+                                        video=row["video_path"] or None, duration_ms=row["duration_ms"],
+                                        mime_audio=row["mime_audio"])
         examples[row["word_id"]].append(PackExample.model_validate(fields))
     words = [PackWord.model_validate(dict(row, tags=json.loads(row["tags_json"]), examples=examples[row["id"]]))
              for row in conn.execute(

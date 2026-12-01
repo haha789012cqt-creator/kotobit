@@ -14,7 +14,7 @@ JsonObject = dict[str, Any]
 VISIBLE_WORD = "(w.owner_user_id IS NULL OR w.owner_user_id = ?)"
 VISIBLE_DECK = "(d.owner_user_id IS NULL OR d.owner_user_id = ?)"
 EXAMPLE_SELECT = """
-SELECT e.*, m.audio_path, m.image_path, m.duration_ms, m.mime_audio
+SELECT e.*, m.audio_path, m.image_path, m.video_path, m.duration_ms, m.mime_audio
 FROM examples AS e LEFT JOIN media_assets AS m ON m.id = e.media_id
 """
 
@@ -66,7 +66,15 @@ def deck_summary(row: sqlite3.Row) -> JsonObject:
     return dict(details, is_public=details["owner_user_id"] is None)
 
 
-def upsert_word(conn: sqlite3.Connection, word: WordInput, *, owner_user_id: int | None = None) -> int:
+def upsert_word(
+    conn: sqlite3.Connection, word: WordInput, *, owner_user_id: int | None = None, keep_existing_words: bool = False,
+) -> int:
+    if keep_existing_words and owner_user_id is None:
+        existing = conn.execute(
+            "SELECT id FROM words WHERE owner_user_id IS NULL AND lang = ? AND text = ?", (word.lang, word.text),
+        ).fetchone()
+        if existing is not None:
+            return existing["id"]
     fields = _word_fields(word)
     now = utc_timestamp()
     fields.update(created_at=now, updated_at=now, owner_user_id=owner_user_id)
@@ -139,7 +147,7 @@ def upsert_example(
 
 def example_detail(row: sqlite3.Row) -> JsonObject:
     result = _decode(row, "source_meta")
-    for kind in ("audio", "image"):
+    for kind in ("audio", "image", "video"):
         path = result.pop(f"{kind}_path")
         result[f"{kind}_url"] = f"/media/{quote(path)}" if path else None
     return result

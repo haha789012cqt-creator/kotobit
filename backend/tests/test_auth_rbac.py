@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from threading import Event
 from zipfile import ZipFile
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.db import connect, init_db, seed_if_empty, utc_timestamp
@@ -229,26 +230,27 @@ def test_private_decks_words_search_packs_and_review_are_isolated(client):
     assert second.get(f"/api/packs/export/{public_deck}").status_code == 200
 
 
-def test_private_zip_media_requires_its_owner(client):
+@pytest.mark.parametrize(("kind", "path"), [("audio", "clip.mp3"), ("video", "clip.mp4")])
+def test_private_zip_media_requires_its_owner(client, kind, path):
     owner, user = register(client.app, "18217778525")
     patch_user(client, user, permissions_override=["vocab.read", "packs.import"])
     pack = {"schema": "kotobit-pack-v1", "deck": {"id": "private-clip", "name": "Private Clip"}, "words": [
         {"lang": "en", "text": "outtake", "meaning_zh": "片段", "examples": [
-            {"sentence": "Private outtake", "translation_zh": "私有片段", "media": {"audio": "clip.mp3"}},
+            {"sentence": "Private outtake", "translation_zh": "私有片段", "media": {kind: path}},
         ]},
     ]}
     archive_content = io.BytesIO()
     with ZipFile(archive_content, "w") as archive:
         archive.writestr("pack.json", json.dumps(pack))
-        archive.writestr("clip.mp3", b"private audio")
+        archive.writestr(path, b"private media")
     uploaded = owner.post("/api/packs/import", files={"file": ("pack.zip", archive_content.getvalue())})
     assert uploaded.status_code == 200, uploaded.text
-    url = owner.get("/api/examples/search?q=Private+outtake").json()[0]["audio_url"]
+    url = owner.get("/api/examples/search?q=Private+outtake").json()[0][f"{kind}_url"]
     assert client.get(url).status_code == 404
     assert client.get(url.replace("/private-clips/", "/PRIVATE-CLIPS/")).status_code == 404
     assert TestClient(client.app).get(url).status_code == 404
     response = owner.get(url)
-    assert response.content == b"private audio" and response.headers["cache-control"] == "private, no-store"
+    assert response.content == b"private media" and response.headers["cache-control"] == "private, no-store"
 
 
 def test_v1_migration_preserves_catalog_fts_and_review_history(settings):

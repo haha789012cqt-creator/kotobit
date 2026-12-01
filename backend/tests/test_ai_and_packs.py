@@ -243,6 +243,70 @@ def test_import_zip_serves_media_and_preserves_paths(client: TestClient, prefix:
                                  "duration_ms": 900, "mime_audio": "audio/mpeg"}
 
 
+def test_video_only_zip_serves_seekable_mp4_and_exports_media(client: TestClient) -> None:
+    pack = _pack()
+    video = "media/demo scene.mp4"
+    pack["words"][0]["examples"][0]["media"] = {"video": video, "duration_ms": 2000}
+    data = b"mock mp4 content"
+    for _ in range(2):
+        result = _upload(client, "clip.zip", _archive(pack, {video: data}))
+        assert result.status_code == 200, result.text
+        assert result.json()["media_saved"] == 1
+    word = client.get("/api/words", params={"deck_id": "clip-demo"}).json()["items"][0]
+    example, = word["examples"]
+    url = "/media/clips/clip-demo/media/demo%20scene.mp4"
+    assert example["video_url"] == url
+    assert example["audio_url"] is None and example["image_url"] is None
+    search_hit, = client.get("/api/examples/search", params={"q": "Watch the outtake"}).json()
+    assert search_hit["video_url"] == url
+    response = client.get(url, headers={"Range": "bytes=2-7"})
+    assert response.status_code == 206 and response.content == data[2:8]
+    assert response.headers["content-type"] == "video/mp4"
+    exported = client.get("/api/packs/export/clip-demo").json()["words"][0]["examples"][0]
+    assert exported["media"]["video"] == "clips/clip-demo/" + video
+    assert exported["media"]["duration_ms"] == 2000
+
+
+@pytest.mark.parametrize(("kind", "path"), [("video", "clip.mp3"), ("audio", "still.png"), ("image", "clip.mp4")])
+def test_zip_rejects_mismatched_media_types(client: TestClient, kind: str, path: str) -> None:
+    pack = _pack()
+    pack["words"][0]["examples"][0]["media"] = {kind: path}
+    assert _upload(client, "bad.zip", _archive(pack, {path: b"file"})).status_code == 400
+    assert client.get("/api/packs/export/clip-demo").status_code == 404
+
+
+@pytest.mark.parametrize("suffix", ["json", "zip"])
+def test_bulk_import_preserves_existing_word_and_adds_scene(client: TestClient, tmp_path: Path, suffix: str) -> None:
+    from app.bulk_import import main
+
+    pack = _pack()
+    pack["words"][0].update(reading="original", notes="curated notes")
+    assert _upload(client, "clip.json", json.dumps(pack).encode()).is_success
+    original = client.get("/api/words", params={"deck_id": "clip-demo"}).json()["items"][0]
+    pack["deck"]["id"] = "video-scenes"
+    word = pack["words"][0]
+    word.update(meaning_zh="影片临时词义", reading="new", notes="", tags=[])
+    word["examples"][0].update(external_key="scene-2", sentence="Another outtake.")
+    pack["words"].append({"lang": "en", "text": "closeup", "meaning_zh": "特写"})
+    path = tmp_path / f"scenes.{suffix}"
+    if suffix == "zip":
+        word["examples"][0]["media"] = {"video": "scene.mp4"}
+        path.write_bytes(_archive(pack, {"scene.mp4": b"video"}))
+    else:
+        path.write_text(json.dumps(pack), encoding="utf-8")
+    for _ in range(2):
+        assert main(["--keep-existing-words", str(path)]) == 0
+    words = client.get("/api/words", params={"deck_id": "video-scenes"}).json()["items"]
+    assert {item["text"] for item in words} == {"outtake", "closeup"}
+    enriched = next(item for item in words if item["text"] == "outtake")
+    for field in ("id", "meaning_zh", "reading", "notes", "tags", "updated_at"):
+        assert enriched[field] == original[field]
+    assert len(enriched["examples"]) == 2
+    assert set(enriched["deck_ids"]) == {"clip-demo", "video-scenes"}
+    if suffix == "zip":
+        assert client.get(enriched["examples"][1]["video_url"]).content == b"video"
+
+
 @pytest.mark.parametrize("path", ["../outside.mp3", "/absolute.mp3", "C:/absolute.mp3", "media\\bad.mp3"])
 def test_import_rejects_unsafe_zip_entries(client: TestClient, settings: Settings, path: str) -> None:
     response = _upload(client, "bad.zip", _archive(_pack(), {path: b"unused"}))

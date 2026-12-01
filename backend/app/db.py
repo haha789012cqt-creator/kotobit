@@ -117,6 +117,7 @@ CREATE TABLE IF NOT EXISTS media_assets (
     id TEXT PRIMARY KEY,
     audio_path TEXT DEFAULT '',
     image_path TEXT DEFAULT '',
+    video_path TEXT NOT NULL DEFAULT '',
     duration_ms INTEGER DEFAULT 0,
     mime_audio TEXT DEFAULT 'audio/mpeg',
     created_at TEXT NOT NULL
@@ -320,6 +321,8 @@ def init_db() -> None:
             with conn:
                 conn.executescript(f"BEGIN IMMEDIATE;\n{AUTH_SCHEMA}\n{SCHEMA}")
                 _migrate_catalog(conn)
+                if not _has_column(conn, "media_assets", "video_path"):
+                    conn.execute("ALTER TABLE media_assets ADD COLUMN video_path TEXT NOT NULL DEFAULT ''")
                 _migrate_reading(conn)
                 conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS words_public_unique ON words(lang, text) "
                              "WHERE owner_user_id IS NULL")

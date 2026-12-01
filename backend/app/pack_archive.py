@@ -19,7 +19,6 @@ from .schemas import Slug
 
 MAX_ZIP_ENTRIES = 2000
 MAX_UNCOMPRESSED_BYTES = 60 * 1024**2
-MEDIA_SUFFIXES = frozenset({".mp3", ".ogg", ".opus", ".m4a", ".wav", ".webp", ".jpg", ".jpeg", ".png"})
 DECK_SLUG: TypeAdapter[str] = TypeAdapter(Slug)
 
 
@@ -88,8 +87,6 @@ class _ArchiveMedia:
 
     def extract(self, value: str) -> str:
         path = safe_relative_path(value)
-        if PurePosixPath(path).suffix.lower() not in MEDIA_SUFFIXES:
-            raise ValueError("Unsupported media type in content pack")
         entry = self.index.get(self.prefix + path)
         if entry is None or entry.is_dir():
             raise ValueError("Referenced media is missing from the ZIP")
@@ -126,6 +123,7 @@ class _ArchiveMedia:
 
 def import_zip_pack(
     conn: sqlite3.Connection, file: BinaryIO, data_dir: Path, *, owner_user_id: int | None = None,
+    keep_existing_words: bool = False,
 ) -> PackReport:
     with ZipFile(file) as archive:
         index = _archive_index(archive)
@@ -141,7 +139,8 @@ def import_zip_pack(
         with TemporaryDirectory(prefix=".pack-", dir=data_dir) as staging, conn:
             conn.execute("BEGIN IMMEDIATE")
             media = _ArchiveMedia(archive, index, prefix, Path(staging), destination)
-            report = import_pack_dict(conn, data, media.extract, owner_user_id=owner_user_id)
+            report = import_pack_dict(conn, data, media.extract, owner_user_id=owner_user_id,
+                                      keep_existing_words=keep_existing_words)
             with ExitStack() as undo:
                 media.publish(data_dir, undo)
                 conn.commit()
