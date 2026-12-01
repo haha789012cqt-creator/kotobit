@@ -5,7 +5,61 @@
     "name": "《葬送的芙莉莲》精选词库",
     "lang": "ja",
     "category": "anime",
-    "description": "剔除基础水词后的《葬送的芙莉莲》精选奇幻与情感词库，每词均配 2–3 句贴合芙莉莲/菲伦/休塔尔克/辛美尔语境的上下文对话。"
+    "description": "剔除基础水词后的《葬送的芙莉莲》精选奇幻与情感词库，每词均配 2–3 句贴合芙莉莲/菲伦/休塔尔克/辛美尔语境的上下文对话。",
+    "meta": {
+      "official_videos": [
+        {
+          "title": "第一季正式预告",
+          "youtube_id": "tR8YH0G67Rk",
+          "source_url": "https://frieren-anime.jp/news/243/",
+          "cues": [
+            {
+              "word": "寿命",
+              "start": 2,
+              "end": 7,
+              "kind": "spoken"
+            },
+            {
+              "word": "弟子",
+              "start": 30,
+              "end": 34,
+              "kind": "spoken"
+            },
+            {
+              "word": "魔法",
+              "start": 34,
+              "end": 38,
+              "kind": "spoken"
+            }
+          ]
+        },
+        {
+          "title": "第一季第二支预告",
+          "youtube_id": "itKPyGXrCVA",
+          "source_url": "https://frieren-anime.jp/news/145/",
+          "cues": [
+            {
+              "word": "魔王",
+              "start": 5,
+              "end": 10,
+              "kind": "spoken"
+            },
+            {
+              "word": "平和",
+              "start": 10,
+              "end": 16,
+              "kind": "spoken"
+            },
+            {
+              "word": "冒険",
+              "start": 17,
+              "end": 22,
+              "kind": "spoken"
+            }
+          ]
+        }
+      ]
+    }
   },
   "words": [
     {

@@ -5,7 +5,36 @@
     "name": "《药屋少女的呢喃》精选词库",
     "lang": "ja",
     "category": "anime",
-    "description": "剔除基础水词后的《药屋少女的呢喃》精选药理、后宫与推理词库，每词均配 2–3 句贴合猫猫与壬氏语境的上下文对话。"
+    "description": "剔除基础水词后的《药屋少女的呢喃》精选药理、后宫与推理词库，每词均配 2–3 句贴合猫猫与壬氏语境的上下文对话。",
+    "meta": {
+      "official_videos": [
+        {
+          "title": "第一季正式预告",
+          "youtube_id": "oyHqh8ue4zw",
+          "source_url": "https://kusuriyanohitorigoto.jp/news/254/",
+          "cues": [
+            {
+              "word": "ご機嫌よう",
+              "start": 23,
+              "end": 26,
+              "kind": "spoken"
+            },
+            {
+              "word": "腹痛",
+              "start": 48,
+              "end": 53,
+              "kind": "spoken"
+            },
+            {
+              "word": "吐き気",
+              "start": 48,
+              "end": 53,
+              "kind": "spoken"
+            }
+          ]
+        }
+      ]
+    }
   },
   "words": [
     {

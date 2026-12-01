@@ -5,7 +5,43 @@
     "name": "《画完这个再去死》精选词库",
     "lang": "ja",
     "category": "anime",
-    "description": "围绕《画完这个再去死》（これ描いて死ね）的漫画创作、同人展、伊豆王岛日常与青春心理精选零水词，每词均配 2–3 句上下文对话例句。"
+    "description": "围绕《画完这个再去死》（これ描いて死ね）的漫画创作、同人展、伊豆王岛日常与青春心理精选零水词，每词均配 2–3 句上下文对话例句。",
+    "meta": {
+      "official_videos": [
+        {
+          "title": "正式预告 1",
+          "youtube_id": "AAw-rKQz52s",
+          "source_url": "https://www.vap.co.jp/korekaite-shine/",
+          "cues": [
+            {
+              "word": "原作",
+              "start": 0,
+              "end": 2,
+              "kind": "onscreen"
+            },
+            {
+              "word": "構成",
+              "start": 78,
+              "end": 82,
+              "kind": "spoken"
+            }
+          ]
+        },
+        {
+          "title": "正式预告 2",
+          "youtube_id": "jI61NtGuxV4",
+          "source_url": "https://www.vap.co.jp/korekaite-shine/",
+          "cues": [
+            {
+              "word": "ネーム",
+              "start": 38,
+              "end": 41,
+              "kind": "spoken"
+            }
+          ]
+        }
+      ]
+    }
   },
   "words": [
     {
