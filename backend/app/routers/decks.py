@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from ..auth import User, require_permission
 from ..catalog import DeckConflict, JsonObject, VISIBLE_DECK, VISIBLE_WORD, deck_summary, save_deck
 from ..config import get_settings
-from ..episode_library import LearningEpisode, installed_episodes
+from ..episode_library import EpisodeLesson, LearningEpisode, installed_episodes
 from ..db import SEED_DECK_IDS, reserved_deck_id, utc_timestamp
 from ..schemas import DeckCreate, Lang, Slug
 from . import Db
@@ -45,9 +45,20 @@ def deck_episodes(deck_id: Slug, conn: Db, user: Reader) -> list[LearningEpisode
     if not conn.execute("SELECT 1 FROM decks WHERE id = ? AND owner_user_id IS NULL", (deck_id,)).fetchone():
         raise HTTPException(404, "Public deck not found")
     try:
-        return installed_episodes(get_settings().media_dir / "series" / deck_id)
+        episodes = installed_episodes(get_settings().media_dir / "series" / deck_id)
     except (ValueError, OSError) as exc:
         raise HTTPException(503, "Episode library is temporarily unavailable") from exc
+    if episodes:
+        lessons: dict[str, list[EpisodeLesson]] = {}
+        for row in conn.execute(
+            """SELECT id, coalesce(nullif(title_zh, ''), title) AS title, json_extract(episode_window_json, '$.episode_id') AS episode
+               FROM reading_passages WHERE deck_id = ? AND is_public = 1 AND source_kind = 'curated'
+               AND episode_window_json IS NOT NULL ORDER BY id""", (deck_id,),
+        ):
+            lessons.setdefault(row["episode"], []).append(EpisodeLesson(id=row["id"], title=row["title"]))
+        for episode in episodes:
+            episode.lessons = lessons.get(episode.id)
+    return episodes
 
 
 @router.get("/{deck_id}/word-position")

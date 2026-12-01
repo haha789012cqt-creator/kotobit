@@ -111,6 +111,10 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
           onClick={() => ref.current?.pause()}>{word}</a>)}
       </div>
     </div>}
+    {!!episode.lessons?.length && <div className="inline-wrap"><strong>本集听力练习</strong>
+      {episode.lessons.map(lesson => <a className="text-btn" key={lesson.id} href={`#reading?lesson=${lesson.id}`}
+        onClick={() => ref.current?.pause()}>{lesson.title}</a>)}
+    </div>}
     <details className="scene-credit"><summary>本集来源与署名</summary><p>{episode.attribution}</p>
       <div className="inline-wrap">{[[episode.source_url, '原作品'], [episode.credits_url, '制作名单'],
         [episode.license_url, '许可条款']].map(([url, label]) =>

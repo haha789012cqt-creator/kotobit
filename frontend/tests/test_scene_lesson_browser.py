@@ -32,6 +32,8 @@ def test_scene_lesson_uses_original_video_and_stops_at_the_scene_end(browser):
         page.get_by_role("button", name="动漫原声", exact=True).click()
         expect(page.get_by_text("接听电话", exact=True)).to_be_visible()
         page.get_by_text("接听电话", exact=True).click()
+        page.goto(URL + "/#reading?lesson=1")
+        page.reload()
         panel=page.get_by_role("region", name="原片听力")
         expect(panel).to_be_visible()
         assert any("video_only=true" in url for url in calls)

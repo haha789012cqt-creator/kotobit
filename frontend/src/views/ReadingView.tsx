@@ -688,7 +688,8 @@ export default function ReadingView() {
   const canGenerate = hasPerm('ai.story');
   const isAdmin = hasPerm('admin.access');
 
-  const videoLibrary = new URLSearchParams(window.location.hash.split('?')[1]).get('source') === 'video';
+  const entryParams = new URLSearchParams(window.location.hash.split('?')[1]);
+  const videoLibrary = entryParams.get('source') === 'video' || entryParams.has('lesson');
   const [subTab, setSubTab] = useState<'generate' | 'import' | 'library'>(() => (canGenerate && !videoLibrary ? 'generate' : 'library'));
   const [activePassage, setActivePassage] = useState<ReadingPassageDetail | null>(null);
 
@@ -729,9 +730,16 @@ export default function ReadingView() {
   const [libError, setLibError] = useState('');
   const [openingId, setOpeningId] = useState<number | null>(null);
 
+  const libraryRequest = useRef<AbortController | null>(null);
+  const passageRequest = useRef<AbortController | null>(null);
+  const linkedLesson = useRef(false);
+
   const matchingDecks = useMemo(() => decksForLang(deckList, lang), [deckList, lang]);
 
   const loadLibrary = useCallback(async () => {
+    libraryRequest.current?.abort();
+    const request = new AbortController();
+    libraryRequest.current = request;
     setLibLoading(true);
     setLibError('');
     try {
@@ -741,17 +749,18 @@ export default function ReadingView() {
         source_kind: libSource === 'video' ? 'curated' : libSource || undefined,
         video_only: libSource === 'video' || undefined,
         limit: 40,
-      });
+      }, request.signal);
+      if (request.signal.aborted) return;
       setLibrary(page.items);
       setLibTotal(page.total);
     } catch (failure) {
-      setLibError(errorMessage(failure));
+      if (!request.signal.aborted) setLibError(errorMessage(failure));
     } finally {
-      setLibLoading(false);
+      if (!request.signal.aborted) setLibLoading(false);
     }
   }, [libLang, libScope, libSource]);
 
-  useEffect(() => { void loadLibrary(); }, [loadLibrary]);
+  useEffect(() => { void loadLibrary(); return () => libraryRequest.current?.abort(); }, [loadLibrary]);
 
   useEffect(() => {
     try {
@@ -851,25 +860,53 @@ export default function ReadingView() {
     }
   }
 
-  async function openPassage(id: number) {
+  const openPassage = useCallback(async (id: number) => {
+    passageRequest.current?.abort();
+    const request = new AbortController();
+    passageRequest.current = request;
     setOpeningId(id);
     setLibError('');
     try {
-      const detail = await reading.get(id);
+      const detail = await reading.get(id, request.signal);
+      if (request.signal.aborted) return;
       setActivePassage(detail);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (failure) {
-      setLibError(errorMessage(failure));
+      if (!request.signal.aborted) setLibError(errorMessage(failure));
     } finally {
-      setOpeningId(null);
+      if (!request.signal.aborted) setOpeningId(null);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    function followLesson() {
+      if (window.location.hash.split('?')[0] !== '#reading') return;
+      const params = new URLSearchParams(window.location.hash.split('?')[1]);
+      const id = params.get('lesson');
+      if (id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id))) {
+        linkedLesson.current = true;
+        setSubTab('library'); setLibSource('video');
+        void openPassage(Number(id));
+      } else if (linkedLesson.current || params.get('source') === 'video') {
+        linkedLesson.current = false;
+        passageRequest.current?.abort();
+        setActivePassage(null); setOpeningId(null); setSubTab('library');
+        if (params.get('source') === 'video') setLibSource('video');
+      }
+    }
+    followLesson();
+    window.addEventListener('hashchange', followLesson);
+    return () => { window.removeEventListener('hashchange', followLesson); passageRequest.current?.abort(); };
+  }, [openPassage]);
 
   if (activePassage) {
     return (
       <PassageReader
-        passage={activePassage}
-        onBack={() => { setActivePassage(null); void loadLibrary(); }}
+        key={activePassage.id} passage={activePassage}
+        onBack={() => {
+          if (linkedLesson.current) window.location.hash = 'reading?source=video';
+          setActivePassage(null); void loadLibrary();
+        }}
         onUpdated={updated => {
           setActivePassage(updated);
           setLibrary(prev => prev.map(item => (item.id === updated.id ? { ...item, ...updated } : item)));

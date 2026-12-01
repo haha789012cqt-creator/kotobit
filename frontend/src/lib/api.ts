@@ -114,6 +114,7 @@ export interface EpisodeCue {
   start_ms: number; end_ms: number; sentence: string; translation_zh: string; words: string[];
 }
 export interface LearningEpisode {
+  lessons?: { id: number; title: string }[];
   id: string; title: string; video: string; poster: string; captions: string; caption_revision?: string; caption_scope?: 'full' | 'verified'; japanese_captions?: string; chinese_captions?: string; duration_ms: number;
   source_url: string; license_url: string; credits_url: string; attribution: string; cues: EpisodeCue[];
 }

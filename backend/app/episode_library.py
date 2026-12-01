@@ -22,7 +22,13 @@ class EpisodeCue(BaseModel):
     words: list[ShortText] = Field(min_length=1)
 
 
+class EpisodeLesson(BaseModel):
+    id: int
+    title: str
+
+
 class LearningEpisode(BaseModel):
+    lessons: list[EpisodeLesson] | None = None
     id: Slug
     title: ShortText
     video: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]+\.mp4$")]

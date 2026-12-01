@@ -25,6 +25,17 @@ def test_only_installed_public_episode_assets_are_listed(client, settings):
     returned, = client.get(route).json()
     assert returned.pop("caption_revision")
     assert returned == episode
+    owner = client.get("/api/auth/me").json()["id"]
+    with connect() as db:
+        lesson_id = db.execute(
+            """INSERT INTO reading_passages(user_id,lang,title,title_zh,deck_id,source_kind,is_public,episode_window_json,created_at,updated_at)
+               VALUES (?, 'ja', '聞く', '听懂电话', 'anime-film', 'curated', 1, ?, '2026-12-01', '2026-12-01') RETURNING id""",
+            (owner, json.dumps({"episode_id": "first", "start_ms": 1000, "end_ms": 4000})),
+        ).fetchone()[0]
+    assert client.get(route).json()[0]["lessons"] == [{"id": lesson_id, "title": "听懂电话"}]
+    with connect() as db:
+        db.execute("UPDATE reading_passages SET is_public = 0 WHERE id = ?", (lesson_id,))
+    assert "lessons" not in client.get(route).json()[0]
     (folder / "first.zh.vtt").unlink()
     assert "chinese_captions" not in client.get(route).json()[0]
     private = client.get("/api/auth/me").json()["personal_deck_id"]
