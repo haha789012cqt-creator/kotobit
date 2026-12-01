@@ -413,6 +413,18 @@ export default function VocabView() {
     story.reset();
   }
 
+  function selectCueWord(wordId: number, position: number) {
+    setSearch('');
+    setQuery('');
+    setScene('');
+    setPinned(undefined);
+    setOpenError('');
+    setOpenVideoDeck(null);
+    setSelected(wordId);
+    setOffset(Math.floor(position / pageSize) * pageSize);
+    setMobileDetail(true);
+  }
+
   return <div className="view-stack">
     <VocabBanner decks={deckList} activeId={mode === 'words' ? deck : ''} total={catalog.data?.total} onOpen={openSceneDeck} />
     {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
@@ -462,7 +474,8 @@ export default function VocabView() {
         <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
       </div>
     </section>
-    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck} word={current?.text} />}
+    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck}
+      word={current?.text} lang={lang || undefined} onPick={selectCueWord} />}
     {mode === 'examples' ? <section className="stack">
       <div className="section-row"><h2>例句搜索</h2><span className="muted small-copy">跨词库搜索句子、翻译和来源</span></div>
       {openError && <ErrorNotice message={openError} />}

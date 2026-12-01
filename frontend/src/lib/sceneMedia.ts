@@ -35,19 +35,23 @@ interface OfficialVideo {
   cues?: OfficialCue[];
 }
 
-function cuesForWord(entries: Deck['meta'][string] | undefined, word?: string): OfficialCue[] {
-  if (!word || !Array.isArray(entries)) return [];
+type CueSelection = string | { allWords: true };
+
+function selectCues(entries: Deck['meta'][string] | undefined, selection?: CueSelection): OfficialCue[] {
+  if (!selection || !Array.isArray(entries)) return [];
   const cues: OfficialCue[] = [];
   const seen = new Set<string>();
   for (const entry of entries) {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || entry.word !== word) continue;
-    const { start, end, kind } = entry;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const { word, start, end, kind } = entry;
+    if (typeof word !== 'string' || !word.trim() || [...word].length > 200
+        || (typeof selection === 'string' && word !== selection)) continue;
     if (typeof start !== 'number' || typeof end !== 'number' || !Number.isFinite(start) || !Number.isFinite(end)
         || start < 0 || end <= start || end > Number.MAX_SAFE_INTEGER) continue;
     if (kind !== undefined && kind !== 'spoken' && kind !== 'onscreen') continue;
     const first = Math.floor(start);
     const last = Math.ceil(end);
-    const key = `${first}/${last}/${kind ?? ''}`;
+    const key = JSON.stringify([word, first, last, kind]);
     if (seen.has(key)) continue;
     seen.add(key);
     cues.push({ word, start: first, end: last, ...(kind ? { kind } : {}) });
@@ -55,7 +59,7 @@ function cuesForWord(entries: Deck['meta'][string] | undefined, word?: string): 
   return cues;
 }
 
-export function officialVideosForDeck(deck: Deck, word?: string): OfficialVideo[] {
+export function officialVideosForDeck(deck: Deck, selection?: CueSelection): OfficialVideo[] {
   const entries = deck.meta?.official_videos;
   if (!deck.is_public || !Array.isArray(entries)) return [];
   const videos: OfficialVideo[] = [];
@@ -68,11 +72,15 @@ export function officialVideosForDeck(deck: Deck, word?: string): OfficialVideo[
     const source = attributionUrl(source_url);
     if (source) {
       seen.add(youtube_id);
-      const cues = cuesForWord(entry.cues, word);
+      const cues = selectCues(entry.cues, selection);
       const video: OfficialVideo = { title: title.trim(), youtube_id, source_url: source };
       if (cues.length) video.cues = cues;
       videos.push(video);
     }
   }
   return videos;
+}
+
+export function officialCueWords(videos: OfficialVideo[]): string[] {
+  return [...new Set(videos.flatMap(video => video.cues?.map(cue => cue.word) ?? []))];
 }

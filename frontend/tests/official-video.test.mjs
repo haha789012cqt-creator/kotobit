@@ -39,3 +39,15 @@ test('anime discovery shows public works with a local clip or a usable official 
   assert.deepEqual(animeVideoDecks([official, ...invalid, local]), [official, local]);
   assert.deepEqual(animeVideoDecks(invalid), []);
 });
+
+test('the trailer word index includes each documented term once across official videos', async () => {
+  const { officialCueWords } = await import('../src/lib/sceneMedia.ts');
+  assert.equal(typeof officialCueWords, 'function');
+  const v = {title: 'Fixture', youtube_id: 'a1B2c3D4e5F', source_url: 'https://example.org/work',
+    cues: [{word: '甲', start: 0, end: 1}, {word: '乙', start: 1, end: 2, kind: 'onscreen'},
+      {word: '', start: 0, end: 1}, {word: '无效时间', start: -1, end: 1}]};
+  const deck = {is_public:true, meta:{official_videos:[v,{...v, youtube_id:'g1H2i3J4k5L', cues:[
+    {word:'甲', start:8, end:10}, {word:'丙', start:2, end:5}]}]}};
+  const videos = officialVideosForDeck(deck, { allWords: true });
+  assert.deepEqual(officialCueWords(videos), ['甲','乙','丙']);
+});

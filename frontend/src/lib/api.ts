@@ -415,6 +415,8 @@ export const admin = {
 
 export const decks = {
   list: (signal?: AbortSignal) => request<Deck[]>('/decks', { signal }),
+  wordPosition: (deckId: string, text: string, lang?: Lang, signal?: AbortSignal) =>
+    request<{ word_id: number; position: number }>(`/decks/${encodeURIComponent(deckId)}/word-position${query({ text, lang })}`, { signal }),
   create: (data: DeckCreate) => request<Deck>('/decks', json('POST', data)),
   delete: (id: string) => request<void>(`/decks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };

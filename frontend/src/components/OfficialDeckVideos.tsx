@@ -1,16 +1,23 @@
 import { ChevronUp, Film, Play } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import type { Deck } from '../lib/api';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError, decks, errorMessage } from '../lib/api';
+import type { Deck, Lang } from '../lib/api';
 import { audio } from '../lib/audio';
-import { officialVideosForDeck } from '../lib/sceneMedia';
+import { officialCueWords, officialVideosForDeck } from '../lib/sceneMedia';
 import type { OfficialCue } from '../lib/sceneMedia';
 
 function timestamp(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-export function OfficialDeckVideos({ deck, word }: { deck: Deck; word?: string }) {
-  const videos = officialVideosForDeck(deck, word);
+export function OfficialDeckVideos({ deck, word, lang, onPick }: {
+  deck: Deck; word?: string; lang?: Lang; onPick: (wordId: number, position: number) => void;
+}) {
+  const videos = useMemo(() => officialVideosForDeck(deck, { allWords: true }), [deck]);
+  const cueWords = useMemo(() => officialCueWords(videos), [videos]);
+  const lookup = useRef<AbortController | null>(null);
+  const [jumpError, setJumpError] = useState('');
+  const [loadingWord, setLoadingWord] = useState('');
   const [playing, setPlaying] = useState<{ id: string; cue?: OfficialCue } | null>(null);
   useEffect(() => {
     if (playing) return audio.subscribe(() => setPlaying(null));
@@ -18,7 +25,31 @@ export function OfficialDeckVideos({ deck, word }: { deck: Deck; word?: string }
   useEffect(() => {
     setPlaying(current => current?.cue && current.cue.word !== word ? null : current);
   }, [word]);
+  useEffect(() => {
+    setLoadingWord('');
+    setJumpError('');
+    return () => lookup.current?.abort();
+  }, [deck.id, lang]);
   if (!videos.length) return null;
+
+  async function jumpToWord(term: string) {
+    lookup.current?.abort();
+    const controller = new AbortController();
+    lookup.current = controller;
+    setLoadingWord(term);
+    setJumpError('');
+    audio.stop();
+    try {
+      const target = await decks.wordPosition(deck.id, term, lang, controller.signal);
+      if (!controller.signal.aborted) onPick(target.word_id, target.position);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setJumpError(error instanceof ApiError && error.status === 404 ? `当前词书中找不到「${term}」。` : errorMessage(error));
+      }
+    } finally {
+      if (!controller.signal.aborted) setLoadingWord('');
+    }
+  }
 
   function toggle(id: string, active: boolean, cue?: OfficialCue) {
     audio.stop();
@@ -27,6 +58,15 @@ export function OfficialDeckVideos({ deck, word }: { deck: Deck; word?: string }
 
   return <section id="official-deck-videos" tabIndex={-1} className="card official-videos" aria-label="作品官方视频">
     <h2><Film size={17} />作品官方视频</h2>
+    {cueWords.length > 0 && <div className="official-cue-index" role="group" aria-label="预告片中的词">
+      <strong>预告片中的词</strong>
+      <div className="inline-wrap">
+        {cueWords.map(term => <button type="button" key={term} className="btn small" lang={deck.lang === 'mixed' ? undefined : deck.lang}
+          aria-pressed={word === term} disabled={loadingWord === term} onClick={() => void jumpToWord(term)}>{term}</button>)}
+      </div>
+      {loadingWord && <p role="status">正在定位「{loadingWord}」…</p>}
+      {jumpError && <p role="alert">{jumpError}</p>}
+    </div>}
     {videos.map(video => {
       const active = playing?.id === video.youtube_id && (!playing.cue || playing.cue.word === word);
       const cue = active ? playing.cue : undefined;
@@ -44,7 +84,7 @@ export function OfficialDeckVideos({ deck, word }: { deck: Deck; word?: string }
               target="_blank" rel="noopener noreferrer">在 YouTube 观看</a>
           </div>
         </div>
-        {video.cues?.map(item => {
+        {video.cues?.filter(item => item.word === word).map(item => {
           const label = item.kind === 'spoken' ? '听到' : item.kind === 'onscreen' ? '画面文字' : '原片定位';
           const range = `${timestamp(item.start)}–${timestamp(item.end)}`;
           const selected = cue?.start === item.start && cue.end === item.end && cue.kind === item.kind;

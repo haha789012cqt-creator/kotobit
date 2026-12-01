@@ -1,11 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from ..auth import User, require_permission
 from ..catalog import DeckConflict, JsonObject, VISIBLE_DECK, VISIBLE_WORD, deck_summary, save_deck
 from ..db import SEED_DECK_IDS, reserved_deck_id, utc_timestamp
-from ..schemas import DeckCreate
+from ..schemas import DeckCreate, Lang
 from . import Db
 
 router = APIRouter(prefix="/decks", tags=["decks"])
@@ -36,6 +36,25 @@ def create_deck(payload: DeckCreate, conn: Db, user: Writer) -> JsonObject:
             raise HTTPException(409, str(exc)) from exc
         deck = conn.execute("SELECT * FROM decks WHERE id = ?", (payload.id,)).fetchone()
         return dict(deck_summary(deck), word_count=0, due_count=0)
+
+
+@router.get("/{deck_id}/word-position")
+def word_position(
+    deck_id: str, text: Annotated[str, Query(min_length=1, max_length=200)], conn: Db, user: Reader,
+    lang: Lang | None = None,
+) -> dict[str, int]:
+    row = conn.execute(
+        f"""WITH ranked AS (
+                SELECT w.id AS word_id, w.text,
+                       row_number() OVER (ORDER BY dw.sort_order, dw.word_id) - 1 AS position
+                FROM deck_words dw JOIN decks d ON d.id = dw.deck_id JOIN words w ON w.id = dw.word_id
+                WHERE d.id = ? AND {VISIBLE_DECK} AND {VISIBLE_WORD} AND (? IS NULL OR w.lang = ?)
+            ) SELECT word_id, position FROM ranked WHERE text = ? ORDER BY position LIMIT 1""",
+        (deck_id, user.id, user.id, lang, lang, text),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "Word not found in this deck")
+    return dict(row)
 
 
 @router.delete("/{deck_id}", status_code=204)

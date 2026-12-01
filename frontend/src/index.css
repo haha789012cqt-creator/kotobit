@@ -426,6 +426,9 @@ textarea { resize: vertical; }
 .scene-credit a { color: var(--blue-dark); text-decoration: underline; }
 .official-videos { padding: 16px; }
 .official-videos h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.official-cue-index { display: grid; gap: 8px; margin-block: 12px; }
+.official-cue-index > strong, .official-cue-index > p { font-size: 13px; color: var(--muted); }
+.official-cue-index [aria-pressed=true] { color: var(--blue-dark); background: var(--blue-soft); border-color: var(--blue); }
 .official-video { margin-top: 12px; }
 .official-video > .section-row { flex-wrap: wrap; }
 .official-video-links { font-size: 13px; color: var(--blue-dark); }
