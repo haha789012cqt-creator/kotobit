@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Zap } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError, decks as deckApi, errorMessage, review, searchExamples, words } from '../lib/api';
 import type { Category, Deck, Example, Lang, SourceType, Token, Word, WordInput, WordSummary } from '../lib/api';
@@ -19,6 +19,7 @@ import { StudyShareButton } from '../components/StudyShareButton';
 import { VocabBanner } from '../components/VocabBanner';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
+const LocalVideoStudy = lazy(() => import('../components/LocalVideoStudy'));
 const pageSize = 24;
 const sceneFilters = [['', '全部场景'], ['real_life', '现实'], ['drama', '影视'], ['anime', '动漫']] as const;
 const languageFilters = [['', '全部'], ['en', '英语'], ['ja', '日语']] as const;
@@ -239,6 +240,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const [lang, setLang] = useState<Lang | ''>(initialCache.lang);
   const [category, setCategory] = useState<Category | ''>(initialCache.category);
   const [scene, setScene] = useState<SourceType | ''>('');
+  const [showLocalVideo, setShowLocalVideo] = useState(false);
+  const localVideoTrigger = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<'words' | 'examples'>('words');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -518,6 +521,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           )}
         </div>
         <div className="inline-wrap">
+          {app.hasPerm('vocab.read') && <button ref={localVideoTrigger} type="button" className="btn small" aria-expanded={showLocalVideo}
+            aria-controls="local-video-study" onClick={() => { audio.stop(); setLookupToken(null); setShowLocalVideo(open => !open); }}>本地视频学词</button>}
           {selectedDeck && app.hasPerm('review.use') && animeVideoDecks([selectedDeck]).length > 0
             && <a className="btn small" href={`#review?mode=video&deck=${encodeURIComponent(selectedDeck.id)}`}>看片选义</a>}
           {selectedDeck?.is_public && <StudyShareButton deck={selectedDeck.id} />}
@@ -545,6 +550,10 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
       </div>
     </section>
+    {showLocalVideo && app.hasPerm('vocab.read') && <Suspense fallback={<Loading label="正在打开本地学习…" />}>
+      <LocalVideoStudy initialLang={lang || 'ja'} onClose={() => { setShowLocalVideo(false); setLookupToken(null); localVideoTrigger.current?.focus(); }}
+        onInspect={(language, token) => setLookupToken({ lang: language, token })} onDismissLookup={() => setLookupToken(null)} />
+    </Suspense>}
     {mode === 'words' && selectedDeck?.is_public && selectedDeck.meta?.has_episode_library === true &&
       <EpisodeStudy key={selectedDeck.id} deckId={selectedDeck.id} />}
     {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck}
