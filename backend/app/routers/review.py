@@ -3,7 +3,7 @@ from collections.abc import Collection
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from string import ascii_lowercase, ascii_uppercase
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -30,6 +30,7 @@ DEFAULT_DAILY_REVIEW_GOAL = 40
 
 def _queue_words(
     conn: sqlite3.Connection, user_id: int, now: datetime, deck_id: str | None, lang: Lang | None, limit: int,
+    kind: Literal["due", "new"] | None = None,
 ) -> list[sqlite3.Row]:
     sql = "SELECT w.* FROM words w LEFT JOIN user_review_states r ON r.word_id = w.id AND r.user_id = ?"
     if deck_id is not None:
@@ -39,6 +40,10 @@ def _queue_words(
     if deck_id is not None:
         sql += f" AND dw.deck_id = ? AND {VISIBLE_DECK}"
         params.extend((deck_id, user_id))
+    if kind == "new":
+        sql += " AND coalesce(r.state, 0) = 0"
+    elif kind == "due":
+        sql += " AND r.state > 0"
     if lang:
         sql += " AND w.lang = ?"
         params.append(lang)
@@ -148,15 +153,33 @@ def _batch_distractors(
     return answers
 
 
+def _daily_plan_words(conn: sqlite3.Connection, user_id: int, now: datetime, limit: int) -> list[sqlite3.Row]:
+    plan = _study_plan(conn, user_id, now)
+    deck_id = plan.active_deck_id or None
+    previous_reviews = plan.today_reviewed - plan.today_new_learned
+    due_limit = min(limit, plan.due_count, max(0, plan.daily_review_goal - previous_reviews))
+    rows = _queue_words(conn, user_id, now, deck_id, None, due_limit, "due") if due_limit else []
+    new_limit = min(limit - len(rows), max(0, plan.daily_new_goal - plan.today_new_learned))
+    if new_limit:
+        rows.extend(_queue_words(conn, user_id, now, deck_id, None, new_limit, "new"))
+    return rows
+
+
 @router.get("/quiz", response_model=list[QuizCard])
 def review_quiz(
     conn: Db, user: Reviewer, deck_id: str | None = None, lang: Lang | None = None, limit: PageLimit = 15,
-    word_ids: str | None = None,
+    word_ids: str | None = None, daily_plan: bool = False,
 ) -> list[JsonObject]:
     now = datetime.now(UTC)
     conn.execute("BEGIN")
-    rows = (_custom_words(conn, user.id, word_ids) if word_ids is not None
-            else _queue_words(conn, user.id, now, deck_id, lang, limit))
+    if daily_plan:
+        if word_ids is not None or lang is not None or deck_id is not None:
+            raise HTTPException(422, "A daily plan uses the learner's saved deck and goals")
+        rows = _daily_plan_words(conn, user.id, now, limit)
+    elif word_ids is not None:
+        rows = _custom_words(conn, user.id, word_ids)
+    else:
+        rows = _queue_words(conn, user.id, now, deck_id, lang, limit)
     cards = _review_cards(conn, rows, user.id, now)
     distractors = _batch_distractors(conn, cards, user.id, deck_id)
     for card in cards:

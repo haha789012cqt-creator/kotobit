@@ -320,3 +320,31 @@ def test_learning_endpoints_require_permissions(app_client, method, path, params
     assert app_client.request(method, "/api" + path, params=params, json=payload).status_code == 401
     session, _ = register(app_client.app, "18217778517")
     assert session.request(method, "/api" + path, params=params, json=payload).status_code == 403
+
+
+def test_daily_plan_limits_new_and_due_independently(learner):
+    session, user = learner
+    add_deck("bounded-plan")
+    new = [add_word(f"unseen-{i}", deck_id="bounded-plan") for i in range(3)]
+    due = [add_word(f"due-{i}", deck_id="bounded-plan") for i in range(7)]
+    yesterday = datetime.now(UTC) - timedelta(days=1)
+    for word_id in due:
+        set_state(user["id"], word_id, due=yesterday, last=yesterday)
+        with connect() as conn:
+            conn.execute("INSERT INTO user_review_logs(user_id, word_id, rating, reviewed_at) VALUES (?, ?, 3, ?)",
+                         (user["id"], word_id, utc_timestamp(yesterday)))
+    add_word("other-deck")
+    session.patch("/api/review/plan", json={"active_deck_id": "bounded-plan", "daily_new_goal": 1,
+                                           "daily_review_goal": 5}).raise_for_status()
+    def queue(**params):
+        res = session.get("/api/review/quiz", params={"daily_plan": "true", **params})
+        res.raise_for_status()
+        return [card["id"] for card in res.json()]
+    assert queue() == due[:5] + new[:1]
+    assert queue(limit=2) == due[:2]
+    for word_id in due[:5]:
+        session.post("/api/review/submit", json={"word_id": word_id, "rating": 3}).raise_for_status()
+    assert queue() == new[:1]
+    session.post("/api/review/submit", json={"word_id": new[0], "rating": 3}).raise_for_status()
+    assert queue() == []
+    assert session.get("/api/review/quiz", params={"deck_id": "bounded-plan"}).json()

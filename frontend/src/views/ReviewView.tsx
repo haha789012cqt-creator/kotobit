@@ -270,6 +270,7 @@ export default function ReviewView() {
 
   const [active, setActive] = useState(false);
   const [loadingQuiz, setLoadingQuiz] = useState(false);
+  const [planSession, setPlanSession] = useState(false);
   const [loadError, setLoadError] = useState('');
 
   const [rawCards, setRawCards] = useState<QuizCard[]>([]);
@@ -322,29 +323,31 @@ export default function ReviewView() {
     }
   }, [app.settings.rate, app.settings.voices, speakWord]);
 
-  async function startSession(override?: { deckId?: string; limit?: number; wordIds?: number[] }) {
+  async function startSession(override?: { dailyPlan?: boolean; wordIds?: number[] }) {
     audio.stop();
     story.reset();
     setLoadingQuiz(true);
     setLoadError('');
     try {
-      const params = override?.wordIds?.length
-        ? { word_ids: override.wordIds.join(',') }
-        : {
-            deck_id: (override?.deckId !== undefined ? override.deckId : deck) || undefined,
-            lang: (override?.deckId !== undefined ? '' : lang) || undefined,
-            limit: override?.limit ?? limit,
-          };
+      const dailyPlan = Boolean(override?.dailyPlan);
+      const params = dailyPlan
+        ? { daily_plan: true, limit }
+        : override?.wordIds?.length
+          ? { word_ids: override.wordIds.join(',') }
+          : { deck_id: deck || undefined, lang: lang || undefined, limit };
       const cards = await review.quiz(params);
       if (!cards.length) {
-        setLoadError('当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
+        setLoadError(dailyPlan ? '今天的计划里暂时没有待学词。你可以在下方自由练习。' : '当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
         return;
       }
+      setPlanSession(dailyPlan);
+      const sessionMode = dailyPlan && mode === 'playlist' ? 'mix' : mode;
+      setMode(sessionMode);
       setRawCards(cards);
       const items: SessionItem[] = cards.map((c, idx) => ({
         key: `init-${c.id}-${idx}`,
         card: c,
-        kind: resolveKind(mode, c, idx),
+        kind: resolveKind(sessionMode, c, idx),
         isRetry: false,
       }));
       setQueue(items);
@@ -612,8 +615,8 @@ export default function ReviewView() {
                 <Sparkles size={16} />用刚练的词生成 AI 微短文
               </button>
             )}
-            <button className="btn" onClick={() => void startSession()}><RotateCcw size={15} />再来一轮</button>
-            <button className="btn" onClick={exitSession}>返回训练大厅</button>
+            {!planSession && <button className="btn" onClick={() => void startSession()}><RotateCcw size={15} />再来一轮</button>}
+            <button className="btn" onClick={exitSession}>{planSession ? '查看今日计划' : '返回训练大厅'}</button>
           </div>
         </div>
         <StoryPanel key={effectiveStoryLang} {...story} />
@@ -893,7 +896,8 @@ export default function ReviewView() {
         <>
           <StudyPlanBanner
             decks={app.decks ?? []}
-            onStartPlan={(planDeckId, planLimit) => void startSession({ deckId: planDeckId, limit: planLimit })}
+            loadingQuiz={loadingQuiz}
+            onStartPlan={() => void startSession({ dailyPlan: true })}
           />
 
           <div className="launchpad-stats">
