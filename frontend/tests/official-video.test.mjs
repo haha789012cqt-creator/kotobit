@@ -23,3 +23,19 @@ test('official trailer cues bind only to the exact selected word and valid media
     assert.equal(videos[0].cues?.length ?? 0, 0);
   }
 });
+
+test('anime discovery shows public works with a local clip or a usable official video', async () => {
+  const { animeVideoDecks } = await import('../src/lib/sceneMedia.ts');
+  assert.equal(typeof animeVideoDecks, 'function');
+  const common = { lang: 'ja', category: 'anime', is_public: true, word_count: 3 };
+  const trailer = { title: '预告', youtube_id: 'a1B2c3D4e5F', source_url: 'https://example.org/film' };
+  const official = { ...common, id: 'trailer', meta: { official_videos: [trailer] } };
+  const local = { ...common, id: 'clip', meta: { has_local_video: true } };
+  const invalid = [
+    { ...local, is_public: false }, { ...local, category: 'real_life' }, { ...local, word_count: 0 },
+    { ...local, meta: { has_local_video: 'true' } }, { ...local, meta: {} },
+    { ...official, meta: { official_videos: [{ ...trailer, youtube_id: 'invalid' }] } },
+  ];
+  assert.deepEqual(animeVideoDecks([official, ...invalid, local]), [official, local]);
+  assert.deepEqual(animeVideoDecks(invalid), []);
+});

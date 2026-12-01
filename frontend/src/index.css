@@ -294,6 +294,19 @@ textarea { resize: vertical; }
 .banner-content h1 span { color: var(--blue); }
 .banner-content > p:not(.eyebrow) { color: var(--ink-soft); font-size: 14px; }
 .banner-languages { margin-top: 14px; }
+.anime-banner .banner-content { width: 100%; max-width: none; padding: clamp(18px, 3vw, 30px); }
+.anime-banner .banner-content h1 { margin: 0 0 14px; font-size: clamp(25px, 3vw, 34px); }
+.anime-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: 8px; }
+.anime-work { display: grid; align-content: space-between; gap: 6px; padding: 10px 12px; min-height: 66px; text-align: left; background: #fff; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px; }
+.anime-work:hover, .anime-work[aria-pressed=true] { border-color: var(--blue); background: var(--blue-soft); }
+.anime-work strong { font-weight: 700; overflow-wrap: anywhere; }
+.anime-work > span { display: flex; align-items: center; justify-content: space-between; color: var(--blue-dark); font-size: 12px; }
+.banner-secondary { margin-top: 12px; gap: 14px; }
+.banner-secondary .text-btn { min-height: 32px; font-size: 13px; }
+@media (max-width: 600px) {
+  .anime-works { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anime-work:only-child { grid-column: 1 / -1; }
+}
 .banner-pill {
   display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
   font-size: 11px; font-weight: 700; border: 1px solid transparent;

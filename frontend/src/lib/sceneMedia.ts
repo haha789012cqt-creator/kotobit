@@ -8,6 +8,11 @@ export function sceneClipDecks(decks: Deck[]) {
   return decks.filter(deck => deck.word_count > 0 && (deck.id === 'en-scene-clips' || deck.id === 'ja-scene-clips'));
 }
 
+export function animeVideoDecks(decks: Deck[]) {
+  return decks.filter(deck => deck.is_public && deck.category === 'anime' && deck.word_count > 0
+    && (deck.meta?.has_local_video === true || officialVideosForDeck(deck).length > 0));
+}
+
 export function attributionUrl(value: unknown): string | undefined {
   if (typeof value !== 'string') return;
   try {

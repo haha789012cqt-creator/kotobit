@@ -25,7 +25,7 @@ export function OfficialDeckVideos({ deck, word }: { deck: Deck; word?: string }
     setPlaying(active ? null : { id, cue });
   }
 
-  return <section className="card official-videos" aria-label="作品官方视频">
+  return <section id="official-deck-videos" tabIndex={-1} className="card official-videos" aria-label="作品官方视频">
     <h2><Film size={17} />作品官方视频</h2>
     {videos.map(video => {
       const active = playing?.id === video.youtube_id && (!playing.cue || playing.cue.word === word);

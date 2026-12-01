@@ -35,7 +35,7 @@ def test_official_trailer_cues_follow_the_selected_word_and_start_on_demand(widt
 
         page.route("https://www.youtube-nocookie.com/**", handle_embed)
         page.goto(base + "/#vocab")
-        page.get_by_role("button", name="测试作品", exact=False).click()
+        page.locator(".deck-tabs").get_by_role("button", name="测试作品", exact=False).click()
         panel = page.get_by_role("region", name="作品官方视频")
         expect(panel.get_by_role("button", name="播放测试预告")).to_be_visible()
         spoken = panel.get_by_role("button", name="听到「甲」", exact=False)

@@ -1,10 +1,10 @@
-import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Film, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Waves, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Zap } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { errorMessage, review, searchExamples, words } from '../lib/api';
 import type { Category, Deck, Example, Lang, SourceType, Token, Word, WordInput, WordSummary } from '../lib/api';
 import { audio } from '../lib/audio';
-import { sceneClipDecks, videoExamplesFirst } from '../lib/sceneMedia';
+import { videoExamplesFirst } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
@@ -13,6 +13,7 @@ import { OfficialDeckVideos } from '../components/OfficialDeckVideos';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
+import { VocabBanner } from '../components/VocabBanner';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
 const pageSize = 24;
@@ -246,6 +247,7 @@ export default function VocabView() {
   const detailRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const positionsRef = useRef<Record<string, DeckBookmark>>({ ...initialCache.positions });
+  const [openVideoDeck, setOpenVideoDeck] = useState<string | null>(null);
   const pendingScrollIdRef = useRef<number | undefined>(initialPos?.wordId);
   const selectedDeck = deckList.find(item => item.id === deck);
   const deckLang = selectedDeck?.lang;
@@ -306,9 +308,29 @@ export default function VocabView() {
     });
   }, [entries]);
 
-  function clearDetail() { setSelected(undefined); setPinned(undefined); setMobileDetail(false); setOpenError(''); }
+  // A work selected from the banner opens its player after the catalog rows have arrived.
+  useEffect(() => {
+    if (!openVideoDeck || selectedDeck?.id !== openVideoDeck) return;
+    const local = selectedDeck.meta?.has_local_video === true;
+    if (local && !catalog.data && !catalog.error) return;
+    const video = detailRef.current?.querySelector('video');
+    if (local && !video && !entries.some(item => item.id === selected)) {
+      const filmed = entries.find(item => item.examples.some(example => example.video_url));
+      if (filmed && filmed.id !== current?.id) {
+        setSelected(filmed.id);
+        return;
+      }
+    }
+    const target = (local && video) || document.getElementById('official-deck-videos') || detailRef.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'center' });
+    setOpenVideoDeck(null);
+  }, [openVideoDeck, selectedDeck, selected, current?.id, entries, catalog.data, catalog.error]);
+
+  function clearDetail() { setOpenVideoDeck(null); setSelected(undefined); setPinned(undefined); setMobileDetail(false); setOpenError(''); }
   function resetFilters() { setOffset(0); clearDetail(); }
   function restoreDeckBookmark(nextDeck: string, nextLang: Lang | '') {
+    setOpenVideoDeck(null);
     const saved = positionsRef.current[positionKey(nextDeck, nextLang)];
     setPinned(undefined);
     setMobileDetail(false);
@@ -345,7 +367,6 @@ export default function VocabView() {
   const langDecks = decksForLang(deckList, lang);
   const deckGroups = groupDecksByCategory(langDecks);
   const visibleDecks = category ? langDecks.filter(d => d.category === category) : langDecks;
-  const clipDecks = sceneClipDecks(deckList);
 
   function openSceneDeck(item: Deck) {
     const nextLang = item.lang === 'mixed' ? '' : item.lang;
@@ -357,6 +378,11 @@ export default function VocabView() {
     setCategory(item.category);
     setDeck(item.id);
     restoreDeckBookmark(item.id, nextLang);
+    if (item.category === 'anime') {
+      pendingScrollIdRef.current = undefined;
+      if (item.meta.has_local_video === true) setMobileDetail(true);
+      setOpenVideoDeck(item.id);
+    }
     story.reset();
   }
 
@@ -388,36 +414,7 @@ export default function VocabView() {
   }
 
   return <div className="view-stack">
-    <section className="vocab-banner">
-      <div className="banner-content">
-        <p className="eyebrow"><i /> KOTOBIT · 01 VOCABULARY STUDIO</p>
-        <h1>词汇训练<span>。</span></h1>
-        <p>点词即读、假名可控、动漫与现实双语境对照，让每个词长在画面与声音里。</p>
-        {clipDecks.length > 0 ? <div className="inline-wrap banner-languages" role="group" aria-label="场景视频词库">
-          {clipDecks.map(item => <button type="button" key={item.id} className="btn small"
-            aria-pressed={deck === item.id && mode === 'words'} onClick={() => openSceneDeck(item)}>
-            <Film size={15} />{item.lang === 'ja' ? '日语场景视频' : '英语场景视频'}
-          </button>)}
-        </div> : <div className="inline-wrap banner-languages">
-          <span className="banner-pill pill-en">EN <small>English</small></span>
-          <span className="banner-pill pill-ja">JA <small>日本語</small></span>
-          <span className="banner-pill pill-count">{catalog.data ? `${catalog.data.total} 词条` : `${deckList.length} 套词库`}</span>
-        </div>}
-      </div>
-      <div className="banner-art" aria-hidden="true">
-        <div className="art-orb art-orb-1" />
-        <div className="art-orb art-orb-2" />
-        <div className="art-card art-en">
-          <small>EN · IPA</small>
-          <strong>Aa</strong>
-        </div>
-        <div className="art-card art-ja" lang="ja">
-          <small>JA · 仮名</small>
-          <strong>あ</strong>
-        </div>
-        <span className="art-wave"><Waves size={26} strokeWidth={1.6} /></span>
-      </div>
-    </section>
+    <VocabBanner decks={deckList} activeId={mode === 'words' ? deck : ''} total={catalog.data?.total} onOpen={openSceneDeck} />
     {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
     <section className="card filter-card" aria-label="词汇筛选">
       <div className="filter-hierarchy-top">
