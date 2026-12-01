@@ -48,3 +48,7 @@
 | なんちゃって | 35–37 | なんちゃって | 放送 | 53–57 | 放送開始 |
 
 核对时对两支预告的日语音轨做了逐词转写，再对照 YouTube 日文自动字幕与原片画面。背景音乐和较快的对白会使自动字幕误识。例如第一支的「全校生徒」被写成了「全行生徒」。片段首尾保留了少量上下文，适合重复听辨。词卡中的校园例句另行创作。[第一支预告官方发布页](https://nama-anaru.com/news/?article_id=71068) · [第二支预告官方发布页](https://nama-anaru.com/news/?article_id=71302)
+
+## 词汇页的作品封面
+
+词汇页会为已导入的《こうしす！》展示彩色封面，词数取自当前词库。封面来自第 3 话 Part 2 中询问何时恢复行车的驾驶室场景，与词库包内的 `media/kosys-32-62138.webp` 为同一帧。© 2019 OPAP-JP contributors，CC BY 4.0。页面按视口裁切展示，封面下方可展开完整来源。[原片](https://www.youtube.com/watch?v=FzuYg6e4naE) · [逐集署名](https://opap.jp/contributors/kosys_ep03.html) · [许可](https://creativecommons.org/licenses/by/4.0/)

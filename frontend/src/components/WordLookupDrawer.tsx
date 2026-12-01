@@ -109,7 +109,7 @@ export function WordLookupDrawer({
       </div>
 
       {loading ? (
-        <p className="muted small-copy">正在查询 6 万本地词库…</p>
+        <p className="muted small-copy">正在查询本地词库…</p>
       ) : error ? (
         <p className="small-copy" style={{ color: '#b42318' }}>{error}</p>
       ) : word ? (
