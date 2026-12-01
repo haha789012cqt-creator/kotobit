@@ -9,6 +9,7 @@ import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
 import { MnemonicCard } from '../components/MnemonicCard';
+import { EpisodeStudy } from '../components/EpisodeStudy';
 import { OfficialDeckVideos } from '../components/OfficialDeckVideos';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
@@ -542,6 +543,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
       </div>
     </section>
+    {mode === 'words' && selectedDeck?.is_public && selectedDeck.meta?.has_episode_library === true &&
+      <EpisodeStudy key={selectedDeck.id} deckId={selectedDeck.id} />}
     {mode === 'words' && selectedDeck && <OfficialDeckVideos key={selectedDeck.id} deck={selectedDeck}
       word={current?.text} lang={lang || undefined} onPick={selectCueWord} />}
     {mode === 'examples' ? <section className="stack">

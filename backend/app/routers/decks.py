@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from ..auth import User, require_permission
 from ..catalog import DeckConflict, JsonObject, VISIBLE_DECK, VISIBLE_WORD, deck_summary, save_deck
+from ..config import get_settings
+from ..episode_library import LearningEpisode, installed_episodes
 from ..db import SEED_DECK_IDS, reserved_deck_id, utc_timestamp
-from ..schemas import DeckCreate, Lang
+from ..schemas import DeckCreate, Lang, Slug
 from . import Db
 
 router = APIRouter(prefix="/decks", tags=["decks"])
@@ -36,6 +38,16 @@ def create_deck(payload: DeckCreate, conn: Db, user: Writer) -> JsonObject:
             raise HTTPException(409, str(exc)) from exc
         deck = conn.execute("SELECT * FROM decks WHERE id = ?", (payload.id,)).fetchone()
         return dict(deck_summary(deck), word_count=0, due_count=0)
+
+
+@router.get("/{deck_id}/episodes", response_model=list[LearningEpisode], response_model_exclude_none=True)
+def deck_episodes(deck_id: Slug, conn: Db, user: Reader) -> list[LearningEpisode]:
+    if not conn.execute("SELECT 1 FROM decks WHERE id = ? AND owner_user_id IS NULL", (deck_id,)).fetchone():
+        raise HTTPException(404, "Public deck not found")
+    try:
+        return installed_episodes(get_settings().media_dir / "series" / deck_id)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "Episode library is temporarily unavailable") from exc
 
 
 @router.get("/{deck_id}/word-position")

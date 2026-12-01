@@ -110,6 +110,14 @@ export interface AdminUserPatch {
   password?: string;
 }
 
+export interface EpisodeCue {
+  start_ms: number; end_ms: number; sentence: string; translation_zh: string; words: string[];
+}
+export interface LearningEpisode {
+  id: string; title: string; video: string; poster: string; captions: string; japanese_captions?: string; duration_ms: number;
+  source_url: string; license_url: string; credits_url: string; attribution: string; cues: EpisodeCue[];
+}
+
 export interface DeckCreate { id: string; name: string; description?: string; lang?: DeckLang; cover_image?: string; meta?: Meta }
 export interface Deck extends Required<DeckCreate> {
   category: Category;
@@ -416,6 +424,8 @@ export const admin = {
 };
 
 export const decks = {
+  episodes: (id: string, signal?: AbortSignal) =>
+    request<LearningEpisode[]>(`/decks/${encodeURIComponent(id)}/episodes`, { signal }),
   list: (signal?: AbortSignal) => request<Deck[]>('/decks', { signal }),
   wordPosition: (deckId: string, text: string, lang?: Lang, signal?: AbortSignal, publicOnly?: boolean) =>
     request<{ word_id: number; position: number }>(`/decks/${encodeURIComponent(deckId)}/word-position${query({ text, lang, public_only: publicOnly })}`, { signal }),

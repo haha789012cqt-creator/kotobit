@@ -1,0 +1,10 @@
+.episode-study h2, .episode-controls { display: flex; gap: 10px; align-items: center; }
+.episode-study h2 { font-size: 17px; }
+.episode-study small { color: var(--muted); }
+.episode-player { display: grid; gap: 12px; min-width: 0; }
+.episode-player video { display: block; width: 100%; max-height: min(60vh, 510px); aspect-ratio: 16/9; background: #10151f; border-radius: 10px; }
+.episode-controls { flex-wrap: wrap; align-items: end; }
+.episode-controls label { display: grid; gap: 5px; flex: 1 1 220px; min-width: 0; font-size: 13px; }
+.episode-controls select { width: 100%; min-width: 0; }
+.episode-dialogue { display: grid; gap: 5px; border-inline-start: 3px solid var(--blue); padding-inline-start: 12px; }
+.episode-dialogue p:first-child { font-size: 17px; font-weight: 650; }

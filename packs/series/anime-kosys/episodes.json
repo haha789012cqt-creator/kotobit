@@ -1,0 +1,648 @@
+[
+  {
+    "id": "ep02",
+    "title": "第2话｜やはり弊社の業務システムは間違っている",
+    "video": "ep02-9a66638d2c92.mp4",
+    "poster": "ep02-9a66638d2c92.jpg",
+    "captions": "ep02-9a66638d2c92.study.vtt",
+    "duration_ms": 1584208,
+    "source_url": "https://www.youtube.com/watch?v=zNln_gebc68",
+    "credits_url": "https://opap.jp/contributors/kosys_ep02.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《こうしす！》第2话修订版 v1.1-8-gdee1231。Copyright © 2016 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep02.html。 原作采用以下作者的作品和素材：Butameron / 旭洋 / 玉虫型偵察器 / なめたけ / 夏野未来 / るみあ / もぐもぐ / 奈良有限動画 / uvte / R子 / Lingerie / たぃと / OPAP-JP / 山春黄 / しぎ / Stars/Dover / もんじゅ / 武本譲治 / 安坂　悠 / 五十野タラ / アイラク / 藻 / 上妻九 / ゆき / クニキチ / tashi / チャンネル君 / 絢嶺るり / 麦の人 / ふぶき / sacorama / かわしろ21 / AyneInchNails / yoshina / 櫛 / すら / 川﨑哲也 (from http://sakikawa.michikusa.jp/index.html「昭和30年代の車輌達（堀越和正氏の世界）」) / はるまきごはん / Eric Bradford / しみたか (早稲田大学グリークラブ) / おびの (早稲田大学グリークラブ) / きりさん (早稲田大学グリークラブ) / ベイちゃん (早稲田大学グリークラブ) / 8月もポーチ (早稲田大学グリークラブ) / 向日 葵@ピカテュウのお面 (早稲田大学グリークラブ) / @smithreen (早稲田大学グリークラブ) / GTタカオ (早稲田大学グリークラブ) / おっくん (早稲田大学グリークラブ) / AK2 (早稲田大学グリークラブ) / SEKAINORYO (早稲田大学グリークラブ) / クリプチッド (早稲田大学グリークラブ) / なおゆき (早稲田大学グリークラブ) / こっしー (早稲田大学グリークラブ) / aosaki / MelodicTaste (http://taste-f.sakura.ne.jp/Melodic/) / 雲丹 / WIP (http://wip-music.jp/) / ひょん / Music is VFR (CC-BY 4.0) / だいすけ (from https://youtu.be/QYmWmrI4ezg) / えつむ / 小豆戒斗 / 那々海ゆあ / 芋 / 桜瀬尋 / 岡松　丈 / 杜川　彦 / 瀬戸　陽子 / NAOKA / 武川楓 / べ～ / 浅沼諒空 / T-182 / 矢塚翔 / がんくま / 野口あきら。署名不表示原作者为本站背书。 发行方日文字幕署名：OPAP-JP contributors · 藻 · CC BY 4.0。字幕由 OPAP-JP 发布；Kotobit 转换为 WebVTT。",
+    "cues": [
+      {
+        "start_ms": 4560,
+        "end_ms": 9440,
+        "sentence": "おはようございます。ご利用ありがとうございます。",
+        "translation_zh": "早上好，感谢您的乘坐。",
+        "words": [
+          "おはようございます",
+          "利用"
+        ]
+      },
+      {
+        "start_ms": 10520,
+        "end_ms": 16740,
+        "sentence": "わたし、システム課のはずなんですけどね。最近、現場の手伝いばっかりです。",
+        "translation_zh": "我明明应该是系统科的人啊，可最近净是在一线帮忙。",
+        "words": [
+          "現場",
+          "手伝い"
+        ]
+      },
+      {
+        "start_ms": 27990,
+        "end_ms": 32540,
+        "sentence": "ただの研修ですよね。業務の流れを知るための。",
+        "translation_zh": "应该只是培训吧，为了熟悉业务流程。",
+        "words": [
+          "研修",
+          "業務"
+        ]
+      },
+      {
+        "start_ms": 153910,
+        "end_ms": 157260,
+        "sentence": "久々のシステム課はもぬけの殻でした。",
+        "translation_zh": "好久没回系统科，回来一看，竟然空无一人。",
+        "words": [
+          "久々",
+          "もぬけの殻"
+        ]
+      },
+      {
+        "start_ms": 157840,
+        "end_ms": 162280,
+        "sentence": "出勤簿……と。少佐は休暇でライサに。",
+        "translation_zh": "我看看出勤簿……少佐休假，去赖萨了。",
+        "words": [
+          "出勤簿",
+          "休暇"
+        ]
+      },
+      {
+        "start_ms": 190610,
+        "end_ms": 195140,
+        "sentence": "おはよう……。あ、課長、おはようございます。",
+        "translation_zh": "早……。啊，科长，早上好。",
+        "words": [
+          "課長"
+        ]
+      },
+      {
+        "start_ms": 196120,
+        "end_ms": 199220,
+        "sentence": "その……急で悪いんだけど……。",
+        "translation_zh": "那个……这么突然有点不好意思……。",
+        "words": [
+          "急"
+        ]
+      },
+      {
+        "start_ms": 203590,
+        "end_ms": 206200,
+        "sentence": "とうとう子会社出向です。",
+        "translation_zh": "我终于还是被派到子公司了。",
+        "words": [
+          "子会社",
+          "出向"
+        ]
+      },
+      {
+        "start_ms": 212000,
+        "end_ms": 214990,
+        "sentence": "この一番奥が開発一課です。",
+        "translation_zh": "最里面那里就是开发一科。",
+        "words": [
+          "奥"
+        ]
+      },
+      {
+        "start_ms": 247120,
+        "end_ms": 249240,
+        "sentence": "先輩も出向でしたか。",
+        "translation_zh": "原来前辈您也是外派来的啊。",
+        "words": [
+          "先輩"
+        ]
+      },
+      {
+        "start_ms": 297190,
+        "end_ms": 298535,
+        "sentence": "頑張ります。",
+        "translation_zh": "我会尽力的。",
+        "words": [
+          "頑張る"
+        ]
+      },
+      {
+        "start_ms": 325110,
+        "end_ms": 327745,
+        "sentence": "申し訳ありません……。",
+        "translation_zh": "非常抱歉……。",
+        "words": [
+          "申し訳ありません"
+        ]
+      },
+      {
+        "start_ms": 327760,
+        "end_ms": 330740,
+        "sentence": "親会社ってそんなに偉いのかなあ……。",
+        "translation_zh": "母公司就那么了不起吗……？",
+        "words": [
+          "親会社"
+        ]
+      },
+      {
+        "start_ms": 347795,
+        "end_ms": 350100,
+        "sentence": "なんか変なこと言いましたっけ……？",
+        "translation_zh": "我刚才说了什么奇怪的话吗……？",
+        "words": [
+          "変"
+        ]
+      },
+      {
+        "start_ms": 452050,
+        "end_ms": 457725,
+        "sentence": "まさか、この納期って当初のままなんじゃ……。正解。",
+        "translation_zh": "该不会交期还跟最初定的一样吧……。答对了。",
+        "words": [
+          "納期",
+          "当初"
+        ]
+      },
+      {
+        "start_ms": 457725,
+        "end_ms": 461670,
+        "sentence": "納期なんて延びない。親会社には逆らえない。",
+        "translation_zh": "交期可延不了，我们没法违抗母公司。",
+        "words": [
+          "延びる"
+        ]
+      },
+      {
+        "start_ms": 657680,
+        "end_ms": 662140,
+        "sentence": "このお芋、けっこうおいしいですね。この甘さは……。",
+        "translation_zh": "这个烤红薯还挺好吃的。这甜味……。",
+        "words": [
+          "甘さ"
+        ]
+      },
+      {
+        "start_ms": 796420,
+        "end_ms": 801320,
+        "sentence": "ところで、二人ともうまくやっているかしら。",
+        "translation_zh": "对了，不知道他们俩工作还顺不顺利。",
+        "words": [
+          "ところで"
+        ]
+      },
+      {
+        "start_ms": 1006640,
+        "end_ms": 1014200,
+        "sentence": "実現のため、一緒に作戦を考えていただけませんか。よろしくお願いします！",
+        "translation_zh": "为了把这件事办成，能请您和我一起想个办法吗？拜托您了！",
+        "words": [
+          "一緒に",
+          "作戦"
+        ]
+      },
+      {
+        "start_ms": 1023510,
+        "end_ms": 1026780,
+        "sentence": "根回しはきわめてスムーズに運びました。",
+        "translation_zh": "事先的协调沟通进行得非常顺利。",
+        "words": [
+          "根回し"
+        ]
+      }
+    ],
+    "japanese_captions": "ep02-9a66638d2c92.ja.vtt"
+  },
+  {
+    "id": "ep03p1",
+    "title": "第3话 之一｜セキュリティに完璧を求めるのは間違っているだろうか（1/4）",
+    "video": "ep03p1-7319e2121c02.mp4",
+    "poster": "ep03p1-7319e2121c02.jpg",
+    "captions": "ep03p1-7319e2121c02.study.vtt",
+    "duration_ms": 512975,
+    "source_url": "https://www.youtube.com/watch?v=Sim3-h5kw4s",
+    "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《こうしす！》第3话 Part1。Copyright © 2017 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。 发行方日文字幕署名：OPAP-JP contributors · 井二かける · CC BY 4.0。字幕由 OPAP-JP 发布；Kotobit 转换为 WebVTT。",
+    "cues": [
+      {
+        "start_ms": 26360,
+        "end_ms": 33600,
+        "sentence": "でも、きっといつか仲良くできるはずだと信じている。",
+        "translation_zh": "可是，我相信总有一天能和它们好好相处。",
+        "words": [
+          "仲良く",
+          "信じる"
+        ]
+      },
+      {
+        "start_ms": 152840,
+        "end_ms": 157900,
+        "sentence": "諸君一人一人が鉄道を支えているという自覚を持ってほしい。",
+        "translation_zh": "希望各位都意识到，是你们每一个人在支撑铁路的运转。",
+        "words": [
+          "鉄道",
+          "自覚"
+        ]
+      },
+      {
+        "start_ms": 157900,
+        "end_ms": 164540,
+        "sentence": "安心と安全こそがお客様の信頼を得る鍵や。",
+        "translation_zh": "让乘客安心、保障安全，这才是赢得乘客信任的关键。",
+        "words": [
+          "信頼",
+          "鍵"
+        ]
+      },
+      {
+        "start_ms": 227160,
+        "end_ms": 233140,
+        "sentence": "システム課に連絡しないと。クビになるぞ、君も私も。",
+        "translation_zh": "得联系系统科了。不然你我都得被炒鱿鱼。",
+        "words": [
+          "連絡"
+        ]
+      },
+      {
+        "start_ms": 238640,
+        "end_ms": 244020,
+        "sentence": "ああ、いいですよ。次から気をつけてくださいね。",
+        "translation_zh": "啊，可以。下次要注意哦。",
+        "words": [
+          "気をつける"
+        ]
+      },
+      {
+        "start_ms": 254520,
+        "end_ms": 257420,
+        "sentence": "葛城取締役、本気だからね。",
+        "translation_zh": "葛城董事可是认真的。",
+        "words": [
+          "本気",
+          "取締役"
+        ]
+      },
+      {
+        "start_ms": 257560,
+        "end_ms": 262860,
+        "sentence": "もうちょっとは自覚を持って、他人に迷惑をかけないようにしなさい。はい。",
+        "translation_zh": "再自觉一点，别给别人添麻烦。是。",
+        "words": [
+          "迷惑"
+        ]
+      },
+      {
+        "start_ms": 264760,
+        "end_ms": 270440,
+        "sentence": "ううう、こんな日に限ってついてない。",
+        "translation_zh": "唉，偏偏在这种日子这么不走运。",
+        "words": [
+          "ついてない"
+        ]
+      },
+      {
+        "start_ms": 277040,
+        "end_ms": 282700,
+        "sentence": "お電話ありがとうございます。京姫鉄道広報課、英賀保と申します。",
+        "translation_zh": "感谢您的来电，这里是京姬铁路公关科，我姓英贺保。",
+        "words": [
+          "広報",
+          "申す"
+        ]
+      },
+      {
+        "start_ms": 314360,
+        "end_ms": 316960,
+        "sentence": "ま、少しは気分が変わったかも。",
+        "translation_zh": "嗯，心情也许多少变了些。",
+        "words": [
+          "気分"
+        ]
+      },
+      {
+        "start_ms": 415320,
+        "end_ms": 420380,
+        "sentence": "何か、また垂水先輩がいない気がするんですが。",
+        "translation_zh": "怎么感觉垂水前辈又不在啊。",
+        "words": [
+          "気がする"
+        ]
+      },
+      {
+        "start_ms": 422520,
+        "end_ms": 429820,
+        "sentence": "安心しろ、あれは趣味だ。確か列車の運転だったか、臨時で。ほぼ趣味ね。",
+        "translation_zh": "放心，那是她的爱好。我记得是临时去开列车吧。几乎就是兴趣使然。",
+        "words": [
+          "趣味",
+          "臨時"
+        ]
+      }
+    ],
+    "japanese_captions": "ep03p1-7319e2121c02.ja.vtt"
+  },
+  {
+    "id": "ep03p2",
+    "title": "第3话 之二｜セキュリティに完璧を求めるのは間違っているだろうか（2/4）",
+    "video": "ep03p2-93c760a04e6c.mp4",
+    "poster": "ep03p2-93c760a04e6c.jpg",
+    "captions": "ep03p2-93c760a04e6c.study.vtt",
+    "duration_ms": 857536,
+    "source_url": "https://www.youtube.com/watch?v=FzuYg6e4naE",
+    "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《こうしす！》第3话 Part2。Copyright © 2019 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。",
+    "cues": [
+      {
+        "start_ms": 120900,
+        "end_ms": 127180,
+        "sentence": "定時まだぁ？　定時まであと七時間はあるが。",
+        "translation_zh": "还没到下班时间吗？离下班起码还有七小时呢。",
+        "words": [
+          "定時"
+        ]
+      },
+      {
+        "start_ms": 132300,
+        "end_ms": 134520,
+        "sentence": "少佐は楽しそうですね。",
+        "translation_zh": "少佐您看上去挺开心啊。",
+        "words": [
+          "楽しそう"
+        ]
+      },
+      {
+        "start_ms": 137570,
+        "end_ms": 140890,
+        "sentence": "おお、仕事ですか。珍しい。",
+        "translation_zh": "哦，在工作啊？真少见。",
+        "words": [
+          "珍しい"
+        ]
+      },
+      {
+        "start_ms": 175120,
+        "end_ms": 177010,
+        "sentence": "仕事してください。",
+        "translation_zh": "请干正事。",
+        "words": [
+          "仕事"
+        ]
+      },
+      {
+        "start_ms": 189610,
+        "end_ms": 193430,
+        "sentence": "國鉄公安の篠山と申します。いつもお世話になっております。",
+        "translation_zh": "我是国铁公安的篠山，平时承蒙关照。",
+        "words": [
+          "お世話になっております"
+        ]
+      },
+      {
+        "start_ms": 193430,
+        "end_ms": 197050,
+        "sentence": "えっ、外線？　あ、お、お世話になっております。",
+        "translation_zh": "咦，外线？啊，平、平时承蒙关照。",
+        "words": [
+          "外線"
+        ]
+      },
+      {
+        "start_ms": 208820,
+        "end_ms": 211440,
+        "sentence": "ごぶさたー。ささみんだよー。",
+        "translation_zh": "好久没联系啦，我是小砂沙美呀。",
+        "words": [
+          "ごぶさた"
+        ]
+      },
+      {
+        "start_ms": 212240,
+        "end_ms": 214540,
+        "sentence": "今日は姫路に来てるんだ。",
+        "translation_zh": "我今天到姬路来了。",
+        "words": [
+          "今日"
+        ]
+      },
+      {
+        "start_ms": 215890,
+        "end_ms": 220950,
+        "sentence": "へっ。こいつ、高校と大学が同じだった人です。",
+        "translation_zh": "呃，这家伙高中和大学都跟我念同一所。",
+        "words": [
+          "高校",
+          "同じ"
+        ]
+      },
+      {
+        "start_ms": 227300,
+        "end_ms": 230550,
+        "sentence": "失礼ですが、ご用件は？",
+        "translation_zh": "不好意思，请问您来电有什么事？",
+        "words": [
+          "用件"
+        ]
+      },
+      {
+        "start_ms": 230730,
+        "end_ms": 232860,
+        "sentence": "もう、つれないなぁ。",
+        "translation_zh": "哎呀，你可真冷淡。",
+        "words": [
+          "つれない"
+        ]
+      },
+      {
+        "start_ms": 245380,
+        "end_ms": 248100,
+        "sentence": "じゃあ、なるはやでお願いね。",
+        "translation_zh": "那就拜托你尽快处理啦。",
+        "words": [
+          "なるはや"
+        ]
+      },
+      {
+        "start_ms": 304920,
+        "end_ms": 309670,
+        "sentence": "無理だよ。あいつ、労組幹部出身だから手強いんだ。",
+        "translation_zh": "这可办不到。他以前是工会干部，不好对付。",
+        "words": [
+          "手強い"
+        ]
+      },
+      {
+        "start_ms": 315800,
+        "end_ms": 319520,
+        "sentence": "仕方ない。つかんでいる情報を整理しましょう。",
+        "translation_zh": "没办法。我们把已经掌握的信息整理一下吧。",
+        "words": [
+          "整理",
+          "仕方ない"
+        ]
+      },
+      {
+        "start_ms": 338120,
+        "end_ms": 340110,
+        "sentence": "関係部署にヒアリングは？",
+        "translation_zh": "向相关部门了解过情况了吗？",
+        "words": [
+          "部署",
+          "ヒアリング"
+        ]
+      },
+      {
+        "start_ms": 426490,
+        "end_ms": 431330,
+        "sentence": "何も確証はない。でも、念には念を。",
+        "translation_zh": "还没有任何确凿的证据。不过，还是小心再小心。",
+        "words": [
+          "確証"
+        ]
+      },
+      {
+        "start_ms": 589150,
+        "end_ms": 593200,
+        "sentence": "あの、一時間も止まってますけど、どうなってるんですか？",
+        "translation_zh": "请问，已经停了一个小时了，到底是怎么回事？",
+        "words": [
+          "止まる"
+        ]
+      },
+      {
+        "start_ms": 593420,
+        "end_ms": 597920,
+        "sentence": "すみません、新しい情報がなくて。",
+        "translation_zh": "抱歉，我们还没有新的消息。",
+        "words": [
+          "情報"
+        ]
+      },
+      {
+        "start_ms": 621380,
+        "end_ms": 623550,
+        "sentence": "運転再開はまだですか？",
+        "translation_zh": "还不能恢复行车吗？",
+        "words": [
+          "再開"
+        ]
+      },
+      {
+        "start_ms": 642420,
+        "end_ms": 644870,
+        "sentence": "問い合わせがパンク状態です。",
+        "translation_zh": "咨询太多，已经应付不过来了。",
+        "words": [
+          "問い合わせ"
+        ]
+      },
+      {
+        "start_ms": 693620,
+        "end_ms": 696370,
+        "sentence": "これはどういった状況なんでしょうか？",
+        "translation_zh": "请问现在究竟是什么情况？",
+        "words": [
+          "状況"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ep03p4",
+    "title": "第3话 完结篇｜セキュリティに完璧を求めるのは間違っているだろうか（4/4）",
+    "video": "ep03p4-70602fe4ccc4.mp4",
+    "poster": "ep03p4-70602fe4ccc4.jpg",
+    "captions": "ep03p4-70602fe4ccc4.study.vtt",
+    "duration_ms": 1205185,
+    "source_url": "https://www.youtube.com/watch?v=YHvzxVRL3E8",
+    "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《こうしす！》第3话 Part4。Copyright © 2024 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。",
+    "cues": [
+      {
+        "start_ms": 50890,
+        "end_ms": 58930,
+        "sentence": "あっ、突然失礼いたします。京姫鉄道株式会社の祝園と申します。",
+        "translation_zh": "冒昧打扰了，我是京姬铁路株式会社的祝园。",
+        "words": [
+          "突然"
+        ]
+      },
+      {
+        "start_ms": 248310,
+        "end_ms": 251840,
+        "sentence": "キーボードの仕入れ先に聞けよ。俺じゃねえよ。",
+        "translation_zh": "去问供货商啊，又不是我。",
+        "words": [
+          "仕入れ先"
+        ]
+      },
+      {
+        "start_ms": 253310,
+        "end_ms": 259520,
+        "sentence": "英賀保の件を聞く限り、あなたは最初からすべてを知っていたとしか思えない。",
+        "translation_zh": "就英贺保那件事来看，我只能认为你从一开始就知道一切。",
+        "words": [
+          "最初"
+        ]
+      },
+      {
+        "start_ms": 270100,
+        "end_ms": 276730,
+        "sentence": "いえ、むしろ、なぜもっと前にキーボードの交換を提案しなかったのでしょうか。",
+        "translation_zh": "不，倒不如说，你为什么没有更早提议更换键盘呢？",
+        "words": [
+          "提案",
+          "交換"
+        ]
+      },
+      {
+        "start_ms": 287060,
+        "end_ms": 290840,
+        "sentence": "確かに、その点は私も不思議に思いました。",
+        "translation_zh": "的确，那一点我也觉得奇怪。",
+        "words": [
+          "確かに"
+        ]
+      },
+      {
+        "start_ms": 427320,
+        "end_ms": 429650,
+        "sentence": "そういう態度がムカつくんだよ。",
+        "translation_zh": "你这种态度真让人火大。",
+        "words": [
+          "態度",
+          "ムカつく"
+        ]
+      },
+      {
+        "start_ms": 664020,
+        "end_ms": 671000,
+        "sentence": "京鉄バスさん、お願いします！　よっしゃ、任せとき！",
+        "translation_zh": "京铁巴士的各位，拜托了！好嘞，交给我！",
+        "words": [
+          "任せる"
+        ]
+      },
+      {
+        "start_ms": 823780,
+        "end_ms": 835500,
+        "sentence": "このたびは、お客様ならびに関係者の皆様にご迷惑、ご心配をおかけいたしましたことを、深く、深くお詫び申し上げます。",
+        "translation_zh": "此次给乘客和各位相关人士添了麻烦，也让大家担心，我们深表歉意。",
+        "words": [
+          "お詫び",
+          "関係者"
+        ]
+      },
+      {
+        "start_ms": 836260,
+        "end_ms": 838690,
+        "sentence": "誠に申し訳ございませんでした。",
+        "translation_zh": "实在非常抱歉。",
+        "words": [
+          "誠に"
+        ]
+      },
+      {
+        "start_ms": 992230,
+        "end_ms": 998590,
+        "sentence": "そういえば、今回解決の糸口になったのは、英賀保さんの連絡でした。",
+        "translation_zh": "说起来，这次解决问题的线索，正是英贺保的那通联络。",
+        "words": [
+          "糸口",
+          "そういえば"
+        ]
+      }
+    ]
+  }
+]
