@@ -439,6 +439,8 @@ export const review = {
   queue: (filters?: { deck_id?: string; lang?: Lang; limit?: number }, signal?: AbortSignal) => request<ReviewCard[]>(`/review/queue${query(filters)}`, { signal }),
   quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; daily_plan?: boolean }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
   submit: (data: { word_id: number; rating: Rating; request_id?: string }) => request<ReviewResult>(
+    '/review/submit', json('POST', data, data.request_id ? AbortSignal.timeout(20_000) : undefined),
+  ),
   stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
   master: (word_id: number) => request<ReviewState>('/review/master', json('POST', { word_id })),
   unmaster: (word_id: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id })),
