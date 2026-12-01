@@ -346,6 +346,7 @@ export class ApiError extends Error {
 }
 
 const errorLabels: Record<string, string> = {
+  'Practice account changed': '登录账号已变更，请刷新页面，以当前账号继续。',
   'Deck not found': '找不到这个词库。',
   'Word not found': '找不到这个词条。',
   'Deck ID already exists': '此词库标识已被使用。',
@@ -457,12 +458,12 @@ export const words = {
 export const searchExamples = (filters: ExampleFilters & { q: string }, signal?: AbortSignal) => request<Example[]>(`/examples/search${query(filters)}`, { signal });
 export const review = {
   queue: (filters?: { deck_id?: string; lang?: Lang; limit?: number }, signal?: AbortSignal) => request<ReviewCard[]>(`/review/queue${query(filters)}`, { signal }),
-  quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; daily_plan?: boolean; video_only?: boolean }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
-  submit: (data: { word_id: number; rating: Rating; request_id?: string }) => request<ReviewResult>(
+  quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; daily_plan?: boolean; video_only?: boolean; resume?: boolean; expected_user_id?: number }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
+  submit: (data: { word_id: number; rating: Rating; request_id?: string; expected_user_id?: number }) => request<ReviewResult>(
     '/review/submit', json('POST', data, data.request_id ? AbortSignal.timeout(20_000) : undefined),
   ),
   stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
-  master: (word_id: number) => request<ReviewState>('/review/master', json('POST', { word_id })),
+  master: (word_id: number, expected_user_id?: number) => request<ReviewState>('/review/master', json('POST', { word_id, expected_user_id })),
   unmaster: (word_id: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id })),
   mistakes: (filters?: { lang?: Lang; deck_id?: string; limit?: number; offset?: number }, signal?: AbortSignal) =>
     request<WordPage>(`/review/mistakes${query(filters)}`, { signal }),
