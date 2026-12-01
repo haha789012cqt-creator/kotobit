@@ -99,9 +99,9 @@ flowchart LR
 ## 4. 部署与构建约定
 
 由于目标云服务器物理内存为 1.6 GiB（另配 2 GiB Swap），遵循**「本地编译前端、服务器快速打镜像」**流程：
-1. 本地执行 `cd frontend && npm run build` 生成 `frontend/dist/`；
-2. 通过 `rsync` 同步 `backend/` 与 `frontend/dist/` 至 `/opt/kotobit/`；
-3. 服务器使用 `Dockerfile.prebuilt`（复用已缓存的 Python 依赖层）数秒完成镜像构建并 `docker compose up -d --no-build` 平滑重启。
+1. 发布脚本从指定 Git 提交提取运行时代码并在本机编译前端。
+2. SSH 上传 SHA-256 校验过的运行包，Docker 的构建目录只包含运行时文件。
+3. 服务器在线备份 SQLite，在数据库副本上验证候选镜像；正式切换后再次检查服务和镜像 ID。操作命令及失败恢复见 [生产发布说明](deployment.md)。
 
 ## 会话与网络中断
 

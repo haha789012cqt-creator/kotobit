@@ -65,16 +65,15 @@ uvicorn app.main:app --app-dir backend --reload --port 8000
 cd frontend && npm install && npm run dev
 ```
 
-### 3. 生产单容器部署（低内存服务器推荐预构建模式）
+### 3. 生产单容器部署
+
+先在目标主机准备配置和数据目录，在本机通过 SSH 别名发布已提交的版本。
 
 ```bash
-# 本地先构建前端静态资源
-cd frontend && npm run build && cd ..
-
-# 在服务器用预构建 Dockerfile 启动单容器
-docker build -f Dockerfile.prebuilt -t kotobit:latest .
-docker compose up -d --no-build
+REMOTE_HOST=kotobit-prod REMOTE_DIR=/opt/kotobit ./scripts/deploy.sh HEAD
 ```
+
+代理配置、备份位置、健康检查和回退流程见 [生产发布说明](docs/deployment.md)。
 
 ### 4. 运行自动化测试
 
