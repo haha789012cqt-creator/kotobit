@@ -65,3 +65,13 @@ test('only show episode previews that contain the selected vocabulary until expa
   assert.deepEqual(previewsForWord(videos, '生徒会').map(v => v.title), ['主预告', '第 5 集']);
   assert.deepEqual(previewsForWord(videos, '').map(v => v.title), ['主预告']);
 });
+
+test('anime cards distinguish the work soundtrack, added narration and thematic practice', async () => {
+  const { animeExampleLabel } = await import('../src/lib/sceneMedia.ts');
+  const card = (meta, video_url = null, source_type = 'anime') => ({source_type, source_meta: meta, video_url});
+  assert.equal(animeExampleLabel(card({context_style:'dialogue_passage'})), '作品主题例句');
+  assert.equal(animeExampleLabel(card({context_style:'original_learning_example'})), '原创学习例句');
+  assert.equal(animeExampleLabel(card({audio_source:'作品日语原声'}, '/media/example.mp4')), '动画原声');
+  assert.equal(animeExampleLabel(card({audio_source:'原创日语合成旁白，原片无声'}, '/media/example.mp4')), '动画画面 · 合成旁白');
+  assert.equal(animeExampleLabel(card({context_style:'dialogue_passage'}, null, 'real_life')), undefined);
+});

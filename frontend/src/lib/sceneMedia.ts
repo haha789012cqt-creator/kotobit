@@ -91,3 +91,14 @@ export function officialCueWords(videos: OfficialVideo[]): string[] {
 export function previewsForWord(videos: OfficialVideo[], word?: string) {
   return videos.filter(video => !video.episode || video.cues?.some(cue => cue.word === word));
 }
+
+export function animeExampleLabel(example: Example): string | undefined {
+  if (example.source_type !== 'anime') return;
+  const { audio_source, context_style } = example.source_meta;
+  if (example.video_url) {
+    if (audio_source === '作品日语原声') return '动画原声';
+    if (typeof audio_source === 'string' && audio_source.includes('合成旁白')) return '动画画面 · 合成旁白';
+  }
+  if (context_style === 'dialogue_passage') return '作品主题例句';
+  if (context_style === 'original_learning_example') return '原创学习例句';
+}

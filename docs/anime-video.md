@@ -56,3 +56,5 @@
 ## 词汇页的作品封面
 
 词汇页会为已导入的《こうしす！》展示彩色封面，词数取自当前词库。封面来自第 3 话 Part 2 中询问何时恢复行车的驾驶室场景，与词库包内的 `media/kosys-32-62138.webp` 为同一帧。© 2019 OPAP-JP contributors，CC BY 4.0。页面按视口裁切展示，封面下方可展开完整来源。[原片](https://www.youtube.com/watch?v=FzuYg6e4naE) · [逐集署名](https://opap.jp/contributors/kosys_ep03.html) · [许可](https://creativecommons.org/licenses/by/4.0/)
+
+词卡按素材来源标注「动画原声」「动画画面 · 合成旁白」「原创学习例句」或「作品主题例句」。老词库中的场景练习与官方视频时间点各自展示，方便学习者辨认正在跟读的内容。

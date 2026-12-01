@@ -2,7 +2,7 @@ import { Eye, EyeOff, Repeat2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Example, Token } from '../lib/api';
 import { audio, textKey, urlKey } from '../lib/audio';
-import { attributionUrl } from '../lib/sceneMedia';
+import { animeExampleLabel, attributionUrl } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { registerLabel, sceneLabels } from '../lib/ui';
 import { InteractiveSentence } from './InteractiveSentence';
@@ -65,7 +65,7 @@ export function ExampleCard({ example, initialMask = '全显', onInspectToken }:
       ? (mask !== '盲听' || peek) && <SceneVideo key={example.video_url} src={example.video_url} poster={example.image_url} title={example.source_title} loop={loop} />
       : example.image_url && !brokenImage && <img className="example-image" src={example.image_url} alt={example.source_title || '例句场景'} loading="lazy" onError={() => setBrokenImage(true)} />}
     <div className="example-body">
-      <div className="example-top"><div className="inline-wrap"><span className={`badge scene-${example.source_type}`}>{sceneLabels[example.source_type]}</span>
+      <div className="example-top"><div className="inline-wrap"><span className={`badge scene-${example.source_type}`}>{animeExampleLabel(example) ?? sceneLabels[example.source_type]}</span>
         {example.source_title && <span className="source-title">{example.source_title}</span>}
         {registers.map(tag => <span className="badge neutral" key={tag}>{registerLabel(tag)}</span>)}</div>
         <div className="segments compact" aria-label="例句显示模式">{masks.map(item => <button key={item} aria-pressed={mask === item} onClick={() => { setMask(item); setPeek(false); }}>{item}</button>)}</div>
