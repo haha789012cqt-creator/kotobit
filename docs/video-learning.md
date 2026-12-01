@@ -2,7 +2,11 @@
 
 ## 免登录试听
 
-首页提供两道可直接观看、作答和重播的英语原声题。「Watch out!」练提醒对方，「Nothing to worry about.」练安慰对方。答题后显示英文原句、中文语义和用法，点击「换一道」切换。游客练习无需账户，也不写入个人复习记录。视频在用户点击播放时加载。
+首页默认打开日语动画题。看《太郎的火车》里的过桥镜头，听日语旁白并选择画面含义。还可以切到两道英语电影原声题。「Watch out!」练提醒对方，「Nothing to worry about.」练安慰对方。答题后显示英文原句、中文语义和用法，点击「换一道」切换。游客练习无需账户，也不写入个人复习记录。视频在用户点击播放时加载。
+
+## 日本动画《太郎的火车》
+
+村田安司 1929 年的《太郎さんの汽車》由真人序幕与动画构成。专属词库 `packs/anime-taro-train.zip` 精选 15 段作品中的动画，38 个词覆盖汽車、鉄橋、車輪、洗面台等。所有镜头均为本站自托管。原片无声，站内日语旁白为原创场景描述，附假名和中文。卡片提供画面与音色署名、原片时间和作品链接。Wikimedia Commons 的原始文件页将影片标为公有领域。[作品与授权](https://commons.wikimedia.org/wiki/File:Tar%C3%B4-san_no_kisha_(1929).webm) · [Mei 音色声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
 
 ## 英语电影原声
 

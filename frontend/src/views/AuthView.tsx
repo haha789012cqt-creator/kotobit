@@ -52,8 +52,8 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
             <button type="button" className="text-btn auth-mobile-login" onClick={() => document.getElementById('auth-phone')?.focus()}>{mode === 'login' ? '前往登录' : '前往注册'}</button>
           </div>
           <div className="auth-hero-copy">
-            <h1>跟着一段对白，<br />记住一个表达。</h1>
-            <p className="auth-lead">用英日视频和双语例句学词，在下一次复习里把它想起来。</p>
+            <h1>从一段动画，<br />听懂一句日语。</h1>
+            <p className="auth-lead">先看一段，猜猜词义。登录后可选喜欢的动漫词库，也可以用英语电影对白练听力。</p>
           </div>
           <GuestScene />
         </section>
