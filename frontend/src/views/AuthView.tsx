@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { auth, errorMessage } from '../lib/api';
 import type { UserMe } from '../lib/api';
 import { ErrorNotice } from '../components/Ui';
+import { studyHash } from '../lib/studyLinks';
 import { GuestScene } from '../components/GuestScene';
 
 export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: UserMe) => void }) {
@@ -11,6 +12,7 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [continueWord, setContinueWord] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -55,7 +57,16 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
             <h1>从一段动画，<br />听懂一句日语。</h1>
             <p className="auth-lead">先看一段，猜猜词义。登录后可选喜欢的动漫词库，也可以用英语电影对白练听力。</p>
           </div>
-          <GuestScene />
+          <GuestScene onContinue={(deck, word) => {
+            setContinueWord(word);
+            const target = studyHash(deck, word);
+            const focusPhone = () => document.getElementById('auth-phone')?.focus();
+            if (window.location.hash === target) focusPhone();
+            else {
+              window.addEventListener('hashchange', focusPhone, { once: true });
+              window.location.hash = target;
+            }
+          }} />
         </section>
 
         <section className="card auth-card" aria-label={mode === 'login' ? '登录' : '注册'}>
@@ -82,7 +93,7 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
             <div className="auth-form-head">
               <h2>{mode === 'login' ? '欢迎回来' : '创建学习账号'}</h2>
               <p className="muted">
-                {mode === 'login'
+                {continueWord ? `进入账号后打开「${continueWord}」词卡。` : mode === 'login'
                   ? '输入手机号和密码进入你的个人学习空间。'
                   : '注册后默认分配为「普通用户」，由管理员为你配置功能权限与 AI 额度。'}
               </p>

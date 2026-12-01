@@ -435,6 +435,7 @@ export const admin = {
 };
 
 export const decks = {
+  guestSamples: (signal?: AbortSignal) => request<{deck: string; word: string}[]>('/decks/guest-samples', { signal }),
   episodes: (id: string, signal?: AbortSignal) =>
     request<LearningEpisode[]>(`/decks/${encodeURIComponent(id)}/episodes`, { signal }),
   list: (signal?: AbortSignal) => request<Deck[]>('/decks', { signal }),

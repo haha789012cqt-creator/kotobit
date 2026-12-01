@@ -27,6 +27,18 @@ def list_decks(conn: Db, user: Reader) -> list[JsonObject]:
     )]
 
 
+@router.get("/guest-samples")
+def guest_samples(conn: Db) -> list[dict[str, str]]:
+    """Only the five public word targets used by the built-in guest exercises."""
+    return [dict(row) for row in conn.execute("""
+        WITH samples(deck, word) AS (VALUES ('anime-kosys','申す'), ('anime-taro-train','鉄橋'),
+            ('anime-seitokai-ana','遅刻'), ('en-scene-clips','watch out'), ('en-scene-clips','worry about'))
+        SELECT s.deck,s.word FROM samples s JOIN decks d ON d.id=s.deck AND d.owner_user_id IS NULL
+        WHERE EXISTS (SELECT 1 FROM deck_words dw JOIN words w ON w.id=dw.word_id
+                      WHERE dw.deck_id=d.id AND w.text=s.word AND w.owner_user_id IS NULL)
+    """)]
+
+
 @router.post("", status_code=201)
 def create_deck(payload: DeckCreate, conn: Db, user: Writer) -> JsonObject:
     if reserved_deck_id(payload.id):

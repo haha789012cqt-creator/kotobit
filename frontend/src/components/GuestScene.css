@@ -21,3 +21,9 @@
 @media (max-width: 860px) {
   .auth-brand .auth-mobile-login { display: inline-flex; margin-inline-start: auto; }
 }
+
+.guest-picker { min-width: 0; }
+.guest-picker select { max-width: 100%; font-size: 12px; }
+.guest-official { display: grid; gap: 8px; align-content: center; justify-items: center; min-height: 120px; background: #eceef8; }
+.guest-official iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.guest-official a { font-size: 12px; text-decoration: underline; padding-bottom: 5px; }

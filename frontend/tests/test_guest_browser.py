@@ -30,3 +30,26 @@ def test_guest_can_try_both_languages_without_signing_in(browser, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     finally:
         page.close()
+
+
+def test_guest_can_choose_the_student_council_preview_and_continue_to_the_exact_word(browser):
+    page = browser.new_page(viewport={"width":390,"height":844})
+    page.set_default_timeout(3000)
+    external = []
+    try:
+        page.route("**/api/auth/me",lambda r:r.fulfill(status=401,body="{}"))
+        page.route("**/api/decks/guest-samples",lambda r:r.fulfill(json=[{"deck":"anime-seitokai-ana","word":"遅刻"}]))
+        page.route("**/www.youtube-nocookie.com/**",lambda r:(external.append(r.request.url),r.fulfill(body="<html></html>",content_type="text/html")))
+        page.goto(URL+"/#vocab?deck=anime-seitokai-ana")
+        demo=page.get_by_role("region",name="免登录视频练习")
+        select=demo.get_by_label("试听作品")
+        expect(select).to_have_value("anime-seitokai-ana")
+        assert external == [] and demo.locator("iframe").count()==0
+        demo.get_by_role("button",name="播放官方片段").click()
+        expect(demo.locator("iframe")).to_have_attribute("src", "https://www.youtube-nocookie.com/embed/nHiaLaCVxmg?autoplay=1&playsinline=1&start=34&end=37")
+        demo.get_by_role("button",name="要迟到了",exact=True).click()
+        demo.get_by_role("button",name="登录后继续学「遅刻」").click()
+        expect(page.get_by_role("textbox",name="手机号")).to_be_focused()
+        assert "deck=anime-seitokai-ana" in page.url and "%E9%81%85%E5%88%BB" in page.url
+    finally:
+        page.close()
