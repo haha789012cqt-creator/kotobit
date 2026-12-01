@@ -2,6 +2,44 @@
   "status": "verified-excerpts-only",
   "episodes": [
     {
+      "episode_id": "ep01",
+      "version": "第1话改订2版 v0.9.2-RC3 · 日本 OPAP-JP 原版网络发行",
+      "edition_sha_prefix": "58bf114bf88e",
+      "verified_only": true,
+      "source_url": "https://www.youtube.com/watch?v=a-VzjnKgcVI",
+      "credits_url": "https://opap.jp/contributors/kosys_ep01.html",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "script_source": "https://gitlab.com/kosys/kosys-ep01/-/tree/605181365816be89fd5a8fe053c9066a8a88bc98/conte",
+      "audio": "ep01-58bf114bf88e.mp4",
+      "cue_count": 12,
+      "previously_confirmed": 0,
+      "newly_confirmed": 12,
+      "verified_seconds": 47.82,
+      "duration_seconds": 828.233,
+      "caption_tracks": {
+        "ja": {
+          "filename": "ep01-58bf114bf88e.verified.ja.vtt",
+          "sha256": "a3b1bee52a1ec912bf6c3744a55993bae5729f3acd680b64e0e22555853f9c39",
+          "bytes": 1099
+        },
+        "zh": {
+          "filename": "ep01-58bf114bf88e.verified.zh.vtt",
+          "sha256": "d95f2f91d69cb2cacd7910b9957218ccfc38e37af8a96d36eb9bc13e92051edf",
+          "bytes": 940
+        }
+      },
+      "track_labels": {
+        "ja": "日语 · 已核对白",
+        "zh": "中文 · 已核对白"
+      },
+      "attribution": "《こうしす！》第1话改订2版 v0.9.2-RC3。Copyright © 2014 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语原声和片头片尾；附学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep01.html。 全部贡献者与制作分工（原作要求保留）：企画・制作 Open Process Animation Project Japan 監督 Butameron 脚本 Butameron シナリオチェック Taste 玉虫型偵察器 匿名希望 絵コンテ・演出 玉虫型偵察器 Butameron キャラクター原案 Butameron キャラクターデザイン 絢嶺るり 夏野未来 色彩設定 夏野未来 すら Butameron 制服デザイン 麦の人 鉄道設定 Butameron ふぶき 作画 夏野未来 すら なめたけ るみあ 上妻九 どりあん はるまきごはん R子 Butameron 作画監督 禁則事項です♥ 音響 焼田 儚 夏野未来 Butameron 音楽 焼田 儚 3Dモデル作成 sacorama 撮影 玉虫型偵察器 Butameron オープニングアニメーション 絵コンテ・演出 Butameron 撮影/3DCGI Butameron 作画 なめたけ 上妻九 るみあ すら R子 夏野未来 オープニングテーマ 「Try!」 歌: aosaki 作詞: Butameron 作曲/編曲: Melodic Taste (http://taste-f.sakura.ne.jp/Melodic/) エンディングアニメーション 絵コンテ・演出 夏野未来 撮影 伊藤智数 作画 夏野未来 なめたけ 櫛 3D背景 丘理幻視 エンディングテーマ 「will」 :WIP (http://wip-music.jp) 作詞/作曲:ひょん 編曲:WIP 広報 芋 Butameron キャスト 祝園アカネ: えつむ 山家宏佳: 小豆戒斗 垂水結菜: 那々海ゆあ 英賀保芽依: 桜瀬尋 中舟生CIO: ザンジバル斉藤 少佐: 芋 少年: トール おじいさん・他: 岡松 丈 汎用型移動式パキラ: 鈴郷（さとー） 113-3811: 国鉄113系電車 近キトC10編成 他 悪いハッカー: Butameron コンピューターウィルス: Butameron スペシャルサンクス 賛助メンバーの皆様 玉虫型偵察器 他 ライセンス関連文書翻訳協力 株式会社 高橋翻訳事務所 http://www.takahashi-office.jp/ 広告掲載 虚構新聞社 选段对白与时轴核对、假名和中文翻译：Kotobit。",
+      "uncovered": "仅收录学习片段，未核对的对白、歌曲及没有台词的场景均未加字幕。",
+      "evidence": [
+        "以已确认许可的同版原声音轨定位，复核裁剪后的声音和原片画面。",
+        "角色、场景与制作方公开分镜或剧本交叉核对；仅收录成片可辨认的词。"
+      ]
+    },
+    {
       "episode_id": "ep03p2",
       "version": "第3话 之二｜セキュリティに完璧を求めるのは間違っているだろうか（2/4）",
       "edition_sha_prefix": "93c760a04e6c",
@@ -41,6 +79,44 @@
         "首条覆盖 00:47.950–02:08.420，其中“定時まだ”在本版约 02:01 发声。",
         "02:22.180–02:27.340 有键盘音效的完整一句，制作剧本与实际音轨相符，现存镜像相邻字幕未含这句话。",
         "镜像在 08:02.930 至 08:09.930 之间挤了七条字幕；“直ちに列車を止める”实际约 08:09.35 开始。"
+      ]
+    },
+    {
+      "episode_id": "ep03p3",
+      "version": "第3话 Part3 · 日本 OPAP-JP 原版网络发行",
+      "edition_sha_prefix": "79b605af70cf",
+      "verified_only": true,
+      "source_url": "https://www.youtube.com/watch?v=BEHIf9-hfH8",
+      "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "script_source": "https://gitlab.com/kosys/kosys-ep03/-/blob/283817793d0be226a950a3acfe51f24d0a75fcdb/docs/scenario/scenario.txt",
+      "audio": "ep03p3-79b605af70cf.mp4",
+      "cue_count": 12,
+      "previously_confirmed": 0,
+      "newly_confirmed": 12,
+      "verified_seconds": 53.7,
+      "duration_seconds": 967.088,
+      "caption_tracks": {
+        "ja": {
+          "filename": "ep03p3-79b605af70cf.verified.ja.vtt",
+          "sha256": "1551e55081a2e5bfeb2552228b0c449d7debd4877e00ca9fd474e0f2d7da95f3",
+          "bytes": 1273
+        },
+        "zh": {
+          "filename": "ep03p3-79b605af70cf.verified.zh.vtt",
+          "sha256": "65ff2a5b129ace2db54562e418f037f628e2c6e6c453c7c4c1cce19ac9af27d7",
+          "bytes": 1045
+        }
+      },
+      "track_labels": {
+        "ja": "日语 · 已核对白",
+        "zh": "中文 · 已核对白"
+      },
+      "attribution": "《こうしす！》第3话 Part3。Copyright © 2022 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语原声和片头片尾；附学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。 选段对白与时轴核对、假名和中文翻译：Kotobit。",
+      "uncovered": "仅收录学习片段，未核对的对白、歌曲及没有台词的场景均未加字幕。",
+      "evidence": [
+        "以已确认许可的同版原声音轨定位，复核裁剪后的声音和原片画面。",
+        "角色、场景与制作方公开分镜或剧本交叉核对；仅收录成片可辨认的词。"
       ]
     },
     {

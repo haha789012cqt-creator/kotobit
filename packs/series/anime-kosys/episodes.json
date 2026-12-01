@@ -1,5 +1,134 @@
 [
   {
+    "id": "ep01",
+    "title": "第1话｜XPだけどお金がないから使い続けても問題ないよね",
+    "video": "ep01-58bf114bf88e.mp4",
+    "poster": "ep01-58bf114bf88e.jpg",
+    "captions": "ep01-58bf114bf88e.study.vtt",
+    "duration_ms": 828233,
+    "source_url": "https://www.youtube.com/watch?v=a-VzjnKgcVI",
+    "credits_url": "https://opap.jp/contributors/kosys_ep01.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《こうしす！》第1话改订2版 v0.9.2-RC3。Copyright © 2014 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语原声和片头片尾；附学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep01.html。 全部贡献者与制作分工（原作要求保留）：企画・制作 Open Process Animation Project Japan 監督 Butameron 脚本 Butameron シナリオチェック Taste 玉虫型偵察器 匿名希望 絵コンテ・演出 玉虫型偵察器 Butameron キャラクター原案 Butameron キャラクターデザイン 絢嶺るり 夏野未来 色彩設定 夏野未来 すら Butameron 制服デザイン 麦の人 鉄道設定 Butameron ふぶき 作画 夏野未来 すら なめたけ るみあ 上妻九 どりあん はるまきごはん R子 Butameron 作画監督 禁則事項です♥ 音響 焼田 儚 夏野未来 Butameron 音楽 焼田 儚 3Dモデル作成 sacorama 撮影 玉虫型偵察器 Butameron オープニングアニメーション 絵コンテ・演出 Butameron 撮影/3DCGI Butameron 作画 なめたけ 上妻九 るみあ すら R子 夏野未来 オープニングテーマ 「Try!」 歌: aosaki 作詞: Butameron 作曲/編曲: Melodic Taste (http://taste-f.sakura.ne.jp/Melodic/) エンディングアニメーション 絵コンテ・演出 夏野未来 撮影 伊藤智数 作画 夏野未来 なめたけ 櫛 3D背景 丘理幻視 エンディングテーマ 「will」 :WIP (http://wip-music.jp) 作詞/作曲:ひょん 編曲:WIP 広報 芋 Butameron キャスト 祝園アカネ: えつむ 山家宏佳: 小豆戒斗 垂水結菜: 那々海ゆあ 英賀保芽依: 桜瀬尋 中舟生CIO: ザンジバル斉藤 少佐: 芋 少年: トール おじいさん・他: 岡松 丈 汎用型移動式パキラ: 鈴郷（さとー） 113-3811: 国鉄113系電車 近キトC10編成 他 悪いハッカー: Butameron コンピューターウィルス: Butameron スペシャルサンクス 賛助メンバーの皆様 玉虫型偵察器 他 ライセンス関連文書翻訳協力 株式会社 高橋翻訳事務所 http://www.takahashi-office.jp/ 広告掲載 虚構新聞社",
+    "cues": [
+      {
+        "start_ms": 44430,
+        "end_ms": 49700,
+        "sentence": "まあ、配属されたばかりですし、杞憂ですよね、杞憂。",
+        "translation_zh": "毕竟我才刚被分到这里，肯定是我多虑了，多虑了。",
+        "words": [
+          "配属",
+          "杞憂"
+        ]
+      },
+      {
+        "start_ms": 67540,
+        "end_ms": 70840,
+        "sentence": "國鉄から古い電車をもらったんだって。",
+        "translation_zh": "听说这辆旧电车是国铁送的。",
+        "words": [
+          "電車"
+        ]
+      },
+      {
+        "start_ms": 82000,
+        "end_ms": 85640,
+        "sentence": "もったいない。直せばまだまだ走れます。",
+        "translation_zh": "扔了多可惜。修修还能跑很久。",
+        "words": [
+          "もったいない",
+          "直す"
+        ]
+      },
+      {
+        "start_ms": 172600,
+        "end_ms": 175960,
+        "sentence": "だって、まだ使えるじゃん。",
+        "translation_zh": "可它不是还能用嘛。",
+        "words": [
+          "使える"
+        ]
+      },
+      {
+        "start_ms": 184520,
+        "end_ms": 187950,
+        "sentence": "垂水ちゃんの報告書、読んでいただきましたよね？",
+        "translation_zh": "垂水的报告，您已经读过了吧？",
+        "words": [
+          "報告書"
+        ]
+      },
+      {
+        "start_ms": 273760,
+        "end_ms": 277760,
+        "sentence": "まさか、あれを真に受ける人がいるとは。",
+        "translation_zh": "没想到还真有人把那个当真。",
+        "words": [
+          "真に受ける"
+        ]
+      },
+      {
+        "start_ms": 461240,
+        "end_ms": 463370,
+        "sentence": "最終手段ですか？",
+        "translation_zh": "这是最后的手段了吗？",
+        "words": [
+          "最終手段"
+        ]
+      },
+      {
+        "start_ms": 526850,
+        "end_ms": 532000,
+        "sentence": "もう時間がないんです！　無理なものは無理！",
+        "translation_zh": "已经没时间了！不行就是不行！",
+        "words": [
+          "無理"
+        ]
+      },
+      {
+        "start_ms": 594390,
+        "end_ms": 597470,
+        "sentence": "今となっては後の祭り。",
+        "translation_zh": "如今再想补救，已经晚了。",
+        "words": [
+          "後の祭り"
+        ]
+      },
+      {
+        "start_ms": 612620,
+        "end_ms": 617270,
+        "sentence": "君だけの責任にされるぞ。とにかく今すぐやめなさい。",
+        "translation_zh": "他们会把责任全推给你的。总之，现在就停手。",
+        "words": [
+          "責任",
+          "今すぐ"
+        ]
+      },
+      {
+        "start_ms": 667760,
+        "end_ms": 672150,
+        "sentence": "最後に一つだけいいことがありました。社長賞ゲットです。",
+        "translation_zh": "最后还有一件好事：我拿到了社长奖。",
+        "words": [
+          "社長賞"
+        ]
+      },
+      {
+        "start_ms": 701010,
+        "end_ms": 706430,
+        "sentence": "今回の費用で、全社員ボーナスが三割カットされるみたい。",
+        "translation_zh": "因为这次的开销，全体员工的奖金好像都要减三成。",
+        "words": [
+          "費用",
+          "ボーナス"
+        ]
+      }
+    ],
+    "caption_scope": "verified",
+    "japanese_captions": "ep01-58bf114bf88e.verified.ja.vtt",
+    "chinese_captions": "ep01-58bf114bf88e.verified.zh.vtt"
+  },
+  {
     "id": "ep02",
     "title": "第2话｜やはり弊社の業務システムは間違っている",
     "video": "ep02-9a66638d2c92.mp4",
@@ -541,6 +670,137 @@
     "caption_scope": "verified",
     "japanese_captions": "ep03p2-93c760a04e6c.verified.ja.vtt",
     "chinese_captions": "ep03p2-93c760a04e6c.verified.zh.vtt"
+  },
+  {
+    "id": "ep03p3",
+    "title": "第3话 之三｜セキュリティに完璧を求めるのは間違っているだろうか（3/4）",
+    "video": "ep03p3-79b605af70cf.mp4",
+    "poster": "ep03p3-79b605af70cf.jpg",
+    "captions": "ep03p3-79b605af70cf.study.vtt",
+    "duration_ms": 967088,
+    "source_url": "https://www.youtube.com/watch?v=BEHIf9-hfH8",
+    "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《こうしす！》第3话 Part3。Copyright © 2022 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语原声和片头片尾；附学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。",
+    "cues": [
+      {
+        "start_ms": 42820,
+        "end_ms": 44840,
+        "sentence": "落ち着いてください。",
+        "translation_zh": "请先冷静一下。",
+        "words": [
+          "落ち着く"
+        ]
+      },
+      {
+        "start_ms": 58230,
+        "end_ms": 63760,
+        "sentence": "なんか輸送管理システムもトラブってるみたいです。全線運休です。",
+        "translation_zh": "运输管理系统好像也出问题了。现在全线停运。",
+        "words": [
+          "運休",
+          "全線"
+        ]
+      },
+      {
+        "start_ms": 148000,
+        "end_ms": 151420,
+        "sentence": "あの、私、そっちに戻ってもいいですか？",
+        "translation_zh": "那个，我能回你们那里吗？",
+        "words": [
+          "戻る"
+        ]
+      },
+      {
+        "start_ms": 157880,
+        "end_ms": 160360,
+        "sentence": "輸送指令と情報を共有して。",
+        "translation_zh": "把情况和运输调度那边互相通报一下。",
+        "words": [
+          "共有"
+        ]
+      },
+      {
+        "start_ms": 192620,
+        "end_ms": 196810,
+        "sentence": "口頭ですみませんが、皆さんに至急お伝えしたいことがあります。",
+        "translation_zh": "抱歉先口头说一声，有件事得马上告诉大家。",
+        "words": [
+          "口頭",
+          "至急"
+        ]
+      },
+      {
+        "start_ms": 240300,
+        "end_ms": 244160,
+        "sentence": "いつから分かっていた？　午前九時頃からです。",
+        "translation_zh": "你什么时候知道的？大概是上午九点。",
+        "words": [
+          "午前"
+        ]
+      },
+      {
+        "start_ms": 290080,
+        "end_ms": 295890,
+        "sentence": "すまない、私が悪かった。正直に答えてくれたことには感謝する。",
+        "translation_zh": "对不起，是我的错。谢谢你肯如实告诉我。",
+        "words": [
+          "正直に",
+          "感謝"
+        ]
+      },
+      {
+        "start_ms": 407600,
+        "end_ms": 414860,
+        "sentence": "映像記録はどうしますか？　うん、ちょうどあそこにカメラがある。協力を要請しろ。",
+        "translation_zh": "录像怎么办？嗯，那边正好有摄像机，去请他们协助。",
+        "words": [
+          "協力",
+          "要請"
+        ]
+      },
+      {
+        "start_ms": 430880,
+        "end_ms": 435000,
+        "sentence": "質問が多いから、あらかじめ答えを用意しとけ。了解。",
+        "translation_zh": "对方问题多，事先把答复准备好。明白。",
+        "words": [
+          "あらかじめ",
+          "用意"
+        ]
+      },
+      {
+        "start_ms": 466550,
+        "end_ms": 470830,
+        "sentence": "原因の分析は後回しだ。復旧に何時間かかる？",
+        "translation_zh": "原因稍后再分析。恢复运行要几个小时？",
+        "words": [
+          "後回し",
+          "復旧"
+        ]
+      },
+      {
+        "start_ms": 504530,
+        "end_ms": 509620,
+        "sentence": "五時間だ。五時間だけ稼いでやる。それが限界だ。",
+        "translation_zh": "五个小时。我替你们争取这五个小时，不能再多了。",
+        "words": [
+          "限界"
+        ]
+      },
+      {
+        "start_ms": 636520,
+        "end_ms": 642160,
+        "sentence": "直ったのは駅と駅の間の信号機だけで、駅の信号機はまだなんです。",
+        "translation_zh": "修好的是站与站之间的信号机，车站里的还没好。",
+        "words": [
+          "信号機"
+        ]
+      }
+    ],
+    "caption_scope": "verified",
+    "japanese_captions": "ep03p3-79b605af70cf.verified.ja.vtt",
+    "chinese_captions": "ep03p3-79b605af70cf.verified.zh.vtt"
   },
   {
     "id": "ep03p4",
