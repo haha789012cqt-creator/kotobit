@@ -1,3 +1,4 @@
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path, PurePosixPath
@@ -16,6 +17,7 @@ from .auth import SESSION_COOKIE, session_user
 from .config import PROJECT_DIR, get_settings
 from .db import connect, init_db, seed_if_empty
 from .media_storage import MediaCapacityError
+from .response_transfer import StudyJsonCompression, accepts_gzip
 from .routers import Db, admin, ai, auth, decks, nlp, packs, reading, review, tts, words
 
 VERSION = "0.1.0"
@@ -71,6 +73,23 @@ class FrontendFiles(StaticFiles):
         first_segment = path.split("/", 1)[0]
         if first_segment in {"api", "media"}:
             raise HTTPException(404)
+        hashed = bool(re.fullmatch(r"assets/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css|webp|mp4|png|jpe?g|vtt|woff2?)", path))
+        suffix = PurePosixPath(path).suffix
+        has_text_variant = hashed and suffix in {".js", ".css"}
+        request_headers = Request(scope).headers
+        if has_text_variant and "range" not in request_headers and accepts_gzip(request_headers.get("accept-encoding", "")):
+            try:
+                response = await super().get_response(path + ".gz", scope)
+            except HTTPException as exc:
+                if exc.status_code != 404:
+                    raise
+            else:
+                response.headers["Content-Type"] = "text/javascript; charset=utf-8" if suffix == ".js" else "text/css; charset=utf-8"
+                response.headers["Content-Encoding"] = "gzip"
+                response.headers["Accept-Ranges"] = "none"
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                response.headers.add_vary_header("Accept-Encoding")
+                return response
         try:
             response = await super().get_response(path, scope)
         except HTTPException as exc:
@@ -80,6 +99,10 @@ class FrontendFiles(StaticFiles):
             path = "index.html"
         if path == "index.html":
             response.headers["Cache-Control"] = "no-cache"
+        elif hashed:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        if has_text_variant:
+            response.headers.add_vary_header("Accept-Encoding")
         return response
 
 
@@ -93,6 +116,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(frontend_dir: Path = PROJECT_DIR / "frontend" / "dist") -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="Kotobit", version=VERSION, lifespan=lifespan)
+    app.add_middleware(StudyJsonCompression)
     @app.exception_handler(MediaCapacityError)
     async def insufficient_media_storage(request: Request, exc: MediaCapacityError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=507)
