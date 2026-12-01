@@ -141,6 +141,7 @@ export function App() {
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
   const status = useLoad(health);
   const [profileUnavailable, setProfileUnavailable] = useState(false);
+  const [logoutState, setLogoutState] = useState<'idle' | 'pending' | 'failed'>('idle');
   const profileRequest = useRef<AbortController | null>(null);
 
   const loadUser = useCallback(async () => {
@@ -194,12 +195,22 @@ export function App() {
 
   const logout = useCallback(async () => {
     audio.stop();
-    try { await auth.logout(); } catch { /* ignore */ }
+    if (logoutState === 'pending') return;
+    setLogoutState('pending');
+    try {
+      await auth.logout();
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 401)) {
+        setLogoutState('failed');
+        return;
+      }
+    }
+    setLogoutState('idle');
     profileRequest.current?.abort();
     setProfileUnavailable(false);
     setUser(null);
     setSaved(new Set());
-  }, []);
+  }, [logoutState]);
 
   if (user === undefined) {
     return (
@@ -218,6 +229,7 @@ export function App() {
       <AuthView
         onAuthenticated={me => {
           profileRequest.current?.abort();
+          setLogoutState('idle');
           setProfileUnavailable(false);
           window.scrollTo(0, 0);
           setUser(me);
@@ -291,7 +303,7 @@ export function App() {
               <span className={`role-dot ${user.role_id === 'admin' ? 'is-admin' : ''}`} />
               <span className="account-name">{user.display_name || user.phone}</span>
               <span className="account-quota">{quotaLabel}</span>
-              <button className="account-logout" title="退出登录" aria-label="退出登录" onClick={() => void logout()}>
+              <button className="account-logout" disabled={logoutState === 'pending'} title="退出登录" aria-label="退出登录" onClick={() => void logout()}>
                 <LogOut size={14} />
               </button>
             </div>
@@ -300,6 +312,7 @@ export function App() {
       </header>
 
       <main className="main" id="main-content" aria-label={activeNav?.label ?? 'Kotobit'} tabIndex={-1}>
+        {logoutState === 'failed' && <ErrorNotice message="退出请求未确认，当前账号仍保持登录。" retry={() => void logout()} />}
         {profileUnavailable && <ErrorNotice message="暂时无法刷新账号信息。" retry={() => void loadUser()} />}
         {status.error && (
           <div className="notice config-notice health-warning" role="status">

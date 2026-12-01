@@ -102,3 +102,7 @@ flowchart LR
 1. 本地执行 `cd frontend && npm run build` 生成 `frontend/dist/`；
 2. 通过 `rsync` 同步 `backend/` 与 `frontend/dist/` 至 `/opt/kotobit/`；
 3. 服务器使用 `Dockerfile.prebuilt`（复用已缓存的 Python 依赖层）数秒完成镜像构建并 `docker compose up -d --no-build` 平滑重启。
+
+## 会话与网络中断
+
+账号刷新请求遇到断网或服务暂不可用时，当前页保留已经显示的学习内容并提供重试。退出操作由服务器确认后再返回登录页。若退出请求未获确认，页面保留账号标记，方便在共享设备上判断是否已经退出。
