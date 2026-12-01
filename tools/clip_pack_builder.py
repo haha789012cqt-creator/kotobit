@@ -26,7 +26,7 @@ ASS_SPACING = re.compile(r"\\[Nnh]")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MAX_ZIP_BYTES = 50 * 1024**2
 MAX_UNCOMPRESSED_BYTES = 60 * 1024**2
-MAX_MATCHED_CUES = (2000 - 1) // 2
+MAX_ARCHIVE_ENTRIES = 2000
 MAX_EXAMPLE_TEXT = 5000
 NO_TRANSLATION = "（未提供中文字幕）"
 WORD_FIELDS = ("reading", "pitch_or_pos", "meaning_en", "register_tag", "notes")
@@ -70,6 +70,10 @@ class Clip:
     def audio_path(self) -> str:
         return f"media/{self.key}.mp3"
 
+    @property
+    def video_path(self) -> str:
+        return f"media/{self.key}.mp4"
+
 
 class Options(argparse.Namespace):
     video: list[Path]
@@ -88,6 +92,7 @@ class Options(argparse.Namespace):
     context_gap_ms: int
     max_clip_ms: int
     max_examples_per_word: int
+    include_video: bool
     keep_unmatched: bool
     no_size_limit: bool
 
@@ -338,7 +343,7 @@ def _translation(window: Cue, translations: list[Cue], use_context: bool) -> str
     return text
 
 
-def _extract_clip(ffmpeg: str, clip: Clip, image: Path, audio: Path) -> None:
+def _extract_clip(ffmpeg: str, clip: Clip, image: Path, audio: Path, video: Path | None) -> None:
     common = [ffmpeg, "-nostdin", "-v", "error", "-protocol_whitelist", "file"]
     duration = (clip.window.end_ms - clip.window.start_ms) / 1000
     midpoint = (clip.matched_cue.start_ms + clip.matched_cue.end_ms) / 2000
@@ -348,7 +353,17 @@ def _extract_clip(ffmpeg: str, clip: Clip, image: Path, audio: Path) -> None:
         [*common, "-ss", f"{clip.window.start_ms / 1000:.3f}", "-i", str(clip.video), "-map", "0:a:0",
          "-t", f"{duration:.3f}", "-c:a", "libmp3lame", "-q:a", "4", str(audio)],
     ]
-    for command, output in zip(commands, (image, audio), strict=True):
+    outputs = [image, audio]
+    if video is not None:
+        commands.append([
+            *common, "-ss", f"{clip.window.start_ms / 1000:.3f}", "-i", str(clip.video),
+            "-t", f"{duration:.3f}", "-map", "0:v:0", "-map", "0:a:0",
+            "-vf", "scale=w='min(854,iw)':h='min(480,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "24", "-preset", "fast",
+            "-c:a", "aac", "-ac", "2", "-b:a", "96k", "-movflags", "+faststart", str(video),
+        ])
+        outputs.append(video)
+    for command, output in zip(commands, outputs, strict=True):
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode or not output.is_file() or not output.stat().st_size:
             detail = result.stderr.strip() or "no media was produced"
@@ -360,6 +375,7 @@ def _plan_clips(options: Options, episodes: list[Episode], targets: list[Target]
     tagger = _load_tagger() if options.lang == "ja" else None
     active = targets.copy()
     clips: list[Clip] = []
+    max_clips = (MAX_ARCHIVE_ENTRIES - 1) // (3 if options.include_video else 2)
     for episode in episodes:
         video = episode.video.resolve(strict=True)
         if not video.is_file():
@@ -375,8 +391,8 @@ def _plan_clips(options: Options, episodes: list[Episode], targets: list[Target]
             matched = [target for target in active if target.fields["text"] in lemmas or target.match.search(text)]
             if not matched or (context := _context_window(cues, index, options)) is None:
                 continue
-            if len(clips) == MAX_MATCHED_CUES:
-                raise ValueError(f"Too many matching cues for one pack (maximum {MAX_MATCHED_CUES})")
+            if len(clips) == max_clips:
+                raise ValueError(f"Too many matching cues for one pack (maximum {max_clips})")
             window, cue_count = context
             clip = Clip(f"{source_key}-{cue.start_ms}-{cue.end_ms}-{len(clips) + 1}", video, window, cue)
             clips.append(clip)
@@ -390,6 +406,8 @@ def _plan_clips(options: Options, episodes: list[Episode], targets: list[Target]
                 "media": {"audio": clip.audio_path, "image": clip.image_path,
                           "duration_ms": window.end_ms - window.start_ms},
             }
+            if options.include_video:
+                example["media"]["video"] = clip.video_path
             for target in matched:
                 target.examples.append(example)
             active = [target for target in active if len(target.examples) < options.max_examples_per_word]
@@ -415,8 +433,12 @@ def _write_pack(options: Options, manifest: bytes, clips: list[Clip]) -> None:
             for clip in clips:
                 image, audio = staging / "frame.webp", staging / "clip.mp3"
                 assert ffmpeg is not None
-                _extract_clip(ffmpeg, clip, image, audio)
-                for file, member in ((image, clip.image_path), (audio, clip.audio_path)):
+                video = staging / "clip.mp4" if options.include_video else None
+                _extract_clip(ffmpeg, clip, image, audio, video)
+                files = [(image, clip.image_path), (audio, clip.audio_path)]
+                if video is not None:
+                    files.append((video, clip.video_path))
+                for file, member in files:
                     uncompressed += file.stat().st_size
                     if uncompressed > MAX_UNCOMPRESSED_BYTES:
                         raise ValueError("Pack exceeds the backend's 60 MiB uncompressed limit")
@@ -491,6 +513,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-examples-per-word", type=_positive_int, default=2,
                         help="maximum clips per word across episodes (default: 2)")
     parser.add_argument("--keep-unmatched", action="store_true", help="keep unmatched words and their text examples")
+    parser.add_argument("--include-video", action="store_true", help="also package a mobile H.264/AAC MP4 per scene")
     parser.add_argument("--no-size-limit", action="store_true",
                         help="skip the 50 MiB web cap only; ZIP import limits still apply")
     parser.add_argument("--output", type=Path, required=True, help="destination .zip file")

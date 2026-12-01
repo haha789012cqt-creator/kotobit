@@ -295,7 +295,7 @@ def test_no_size_limit_only_bypasses_web_cap(tmp_path, cli, monkeypatch, capsys)
 def test_archive_entry_cap_applies_before_encoding(tmp_path, cli, monkeypatch, capsys):
     run, commands, output = cli
     episode = local_episode(tmp_path, "dialogue", (1000, 2000, "Match once."), (3000, 4000, "Match twice."))
-    monkeypatch.setattr(builder, "MAX_MATCHED_CUES", 1)
+    monkeypatch.setattr(builder, "MAX_ARCHIVE_ENTRIES", 4)
     with pytest.raises(SystemExit, match="1"):
         run(*episode, "--no-size-limit")
     assert "Too many matching cues" in capsys.readouterr().err
@@ -311,3 +311,25 @@ def test_bulk_import_can_install_clip_zip(settings, tmp_path, cli):
     assert (settings.DATA_DIR / "media" / "clips" / "clip-test" / audio).read_bytes() == b"mock media"
     with connect() as conn:
         assert conn.execute("SELECT name FROM decks WHERE id = 'clip-test'").fetchone()[0] == "Clip test"
+
+
+def test_video_flag_packages_mobile_mp4_once_per_shared_scene(tmp_path, cli):
+    run, commands, _ = cli
+    episode = local_episode(tmp_path, "episode", (2500, 5500, "The perfect match."))
+    manifest, members = run(*episode, "--include-video", words=[word("perfect"), word("match")])
+    video = manifest["words"][0]["examples"][0]["media"]["video"]
+    assert video == manifest["words"][1]["examples"][0]["media"]["video"]
+    assert video.endswith(".mp4") and members.count(video) == 1
+    encode, = [command for command in commands if command[-1].endswith(".mp4")]
+    assert encode[encode.index("-ss") + 1] == "2.500"
+    assert encode[encode.index("-t") + 1] == "3.000"
+    assert {"libx264", "yuv420p", "aac", "+faststart"} <= set(encode)
+
+
+def test_video_flag_enforces_archive_entry_cap_before_encoding(tmp_path, cli, monkeypatch):
+    run, commands, _ = cli
+    monkeypatch.setattr(builder, "MAX_ARCHIVE_ENTRIES", 6)
+    episode = local_episode(tmp_path, "episode", (0, 1000, "Match."), (2000, 3000, "Match again."))
+    with pytest.raises(SystemExit, match="1"):
+        run(*episode, "--include-video")
+    assert commands == []
