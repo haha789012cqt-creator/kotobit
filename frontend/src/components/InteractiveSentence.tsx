@@ -55,7 +55,7 @@ export function InteractiveSentence({
         aria-label={`朗读并查询 ${token.surface}`} onClick={() => {
           onInspectToken?.(token);
           if (active) { audio.stop(); return; }
-          void audio.playText(token.surface, lang, { key, rate: settings.rate, voice: settings.voices[lang] || undefined });
+          void audio.playText(token.surface, lang, { key, reading: token.reading, rate: settings.rate, voice: settings.voices[lang] || undefined });
         }}>{furigana && token.has_kanji && token.reading ? <ruby>{token.surface}<rt>{token.reading}</rt></ruby> : token.surface}</button>;
     })}
   </span>;

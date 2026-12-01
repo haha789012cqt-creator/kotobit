@@ -21,7 +21,7 @@ export function VideoQuestion({ card, deckId, work }: { card: QuizCard; deckId: 
   return <section className="quiz-video stack" aria-label="看片选义">
     <div className="section-row">
       <h2 lang={card.lang}>{card.text}</h2>
-      <SpeakButton text={card.text} lang={card.lang} showLabel label="听词音" />
+      <SpeakButton text={card.text} lang={card.lang} reading={card.reading} showLabel label="听词音" />
     </div>
     {!fallback && local && <>
       <SceneVideo src={local} poster={example.image_url} title={example.source_title} loop={false} />

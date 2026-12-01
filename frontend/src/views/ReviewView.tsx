@@ -172,7 +172,7 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
     async function runCard() {
       if (!active || !card) return;
       setPhase('word');
-      await audio.playText(card.text, card.lang, { rate: settings.rate, voice: settings.voices[card.lang] || undefined });
+      await audio.playText(card.text, card.lang, { reading: card.reading, rate: settings.rate, voice: settings.voices[card.lang] || undefined });
       await waitUntilAudioIdle();
       if (!active || cancelRef.current) return;
 
@@ -395,7 +395,7 @@ function ReviewPractice({ owner }: { owner: number }) {
 
   const speakWord = useCallback((c: QuizCard) => {
     void audio.playText(c.text, c.lang, {
-      rate: app.settings.rate,
+      reading: c.reading, rate: app.settings.rate,
       voice: app.settings.voices[c.lang] || undefined,
     });
   }, [app.settings.rate, app.settings.voices]);
@@ -865,7 +865,7 @@ function ReviewPractice({ owner }: { owner: number }) {
               <div className="inline-wrap">
                 <LangBadge lang={card.lang} full />
                 {card.pitch_or_pos && <span className="badge neutral">{card.pitch_or_pos}</span>}
-                <SpeakButton text={card.text} lang={card.lang} label="重听发音" showLabel filled />
+                <SpeakButton text={card.text} lang={card.lang} reading={card.reading} label="重听发音" showLabel filled />
               </div>
               <h2 className="type-meaning">{card.meaning_zh}</h2>
               {cloze && (
@@ -921,7 +921,7 @@ function ReviewPractice({ owner }: { owner: number }) {
                 <h2 lang={card.lang}>
                   <button onClick={() => speakWord(card)}>{card.text}</button>
                 </h2>
-                <SpeakButton text={card.text} lang={card.lang} filled />
+                <SpeakButton text={card.text} lang={card.lang} reading={card.reading} filled />
               </div>
               {!revealed ? (
                 <div className="flashcard-front-actions">
@@ -987,7 +987,7 @@ function ReviewPractice({ owner }: { owner: number }) {
                       <> · {card.meaning_zh}</>
                     </p>
                   </div>
-                  <SpeakButton text={card.text} lang={card.lang} filled />
+                  <SpeakButton text={card.text} lang={card.lang} reading={card.reading} filled />
                 </div>
               )}
 
