@@ -1,7 +1,7 @@
 """Read the curated, locally hosted episode manifests installed alongside their media."""
 
 from pathlib import Path
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, StringConstraints, TypeAdapter, model_validator
 
@@ -27,6 +27,7 @@ class LearningEpisode(BaseModel):
     video: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]+\.mp4$")]
     poster: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]+\.jpe?g$")]
     captions: CaptionFile
+    caption_scope: Literal["full", "verified"] | None = None
     japanese_captions: CaptionFile | None = None
     chinese_captions: CaptionFile | None = None
     duration_ms: int = Field(gt=0)

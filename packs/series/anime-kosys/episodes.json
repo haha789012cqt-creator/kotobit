@@ -343,7 +343,7 @@
     "source_url": "https://www.youtube.com/watch?v=FzuYg6e4naE",
     "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "《こうしす！》第3话 Part2。Copyright © 2019 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。",
+    "attribution": "《こうしす！》第3话 Part2。Copyright © 2019 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。 已核日语和中文轨由 Kotobit 对照本版音轨整理与翻译，依 CC BY 4.0 提供。",
     "cues": [
       {
         "start_ms": 120900,
@@ -537,7 +537,10 @@
           "状況"
         ]
       }
-    ]
+    ],
+    "caption_scope": "verified",
+    "japanese_captions": "ep03p2-93c760a04e6c.verified.ja.vtt",
+    "chinese_captions": "ep03p2-93c760a04e6c.verified.zh.vtt"
   },
   {
     "id": "ep03p4",
@@ -549,7 +552,7 @@
     "source_url": "https://www.youtube.com/watch?v=YHvzxVRL3E8",
     "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "《こうしす！》第3话 Part4。Copyright © 2024 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。",
+    "attribution": "《こうしす！》第3话 Part4。Copyright © 2024 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。 已核日语和中文轨由 Kotobit 对照本版音轨整理与翻译，依 CC BY 4.0 提供。",
     "cues": [
       {
         "start_ms": 50890,
@@ -645,6 +648,9 @@
           "そういえば"
         ]
       }
-    ]
+    ],
+    "caption_scope": "verified",
+    "japanese_captions": "ep03p4-70602fe4ccc4.verified.ja.vtt",
+    "chinese_captions": "ep03p4-70602fe4ccc4.verified.zh.vtt"
   }
 ]

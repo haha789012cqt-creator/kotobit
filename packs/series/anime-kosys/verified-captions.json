@@ -1,0 +1,122 @@
+{
+  "status": "verified-excerpts-only",
+  "episodes": [
+    {
+      "episode_id": "ep03p2",
+      "version": "第3话 之二｜セキュリティに完璧を求めるのは間違っているだろうか（2/4）",
+      "edition_sha_prefix": "93c760a04e6c",
+      "verified_only": true,
+      "source_url": "https://www.youtube.com/watch?v=FzuYg6e4naE",
+      "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "script_source": "https://gitlab.com/kosys/kosys-ep03/-/blob/283817793d0be226a950a3acfe51f24d0a75fcdb/docs/scenario/scenario.txt",
+      "audio": "ep03p2-93c760a04e6c.mp4",
+      "cue_count": 23,
+      "previously_confirmed": 21,
+      "newly_confirmed": 2,
+      "verified_seconds": 78.7,
+      "duration_seconds": 857.536,
+      "caption_tracks": {
+        "ja": {
+          "filename": "ep03p2-93c760a04e6c.verified.ja.vtt",
+          "sha256": "3185da6dc0079a56a23f4d2dfa1aea7389cc10e889a7aad5301cfcf2d2731beb",
+          "bytes": 1955
+        },
+        "zh": {
+          "filename": "ep03p2-93c760a04e6c.verified.zh.vtt",
+          "sha256": "5d39f3a92795cb78afbd74abf49bca5b379cd469de465700c4b2350727a71e5b",
+          "bytes": 1757
+        }
+      },
+      "track_labels": {
+        "ja": "日语 · 已核对白",
+        "zh": "中文 · 已核对白"
+      },
+      "attribution": "《こうしす！》第3话 Part2。Copyright © 2019 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。 原作剧本：井二かける。对白听辨、时轴订正与中文翻译：Kotobit，CC BY 4.0。",
+      "uncovered": "仅包含此清单已核对区间；其余对白、歌曲和无台词场景在本轨均留空。",
+      "commons_subtitles": "https://commons.wikimedia.org/?curid=181438982",
+      "project_tree": "https://gitlab.com/kosys/kosys-ep03-part2/-/tree/fc3c6deba1a0593e5a5d7758814a1f1cd4ce675d/subtitles",
+      "status": "公开仓当前发行树的 subtitles 只有署名和画面素材。Commons 日本语轨有漏字、漏句与局部时轴坍缩，同一条全局偏移量无法修正。",
+      "evidence": [
+        "首条覆盖 00:47.950–02:08.420，其中“定時まだ”在本版约 02:01 发声。",
+        "02:22.180–02:27.340 有键盘音效的完整一句，制作剧本与实际音轨相符，现存镜像相邻字幕未含这句话。",
+        "镜像在 08:02.930 至 08:09.930 之间挤了七条字幕；“直ちに列車を止める”实际约 08:09.35 开始。"
+      ]
+    },
+    {
+      "episode_id": "ep03p4",
+      "version": "第3话 完结篇｜セキュリティに完璧を求めるのは間違っているだろうか（4/4）",
+      "edition_sha_prefix": "70602fe4ccc4",
+      "verified_only": true,
+      "source_url": "https://www.youtube.com/watch?v=YHvzxVRL3E8",
+      "credits_url": "https://opap.jp/contributors/kosys_ep03.html",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "script_source": "https://gitlab.com/kosys/kosys-ep03/-/blob/283817793d0be226a950a3acfe51f24d0a75fcdb/docs/scenario/scenario.txt",
+      "audio": "ep03p4-70602fe4ccc4.mp4",
+      "cue_count": 13,
+      "previously_confirmed": 10,
+      "newly_confirmed": 3,
+      "verified_seconds": 69.86,
+      "duration_seconds": 1205.185,
+      "caption_tracks": {
+        "ja": {
+          "filename": "ep03p4-70602fe4ccc4.verified.ja.vtt",
+          "sha256": "1a251b4cfb3286a10d841c497e240cf63baa5616889b1fb6159f48cbb089bc26",
+          "bytes": 1485
+        },
+        "zh": {
+          "filename": "ep03p4-70602fe4ccc4.verified.zh.vtt",
+          "sha256": "516dbb49c92240c2bef6d18e6002f9bced933186b266a8e9aa955912e3fb7a4d",
+          "bytes": 1146
+        }
+      },
+      "track_labels": {
+        "ja": "日语 · 已核对白",
+        "zh": "中文 · 已核对白"
+      },
+      "attribution": "《こうしす！》第3话 Part4。Copyright © 2024 OPAP-JP contributors (https://opap.jp/contributors)。CC BY 4.0。Kotobit 转为 720p MP4，保留原片日语音轨和片头片尾，另配可选的学习字幕。逐集署名见 https://opap.jp/contributors/kosys_ep03.html。 原作剧本：井二かける。对白听辨、时轴订正与中文翻译：Kotobit，CC BY 4.0。",
+      "uncovered": "仅包含此清单已核对区间；其余对白、歌曲和无台词场景在本轨均留空。",
+      "commons_subtitles": "https://commons.wikimedia.org/?curid=181449446",
+      "project_tree": "https://gitlab.com/kosys/kosys-ep03-part4/-/tree/4d57764c73ffb18331e4737961f09b6bc5ce554a",
+      "status": "官方频道列有独立日语字幕轨，直接获取时要求账号核验。公开制作仓发行树未查到独立全文时码字幕。Commons 日语轨多处缺漏并有残留乱码。",
+      "evidence": [
+        "镜像第 185 条仅有一句致歉，却横跨 13:57.149–14:20.199；在本版音轨 14:09.24 可辨认到下一场“この事件に関して”，镜像未录。",
+        "制作剧本标记逮捕时间为 17:15，成片日文字幕为 16:59；不能将剧本对白原样灌入时间轴。",
+        "剧本结尾是“ホワイトハッカー”，同版成片 17:00.05–17:04.45 使用“エシカルハッカー”。",
+        "镜像第 111 条含无意义键盘乱码。"
+      ]
+    }
+  ],
+  "earlier_translation_audit": {
+    "scope": "第 2 话抽查 14 句，第 3 话 Part 1 抽查 10 句，涵盖铁路术语、人物姓名、称呼、谐音和双人同时说话。",
+    "ep02_cues": [
+      16,
+      41,
+      57,
+      145,
+      146,
+      160,
+      165,
+      177,
+      187,
+      193,
+      214,
+      262,
+      264,
+      328
+    ],
+    "ep03p1_cues": [
+      2,
+      22,
+      24,
+      25,
+      47,
+      52,
+      60,
+      63,
+      66,
+      74
+    ],
+    "comparison": "与制作仓固定版本日文、发行版英译和上下句对读。修正 9 处。其余抽查项的指代与角色名一致。"
+  }
+}

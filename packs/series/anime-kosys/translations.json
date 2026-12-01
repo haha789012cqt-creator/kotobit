@@ -10,8 +10,8 @@
       "subtitle_label": "中文 · 发行方日文字幕全译",
       "kind": "subtitles",
       "language": "zh-Hans",
-      "output_sha256": "95ee19078e253b1f1765eca48986b85a9eba8571063d6b3bec706671d1febaeb",
-      "output_bytes": 24182,
+      "output_sha256": "cae8e396cd2fd9f101adc2b462f3885bcd732239a929d4c4e2f1b7f802c97d4b",
+      "output_bytes": 24251,
       "cue_count": 383,
       "first_cue_start": "00:00:01.140",
       "last_cue_end": "00:25:11.230",
@@ -27,9 +27,19 @@
         "missing_translations": 0,
         "overlaps_preserved": 25,
         "max_display_chars_per_line": 24,
-        "max_chars_per_second": 11.04,
-        "median_chars_per_second": 4.0
-      }
+        "max_chars_per_second": 11.69,
+        "median_chars_per_second": 4.01
+      },
+      "review_notes": "抽查原版日文、发行方英语对照及连续发言，补正铁路用语与谐音。",
+      "corrected_cue_numbers": [
+        16,
+        145,
+        146,
+        165,
+        177,
+        193,
+        262
+      ]
     },
     {
       "episode_id": "ep03p1",
@@ -40,8 +50,8 @@
       "subtitle_label": "中文 · 发行方日文字幕全译",
       "kind": "subtitles",
       "language": "zh-Hans",
-      "output_sha256": "766d6cd0566fc3c0a8a255daa7db8daf6eb3c35d933d8426b2e6ea6ae85a55e8",
-      "output_bytes": 5106,
+      "output_sha256": "722394077f95e740eb9f077b4dcfd849189eddb194b7be0642175da7c1bbca99",
+      "output_bytes": 5112,
       "cue_count": 75,
       "first_cue_start": "00:00:05.040",
       "last_cue_end": "00:07:51.920",
@@ -59,7 +69,12 @@
         "max_display_chars_per_line": 24,
         "max_chars_per_second": 9.3,
         "median_chars_per_second": 3.33
-      }
+      },
+      "review_notes": "抽查原版日文、发行方英语对照及连续发言，补正铁路用语与谐音。",
+      "corrected_cue_numbers": [
+        66,
+        74
+      ]
     }
   ]
 }
