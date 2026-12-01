@@ -58,3 +58,20 @@ PYTHONPATH=backend python3.12 -m app.bulk_import --keep-existing-words packs/en-
 更新已有 ZIP 中的同一条例句时，只修改本次 manifest 明确给出的媒体字段。旧包只包含音频时，已存的视频、封面、时长和音频 MIME 都会保留。需要解除某项媒体关联时可将相应路径显式设为 `""`。
 
 学习自己电脑或手机上的视频，可使用[本地视频学词](local-video.md)。
+
+## 离线验收公共影音内容
+
+在仓库根目录执行下列命令。Python 使用后端的测试环境，Node.js 使用支持 TypeScript 类型擦除的版本。FFmpeg 的 `ffprobe` 用于读取仓库内短片及其独立音轨的编码和时长。
+
+```sh
+python -m pytest -q -rs backend/tests/test_bundled_media.py
+node --test frontend/tests/bundled-official-media.test.mjs frontend/tests/bundled-episode-captions.test.mjs
+```
+
+验收会比对已发布 ZIP 的 SHA-256、包内文件的 CRC 和每条媒体引用，并将词条、官方预告词位、角色资料词、整集精选区间及网页可解析的字幕对应起来。短片实际时长允许 120 毫秒的帧舍入和编码填充。替换已审核的 ZIP 时，可在 `packs/` 下用 `shasum -a 256 文件名.zip` 计算新版摘要，核对后更新相应一行。[公开媒体包校验清单](../packs/media-archives.sha256)
+
+整集 MP4 单独分发。若本机已有完整片库，可让测试额外读取本地文件，与各剧集 `sources.json` 中的成品大小、SHA-256 和时长比对。路径应指向包含各词库子目录的 `media/series`。默认测试会列出缺少 ffprobe 或外置整片而跳过的项目。
+
+```sh
+KOTOBIT_SERIES_MEDIA=/path/to/media/series python -m pytest -q -rs backend/tests/test_bundled_media.py
+```
