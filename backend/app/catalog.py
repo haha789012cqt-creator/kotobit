@@ -191,6 +191,9 @@ def word_details(conn: sqlite3.Connection, rows: Sequence[sqlite3.Row], user_id:
     for row in rows:
         word = _decode(row, "tags")
         word_id = row["id"]
+        credit = word.pop("dictionary_credit_json", "")
+        if credit:
+            word["dictionary_credit"] = json.loads(credit)
         mnemonic = word.pop("mnemonic_json")
         words.append(dict(word, is_public=row["owner_user_id"] is None, examples=examples[word_id], deck_ids=decks[word_id], review_state=states[word_id],
                           mnemonic=json.loads(mnemonic) if mnemonic else None))

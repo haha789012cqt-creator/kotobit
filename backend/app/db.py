@@ -62,7 +62,8 @@ WORD_COLUMNS = f"""
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     {OWNER_COLUMN},
-    mnemonic_json TEXT NOT NULL DEFAULT ''
+    mnemonic_json TEXT NOT NULL DEFAULT '',
+    dictionary_credit_json TEXT NOT NULL DEFAULT ''
 """
 REVIEW_FIELDS = "state, stability, difficulty, reps, lapses, last_review_at, due_at"
 READING_SOURCE_COLUMN = "source_kind TEXT NOT NULL DEFAULT 'ai' CHECK(source_kind IN ('ai', 'curated', 'custom'))"
@@ -272,12 +273,14 @@ def _migrate_catalog(conn: sqlite3.Connection) -> None:
     conn.execute("DROP TRIGGER IF EXISTS words_ai")
     if not _has_column(conn, "words", "mnemonic_json"):
         conn.execute("ALTER TABLE words ADD COLUMN mnemonic_json TEXT NOT NULL DEFAULT ''")
+    if not _has_column(conn, "words", "dictionary_credit_json"):
+        conn.execute("ALTER TABLE words ADD COLUMN dictionary_credit_json TEXT NOT NULL DEFAULT ''")
     if not _has_column(conn, "decks", "owner_user_id"):
         conn.execute(f"ALTER TABLE decks ADD COLUMN {OWNER_COLUMN}")
     if not _has_column(conn, "words", "owner_user_id"):
         sequence = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = 'words'").fetchone()
         columns = ("id, lang, text, reading, pitch_or_pos, meaning_zh, meaning_en, register_tag, notes, "
-                   "tags_json, created_at, updated_at, mnemonic_json")
+                   "tags_json, created_at, updated_at, mnemonic_json, dictionary_credit_json")
         conn.execute(f"CREATE TABLE words_v2 ({WORD_COLUMNS})")
         conn.execute(f"INSERT INTO words_v2 ({columns}) SELECT {columns} FROM words")
         conn.execute("DROP TABLE words")

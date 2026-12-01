@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from .catalog import EXAMPLE_SELECT, VISIBLE_DECK, VISIBLE_WORD, attach_word, deck_summary, save_deck, upsert_example, upsert_word
 from .db import reserved_deck_id, utc_timestamp
-from .schemas import MAX_SQLITE_INTEGER, Category, DeckCreate, ExampleCreate, WordInput
+from .schemas import MAX_SQLITE_INTEGER, Category, DeckCreate, DictionaryCredit, ExampleCreate, WordInput
 
 MediaExtractor = Callable[[str], str]
 
@@ -125,6 +125,15 @@ def import_pack_dict(
     return report
 
 
+def _export_notes(row: sqlite3.Row) -> str:
+    notes = row["notes"] or ""
+    if row["dictionary_credit_json"]:
+        credit = DictionaryCredit.model_validate_json(row["dictionary_credit_json"]).note()
+        if credit not in notes:
+            return f"{notes}\n\n{credit}" if notes else credit
+    return notes
+
+
 def export_pack(conn: sqlite3.Connection, deck_id: str, user_id: int) -> Pack | None:
     """Read a consistent catalog snapshot without binary media or review data."""
     conn.execute("BEGIN")
@@ -142,7 +151,7 @@ def export_pack(conn: sqlite3.Connection, deck_id: str, user_id: int) -> Pack | 
                                         video=row["video_path"] or None, duration_ms=row["duration_ms"],
                                         mime_audio=row["mime_audio"])
         examples[row["word_id"]].append(PackExample.model_validate(fields))
-    words = [PackWord.model_validate(dict(row, tags=json.loads(row["tags_json"]), examples=examples[row["id"]]))
+    words = [PackWord.model_validate(dict(row, notes=_export_notes(row), tags=json.loads(row["tags_json"]), examples=examples[row["id"]]))
              for row in conn.execute(
                  f"""SELECT w.* FROM words AS w JOIN deck_words AS dw ON w.id = dw.word_id
                      WHERE dw.deck_id = ? AND {VISIBLE_WORD} ORDER BY dw.sort_order, w.id""", (deck_id, user_id),

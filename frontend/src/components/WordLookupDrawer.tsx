@@ -1,55 +1,77 @@
 import { Bookmark, BookmarkCheck, RotateCcw, X, Zap } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { errorMessage, review, words } from '../lib/api';
-import type { Lang, MasteryStatus, Token, WordLookupResult } from '../lib/api';
+import { useEffect, useRef, useState } from 'react';
+import { ApiError, errorMessage, review, words } from '../lib/api';
+import type { Lang, MasteryStatus, Token, WordLookupResult, WordSummary } from '../lib/api';
 import { useApp } from '../lib/settings';
 import { SpeakButton } from './SpeakButton';
 import { LangBadge } from './Ui';
+import { OfflineDefinition } from './OfflineDefinition';
+import { DictionaryCredit } from './DictionaryCredit';
 
-export function WordLookupDrawer({
-  lang,
-  token,
-  onClose,
-  onMasteryChanged,
-}: {
-  lang: Lang;
-  token: Token | null;
-  onClose: () => void;
+interface Props {
+  lang: Lang; token: Token | null; onClose: () => void;
   onMasteryChanged?: (terms: string[], status: MasteryStatus) => void;
-}) {
-  const { hasPerm } = useApp();
+}
+
+export function WordLookupDrawer(props: Props) {
+  const { user, hasPerm } = useApp();
+  if (!user || !props.token || !hasPerm('vocab.read')) return null;
+  const token = props.token;
+  return <LookupSession key={JSON.stringify([user.id, props.lang, token.surface, token.lemma, token.reading])}
+    {...props} token={token} owner={user.id} personalDeck={user.personal_deck_id} />;
+}
+
+type SessionProps = Omit<Props,'token'> & { token: Token; owner: number; personalDeck: string };
+
+function LookupSession(props: SessionProps) {
+  const [selection, setSelection] = useState<{ token: Token; word: WordSummary }>();
+  const candidate = selection?.token === props.token ? selection.word : undefined;
+  return <LookupResult key={candidate?.id ?? 'token'} {...props} candidate={candidate}
+    onPick={word => setSelection({ token: props.token, word })} />;
+}
+
+function LookupResult({ lang, token, owner, personalDeck, onClose, onMasteryChanged, candidate, onPick }:
+  SessionProps & { candidate?: WordSummary; onPick: (word: WordSummary) => void }) {
+  const { hasPerm, refreshUser } = useApp();
+  const alive = useRef(true);
+  const surface = candidate?.text ?? token.surface;
   const [data, setData] = useState<WordLookupResult | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (!token) { setData(null); return; }
-    const controller = new AbortController();
-    setLoading(true);
-    setError('');
-    words.lookup(
-      { lang, q: token.surface, lemma: token.lemma && token.lemma !== token.surface ? token.lemma : undefined },
-      controller.signal,
-    ).then(
-      res => { if (!controller.signal.aborted) { setData(res); setLoading(false); } },
-      err => { if (!controller.signal.aborted) { setError(errorMessage(err)); setLoading(false); } },
-    );
-    return () => controller.abort();
-  }, [lang, token]);
+  function reportFailure(failure: unknown) {
+    if (!alive.current) return;
+    setError(errorMessage(failure));
+    if (failure instanceof ApiError && [401, 403, 409].includes(failure.status)) refreshUser();
+  }
 
   useEffect(() => {
-    if (!token) return;
+    alive.current = true;
+    const controller = new AbortController();
+    setLoading(true); setError('');
+    const load = candidate
+      ? words.get(candidate.id, controller.signal, owner).then(word => ({
+          found: true, word, candidates: [], in_saved_deck: word.deck_ids.includes(personalDeck),
+        }))
+      : words.lookup({ lang, q: surface, lemma: token.lemma && token.lemma !== surface ? token.lemma : undefined,
+          reading: lang === 'ja' ? token.reading || undefined : undefined, expected_user_id: owner }, controller.signal);
+    load.then(
+      res => { if (!controller.signal.aborted) { setData(res); setLoading(false); } },
+      err => { if (!controller.signal.aborted) { reportFailure(err); setLoading(false); } },
+    );
+    return () => { alive.current = false; controller.abort(); };
+  }, [candidate, lang, surface, token.lemma, token.reading, owner, personalDeck]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [token, onClose]);
 
-  if (!token) return null;
-
   const word = data?.word ?? null;
-  const headword = word?.text ?? token.surface;
-  const reading = word?.reading || (headword === token.surface ? token.reading : '');
+  const headword = word?.text ?? surface;
+  const reading = word?.reading || (candidate ? candidate.reading : headword === token.surface ? token.reading : '');
   const st = word?.review_state;
   const isMastered = Boolean(st && st.state === 2 && st.stability >= 21);
 
@@ -57,12 +79,13 @@ export function WordLookupDrawer({
     if (!word || busy) return;
     setBusy(true);
     try {
-      const res = data?.in_saved_deck ? await words.unsave(word.id) : await words.save(word.id);
+      const res = data?.in_saved_deck ? await words.unsave(word.id, owner) : await words.save(word.id, owner);
+      if (!alive.current) return;
       setData(prev => (prev ? { ...prev, in_saved_deck: res.saved } : prev));
     } catch (err) {
-      setError(errorMessage(err));
+      reportFailure(err);
     } finally {
-      setBusy(false);
+      if (alive.current) setBusy(false);
     }
   }
 
@@ -70,28 +93,16 @@ export function WordLookupDrawer({
     if (!word || busy || !hasPerm('review.use')) return;
     setBusy(true);
     try {
-      const nextState = isMastered ? await review.unmaster(word.id) : await review.master(word.id);
+      const nextState = isMastered ? await review.unmaster(word.id, owner) : await review.master(word.id, owner);
+      if (!alive.current) return;
       setData(prev => (prev && prev.word ? { ...prev, word: { ...prev.word, review_state: nextState } } : prev));
       const nextStatus: MasteryStatus = nextState.state === 2 && nextState.stability >= 21 ? 'mastered' : nextState.state > 0 ? 'learning' : 'new';
-      const terms = [token!.surface, token!.lemma, word.text].filter(Boolean);
+      const terms = candidate ? [word.text] : [token.surface, token.lemma, word.text].filter(Boolean);
       onMasteryChanged?.(terms, nextStatus);
     } catch (err) {
-      setError(errorMessage(err));
+      reportFailure(err);
     } finally {
-      setBusy(false);
-    }
-  }
-
-  async function inspectCandidate(text: string) {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await words.lookup({ lang, q: text });
-      setData(res);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setLoading(false);
+      if (alive.current) setBusy(false);
     }
   }
 
@@ -117,6 +128,7 @@ export function WordLookupDrawer({
       ) : word ? (
         <div className="lookup-body">
           <p className="lookup-meaning">{word.meaning_zh}</p>
+          {word.dictionary_credit && <DictionaryCredit credit={word.dictionary_credit} />}
           {word.examples[0] && (
             <div className="lookup-example">
               <p lang={lang}>{word.examples[0].sentence}</p>
@@ -136,15 +148,15 @@ export function WordLookupDrawer({
         </div>
       ) : (
         <div className="lookup-body">
-          <p className="muted small-copy">
+          {data?.dictionary_entries?.length ? <OfflineDefinition entries={data.dictionary_entries} owner={owner} /> : <p className="muted small-copy">
             本地词库暂未收录「<b lang={lang}>{token.surface}</b>」{token.lemma && token.lemma !== token.surface ? `（原型：${token.lemma}）` : ''}。
-          </p>
+          </p>}
           {!!data?.candidates.length && (
             <div className="lookup-candidates">
               <span className="muted small-copy">相近词条：</span>
               <div className="inline-wrap">
                 {data.candidates.map(c => (
-                  <button key={c.id} type="button" className="btn small" onClick={() => void inspectCandidate(c.text)}>
+                  <button key={c.id} type="button" className="btn small" onClick={() => onPick(c)}>
                     <span lang={lang}>{c.text}</span>
                     <small className="muted">{c.meaning_zh.slice(0, 14)}</small>
                   </button>
