@@ -145,6 +145,7 @@ export interface QuizDistractor { word_id: number; text: string; reading: string
 
 export interface ReviewState { state: number; stability: number; difficulty: number; reps: number; lapses: number; last_review_at: string | null; due_at: string }
 export interface Word extends Required<WordInput> {
+  is_public: boolean;
   id: number; created_at: string; updated_at: string; deck_ids: string[]; examples: Example[]; review_state: ReviewState;
   mnemonic?: Mnemonic | null;
 }
@@ -415,8 +416,8 @@ export const admin = {
 
 export const decks = {
   list: (signal?: AbortSignal) => request<Deck[]>('/decks', { signal }),
-  wordPosition: (deckId: string, text: string, lang?: Lang, signal?: AbortSignal) =>
-    request<{ word_id: number; position: number }>(`/decks/${encodeURIComponent(deckId)}/word-position${query({ text, lang })}`, { signal }),
+  wordPosition: (deckId: string, text: string, lang?: Lang, signal?: AbortSignal, publicOnly?: boolean) =>
+    request<{ word_id: number; position: number }>(`/decks/${encodeURIComponent(deckId)}/word-position${query({ text, lang, public_only: publicOnly })}`, { signal }),
   create: (data: DeckCreate) => request<Deck>('/decks', json('POST', data)),
   delete: (id: string) => request<void>(`/decks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };

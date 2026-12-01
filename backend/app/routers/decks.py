@@ -41,16 +41,18 @@ def create_deck(payload: DeckCreate, conn: Db, user: Writer) -> JsonObject:
 @router.get("/{deck_id}/word-position")
 def word_position(
     deck_id: str, text: Annotated[str, Query(min_length=1, max_length=200)], conn: Db, user: Reader,
-    lang: Lang | None = None,
+    lang: Lang | None = None, public_only: bool = False,
 ) -> dict[str, int]:
     row = conn.execute(
         f"""WITH ranked AS (
-                SELECT w.id AS word_id, w.text,
+                SELECT w.id AS word_id, w.text, w.owner_user_id,
                        row_number() OVER (ORDER BY dw.sort_order, dw.word_id) - 1 AS position
                 FROM deck_words dw JOIN decks d ON d.id = dw.deck_id JOIN words w ON w.id = dw.word_id
                 WHERE d.id = ? AND {VISIBLE_DECK} AND {VISIBLE_WORD} AND (? IS NULL OR w.lang = ?)
-            ) SELECT word_id, position FROM ranked WHERE text = ? ORDER BY position LIMIT 1""",
-        (deck_id, user.id, user.id, lang, lang, text),
+                  AND (NOT ? OR d.owner_user_id IS NULL)
+            ) SELECT word_id, position FROM ranked WHERE text = ? AND (NOT ? OR owner_user_id IS NULL)
+              ORDER BY position LIMIT 1""",
+        (deck_id, user.id, user.id, lang, lang, public_only, text, public_only),
     ).fetchone()
     if row is None:
         raise HTTPException(404, "Word not found in this deck")

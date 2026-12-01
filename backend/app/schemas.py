@@ -411,6 +411,7 @@ class Mnemonic(BaseModel):
 
 
 class WordDetail(WordInput):
+    is_public: bool
     id: int
     created_at: datetime
     updated_at: datetime

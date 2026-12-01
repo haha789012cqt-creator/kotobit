@@ -40,7 +40,7 @@ const allNav = [
   { id: 'admin' as const, label: '管理后台', icon: ShieldCheck, View: AdminView, check: (has: (p: PermissionKey) => boolean) => has('admin.access') },
 ];
 
-const hashPage = (): Page | null => allNav.find(item => `#${item.id}` === window.location.hash)?.id ?? null;
+const hashPage = (hash: string): Page | null => allNav.find(item => `#${item.id}` === hash.split('?')[0])?.id ?? null;
 const rates = [0.75, 1, 1.25] as const;
 const voiceNames: Record<string, string> = {
   'en-US-AriaNeural': 'Aria · 美式英语',
@@ -135,7 +135,8 @@ function NoAccessNotice({ user, onRefresh, onLogout }: { user: UserMe; onRefresh
 
 export function App() {
   const [user, setUser] = useState<UserMe | null | undefined>(undefined);
-  const [requestedPage, setRequestedPage] = useState<Page | null>(hashPage);
+  const [hash, setHash] = useState(() => window.location.hash);
+  const requestedPage = hashPage(hash);
   const [settings, setSettings] = useState(loadSettings);
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
   const status = useLoad(health);
@@ -182,10 +183,10 @@ export function App() {
   const visibleNav = useMemo(() => allNav.filter(item => item.check(hasPerm)), [hasPerm]);
 
   useEffect(() => {
-    function onNavigation() {
+    function onNavigation(event: HashChangeEvent) {
       audio.stop();
-      setRequestedPage(hashPage());
-      window.scrollTo(0, 0);
+      setHash(window.location.hash);
+      if (hashPage(new URL(event.oldURL || location.href).hash) !== hashPage(window.location.hash)) window.scrollTo(0, 0);
     }
     window.addEventListener('hashchange', onNavigation);
     return () => window.removeEventListener('hashchange', onNavigation);
@@ -220,7 +221,10 @@ export function App() {
           setProfileUnavailable(false);
           setUser(me);
           setSaved(new Set());
-          window.location.hash = me.permissions.includes('vocab.read') ? '#vocab' : me.permissions.includes('admin.access') ? '#admin' : '';
+          const destination = allNav.find(item => item.id === hashPage(window.location.hash));
+          if (!destination?.check(perm => me.role_id === 'admin' || me.permissions.includes(perm))) {
+            window.location.hash = me.permissions.includes('vocab.read') ? '#vocab' : me.permissions.includes('admin.access') ? '#admin' : '';
+          }
         }}
       />
     );
@@ -304,7 +308,7 @@ export function App() {
         )}
         {activeNav ? (
           <Suspense fallback={<Loading label="正在打开页面…" />}>
-            <activeNav.View key={activeNav.id} />
+            {activeNav.id === 'vocab' ? <VocabView hash={hash} /> : <activeNav.View key={activeNav.id} />}
           </Suspense>
         ) : (
           <NoAccessNotice user={user} onRefresh={() => void loadUser()} onLogout={logout} />
