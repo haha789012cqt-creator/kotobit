@@ -51,6 +51,7 @@ def test_example_enters_translation_with_context_and_waits_for_submit(browser, p
         label = "返回本作词库" if whole_quote else "返回词卡" if public else "返回词汇列表"
         page.get_by_role("link", name=label).click()
         if whole_quote:
+            expect(page.locator(".word-row").first).to_be_visible()
             assert page.url.endswith("#vocab?deck=study-phone")
         elif public:
             expect(page.locator(".detail-stage .headword-line h2")).to_have_text("少々")

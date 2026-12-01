@@ -124,12 +124,14 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
 }
 
 function WordStage({
-  word, shareDeck,
+  word, shareDeck, activeDeckId, preferredExample,
   onSelectWordId,
   onInspectToken,
 }: {
   word: Word;
   shareDeck?: string;
+  activeDeckId?: string;
+  preferredExample?: number;
   onSelectWordId: (id: number) => void;
   onInspectToken: (token: Token) => void;
 }) {
@@ -176,7 +178,7 @@ function WordStage({
     } finally { setActionBusy(false); }
   }
 
-  const items = videoExamplesFirst([...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra]);
+  const items = videoExamplesFirst([...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra], activeDeckId, preferredExample);
   return <>
     <section className={`headword-card word-${word.lang}`}>
       <div className="section-row">
@@ -591,7 +593,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           {current ? (
             <WordStage
               key={current.id}
-              word={current}
+              word={current} activeDeckId={deck}
+              preferredExample={link && 'deck' in link && link.deck === deck && link.word === current.text ? link.example : undefined}
               shareDeck={selectedDeck ? (selectedDeck.is_public && current.deck_ids.includes(selectedDeck.id) ? selectedDeck.id : undefined)
                 : deckList.find(item => item.is_public && current.deck_ids.includes(item.id))?.id}
               onSelectWordId={id => void openMatch(id)}

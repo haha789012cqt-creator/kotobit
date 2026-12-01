@@ -86,3 +86,11 @@ test('character profile terms lead to their own preview without becoming timed d
   assert.equal(previewsForWord(videos,'書記')[0].youtube_id, 'uhVuFcGyh9E');
   assert.deepEqual(officialCueWords(videos), []);
 });
+
+test('same-work videos are first and a linked clip is selected only from that work', async () => {
+  const {videoExamplesFirst} = await import('../src/lib/sceneMedia.ts');
+  const examples = [ {id:1}, {id:2,video_url:'/media/clips/other/media/scene.mp4'},
+    {id:3,video_url:'/media/clips/target/media/first.mp4'}, {id:4,video_url:'/media/clips/target/media/second.mp4'} ];
+  assert.deepEqual(videoExamplesFirst(examples,'target',4).map(x=>x.id),[4,3,2,1]);
+  assert.deepEqual(videoExamplesFirst(examples,'target',2).map(x=>x.id),[3,4,2,1]);
+});

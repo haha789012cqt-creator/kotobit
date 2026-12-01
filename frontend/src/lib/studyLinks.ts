@@ -1,8 +1,9 @@
-export type StudyLink = { deck: string; word?: string } | { invalid: true };
+export type StudyLink = { deck: string; word?: string; example?: number } | { invalid: true };
 
-export function studyHash(deck: string, word?: string) {
+export function studyHash(deck: string, word?: string, example?: number) {
   const params = new URLSearchParams({ deck });
   if (word !== undefined) params.set('word', word);
+  if (word !== undefined && example !== undefined) params.set('example', String(example));
   return `#vocab?${params}`;
 }
 
@@ -11,9 +12,11 @@ export function parseStudyLink(hash: string): StudyLink | null {
   const params = new URLSearchParams(hash.slice(7));
   const deck = params.get('deck') ?? '';
   const word = params.get('word');
+  const example = params.get('example');
   if (params.getAll('deck').length !== 1 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(deck) || deck.length > 120
+    || params.getAll('example').length > 1 || (example !== null && (!word || !/^[1-9]\d*$/.test(example) || !Number.isSafeInteger(Number(example))))
     || params.getAll('word').length > 1 || (word !== null && (!word.trim() || [...word].length > 200 || word.includes('\u0000')))) {
     return { invalid: true };
   }
-  return word === null ? { deck } : { deck, word };
+  return word === null ? { deck } : { deck, word, ...(example === null ? {} : {example: Number(example)}) };
 }

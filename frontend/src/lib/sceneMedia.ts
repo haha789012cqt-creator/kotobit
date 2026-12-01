@@ -1,7 +1,15 @@
 import type { Deck, Example } from './api';
 
-export function videoExamplesFirst(examples: Example[]) {
-  return [...examples.filter(example => example.video_url), ...examples.filter(example => !example.video_url)];
+export function videoExamplesFirst(examples: Example[], deckId?: string, preferredId?: number) {
+  const ownPrefix = deckId ? `/media/clips/${deckId}/` : undefined;
+  const inWork = (example: Example) => Boolean(ownPrefix && example.video_url?.startsWith(ownPrefix));
+  const owned = examples.filter(inWork);
+  return [
+    ...owned.filter(example => example.id === preferredId),
+    ...owned.filter(example => example.id !== preferredId),
+    ...examples.filter(example => example.video_url && !inWork(example)),
+    ...examples.filter(example => !example.video_url),
+  ];
 }
 
 export function sceneClipDecks(decks: Deck[]) {

@@ -113,6 +113,11 @@ export interface AdminUserPatch {
 export interface EpisodeCue {
   start_ms: number; end_ms: number; sentence: string; translation_zh: string; words: string[];
 }
+export interface DailyScene {
+  study_date: string; expires_in: number; deck_id: string; deck_name: string;
+  word: string; example_id: number; duration_ms: number; audio_kind: 'original' | 'narration';
+}
+
 export interface LearningEpisode {
   lessons?: { id: number; title: string }[];
   id: string; title: string; video: string; poster: string; captions: string; cue_style?: 'dialogue' | 'narration'; caption_revision?: string; caption_scope?: 'full' | 'verified'; japanese_captions?: string; chinese_captions?: string; duration_ms: number;
@@ -439,6 +444,7 @@ export const admin = {
 };
 
 export const decks = {
+  dailyScene: (signal?: AbortSignal) => request<DailyScene | null>('/decks/daily-scene', { signal }),
   guestSamples: (signal?: AbortSignal) => request<{deck: string; word: string}[]>('/decks/guest-samples', { signal }),
   episodes: (id: string, signal?: AbortSignal) =>
     request<LearningEpisode[]>(`/decks/${encodeURIComponent(id)}/episodes`, { signal }),

@@ -1,13 +1,26 @@
 import { ArrowRight, Film, Waves } from 'lucide-react';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import kosysCab from '../assets/anime-covers/kosys-cab.webp';
+import { decks as catalog } from '../lib/api';
 import type { Deck } from '../lib/api';
+import { studyHash } from '../lib/studyLinks';
+import { useLoad } from '../lib/ui';
 import { animeVideoDecks, sceneClipDecks } from '../lib/sceneMedia';
 
 export function VocabBanner({ decks, activeId, total, onOpen }: {
   decks: Deck[]; activeId: string; total?: number; onOpen: (deck: Deck) => void;
 }) {
   const anime = useMemo(() => animeVideoDecks(decks), [decks]);
+  const hasLocal = anime.some(deck => deck.meta?.has_local_video === true);
+  const loadDaily = useCallback((signal: AbortSignal) => hasLocal ? catalog.dailyScene(signal) : Promise.resolve(null), [hasLocal]);
+  const daily = useLoad(loadDaily);
+  const today = daily.data;
+  const refreshAt = useMemo(() => today?.expires_in ? Date.now() + today.expires_in * 1000 : 0, [today]);
+  useEffect(() => {
+    if (!refreshAt) return;
+    const timer = window.setTimeout(daily.refresh, Math.max(500, refreshAt - Date.now() + 100));
+    return () => window.clearTimeout(timer);
+  }, [refreshAt, daily.refresh]);
   const clips = sceneClipDecks(decks);
   const otherVideos = clips.length > 0 ? <div className="inline-wrap banner-secondary" role="group" aria-label="电影与实拍词库">
     {clips.map(item => <button type="button" key={item.id} className="text-btn" aria-pressed={activeId === item.id}
@@ -52,6 +65,13 @@ export function VocabBanner({ decks, activeId, total, onOpen }: {
           })}
         </div>}
       </div>
+      {today?.word && <a className="daily-scene-link" aria-label={`今日一幕：${today.word}`}
+        href={studyHash(today.deck_id, today.word, today.example_id)}>
+        <span>今日一幕 <time dateTime={today.study_date}>{today.study_date.slice(5).replace('-', '/')}</time></span>
+        <strong lang="ja">{today.word}</strong>
+        <small>{today.deck_name.match(/《([^》]+)》/)?.[1] || today.deck_name} · {today.audio_kind === 'original' ? '原声' : '旁白'} {Math.ceil(today.duration_ms / 1000)} 秒</small>
+        <ArrowRight size={15} />
+      </a>}
       {otherVideos}
     </div>
   </section>;

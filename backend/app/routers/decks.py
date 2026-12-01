@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -5,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from ..auth import User, require_permission
 from ..catalog import DeckConflict, JsonObject, VISIBLE_DECK, VISIBLE_WORD, deck_summary, save_deck
 from ..config import get_settings
+from ..daily_scene import DailyScene, daily_scene
 from ..episode_library import EpisodeLesson, LearningEpisode, installed_episodes
 from ..db import SEED_DECK_IDS, reserved_deck_id, utc_timestamp
 from ..schemas import DeckCreate, Lang, Slug
@@ -25,6 +27,11 @@ def list_decks(conn: Db, user: Reader) -> list[JsonObject]:
            LEFT JOIN user_review_states r ON r.word_id = w.id AND r.user_id = ?
            WHERE {VISIBLE_DECK} GROUP BY d.id ORDER BY d.created_at, d.id""", (utc_timestamp(), user.id, user.id, user.id),
     )]
+
+
+@router.get("/daily-scene")
+def todays_anime_scene(conn: Db, user: Reader) -> DailyScene | None:
+    return daily_scene(conn, get_settings().media_dir, datetime.now(UTC))
 
 
 @router.get("/guest-samples")

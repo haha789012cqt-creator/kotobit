@@ -1091,3 +1091,10 @@ kbd { font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; bord
 .storage-panel dt, .storage-panel p { color: var(--muted); font-size: 13px; }
 .storage-panel dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .storage-panel p { margin-top: 10px; }
+
+.daily-scene-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; width: fit-content; color: var(--ink); text-decoration: none; }
+.daily-scene-link > span { font-size: 13px; font-weight: 700; }
+.daily-scene-link time, .daily-scene-link small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.daily-scene-link strong, .daily-scene-link svg { color: var(--blue-dark); }
+.daily-scene-link svg { align-self: center; }
+.daily-scene-link:hover strong { text-decoration: underline; }

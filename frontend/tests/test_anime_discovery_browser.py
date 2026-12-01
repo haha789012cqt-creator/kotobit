@@ -26,7 +26,7 @@ def test_anime_works_come_first_and_resume_the_previous_word(width):
     standard = {
         "/api/auth/me": {"id": 1, "role_id": "user", "permissions": ["vocab.read"], "daily_ai_quota": 0},
         "/api/health": {"llm_configured": False}, "/api/decks": decks, "/api/tts/voices": {"en": [], "ja": []},
-        "/api/nlp/analyze": {"tokens": []}, "/api/words/1/related": [], "/api/words/2/related": [],
+        "/api/decks/daily-scene": None, "/api/nlp/analyze": {"tokens": []}, "/api/words/1/related": [], "/api/words/2/related": [],
     }
     requests = []
 
@@ -108,6 +108,7 @@ def test_first_mobile_sign_in_shows_the_banner_without_page_overflow():
         if path == "/api/auth/me":
             return route.fulfill(status=401, json={})
         route.fulfill(json={"/api/auth/login": user, "/api/health": {"llm_configured": False}, "/api/decks": decks,
+                            "/api/decks/guest-samples": [], "/api/decks/daily-scene": None,
                             "/api/tts/voices": {"en": [], "ja": []}, "/api/words": {"items": [], "total": 0}}[path])
 
     with sync_playwright() as playwright:

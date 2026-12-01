@@ -14,3 +14,10 @@ test('study links round-trip exact Japanese spelling and reserved characters', a
     assert.deepEqual(parseStudyLink(hash), {invalid:true});
   }
 });
+
+test('a daily clip may identify a positive example within the linked public word', async () => {
+  const {parseStudyLink,studyHash}=await import('../src/lib/studyLinks.ts');
+  assert.deepEqual(parseStudyLink(studyHash('anime-kosys', '申す', 42)), {deck:'anime-kosys', word:'申す', example:42});
+  assert.deepEqual(parseStudyLink('#vocab?deck=a&example=42'), {invalid:true});
+  assert.deepEqual(parseStudyLink('#vocab?deck=a&word=x&example=-1'), {invalid:true});
+});
