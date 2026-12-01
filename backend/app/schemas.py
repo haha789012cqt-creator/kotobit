@@ -418,6 +418,25 @@ class ExampleDetail(ExampleCreate):
     mime_audio: str | None
 
 
+class SceneWord(BaseModel):
+    word_id: int
+    text: str
+    reading: str
+    example_id: int
+
+
+class SceneItem(BaseModel):
+    example: ExampleDetail
+    words: list[SceneWord]
+
+
+class ScenePage(BaseModel):
+    items: list[SceneItem]
+    total: int
+    limit: int
+    offset: int
+
+
 class ExampleSearchHit(ExampleDetail):
     review_state: ReviewState
 

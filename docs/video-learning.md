@@ -75,3 +75,9 @@ node --test frontend/tests/bundled-official-media.test.mjs frontend/tests/bundle
 ```sh
 KOTOBIT_SERIES_MEDIA=/path/to/media/series python -m pytest -q -rs backend/tests/test_bundled_media.py
 ```
+
+## 按画面浏览
+
+选中带本站视频的词库后，点「浏览视频片段」。索引按实际视频文件合并，一个镜头涉及多个词时只出现一次。可以用日文、英文、中文释义、读音或台词搜本作；每页先加载封面，展开后使用原片播放器、显示模式和查词。点「本段词条」会回到那张词卡并优先展示刚才的片段。
+
+公共作品的索引可用 `#vocab?deck=anime-kosys&view=scenes` 一类网址分享。私有词库使用登录者自己的可见范围和媒体路径。

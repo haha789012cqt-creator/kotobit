@@ -2,7 +2,7 @@ import { Film, Repeat2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { decks } from '../lib/api';
 import type { LearningEpisode } from '../lib/api';
-import { audio } from '../lib/audio';
+import { audio, unloadVideo } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { studyHash } from '../lib/studyLinks';
 import { useLoad } from '../lib/ui';
@@ -42,10 +42,7 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
     return () => {
       save();
       window.removeEventListener('pagehide', save);
-      player.pause();
-      audio.releaseVideo(player);
-      player.removeAttribute('src');
-      player.load();
+      unloadVideo(player);
     };
   }, [remember]);
 

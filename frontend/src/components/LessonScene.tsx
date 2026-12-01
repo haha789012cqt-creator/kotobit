@@ -2,7 +2,7 @@ import { Film, Play, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { decks } from '../lib/api';
 import type { ReadingPassageDetail } from '../lib/api';
-import { audio } from '../lib/audio';
+import { audio, unloadVideo } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { studyHash } from '../lib/studyLinks';
 import { useLoad } from '../lib/ui';
@@ -26,10 +26,7 @@ export function LessonScene({ deckId, window, stopReading }: { deckId: string; w
     const v = player.current;
     if (!v) return;
     return () => {
-      v.pause();
-      audio.releaseVideo(v);
-      v.removeAttribute('src');
-      v.load();
+      unloadVideo(v);
     };
   }, [open]);
 

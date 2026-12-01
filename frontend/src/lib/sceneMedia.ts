@@ -1,7 +1,8 @@
 import type { Deck, Example } from './api';
 
-export function videoExamplesFirst(examples: Example[], deckId?: string, preferredId?: number) {
-  const ownPrefix = deckId ? `/media/clips/${deckId}/` : undefined;
+export function videoExamplesFirst(examples: Example[], deckId?: string, preferredId?: number, ownerId?: number) {
+  const root = ownerId === undefined ? 'clips' : `private-clips/${ownerId}`;
+  const ownPrefix = deckId ? `/media/${root}/${deckId}/` : undefined;
   const inWork = (example: Example) => Boolean(ownPrefix && example.video_url?.startsWith(ownPrefix));
   const owned = examples.filter(inWork);
   return [

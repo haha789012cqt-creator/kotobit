@@ -165,3 +165,11 @@ export const audio = {
     }
   },
 };
+
+
+export function unloadVideo(player: HTMLVideoElement) {
+  player.pause();
+  audio.releaseVideo(player);
+  player.removeAttribute('src');
+  player.load();
+}

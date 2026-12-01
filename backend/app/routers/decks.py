@@ -9,8 +9,9 @@ from ..config import get_settings
 from ..daily_scene import DailyScene, daily_scene
 from ..episode_library import EpisodeLesson, LearningEpisode, installed_episodes
 from ..db import SEED_DECK_IDS, reserved_deck_id, utc_timestamp
-from ..schemas import DeckCreate, Lang, Slug
-from . import Db
+from ..scene_library import scene_page
+from ..schemas import DeckCreate, Lang, ScenePage, Slug
+from . import Db, PageLimit, PageOffset
 
 router = APIRouter(prefix="/decks", tags=["decks"])
 Reader = Annotated[User, Depends(require_permission("vocab.read"))]
@@ -57,6 +58,16 @@ def create_deck(payload: DeckCreate, conn: Db, user: Writer) -> JsonObject:
             raise HTTPException(409, str(exc)) from exc
         deck = conn.execute("SELECT * FROM decks WHERE id = ?", (payload.id,)).fetchone()
         return dict(deck_summary(deck), word_count=0, due_count=0)
+
+
+@router.get("/{deck_id}/scenes", response_model=ScenePage)
+def deck_scenes(deck_id: Slug, conn: Db, user: Reader, q: Annotated[str, Query(max_length=200)] = "",
+                limit: PageLimit = 12, offset: PageOffset = 0) -> JsonObject:
+    conn.execute("BEGIN")
+    deck = conn.execute(f"SELECT id,owner_user_id FROM decks d WHERE id=? AND {VISIBLE_DECK}", (deck_id,user.id)).fetchone()
+    if deck is None:
+        raise HTTPException(404, "Deck not found")
+    return scene_page(conn, deck, user.id, q, limit, offset)
 
 
 @router.get("/{deck_id}/episodes", response_model=list[LearningEpisode], response_model_exclude_none=True)

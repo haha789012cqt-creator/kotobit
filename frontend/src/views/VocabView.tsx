@@ -14,8 +14,9 @@ import { OfficialDeckVideos } from '../components/OfficialDeckVideos';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
-import { parseStudyLink } from '../lib/studyLinks';
+import { parseStudyLink, studyHash } from '../lib/studyLinks';
 import { StudyShareButton } from '../components/StudyShareButton';
+import { SceneShelf } from '../components/SceneShelf';
 import { VocabBanner } from '../components/VocabBanner';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
@@ -124,13 +125,14 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
 }
 
 function WordStage({
-  word, shareDeck, activeDeckId, preferredExample,
+  word, shareDeck, activeDeckId, activeOwner, preferredExample,
   onSelectWordId,
   onInspectToken,
 }: {
   word: Word;
   shareDeck?: string;
   activeDeckId?: string;
+  activeOwner?: number;
   preferredExample?: number;
   onSelectWordId: (id: number) => void;
   onInspectToken: (token: Token) => void;
@@ -178,7 +180,7 @@ function WordStage({
     } finally { setActionBusy(false); }
   }
 
-  const items = videoExamplesFirst([...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra], activeDeckId, preferredExample);
+  const items = videoExamplesFirst([...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra], activeDeckId, preferredExample, activeOwner);
   return <>
     <section className={`headword-card word-${word.lang}`}>
       <div className="section-row">
@@ -244,6 +246,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const [category, setCategory] = useState<Category | ''>(initialCache.category);
   const [scene, setScene] = useState<SourceType | ''>('');
   const [showLocalVideo, setShowLocalVideo] = useState(false);
+  const [privateShelf, setPrivateShelf] = useState('');
+  const [privateClip, setPrivateClip] = useState<{ deck: string; word: number; example: number } | null>(null);
   const localVideoTrigger = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<'words' | 'examples'>('words');
   const [search, setSearch] = useState('');
@@ -264,6 +268,10 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const [openVideoDeck, setOpenVideoDeck] = useState<string | null>(null);
   const pendingScrollIdRef = useRef<number | undefined>(initialPos?.wordId);
   const selectedDeck = deckList.find(item => item.id === deck);
+  const hasShelf = !!selectedDeck && (selectedDeck.meta?.has_local_video === true ||
+    selectedDeck.id === 'en-scene-clips' || selectedDeck.id === 'ja-scene-clips');
+  const showShelf = mode === 'words' && hasShelf && (selectedDeck?.is_public
+    ? link && 'deck' in link && link.deck === deck && link.view === 'scenes' : privateShelf === deck);
   const deckLang = selectedDeck?.lang;
   const activeStoryLang = lang || (deckLang === 'en' || deckLang === 'ja' ? deckLang : storyLang);
   useEffect(() => { const timer = window.setTimeout(() => setQuery(search.trim()), 220); return () => window.clearTimeout(timer); }, [search]);
@@ -321,9 +329,9 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     }
   }, [deck, deckList, lang]);
 
-  const loadWords = useCallback((signal: AbortSignal) => mode === 'words'
+  const loadWords = useCallback((signal: AbortSignal) => mode === 'words' && !showShelf
     ? words.list({ deck_id: deck || undefined, lang: lang || undefined, q: query || undefined, source_type: scene || undefined, limit: pageSize, offset }, signal)
-    : Promise.resolve(null), [deck, lang, mode, offset, query, scene]);
+    : Promise.resolve(null), [deck, lang, mode, offset, query, scene, showShelf]);
   const loadExamples = useCallback((signal: AbortSignal) => mode === 'examples' && query
     ? searchExamples({ q: query, lang: lang || undefined, source_type: scene || undefined, limit: pageSize + 1, offset }, signal)
     : Promise.resolve([]), [lang, mode, offset, query, scene]);
@@ -439,6 +447,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const visibleDecks = category ? langDecks.filter(d => d.category === category) : langDecks;
 
   function openSceneDeck(item: Deck) {
+    setPrivateShelf('');
     const nextLang = item.lang === 'mixed' ? '' : item.lang;
     setMode('words');
     setSearch('');
@@ -526,6 +535,12 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         <div className="inline-wrap">
           {app.hasPerm('vocab.read') && <button ref={localVideoTrigger} type="button" className="btn small" aria-expanded={showLocalVideo}
             aria-controls="local-video-study" onClick={() => { audio.stop(); setLookupToken(null); setShowLocalVideo(open => !open); }}>本地视频学词</button>}
+          {hasShelf && selectedDeck && mode === 'words' && <button type="button" className="btn small" aria-pressed={!!showShelf}
+            onClick={() => {
+              audio.stop();
+              if (selectedDeck.is_public) window.location.hash = studyHash(selectedDeck.id) + (showShelf ? '' : '&view=scenes');
+              else setPrivateShelf(showShelf ? '' : selectedDeck.id);
+            }}>{showShelf ? '返回词表' : '浏览视频片段'}</button>}
           {selectedDeck && app.hasPerm('review.use') && animeVideoDecks([selectedDeck]).length > 0
             && <a className="btn small" href={`#review?mode=video&deck=${encodeURIComponent(selectedDeck.id)}`}>看片选义</a>}
           {selectedDeck?.is_public && <StudyShareButton deck={selectedDeck.id} />}
@@ -542,7 +557,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           ))}
         </div>
       </div>
-      <div className="filter-bottom">
+      {!showShelf && <div className="filter-bottom">
         <div className="inline-wrap filter-options">
           <label className="sr-only" htmlFor="scene-filter">场景筛选</label>
           <select className="field" id="scene-filter" value={scene} onChange={event => { setScene(event.target.value as SourceType | ''); resetFilters(); }}>
@@ -551,17 +566,19 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         </div>
         <div className="search-group"><label className="search-input"><Search size={17} /><input aria-label={mode === 'words' ? '搜索词汇' : '搜索例句全文'} placeholder={mode === 'words' ? '搜索词汇、读音或释义' : '输入想找的词或句子'} value={search} maxLength={200} onChange={event => { setSearch(event.target.value); resetFilters(); }} /></label>
         <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
-      </div>
+      </div>}
     </section>
     {showLocalVideo && app.hasPerm('vocab.read') && <Suspense fallback={<Loading label="正在打开本地学习…" />}>
       <LocalVideoStudy initialLang={lang || 'ja'} onClose={() => { setShowLocalVideo(false); setLookupToken(null); localVideoTrigger.current?.focus(); }}
         onInspect={(language, token) => setLookupToken({ lang: language, token })} onDismissLookup={() => setLookupToken(null)} />
     </Suspense>}
-    {mode === 'words' && selectedDeck?.is_public && selectedDeck.meta?.has_episode_library === true &&
+    {!showShelf && mode === 'words' && selectedDeck?.is_public && selectedDeck.meta?.has_episode_library === true &&
       <EpisodeStudy key={`episodes:${selectedDeck.id}`} deckId={selectedDeck.id} />}
-    {mode === 'words' && selectedDeck && <OfficialDeckVideos key={`trailers:${selectedDeck.id}`} deck={selectedDeck}
+    {!showShelf && mode === 'words' && selectedDeck && <OfficialDeckVideos key={`trailers:${selectedDeck.id}`} deck={selectedDeck}
       word={current?.text} lang={lang || undefined} onPick={selectCueWord} />}
-    {mode === 'examples' ? <section className="stack">
+    {showShelf && selectedDeck ? <SceneShelf key={selectedDeck.id} deck={selectedDeck}
+      onToken={(token, sourceLang) => setLookupToken({token, lang: sourceLang})}
+      onPrivateWord={(id, pos, example) => { setPrivateShelf(''); setPrivateClip({deck, word:id, example}); selectCueWord(id, pos); }} /> : mode === 'examples' ? <section className="stack">
       <div className="section-row"><h2>例句搜索</h2><span className="muted small-copy">跨词库搜索句子、翻译和来源</span></div>
       {openError && <ErrorNotice message={openError} />}
       {!query ? <div className="card"><Empty title="搜索完整例句" description="输入一个单词、短语或场景名称。" /></div> : matches.error ? <ErrorNotice message={matches.error} retry={matches.retry} /> : !matches.data ? <div className="card"><Loading /></div> : !matches.data.length ? <div className="card"><Empty title="找不到匹配的例句" description="试试更短的关键词，或清除场景筛选。" /></div> : matches.data.slice(0, pageSize).map(example => <div className="stack match-card" key={example.id}><ExampleCard example={example} /><button className="text-btn" disabled={opening} onClick={() => void openMatch(example.word_id)}>查看所属词条 <ChevronRight size={16} /></button></div>)}{pages}
@@ -593,8 +610,9 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           {current ? (
             <WordStage
               key={current.id}
-              word={current} activeDeckId={deck}
-              preferredExample={link && 'deck' in link && link.deck === deck && link.word === current.text ? link.example : undefined}
+              word={current} activeDeckId={deck} activeOwner={selectedDeck?.is_public === false ? userId : undefined}
+              preferredExample={link && 'deck' in link && link.deck === deck && link.word === current.text ? link.example :
+                privateClip?.deck === deck && privateClip.word === current.id ? privateClip.example : undefined}
               shareDeck={selectedDeck ? (selectedDeck.is_public && current.deck_ids.includes(selectedDeck.id) ? selectedDeck.id : undefined)
                 : deckList.find(item => item.is_public && current.deck_ids.includes(item.id))?.id}
               onSelectWordId={id => void openMatch(id)}

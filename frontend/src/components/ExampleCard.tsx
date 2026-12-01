@@ -1,7 +1,7 @@
 import { Eye, EyeOff, Repeat2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Example, Token } from '../lib/api';
-import { audio, textKey, urlKey } from '../lib/audio';
+import { audio, textKey, unloadVideo, urlKey } from '../lib/audio';
 import { animeExampleLabel, attributionUrl } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { registerLabel, sceneLabels } from '../lib/ui';
@@ -18,7 +18,7 @@ export function SceneVideo({ src, poster, loop, title }: { src: string; poster: 
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const player = ref.current;
-    return () => { if (player) audio.releaseVideo(player); };
+    return () => { if (player) unloadVideo(player); };
   }, []);
   return <>
     <video ref={ref} className="example-video" aria-label={title || '例句场景视频'} controls playsInline

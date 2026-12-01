@@ -113,6 +113,11 @@ export interface AdminUserPatch {
 export interface EpisodeCue {
   start_ms: number; end_ms: number; sentence: string; translation_zh: string; words: string[];
 }
+export interface SceneTerm { word_id: number; example_id: number; text: string; reading: string }
+export interface ScenePage {
+  items: { example: Example; words: SceneTerm[] }[]; total: number; limit: number; offset: number;
+}
+
 export interface DailyScene {
   study_date: string; expires_in: number; deck_id: string; deck_name: string;
   word: string; example_id: number; duration_ms: number; audio_kind: 'original' | 'narration';
@@ -444,6 +449,8 @@ export const admin = {
 };
 
 export const decks = {
+  scenes: (id: string, q: string, offset: number, signal?: AbortSignal) =>
+    request<ScenePage>(`/decks/${encodeURIComponent(id)}/scenes${query({ q: q || undefined, offset, limit: 12 })}`, { signal }),
   dailyScene: (signal?: AbortSignal) => request<DailyScene | null>('/decks/daily-scene', { signal }),
   guestSamples: (signal?: AbortSignal) => request<{deck: string; word: string}[]>('/decks/guest-samples', { signal }),
   episodes: (id: string, signal?: AbortSignal) =>

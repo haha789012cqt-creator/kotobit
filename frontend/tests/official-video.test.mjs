@@ -94,3 +94,10 @@ test('same-work videos are first and a linked clip is selected only from that wo
   assert.deepEqual(videoExamplesFirst(examples,'target',4).map(x=>x.id),[4,3,2,1]);
   assert.deepEqual(videoExamplesFirst(examples,'target',2).map(x=>x.id),[3,4,2,1]);
 });
+
+test('a private deck prefers its owner-scoped clip, never another account path', async () => {
+  const {videoExamplesFirst} = await import('../src/lib/sceneMedia.ts');
+  const rows=[{id:1,video_url:'/media/private-clips/8/my-film/share.mp4'},
+    {id:2,video_url:'/media/private-clips/7/my-film/a.mp4'}, {id:3,video_url:'/media/private-clips/7/my-film/b.mp4'}];
+  assert.deepEqual(videoExamplesFirst(rows,'my-film',3,7).map(x=>x.id),[3,2,1]);
+});
