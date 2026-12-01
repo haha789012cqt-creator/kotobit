@@ -7,12 +7,13 @@ import { useApp } from '../lib/settings';
 import { studyHash } from '../lib/studyLinks';
 import { useLoad } from '../lib/ui';
 import { ErrorNotice } from './Ui';
+import { StudyTranslationButton } from './StudyTranslationButton';
 import './EpisodeStudy.css';
 
 const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 
 function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningEpisode }) {
-  const { user, settings } = useApp();
+  const { user, settings, decks: catalog } = useApp();
   const ref = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(-1);
   const [loop, setLoop] = useState<number | null>(null);
@@ -106,6 +107,8 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
     </div>}
     {cue && <div className="episode-dialogue">
       <p lang="ja">{cue.sentence}</p><p>{cue.translation_zh}</p>
+      <StudyTranslationButton text={cue.sentence} origin={{ deck: deckId }}
+        sources={[catalog?.find(deck => deck.id === deckId)?.name, episode.title, clock(cue.start_ms)]} />
       <div className="inline-wrap" aria-label="本句词条">
         {cue.words.map(word => <a lang="ja" key={word} href={studyHash(deckId, word)} className="text-btn"
           onClick={() => ref.current?.pause()}>{word}</a>)}

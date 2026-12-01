@@ -6,7 +6,7 @@ import type { Lang, PermissionKey, UserMe } from './lib/api';
 import { audio } from './lib/audio';
 import type { PlaybackRate } from './lib/audio';
 import { AppContext, loadSettings, saveSettings, useAudio } from './lib/settings';
-import type { Settings } from './lib/settings';
+import type { Settings, StudyTranslationDraft } from './lib/settings';
 import { useLoad } from './lib/ui';
 import { ErrorNotice, Loading } from './components/Ui';
 import AuthView from './views/AuthView';
@@ -152,6 +152,7 @@ export function App() {
   const requestedPage = hashPage(hash);
   const [settings, setSettings] = useState(loadSettings);
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
+  const [handoff, setHandoff] = useState<{ owner: number; draft: StudyTranslationDraft }>();
   const status = useLoad(health);
   const [profileUnavailable, setProfileUnavailable] = useState(false);
   const [logoutState, setLogoutState] = useState<'idle' | 'pending' | 'failed'>('idle');
@@ -164,12 +165,16 @@ export function App() {
     setProfileUnavailable(false);
     try {
       const me = await auth.me(controller.signal);
-      if (!controller.signal.aborted) setUser(me);
+      if (!controller.signal.aborted) {
+        setUser(me);
+        setHandoff(old => old?.owner === me.id ? old : undefined);
+      }
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
         audio.stop();
         setUser(null);
+        setHandoff(undefined);
         setSaved(new Set());
       } else {
         setProfileUnavailable(true);
@@ -200,6 +205,7 @@ export function App() {
     function onNavigation(event: HashChangeEvent) {
       audio.stop();
       setHash(window.location.hash);
+      if (hashPage(window.location.hash) !== 'workbench') setHandoff(undefined);
       if (hashPage(new URL(event.oldURL || location.href).hash) !== hashPage(window.location.hash)) window.scrollTo(0, 0);
     }
     window.addEventListener('hashchange', onNavigation);
@@ -222,6 +228,7 @@ export function App() {
     profileRequest.current?.abort();
     setProfileUnavailable(false);
     setUser(null);
+    setHandoff(undefined);
     setSaved(new Set());
   }, [logoutState]);
 
@@ -246,6 +253,7 @@ export function App() {
           setProfileUnavailable(false);
           window.scrollTo(0, 0);
           setUser(me);
+          setHandoff(undefined);
           setSaved(new Set());
           const destination = allNav.find(item => item.id === hashPage(window.location.hash));
           if (!destination?.check(perm => me.role_id === 'admin' || me.permissions.includes(perm))) {
@@ -283,6 +291,14 @@ export function App() {
         health: status.data,
         user,
         hasPerm,
+        studyTranslation: handoff?.owner === user.id && hasPerm('ai.translate') ? handoff.draft : undefined,
+        openStudyTranslation: draft => {
+          if (!hasPerm('ai.translate')) return;
+          audio.stop();
+          setHandoff({ owner: user.id, draft });
+          window.location.hash = '#workbench';
+        },
+        consumeStudyTranslation: draft => setHandoff(old => old?.draft === draft ? undefined : old),
         refreshUser: () => { void loadUser(); },
         logout,
         decks: catalog.data,
@@ -334,7 +350,7 @@ export function App() {
           </div>
         )}
         {activeNav ? (
-          <ViewBoundary key={activeNav.id}>
+          <ViewBoundary key={`${user.id}/${activeNav.id}`}>
             <Suspense fallback={<Loading label="正在打开页面…" />}>
               {activeNav.id === 'vocab' ? <VocabView hash={hash} /> : <activeNav.View key={activeNav.id} />}
             </Suspense>

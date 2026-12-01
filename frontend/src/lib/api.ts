@@ -350,6 +350,7 @@ export class ApiError extends Error {
 }
 
 const errorLabels: Record<string, string> = {
+  'Translation account changed': '登录账号已变更，请刷新页面，以当前账号继续。',
   'Practice account changed': '登录账号已变更，请刷新页面，以当前账号继续。',
   'Deck not found': '找不到这个词库。',
   'Word not found': '找不到这个词条。',
@@ -527,7 +528,7 @@ export async function compressImage(file: File): Promise<File> {
 }
 
 export const ai = {
-  translate: (data: { text: string; target_lang?: TargetLang; include_vocab?: boolean } & Partial<TranslationOptions>, signal?: AbortSignal) => request<Translation>('/ai/translate', json('POST', data, signal)),
+  translate: (data: { text: string; target_lang?: TargetLang; include_vocab?: boolean; expected_user_id?: number } & Partial<TranslationOptions>, signal?: AbortSignal) => request<Translation>('/ai/translate', json('POST', data, signal)),
   async translateImage(file: File, target_lang: TargetLang = 'zh', signal?: AbortSignal) {
     const body = new FormData();
     const compressed = await compressImage(file);

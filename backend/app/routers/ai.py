@@ -31,6 +31,7 @@ HistoryId = Annotated[int, Path(gt=0, le=MAX_SQLITE_INTEGER)]
 
 
 class TranslateRequest(TranslationOptions):
+    expected_user_id: int | None = Field(default=None, strict=True, gt=0, le=MAX_SQLITE_INTEGER)
     text: LongText
     target_lang: TargetLanguage = "zh"
     include_vocab: bool = True
@@ -83,6 +84,8 @@ async def _from_llm[Result](
 
 @router.post("/translate")
 async def translate(payload: TranslateRequest, conn: Db, user: Translator) -> llm.Translation:
+    if payload.expected_user_id is not None and payload.expected_user_id != user.id:
+        raise HTTPException(409, "Translation account changed")
     result = await _from_llm(
         conn, user, "translate", lambda: llm.translate_text(
             payload.text, payload.target_lang, payload.include_vocab, context=payload.context, style=payload.style,

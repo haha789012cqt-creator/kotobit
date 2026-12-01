@@ -7,6 +7,7 @@ import { useApp } from '../lib/settings';
 import { registerLabel, sceneLabels } from '../lib/ui';
 import { InteractiveSentence } from './InteractiveSentence';
 import { SpeakButton } from './SpeakButton';
+import { StudyTranslationButton } from './StudyTranslationButton';
 
 const masks = ['全显', '藏中文', '盲听'] as const;
 type Mask = typeof masks[number];
@@ -51,7 +52,9 @@ export function SceneCredit({ meta }: { meta: Example['source_meta'] }) {
   </details>;
 }
 
-export function ExampleCard({ example, initialMask = '全显', onInspectToken }: { example: Example; initialMask?: Mask; onInspectToken?: (token: Token) => void }) {
+export function ExampleCard({ example, initialMask = '全显', onInspectToken, publicWord }: {
+  example: Example; initialMask?: Mask; onInspectToken?: (token: Token) => void; publicWord?: { deck: string; word: string };
+}) {
   const [mask, setMask] = useState<Mask>(initialMask);
   const [peek, setPeek] = useState(false);
   const [loop, setLoop] = useState(false);
@@ -78,6 +81,8 @@ export function ExampleCard({ example, initialMask = '全显', onInspectToken }:
         {mask === '全显' || peek ? <p className="translation-line">{example.translation_zh}</p> : null}
         {mask !== '全显' && <button className="text-btn peek" onClick={() => setPeek(!peek)}>{peek ? <EyeOff size={14} /> : <Eye size={14} />}{peek ? '重新隐藏' : mask === '藏中文' ? '查看中文' : '偷看例句和中文'}</button>}
       </div></div>
+      <StudyTranslationButton text={example.sentence} origin={publicWord}
+        sources={[example.source_meta?.series, example.source_title || sceneLabels[example.source_type], example.source_meta?.scene]} />
       {example.video_url && <SceneCredit meta={example.source_meta} />}
     </div>
   </article>;
