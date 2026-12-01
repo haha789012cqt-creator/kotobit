@@ -125,7 +125,7 @@ export interface ExampleCreate {
 }
 export interface Example extends Required<ExampleCreate> {
   id: number; word_id: number; lang: Lang; created_at: string; media_id: string | null;
-  audio_url: string | null; image_url: string | null; duration_ms: number | null; mime_audio: string | null;
+  audio_url: string | null; image_url: string | null; video_url: string | null; duration_ms: number | null; mime_audio: string | null;
 }
 export interface WordInput {
   lang: Lang; text: string; meaning_zh: string; reading?: string; pitch_or_pos?: string; meaning_en?: string;
@@ -321,7 +321,7 @@ export interface AiHistoryPage { items: AiHistoryItem[]; total: number }
 export interface PackReport { deck_id: string; words_upserted: number; examples_upserted: number; media_saved: number }
 export interface ContentPack {
   schema: 'kotobit-pack-v1'; deck: DeckCreate & { category?: Category };
-  words: (WordInput & { examples?: (ExampleCreate & { media?: { audio?: string; image?: string; duration_ms?: number; mime_audio?: string } })[] })[];
+  words: (WordInput & { examples?: (ExampleCreate & { media?: { audio?: string; image?: string; video?: string; duration_ms?: number; mime_audio?: string } })[] })[];
 }
 
 export class ApiError extends Error {

@@ -1,9 +1,10 @@
-import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Waves, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Film, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Waves, Zap } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { errorMessage, review, searchExamples, words } from '../lib/api';
 import type { Category, Deck, Example, Lang, SourceType, Token, Word, WordInput, WordSummary } from '../lib/api';
 import { audio } from '../lib/audio';
+import { sceneClipDecks, videoExamplesFirst } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
@@ -168,7 +169,7 @@ function WordStage({
     } finally { setActionBusy(false); }
   }
 
-  const items = [...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra];
+  const items = videoExamplesFirst([...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra]);
   return <>
     <section className={`headword-card word-${word.lang}`}>
       <div className="section-row">
@@ -342,6 +343,20 @@ export default function VocabView() {
   const langDecks = decksForLang(deckList, lang);
   const deckGroups = groupDecksByCategory(langDecks);
   const visibleDecks = category ? langDecks.filter(d => d.category === category) : langDecks;
+  const clipDecks = sceneClipDecks(deckList);
+
+  function openSceneDeck(item: Deck) {
+    const nextLang = item.lang === 'mixed' ? '' : item.lang;
+    setMode('words');
+    setSearch('');
+    setQuery('');
+    setScene('');
+    setLang(nextLang);
+    setCategory(item.category);
+    setDeck(item.id);
+    restoreDeckBookmark(item.id, nextLang);
+    story.reset();
+  }
 
   function selectLang(nextLang: Lang | '') {
     setLang(nextLang);
@@ -376,11 +391,16 @@ export default function VocabView() {
         <p className="eyebrow"><i /> KOTOBIT · 01 VOCABULARY STUDIO</p>
         <h1>词汇训练<span>。</span></h1>
         <p>点词即读、假名可控、动漫与现实双语境对照，让每个词长在画面与声音里。</p>
-        <div className="inline-wrap banner-languages">
+        {clipDecks.length > 0 ? <div className="inline-wrap banner-languages" role="group" aria-label="场景视频词库">
+          {clipDecks.map(item => <button type="button" key={item.id} className="btn small"
+            aria-pressed={deck === item.id && mode === 'words'} onClick={() => openSceneDeck(item)}>
+            <Film size={15} />{item.lang === 'ja' ? '日语场景视频' : '英语场景视频'}
+          </button>)}
+        </div> : <div className="inline-wrap banner-languages">
           <span className="banner-pill pill-en">EN <small>English</small></span>
           <span className="banner-pill pill-ja">JA <small>日本語</small></span>
           <span className="banner-pill pill-count">{catalog.data ? `${catalog.data.total} 词条` : `${deckList.length} 套词库`}</span>
-        </div>
+        </div>}
       </div>
       <div className="banner-art" aria-hidden="true">
         <div className="art-orb art-orb-1" />

@@ -404,6 +404,13 @@ textarea { resize: vertical; }
 .example-card { overflow: hidden; }
 .example-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
 .example-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #eee; }
+.example-video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: min(60vh, 420px); object-fit: contain; background: #15171b; }
+.scene-video-error { padding: 8px 16px; font-size: 13px; }
+.scene-video-error button { margin-inline-start: 8px; }
+.scene-credit { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.scene-credit summary { cursor: pointer; width: fit-content; }
+.scene-credit p { margin-block: 5px; white-space: pre-line; }
+.scene-credit a { color: var(--blue-dark); text-decoration: underline; }
 .example-body { padding: 15px 17px; }
 .example-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
 .source-title { color: var(--muted); font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }

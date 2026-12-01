@@ -12,6 +12,7 @@ const cache = new Map<string, string>();
 let state: PlaybackState = { currentlyPlayingKey: null, loadingKey: null, error: null };
 let playbackId = 0;
 let media: HTMLAudioElement | null = null;
+let video: HTMLVideoElement | null = null;
 let pending: AbortController | null = null;
 let speaking = false;
 let rate: PlaybackRate = 1;
@@ -25,6 +26,10 @@ function publish(currentlyPlayingKey: string | null, loadingKey: string | null, 
 function clearPlayback() {
   playbackId++;
   pending?.abort(); pending = null;
+  if (video) {
+    video.pause();
+    video = null;
+  }
   if (media) {
     media.onended = media.onerror = null;
     media.pause(); media.removeAttribute('src'); media.load(); media = null;
@@ -85,7 +90,24 @@ export const audio = {
   getSnapshot: () => state,
   subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   stop: () => finish(),
-  setRate(value: PlaybackRate) { rate = value; if (media) media.playbackRate = value; },
+  startVideo(player: HTMLVideoElement, speed: PlaybackRate) {
+    if (player.paused || video === player) return;
+    clearPlayback();
+    video = player;
+    video.playbackRate = speed;
+    publish(null, null);
+  },
+  releaseVideo(player: HTMLVideoElement) {
+    if (video === player) {
+      video = null;
+      player.pause();
+    }
+  },
+  setRate(value: PlaybackRate) {
+    rate = value;
+    if (media) media.playbackRate = value;
+    if (video) video.playbackRate = value;
+  },
   setLoop(key: string, value: boolean) {
     if (state.currentlyPlayingKey !== key && state.loadingKey !== key) return;
     loop = value; if (media) media.loop = value;

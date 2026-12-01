@@ -118,3 +118,66 @@ test('image translation uploads JPEG with its longest side capped at 1280px and 
   assert.deepEqual(await ai.translateImage(new File(['image'], 'portrait.png', { type: 'image/png' }), 'ja'), { detected_lang: 'en' });
   assert.deepEqual(sizes, [[720, 1280], [180, 320]]);
 });
+
+test('video examples precede text examples while keeping the original order of each group', async () => {
+  const { videoExamplesFirst } = await load('sceneMedia');
+  const examples = [{ id: 1 }, { id: 2, video_url: '/media/a.mp4' }, { id: 3, video_url: null }, { id: 4, video_url: '/media/b.mp4' }];
+  assert.deepEqual(videoExamplesFirst(examples).map(e => e.id), [2, 4, 1, 3]);
+  assert.deepEqual(examples.map(e => e.id), [1, 2, 3, 4]);
+});
+
+test('scene deck shortcuts match available nonempty scene decks', async () => {
+  const { sceneClipDecks } = await load('sceneMedia');
+  const decks = [{ id: 'en-scene-clips', word_count: 2 }, { id: 'ja-scene-clips', word_count: 0 }, { id: 'other', word_count: 10 }];
+  assert.deepEqual(sceneClipDecks(decks), [decks[0]]);
+  assert.deepEqual(sceneClipDecks([]), []);
+});
+
+test('attribution opens only absolute HTTPS links without embedded credentials', async () => {
+  const { attributionUrl } = await load('sceneMedia');
+  assert.equal(attributionUrl('https://creativecommons.org/licenses/by/4.0/'), 'https://creativecommons.org/licenses/by/4.0/');
+  for (const input of [null, 17, {}, '//other.com/asset', 'not a URL', 'http://example.org', 'javascript:alert(0)', 'https://u:p@example.org/']) {
+    assert.equal(attributionUrl(input), undefined);
+  }
+});
+
+test('native scene playback interrupts audio, other clips and pending speech', async () => {
+  const { audio } = await load('audio');
+  let resolveSynthesis;
+  let signal;
+  globalThis.fetch = (_, options) => {
+    signal = options.signal;
+    return new Promise(resolve => { resolveSynthesis = resolve; });
+  };
+  const rendered = [];
+  globalThis.Audio = class {
+    constructor(url) { this.url = url; rendered.push(this); }
+    async play() { this.paused = false; }
+    pause() { this.paused = true; }
+    removeAttribute() {}
+    load() {}
+  };
+  const clip = () => ({ paused: false, playbackRate: 1, pause() { this.paused = true; } });
+  const first = clip();
+  const second = clip();
+  assert.equal(typeof audio.startVideo, 'function', 'the audio coordinator should accept native video playback');
+  const synthesis = audio.playText('pending scene sentence', 'en');
+  audio.startVideo(first, 0.75);
+  assert.equal(signal.aborted, true);
+  resolveSynthesis(Response.json({ audio_url: '/media/canceled.mp3' }));
+  await synthesis;
+  assert.equal(rendered.length, 0);
+  assert.equal(first.playbackRate, 0.75);
+  audio.startVideo(second, 1);
+  assert.equal(first.paused, true);
+  audio.releaseVideo(first);
+  audio.setRate(1.25);
+  assert.equal(second.playbackRate, 1.25);
+  await audio.playUrl('/media/scene-word.mp3');
+  assert.equal(second.paused, true);
+  const third = clip();
+  audio.startVideo(third, 1);
+  assert.equal(rendered[0].paused, true);
+  audio.stop();
+  assert.equal(third.paused, true);
+});
