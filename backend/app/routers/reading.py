@@ -26,7 +26,7 @@ router = APIRouter(prefix="/reading", tags=["reading"])
 Reader = Annotated[User, Depends(require_permission("vocab.read"))]
 ReadingAdmin = Annotated[User, Depends(require_permission("admin.access"))]
 PassageId = Annotated[int, Path(gt=0, le=MAX_SQLITE_INTEGER)]
-PassageScope = Literal["all", "mine", "public"]
+PassageScope = Literal["all", "mine", "public", "studied"]
 PASSAGE_VISIBILITY = "(user_id = ? OR is_public = 1)"
 SUMMARY_FIELDS = """id, user_id, lang, deck_id, deck_name, style, length, difficulty, topic, title, title_zh,
                     source_kind, source_label, target_words_json, last_score, last_total, is_public,
@@ -103,12 +103,25 @@ def _scoped_words(
         return _pick_words(conn, user_id, payload)
 
 
-def _private_progress(record: dict, viewer_id: int) -> None:
-    if record["user_id"] != viewer_id:
-        record.update(last_answers=None, last_score=None, last_total=None)
+def _attempts(conn: sqlite3.Connection, viewer_id: int, passage_ids: list[int]) -> dict[int, sqlite3.Row]:
+    if not passage_ids:
+        return {}
+    placeholders = ",".join("?" for _ in passage_ids)
+    return {row["passage_id"]: row for row in conn.execute(
+        f"""SELECT a.passage_id,a.answers_json,a.score,a.total FROM reading_quiz_attempts a
+            JOIN reading_passages p ON p.id = a.passage_id AND p.quiz_revision = a.revision
+            WHERE a.user_id = ? AND p.id IN ({placeholders})""", (viewer_id, *passage_ids),
+    )}
 
 
-def _detail(row: sqlite3.Row, viewer_id: int) -> ReadingPassageDetail:
+def _private_progress(record: dict, attempt: sqlite3.Row | None) -> None:
+    record["last_score"] = attempt["score"] if attempt else None
+    record["last_total"] = attempt["total"] if attempt else None
+    if "last_answers" in record:
+        record["last_answers"] = json.loads(attempt["answers_json"]) if attempt else None
+
+
+def _detail(conn: sqlite3.Connection, row: sqlite3.Row, viewer_id: int) -> ReadingPassageDetail:
     record = dict(row)
     window = record.pop("episode_window_json")
     record["episode_window"] = json.loads(window) if window else None
@@ -117,7 +130,7 @@ def _detail(row: sqlite3.Row, viewer_id: int) -> ReadingPassageDetail:
         raw = record.pop(f"{field}_json")
         record[field] = json.loads(raw) if raw is not None else None
     record.update(target_word_count=len(record["target_words"]), question_count=len(record["questions"]))
-    _private_progress(record, viewer_id)
+    _private_progress(record, _attempts(conn, viewer_id, [row["id"]]).get(row["id"]))
     return ReadingPassageDetail.model_validate(record)
 
 
@@ -140,7 +153,7 @@ def _save_passage(
              json.dumps(passage["segments"], ensure_ascii=False), json.dumps(passage["questions"], ensure_ascii=False),
              now, now),
         ).fetchone()
-        return _detail(row, user_id)
+        return _detail(conn, row, user_id)
 
 
 @router.post("/generate", dependencies=[Depends(require_permission("ai.story"))])
@@ -238,7 +251,7 @@ def import_text(payload: ReadingImportTextRequest, conn: Db, user: Reader) -> Re
              json.dumps([word.word_id for word in words]), json.dumps([word.model_dump() for word in words], ensure_ascii=False),
              json.dumps([segment.model_dump() for segment in segments], ensure_ascii=False), now, now),
         ).fetchone()
-        return _detail(row, user.id)
+        return _detail(conn, row, user.id)
 
 
 @router.get("")
@@ -248,8 +261,12 @@ def list_passages(
     limit: PageLimit = 30, offset: PageOffset = 0,
     video_only: bool = False,
 ) -> ReadingPassagePage:
-    filters = {"all": PASSAGE_VISIBILITY, "mine": "user_id = ?", "public": "is_public = 1"}[scope]
+    filters = {"all": PASSAGE_VISIBILITY, "mine": "user_id = ?", "public": "is_public = 1", "studied": PASSAGE_VISIBILITY}[scope]
     params: list[str | int] = [] if scope == "public" else [user.id]
+    if scope == "studied":
+        filters += """ AND EXISTS (SELECT 1 FROM reading_quiz_attempts a WHERE a.user_id = ?
+                         AND a.passage_id = reading_passages.id AND a.revision = reading_passages.quiz_revision)"""
+        params.append(user.id)
     if lang is not None:
         filters += " AND lang = ?"
         params.append(lang)
@@ -263,16 +280,18 @@ def list_passages(
         params.append(source_kind)
     conn.execute("BEGIN")
     total = conn.execute(f"SELECT count(*) FROM reading_passages WHERE {filters}", params).fetchone()[0]
-    items = []
-    for row in conn.execute(
+    rows = conn.execute(
         f"""SELECT {SUMMARY_FIELDS}, episode_window_json IS NOT NULL AS has_episode, json_array_length(questions_json) AS question_count
             FROM reading_passages WHERE {filters} ORDER BY id DESC LIMIT ? OFFSET ?""",
         (*params, limit, offset),
-    ):
+    ).fetchall()
+    attempts = _attempts(conn, user.id, [row["id"] for row in rows])
+    items = []
+    for row in rows:
         record = dict(row)
         record["target_words"] = json.loads(record.pop("target_words_json"))
         record["target_word_count"] = len(record["target_words"])
-        _private_progress(record, user.id)
+        _private_progress(record, attempts.get(row["id"]))
         items.append(ReadingPassageSummary.model_validate(record))
     return ReadingPassagePage(items=items, total=total)
 
@@ -287,7 +306,7 @@ def _visible_passage(conn: sqlite3.Connection, passage_id: int, user_id: int) ->
 
 @router.get("/{passage_id}")
 def get_passage(passage_id: PassageId, conn: Db, user: Reader) -> ReadingPassageDetail:
-    return _detail(_visible_passage(conn, passage_id, user.id), user.id)
+    return _detail(conn, _visible_passage(conn, passage_id, user.id), user.id)
 
 
 def _editable_passage(conn: sqlite3.Connection, passage_id: int, user: User) -> sqlite3.Row:
@@ -313,7 +332,7 @@ def _save_questions(
                    last_total = NULL, updated_at = ? WHERE id = ? RETURNING *""",
             (json.dumps([question.model_dump() for question in questions], ensure_ascii=False), utc_timestamp(), passage_id),
         ).fetchone()
-        return _detail(row, user.id)
+        return _detail(conn, row, user.id)
 
 
 @router.post("/{passage_id}/questions", dependencies=[Depends(require_permission("ai.story"))])
@@ -321,7 +340,7 @@ async def generate_questions(
     passage_id: PassageId, payload: ReadingGenerateQuestionsRequest, conn: Db, user: Reader,
 ) -> ReadingPassageDetail:
     row = await run_in_threadpool(_editable_passage, conn, passage_id, user)
-    passage = _detail(row, user.id)
+    passage = _detail(conn, row, user.id)
 
     async def generate_and_save() -> ReadingPassageDetail:
         questions = await llm.generate_reading_questions_for_passage(passage, payload)
@@ -349,14 +368,22 @@ def submit(passage_id: PassageId, payload: ReadingSubmitRequest, conn: Db, user:
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         row = _visible_passage(conn, passage_id, user.id)
+        if payload.expected_revision is not None and payload.expected_revision != row["quiz_revision"]:
+            raise HTTPException(409, "本篇题目已经更新，请载入新版后再作答。")
         questions = [ReadingQuestion.model_validate(question) for question in json.loads(row["questions_json"])]
         report = _grade(passage_id, questions, payload.answers)
+        now = utc_timestamp()
+        answers = json.dumps(payload.answers, ensure_ascii=False)
+        conn.execute("""INSERT INTO reading_quiz_attempts(user_id,passage_id,revision,answers_json,score,total,completed_at)
+                     VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,passage_id,revision) DO UPDATE SET
+                     answers_json=excluded.answers_json, score=excluded.score, total=excluded.total,
+                     completed_at=excluded.completed_at""",
+                     (user.id, passage_id, row["quiz_revision"], answers, report.score, report.total, now))
         if row["user_id"] == user.id:
             conn.execute(
                 """UPDATE reading_passages SET last_answers_json = ?, last_score = ?, last_total = ?, updated_at = ?
                    WHERE id = ? AND user_id = ?""",
-                (json.dumps(payload.answers, ensure_ascii=False), report.score, report.total, utc_timestamp(),
-                 passage_id, user.id),
+                (answers, report.score, report.total, now, passage_id, user.id),
             )
         return report
 
@@ -368,7 +395,7 @@ def set_public(passage_id: PassageId, payload: ReadingPatchRequest, conn: Db, us
                            (int(payload.is_public), utc_timestamp(), passage_id)).fetchone()
         if row is None:
             raise HTTPException(404, "Passage not found")
-        return _detail(row, user.id)
+        return _detail(conn, row, user.id)
 
 
 @router.delete("/{passage_id}", status_code=204)

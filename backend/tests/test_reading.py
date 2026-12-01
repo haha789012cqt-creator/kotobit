@@ -495,7 +495,7 @@ def test_list_detail_and_admin_publication_isolate_users(client, readers, word_s
     assert visitor.get(url).status_code == 404
 
 
-def test_submit_grades_every_type_and_persists_only_owner_attempt(client, readers, word_scope, gateway):
+def test_submit_grades_every_type_and_keeps_each_learners_public_attempt_private(client, readers, word_scope, gateway):
     owner, _, visitor, _ = readers
     detail = generate(owner)
     url = f"{READING}/{detail['id']}"
@@ -512,8 +512,11 @@ def test_submit_grades_every_type_and_persists_only_owner_attempt(client, reader
     assert client.patch(url, json={"is_public": True}).status_code == 200
     public_report = visitor.post(submit_url, json={"answers": {"q2": 0}}).json()
     assert public_report["score"] == 1 and public_report["results"][0]["chosen_index"] is None
-    assert visitor.get(url).json()["last_answers"] is None
-    assert visitor.get(READING).json()["items"][0]["last_score"] is None
+    assert visitor.get(url).json()["last_answers"] == {"q2": 0}
+    own_library = visitor.get(READING, params={"scope": "studied"}).json()
+    assert own_library["total"] == 1 and own_library["items"][0]["last_score"] == 1
+    assert client.get(url).json()["last_answers"] is None
+    assert client.get(READING, params={"scope": "studied"}).json()["total"] == 0
     assert owner.post(submit_url, json={"answers": {"q4": 2}}).status_code == 422
     updated = owner.get(url).json()
     assert (updated["last_answers"], updated["last_score"], updated["last_total"]) == (attempt, 3, 4)
@@ -546,3 +549,36 @@ def test_curated_video_lesson_round_trips_window_and_filters_the_library(client,
     source.write_text(json.dumps([video]))
     assert run_reading_import(source).returncode != 0
     assert client.get(path).json()["episode_window"]["end_ms"] == 334000
+
+
+def test_question_edits_reset_visible_grade_and_keep_prior_version_private(client, readers, word_scope, gateway):
+    from app.db import connect, init_db
+
+    owner, owner_info, visitor, _ = readers
+    detail = generate(owner)
+    url = f"{READING}/{detail['id']}"
+    client.patch(url, json={"is_public": True}).raise_for_status()
+    legacy_answers = {"q1": 1}
+    with connect() as db:
+        db.execute("UPDATE reading_passages SET last_answers_json=?,last_score=1,last_total=4 WHERE id=?",
+                   (json.dumps(legacy_answers), detail["id"]))
+    init_db()
+    assert owner.get(url).json()["last_answers"] == legacy_answers
+    assert visitor.get(url).json()["last_answers"] is None
+    visitor.post(url + "/submit", json={"answers": {"q2": 0}}).raise_for_status()
+    revised = [dict(q) for q in detail["questions"]]
+    revised[0]["prompt"] += "（新版）"
+    with connect() as db:
+        db.execute("UPDATE reading_passages SET questions_json=? WHERE id=?", (json.dumps(revised), detail["id"]))
+    assert owner.get(url).json()["quiz_revision"] == 2
+    rejected = visitor.post(url + "/submit", json={"answers": {"q2": 0}, "expected_revision": 1})
+    assert rejected.status_code == 409
+    for session in (owner, visitor):
+        assert session.get(url).json()["last_score"] is None
+    with connect() as db:
+        count = db.execute("SELECT count(*) FROM reading_quiz_attempts WHERE passage_id=?", (detail["id"],)).fetchone()[0]
+        assert count == 2
+    owner.post(url + "/submit", json={"answers": {"q1": 1}}).raise_for_status()
+    assert owner.get(url).json()["last_score"] == 1
+    client.patch(url, json={"is_public": False}).raise_for_status()
+    assert visitor.get(READING, params={"scope": "studied"}).json()["total"] == 0

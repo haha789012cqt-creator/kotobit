@@ -63,3 +63,7 @@ Kotobit 通过两类字段实现「公共资源全站共享、个人数据彻底
   - `user_review_logs_by_user_time(user_id, reviewed_at)`
   - `reading_passages_by_user(user_id, id DESC)` & `reading_passages_public(is_public, id DESC)`
 - **实测延迟**：FTS 词条检索 ~34 ms、15 词批量出题（含 3 干扰项）~51 ms、健康检查 ~32 ms。
+
+## 共享阅读的个人答卷
+
+`reading_quiz_attempts` 以 `(user_id, passage_id, revision)` 为主键，保存该学习者在对应版本上的答案、分数、题数与提交时间。公开范围控制文章的可见性，成绩只按登录者读取。旧版保存在文章上的作者成绩会在初始化时迁移。题目内容发生变化时，文章递增 `quiz_revision`；以前版本的答卷仍保存在数据库中，当前题目显示本版成绩。

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { errorMessage, nlp, reading, review, words } from '../lib/api';
+import { ApiError, errorMessage, nlp, reading, review, words } from '../lib/api';
 import type {
   Lang, MasteryStatus, ReadingLength, ReadingPassageDetail, ReadingPassageSummary, ReadingQuestionType,
   ReadingSegment, ReadingSourceKind, ReadingStyle, ReadingSubmitResponse, Token,
@@ -141,6 +141,7 @@ function PassageReader({
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [newQuestions, setNewQuestions] = useState(false);
   const [fsrsMarked, setFsrsMarked] = useState<Record<number, 'good' | 'again'>>({});
   const [actionBusy, setActionBusy] = useState(false);
 
@@ -254,14 +255,22 @@ function PassageReader({
     setSubmitting(true);
     setSubmitError('');
     try {
-      const res = await reading.submit(passage.id, answers);
+      const res = await reading.submit(passage.id, answers, passage.quiz_revision);
       setGrade(res);
       onUpdated({ ...passage, last_answers: answers, last_score: res.score, last_total: res.total });
     } catch (failure) {
+      setNewQuestions(failure instanceof ApiError && failure.status === 409);
       setSubmitError(errorMessage(failure));
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function reloadQuestions() {
+    setSubmitting(true);
+    try { onUpdated(await reading.get(passage.id)); }
+    catch (error) { setSubmitError(errorMessage(error)); }
+    finally { setSubmitting(false); }
   }
 
   async function markWordFsrs(wordId: number, outcome: 'good' | 'again') {
@@ -599,12 +608,13 @@ function PassageReader({
           </div>
 
           {submitError && <ErrorNotice message={submitError} />}
+          {newQuestions && <button type="button" className="btn" disabled={submitting} onClick={() => void reloadQuestions()}>载入新版题目</button>}
 
           {!grade && (
             <button
               type="button"
               className="btn primary"
-              disabled={submitting || answeredCount === 0}
+              disabled={submitting || newQuestions || answeredCount === 0}
               onClick={() => void submitQuiz()}
             >
               {submitting ? '正在判分…' : `提交答卷（已选 ${answeredCount}/${passage.questions.length} 题）`}
@@ -723,7 +733,7 @@ export default function ReadingView() {
   // Library state
   const [libLang, setLibLang] = useState<Lang | ''>('');
   const [libSource, setLibSource] = useState<ReadingSourceKind | 'video' | ''>(videoLibrary ? 'video' : '');
-  const [libScope, setLibScope] = useState<'all' | 'mine' | 'public'>('all');
+  const [libScope, setLibScope] = useState<'all' | 'mine' | 'public' | 'studied'>('all');
   const [library, setLibrary] = useState<ReadingPassageSummary[]>([]);
   const [libTotal, setLibTotal] = useState(0);
   const [libLoading, setLibLoading] = useState(true);
@@ -902,7 +912,7 @@ export default function ReadingView() {
   if (activePassage) {
     return (
       <PassageReader
-        key={activePassage.id} passage={activePassage}
+        key={`${activePassage.id}:${activePassage.quiz_revision ?? 1}`} passage={activePassage}
         onBack={() => {
           if (linkedLesson.current) window.location.hash = 'reading?source=video';
           setActivePassage(null); void loadLibrary();
@@ -1180,6 +1190,7 @@ export default function ReadingView() {
             </div>
             <div className="segments" aria-label="可见范围筛选">
               <button type="button" aria-pressed={libScope === 'all'} onClick={() => setLibScope('all')}>全部可见</button>
+              <button type="button" aria-pressed={libScope === 'studied'} onClick={() => setLibScope('studied')}>我做过的</button>
               <button type="button" aria-pressed={libScope === 'mine'} onClick={() => setLibScope('mine')}>我生成的</button>
               <button type="button" aria-pressed={libScope === 'public'} onClick={() => setLibScope('public')}>公开可见</button>
             </div>

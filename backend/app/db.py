@@ -86,6 +86,7 @@ READING_PASSAGE_COLUMNS = f"""
     episode_window_json TEXT,
     segments_json TEXT NOT NULL DEFAULT '[]',
     questions_json TEXT NOT NULL DEFAULT '[]',
+    quiz_revision INTEGER NOT NULL DEFAULT 1,
     last_answers_json TEXT DEFAULT NULL,
     last_score INTEGER DEFAULT NULL,
     last_total INTEGER DEFAULT NULL,
@@ -296,6 +297,7 @@ def _migrate_reading(conn: sqlite3.Connection) -> None:
         "length": "length TEXT NOT NULL DEFAULT 'short'",
         "source_kind": READING_SOURCE_COLUMN,
         "episode_window_json": "episode_window_json TEXT",
+        "quiz_revision": "quiz_revision INTEGER NOT NULL DEFAULT 1",
         "source_label": "source_label TEXT NOT NULL DEFAULT ''",
         "slug": "slug TEXT NOT NULL DEFAULT ''",
     }
@@ -317,6 +319,28 @@ def _migrate_reading(conn: sqlite3.Connection) -> None:
             conn.execute("INSERT INTO sqlite_sequence(name, seq) VALUES ('reading_passages', ?)", (sequence[0],))
         for index in indexes:
             conn.execute(index["sql"])
+    conn.execute("""CREATE TABLE IF NOT EXISTS reading_quiz_attempts (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        passage_id INTEGER NOT NULL REFERENCES reading_passages(id) ON DELETE CASCADE,
+        revision INTEGER NOT NULL, answers_json TEXT NOT NULL, score INTEGER NOT NULL,
+        total INTEGER NOT NULL, completed_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, passage_id, revision)
+    )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS reading_attempts_by_passage ON reading_quiz_attempts(passage_id)")
+    # Older versions kept the owner's answers on the passage itself.
+    conn.execute("""INSERT INTO reading_quiz_attempts(user_id,passage_id,revision,answers_json,score,total,completed_at)
+        SELECT user_id,id,quiz_revision,last_answers_json,last_score,last_total,updated_at FROM reading_passages
+        WHERE last_answers_json IS NOT NULL AND last_score IS NOT NULL AND last_total IS NOT NULL
+        ON CONFLICT(user_id,passage_id,revision) DO UPDATE SET answers_json=excluded.answers_json,
+        score=excluded.score,total=excluded.total,completed_at=excluded.completed_at
+        WHERE excluded.completed_at > reading_quiz_attempts.completed_at
+          AND excluded.answers_json <> reading_quiz_attempts.answers_json""")
+    conn.execute("""CREATE TRIGGER IF NOT EXISTS reading_questions_revised AFTER UPDATE OF questions_json ON reading_passages
+        WHEN json(OLD.questions_json) <> json(NEW.questions_json)
+        BEGIN
+            UPDATE reading_passages SET quiz_revision = OLD.quiz_revision + 1,
+                   last_answers_json = NULL, last_score = NULL, last_total = NULL WHERE id = NEW.id;
+        END""")
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS reading_passages_slug_unique ON reading_passages(slug) "
                  "WHERE slug <> ''")
 

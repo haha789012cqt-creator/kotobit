@@ -253,6 +253,7 @@ class ReadingGenerateQuestionsRequest(BaseModel):
 
 
 class ReadingSubmitRequest(BaseModel):
+    expected_revision: int | None = Field(default=None, strict=True, ge=1, le=MAX_SQLITE_INTEGER)
     answers: dict[str, Annotated[int, Field(strict=True, ge=0)]]
 
 
@@ -316,6 +317,7 @@ class ReadingPassageSummary(BaseModel):
 
 
 class ReadingPassageDetail(ReadingPassageSummary):
+    quiz_revision: int = 1
     episode_window: ReadingEpisodeWindow | None = None
     target_word_ids: list[int]
     segments: list[ReadingSegment]
