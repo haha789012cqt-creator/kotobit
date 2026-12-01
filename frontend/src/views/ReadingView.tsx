@@ -645,7 +645,7 @@ function PassageReader({
                       <strong lang={passage.lang}>{w.text}</strong>
                       {w.reading && <span className="muted small-copy" lang={passage.lang}>{w.reading}</span>}
                     </div>
-                    <SpeakButton text={w.text} lang={passage.lang} />
+                    <SpeakButton text={w.text} lang={passage.lang} reading={w.reading} />
                   </div>
                   <p className="muted small-copy">{w.meaning_zh}</p>
                   {hasPerm('review.use') && (

@@ -48,6 +48,8 @@ export function WordLookupDrawer({
   if (!token) return null;
 
   const word = data?.word ?? null;
+  const headword = word?.text ?? token.surface;
+  const reading = word?.reading || (headword === token.surface ? token.reading : '');
   const st = word?.review_state;
   const isMastered = Boolean(st && st.state === 2 && st.stability >= 21);
 
@@ -98,12 +100,12 @@ export function WordLookupDrawer({
       <div className="lookup-head">
         <div className="inline-wrap">
           <LangBadge lang={lang} />
-          <strong className="lookup-surface" lang={lang}>{word?.text ?? token.surface}</strong>
-          {(word?.reading || token.reading) && (
-            <span className="muted small-copy" lang={lang}>{word?.reading || token.reading}</span>
+          <strong className="lookup-surface" lang={lang}>{headword}</strong>
+          {reading && (
+            <span className="muted small-copy" lang={lang}>{reading}</span>
           )}
           {word?.pitch_or_pos && <span className="badge neutral">{word.pitch_or_pos}</span>}
-          <SpeakButton text={word?.text ?? token.surface} lang={lang} />
+          <SpeakButton text={headword} lang={lang} reading={reading} />
         </div>
         <button type="button" className="icon-btn" aria-label="关闭词典" onClick={onClose}><X size={16} /></button>
       </div>

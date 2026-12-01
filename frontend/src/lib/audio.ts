@@ -2,9 +2,22 @@ import { ApiError, tts } from './api.ts';
 import type { Lang } from './api.ts';
 
 export type PlaybackRate = 0.75 | 1 | 1.25;
-export interface PlayOptions { rate?: PlaybackRate; loop?: boolean; voice?: string; key?: string }
+export interface PlayOptions { rate?: PlaybackRate; loop?: boolean; voice?: string; key?: string; reading?: string | null }
 interface PlaybackState { currentlyPlayingKey: string | null; loadingKey: string | null; error: string | null }
-export const textKey = (text: string, lang: Lang, voice?: string) => JSON.stringify([lang, voice ?? '', text.trim()]);
+function speechPhrase(text: string, lang: Lang, voice?: string, reading?: string | null) {
+  const surface = text.trim();
+  let spoken = surface;
+  if (surface && lang === 'ja' && typeof reading === 'string') {
+    const kana = reading.trim().replace(/[ｦ-ﾟ]+/gu, half => half.normalize('NFKC')).normalize('NFC');
+    if (kana.length <= 600 && /^[ぁ-ゖァ-ヺ][ぁ-ゖゝゞァ-ヺヽヾー]*$/u.test(kana)) spoken = kana;
+  }
+  const parts = [lang, voice ?? '', surface];
+  if (spoken !== surface) parts.push(spoken);
+  return { spoken, key: JSON.stringify(parts) };
+}
+
+export const textKey = (text: string, lang: Lang, voice?: string, reading?: string | null) =>
+  speechPhrase(text, lang, voice, reading).key;
 export const urlKey = (url: string) => `url:${url}`;
 
 const listeners = new Set<() => void>();
@@ -119,17 +132,16 @@ export const audio = {
     catch { if (id === playbackId) finish('无法播放这段音频，请重试。'); }
   },
   async playText(text: string, lang: Lang, options: PlayOptions = {}) {
-    const cleaned = text.trim();
-    if (!cleaned) return;
-    const identity = textKey(cleaned, lang, options.voice);
+    const { spoken, key: identity } = speechPhrase(text, lang, options.voice, options.reading);
+    if (!spoken) return;
     const key = options.key ?? identity;
     const id = begin(key, options);
-    if ([...cleaned].length > 600) { speak(cleaned, lang, key, id, options.voice); return; }
+    if ([...spoken].length > 600) { speak(spoken, lang, key, id, options.voice); return; }
     let url = cache.get(identity);
     if (!url) {
       pending = new AbortController();
       try {
-        const result = await tts.synthesize({ text: cleaned, lang, voice: options.voice }, pending.signal);
+        const result = await tts.synthesize({ text: spoken, lang, voice: options.voice }, pending.signal);
         if (id !== playbackId) return;
         pending = null;
         url = result.audio_url;
@@ -139,7 +151,7 @@ export const audio = {
         if (id !== playbackId) return;
         pending = null;
         if (!(error instanceof ApiError) || error.status === 0 || error.status >= 500 || [408, 429].includes(error.status)) {
-          speak(cleaned, lang, key, id, options.voice);
+          speak(spoken, lang, key, id, options.voice);
         } else finish('无法朗读这段文字，请检查文字或所选语音。');
         return;
       }
@@ -149,7 +161,7 @@ export const audio = {
       if (id !== playbackId) return;
       if (media) { media.onended = media.onerror = null; media.pause(); media.removeAttribute('src'); media.load(); media = null; }
       cache.delete(identity);
-      speak(cleaned, lang, key, id, options.voice);
+      speak(spoken, lang, key, id, options.voice);
     }
   },
 };

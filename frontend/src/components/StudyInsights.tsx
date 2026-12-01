@@ -271,7 +271,7 @@ export function MistakeBookPanel({
                 </div>
                 <p className="small-copy">{w.meaning_zh}</p>
                 <div className="section-row">
-                  <SpeakButton text={w.text} lang={w.lang} />
+                  <SpeakButton text={w.text} lang={w.lang} reading={w.reading} />
                   <button
                     type="button"
                     className="btn small"

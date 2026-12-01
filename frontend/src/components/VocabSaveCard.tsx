@@ -44,7 +44,7 @@ export function VocabSaveCard({ item }: { item: VocabItem }) {
         <div className="inline-wrap">
           <LangBadge lang={item.lang} />
           <strong lang={item.lang}>{item.text}</strong>
-          <SpeakButton text={item.text} lang={item.lang} />
+          <SpeakButton text={item.text} lang={item.lang} reading={item.reading} />
         </div>
       </div>
       <p className="muted small-copy">{[item.reading, item.pitch_or_pos].filter(Boolean).join(' · ')}</p>
