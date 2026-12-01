@@ -38,3 +38,11 @@
 VAP 作品官网的视频栏把 `AAw-rKQz52s` 与 `jI61NtGuxV4` 分别标为「本PV❶」和「本PV❷」。第一支的「原作」直接核对原片帧，「構成」用两套本地语音识别模型对同一段原声交叉核对。第二支的「ネーム」同时匹配平台日语字幕和本地转写。[作品官网](https://www.vap.co.jp/korekaite-shine/) · [发行方视频清单](https://www.vap.co.jp/korekaite-shine/assets/js/movie.js)
 
 药屋与漫画两部作品暂未核实到对应预告的哔哩哔哩权利方条目。仓库只保存片源链接、词头及片内秒数。
+
+## 已上线词库的预告更新
+
+对已有的公共词库，可以只替换作品预告及其词条时间点。该命令保留线上例句、词义、词序和其他词库元数据。
+
+```sh
+PYTHONPATH=backend python3.12 -m app.bulk_import --update-official-videos packs/anime_frieren_pack.json packs/anime_kusuriya_pack.json packs/anime_korekaite_pack.json
+```
