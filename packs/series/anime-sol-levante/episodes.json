@@ -1,0 +1,199 @@
+[
+  {
+    "id": "sol-levante",
+    "title": "《Sol Levante》· 日语场景旁白版",
+    "video": "sol-mei-f93ddcd11115-67d688d12514.mp4",
+    "poster": "sol-mei-f93ddcd11115-67d688d12514.jpg",
+    "captions": "sol-mei-f93ddcd11115-67d688d12514.study.vtt",
+    "cue_style": "narration",
+    "duration_ms": 263083,
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sol_Levante.webm",
+    "credits_url": "https://opencontent.netflix.com/",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《Sol Levante》（2020），导演 Akira Saitoh，动画 Production I.G，Netflix，原作配乐 Emily Rice。Netflix Open Content 按 CC BY 4.0 发布原片。Alexis Lours 制作 WebM 编码，本版使用 Wikimedia Commons 的 1080p 转码。Kotobit 保留完整画面、原声和片尾署名，转为 720p，在 17 处加入原创日语场景描述与中译。旁白沿用 HTS Voice “Mei”，由 MMDAgent Project Team 发布，© 2009–2013 Nagoya Institute of Technology, Department of Computer Science，CC BY 3.0（https://creativecommons.org/licenses/by/3.0/）。",
+    "cues": [
+      {
+        "start_ms": 7100,
+        "end_ms": 11300,
+        "sentence": "暗闇に、丸い模様が浮かび上がります。",
+        "translation_zh": "黑暗中，圆形的纹样渐渐浮现。",
+        "words": [
+          "暗闇",
+          "模様",
+          "浮かび上がる"
+        ]
+      },
+      {
+        "start_ms": 12100,
+        "end_ms": 18400,
+        "sentence": "丸い鏡に、少女の顔が映っています。",
+        "translation_zh": "圆镜里映着少女的脸。",
+        "words": [
+          "鏡",
+          "少女",
+          "映る"
+        ]
+      },
+      {
+        "start_ms": 22100,
+        "end_ms": 27400,
+        "sentence": "太い枝の間から、白い光が見えます。",
+        "translation_zh": "粗壮的树枝之间透出白光。",
+        "words": [
+          "太い",
+          "枝",
+          "間"
+        ]
+      },
+      {
+        "start_ms": 29900,
+        "end_ms": 35600,
+        "sentence": "森の奥に、青く光る球体が見えます。",
+        "translation_zh": "森林深处可以看到一个发着蓝光的球体。",
+        "words": [
+          "奥",
+          "光る",
+          "球体"
+        ]
+      },
+      {
+        "start_ms": 36400,
+        "end_ms": 39100,
+        "sentence": "草むらを駆け抜けます。",
+        "translation_zh": "从草丛中飞奔而过。",
+        "words": [
+          "草むら",
+          "駆け抜ける"
+        ]
+      },
+      {
+        "start_ms": 51900,
+        "end_ms": 55600,
+        "sentence": "銀色の髪の人が、少しほほ笑みます。",
+        "translation_zh": "银发的人微微一笑。",
+        "words": [
+          "銀色",
+          "ほほ笑む"
+        ]
+      },
+      {
+        "start_ms": 69300,
+        "end_ms": 74800,
+        "sentence": "紫色の鳥が、翼を広げて飛んでいきます。",
+        "translation_zh": "紫色的鸟张开翅膀飞去。",
+        "words": [
+          "紫色",
+          "翼",
+          "広げる"
+        ]
+      },
+      {
+        "start_ms": 78100,
+        "end_ms": 84500,
+        "sentence": "高い波の間を、鳥が飛んでいきます。",
+        "translation_zh": "鸟在高高的海浪之间飞过。",
+        "words": [
+          "波",
+          "飛ぶ"
+        ]
+      },
+      {
+        "start_ms": 90900,
+        "end_ms": 94900,
+        "sentence": "山の頂上から、金色の光が広がります。",
+        "translation_zh": "金色的光从山顶向四周散开。",
+        "words": [
+          "頂上",
+          "金色",
+          "広がる"
+        ]
+      },
+      {
+        "start_ms": 101000,
+        "end_ms": 107800,
+        "sentence": "光が弧を描いて、地上へ落ちていきます。",
+        "translation_zh": "一道道光划出弧线，落向地面。",
+        "words": [
+          "弧",
+          "描く",
+          "地上"
+        ]
+      },
+      {
+        "start_ms": 125000,
+        "end_ms": 128800,
+        "sentence": "明るい線が、四方に伸びています。",
+        "translation_zh": "明亮的线条伸向四面八方。",
+        "words": [
+          "線",
+          "四方",
+          "伸びる"
+        ]
+      },
+      {
+        "start_ms": 132100,
+        "end_ms": 138300,
+        "sentence": "暗い空間に、一筋の光が差し込みます。",
+        "translation_zh": "一束光照进了黑暗的空间。",
+        "words": [
+          "空間",
+          "一筋",
+          "差し込む"
+        ]
+      },
+      {
+        "start_ms": 145200,
+        "end_ms": 149400,
+        "sentence": "人影が、光の方へゆっくり漂います。",
+        "translation_zh": "一个人影慢慢漂向亮光。",
+        "words": [
+          "人影",
+          "ゆっくり",
+          "漂う"
+        ]
+      },
+      {
+        "start_ms": 153000,
+        "end_ms": 155900,
+        "sentence": "二人が向かい合っています。",
+        "translation_zh": "两人正面对着面。",
+        "words": [
+          "二人",
+          "向かい合う"
+        ]
+      },
+      {
+        "start_ms": 164100,
+        "end_ms": 168600,
+        "sentence": "幹の曲がった木が、並んでいます。",
+        "translation_zh": "几棵树干弯曲的树排列在一起。",
+        "words": [
+          "幹",
+          "曲がる",
+          "並ぶ"
+        ]
+      },
+      {
+        "start_ms": 175400,
+        "end_ms": 180600,
+        "sentence": "まぶたが開いて、緑の瞳が見えます。",
+        "translation_zh": "眼睑睁开，露出绿色的眼睛。",
+        "words": [
+          "まぶた",
+          "瞳"
+        ]
+      },
+      {
+        "start_ms": 184500,
+        "end_ms": 188900,
+        "sentence": "作品の題名が、金色の文字で現れます。",
+        "translation_zh": "片名以金色文字出现在画面上。",
+        "words": [
+          "題名",
+          "文字",
+          "現れる"
+        ]
+      }
+    ]
+  }
+]

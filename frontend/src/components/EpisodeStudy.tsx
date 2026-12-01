@@ -22,6 +22,7 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
   const bookmark = `kotobit:episode:${user?.id}:${deckId}:${episode.video}`;
   const base = `/media/series/${encodeURIComponent(deckId)}/`;
   const cue = episode.cues[active];
+  const cueType = episode.cue_style === 'narration' ? '旁白' : '对白';
   const trackVersion = episode.caption_revision ? `?v=${encodeURIComponent(episode.caption_revision)}` : '';
 
   const remember = useCallback((player: HTMLVideoElement) => {
@@ -89,13 +90,13 @@ function EpisodePlayer({ deckId, episode }: { deckId: string; episode: LearningE
       }}>
       {episode.japanese_captions && <track kind="subtitles" src={base + episode.japanese_captions + trackVersion} srcLang="ja" label={episode.caption_scope === 'verified' ? '日语 · 已核对白' : '全篇日文'} />}
       {episode.chinese_captions && <track kind="subtitles" src={base + episode.chinese_captions + trackVersion} srcLang="zh-Hans" label={episode.caption_scope === 'verified' ? '中文 · 已核对白' : '全篇中文'} />}
-      <track kind="subtitles" src={base + episode.captions + trackVersion} srcLang="ja" label="精选对白 · 日中双语" />
+      <track kind="subtitles" src={base + episode.captions + trackVersion} srcLang="ja" label={`精选${cueType} · 日中双语`} />
     </video>
     {failed && <ErrorNotice message="这集视频暂时无法播放。" retry={() => { ref.current?.load(); }} />}
     {!!episode.cues.length && <div className="episode-controls">
-      <label>跳到精选对白
+      <label>跳到精选{cueType}
         <select value={active} onChange={event => jump(Number(event.target.value))}>
-          <option value={-1} disabled>选择一句对白</option>
+          <option value={-1} disabled>选择学习片段</option>
           {episode.cues.map((line, index) => <option key={line.start_ms} value={index}>
             {clock(line.start_ms)} · {line.sentence}
           </option>)}
@@ -135,7 +136,7 @@ export function EpisodeStudy({ deckId }: { deckId: string }) {
     <div className="inline-wrap">{library.data.map(item => <button key={item.id} type="button" className="btn small"
       aria-label={episode?.id === item.id ? '收起整集' : `观看${item.title}`} aria-expanded={episode?.id === item.id}
       onClick={() => setSelected(episode?.id === item.id ? '' : item.id)}>
-      {item.title} <small>{clock(item.duration_ms)} · {item.cues.length} 段对白</small>
+      {item.title} <small>{clock(item.duration_ms)} · {item.cues.length} 段{item.cue_style === 'narration' ? '旁白' : '对白'}</small>
     </button>)}</div>
     {episode && <EpisodePlayer key={episode.id} deckId={deckId} episode={episode} />}
   </section>;

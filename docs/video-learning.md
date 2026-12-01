@@ -12,7 +12,7 @@
 
 ## 《Sol Levante》的奇幻画面
 
-《Sol Levante》是 Akira Saitoh 执导、Production I.G 与 Netflix 制作的日本动画短片。专属词库 `packs/anime-sol-levante.zip` 取 17 段本作镜头，关联 46 个词。比如第 69 秒的飞鸟对应「翼を広げる」，第 132 秒的光束对应「一筋の光が差し込む」。每段配原创日语场景旁白、假名和中文；卡片标注为学习旁白。
+《Sol Levante》是 Akira Saitoh 执导、Production I.G 与 Netflix 制作的日本动画短片。专属词库 `packs/anime-sol-levante.zip` 取 17 段本作镜头，关联 46 个词。比如第 69 秒的飞鸟对应「翼を広げる」，第 132 秒的光束对应「一筋の光が差し込む」。每段配原创日语场景旁白、假名和中文，卡片标注为学习旁白。整部 4 分 23 秒的日语场景旁白版保留原有配乐与片尾；学习旁白进入时降低配乐音量，播放器可按 17 个片段跳转，字幕随片播放。
 
 影片使用 Netflix Open Content 的 CC BY 4.0 授权；片源为 Wikimedia Commons 列出的 Alexis Lours 编码版。Kotobit 截取画面并将音轨替换为教学旁白，语音使用名古屋工业大学 / MMDAgent Project Team 的 Mei 音色（CC BY 3.0）。[Netflix 官方素材库](https://opencontent.netflix.com/) · [原片及编码署名](https://commons.wikimedia.org/wiki/File:Sol_Levante.webm) · [影片许可原文](https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/creative-commons-attribution-4-intl-public-license.txt) · [Mei 音色声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
 

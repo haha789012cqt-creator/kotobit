@@ -1,11 +1,14 @@
 """Full-episode playback consumes media only after the reader opens it."""
 from pathlib import Path
+
+import pytest
 from urllib.parse import urlsplit
 
 from test_workbench_browser import URL, browser, expect
 
 
-def test_episode_seek_subtitles_word_and_resume(browser):
+@pytest.mark.parametrize(("style", "field"), [(None, "跳到精选对白"), ("narration", "跳到精选旁白")])
+def test_episode_seek_subtitles_word_and_resume(browser, style, field):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.set_default_timeout(3500)
     deck = {"id": "anime-show", "name": "测试动画", "lang": "ja", "category": "anime", "word_count": 1,
@@ -17,6 +20,7 @@ def test_episode_seek_subtitles_word_and_resume(browser):
                "credits_url": "https://example.org/credits", "license_url": "https://creativecommons.org/licenses/by/4.0/",
                "attribution": "Film credits", "cues": [{"start_ms": 2100, "end_ms": 3400, "sentence": "お電話です。",
                        "translation_zh": "您的电话。", "words": ["電話"]}]}
+    if style: episode["cue_style"] = style
     api = {"/api/decks": [deck], "/api/auth/me": {"id": 1, "role_id": "user", "permissions": ["vocab.read"]},
            "/api/health": {}, "/api/tts/voices": {}, "/api/nlp/analyze": {"tokens": []},
            "/api/decks/anime-show/episodes": [episode], "/api/words/1/related": [],
@@ -51,7 +55,7 @@ def test_episode_seek_subtitles_word_and_resume(browser):
         panel.get_by_role("button", name="观看第 1 话").click()
         player = panel.locator("video")
         expect(player).to_be_visible()
-        panel.get_by_label("跳到精选对白").select_option("0")
+        panel.get_by_label(field).select_option("0")
         page.wait_for_function("document.querySelector('.episode-study video').currentTime >= 2")
         expect(panel.get_by_text("您的电话。", exact=True)).to_be_visible()
         expect(panel.get_by_role("link", name="電話", exact=True)).to_have_attribute("href", "#vocab?deck=anime-show&word=%E9%9B%BB%E8%A9%B1")

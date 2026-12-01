@@ -35,6 +35,7 @@ class LearningEpisode(BaseModel):
     poster: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]+\.jpe?g$")]
     captions: CaptionFile
     caption_revision: str | None = None
+    cue_style: Literal["dialogue", "narration"] | None = None
     caption_scope: Literal["full", "verified"] | None = None
     japanese_captions: CaptionFile | None = None
     chinese_captions: CaptionFile | None = None

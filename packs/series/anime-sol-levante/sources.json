@@ -1,0 +1,447 @@
+[
+  {
+    "id": "sol-levante",
+    "title": "《Sol Levante》· 日语场景旁白版",
+    "video": "sol-mei-f93ddcd11115-67d688d12514.mp4",
+    "poster": "sol-mei-f93ddcd11115-67d688d12514.jpg",
+    "captions": "sol-mei-f93ddcd11115-67d688d12514.study.vtt",
+    "cue_style": "narration",
+    "duration_ms": 263083,
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sol_Levante.webm",
+    "credits_url": "https://opencontent.netflix.com/",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "《Sol Levante》（2020），导演 Akira Saitoh，动画 Production I.G，Netflix，原作配乐 Emily Rice。Netflix Open Content 按 CC BY 4.0 发布原片。Alexis Lours 制作 WebM 编码，本版使用 Wikimedia Commons 的 1080p 转码。Kotobit 保留完整画面、原声和片尾署名，转为 720p，在 17 处加入原创日语场景描述与中译。旁白沿用 HTS Voice “Mei”，由 MMDAgent Project Team 发布，© 2009–2013 Nagoya Institute of Technology, Department of Computer Science，CC BY 3.0（https://creativecommons.org/licenses/by/3.0/）。",
+    "version": "2020 年全片 · Kotobit 日语场景旁白版 v1",
+    "release_year": 2020,
+    "source_download_url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/44/Sol_Levante.webm/Sol_Levante.webm.1080p.vp9.webm",
+    "source_bytes": 90812847,
+    "source_sha256": "f93ddcd11115bc391644290bde63a5925984099babbba4666b2c1b193f65d8d6",
+    "source_duration_seconds": 263.084,
+    "source_streams": [
+      {
+        "codec_name": "vp9",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "opus",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "avg_frame_rate": "0/0"
+      }
+    ],
+    "source_archive_url": "https://commons.wikimedia.org/wiki/File:Sol_Levante.webm",
+    "output_bytes": 85999613,
+    "output_sha256": "7fe40a11d6175d969b9f818d554144510a5cf9277dd0a76de126ea3e411cf894",
+    "output_streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "24/1",
+        "bit_rate": "2449724"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "avg_frame_rate": "0/0",
+        "bit_rate": "159970"
+      }
+    ],
+    "ffmpeg_version": "9.0.2",
+    "video_frames": 6314,
+    "poster_at_seconds": 53.65,
+    "poster_source": "本版原片画面截帧，非官方宣传海报",
+    "poster_bytes": 46203,
+    "poster_sha256": "ab3abe5bb76ce60cffbd2b82b63b9d485edff77a1fd92828c19d634c3e2f0d18",
+    "captions_bytes": 2041,
+    "captions_sha256": "391387d15f908f58c4f4b4179203239699c7be144187331769f854628b3ed2e3",
+    "narration_pack": "anime-sol-levante.zip",
+    "narration_pack_sha256": "67d688d12514c38fe40e1b3771063c2317276e67e4209d755f754821df2a31a6",
+    "narration_pack_bytes": 19711609,
+    "narration_duration_scope": "17 段教学时窗。音轨为第三人称场景描述，与现有词库学习旁白一致。",
+    "processing": "保留原片全部视频帧。由 Commons 1080p 源转为 720p H.264/yuv420p，并将原始配乐及声音效果与已发布学习短片中的 Mei 旁白混合为 48 kHz AAC-LC 立体声。旁白开始前 150 ms 和结束后 320 ms 平滑调整配乐响度，最终做峰值限制。MP4 faststart。",
+    "licenses": {
+      "film_and_score": {
+        "attribution": "Netflix; Akira Saitoh; Production I.G; score by Emily Rice",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "release_url": "https://opencontent.netflix.com/",
+        "official_project_license": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/creative-commons-attribution-4-intl-public-license.txt",
+        "official_license_file_sha256": "7d3512159f970cdcf296e8404be05947228d0bfaf72801cb5b3077f4330f71f9",
+        "music_credit_url": "https://about.netflix.com/en/news/4-k-short-sol-levante-combines-art-and-technology-to-deliver-best-in-class-anime"
+      },
+      "source_encode": {
+        "attribution": "WebM encode by Alexis Lours; 1080p VP9/Opus derivative served by Wikimedia Commons",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Sol_Levante.webm"
+      },
+      "voice_model": {
+        "attribution": "HTS Voice Mei, MMDAgent Project Team, © 2009–2013 Nagoya Institute of Technology, Department of Computer Science",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice",
+        "license_file_sha256": "af8a05b6ce28e513658fdf0480f36dbf49cbe878d2571d97dd017e8052c71391"
+      },
+      "educational_adaptation": {
+        "attribution": "Kotobit，节选旁白编排、中文翻译与混音处理",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    "mix_validation": {
+      "native_audio_samples": 12626000,
+      "decoded_aac_samples": 12626000,
+      "music_outside_narration_checks": [
+        [
+          1.0,
+          5.4,
+          0.99641
+        ],
+        [
+          42.0,
+          46.0,
+          0.99251
+        ],
+        [
+          112.0,
+          116.0,
+          0.99726
+        ],
+        [
+          201.0,
+          206.0,
+          0.99855
+        ],
+        [
+          236.0,
+          243.0,
+          0.99917
+        ],
+        [
+          253.0,
+          257.0,
+          0.99646
+        ]
+      ],
+      "film_frames_input": 6314,
+      "film_frames_output": 6314,
+      "scene_midpoint_frame_mae": [
+        0.62,
+        0.46,
+        0.63,
+        1.04,
+        0.36,
+        0.25,
+        0.51,
+        0.33,
+        0.5,
+        0.53,
+        0.48,
+        0.43,
+        0.64,
+        0.4,
+        0.58,
+        0.39,
+        0.21
+      ],
+      "opening_closing_checks": [
+        [
+          0.04,
+          0.0
+        ],
+        [
+          2.5,
+          0.01
+        ],
+        [
+          192.25,
+          0.01
+        ],
+        [
+          219.5,
+          0.03
+        ],
+        [
+          247.5,
+          0.01
+        ],
+        [
+          261.0,
+          0.0
+        ],
+        [
+          263.021,
+          0.0
+        ]
+      ],
+      "moov_before_mdat": true,
+      "voice_windows": [
+        {
+          "key": "sol-007100",
+          "canonical_clip_sha256": "d13f51e68e6dd6c11c2ae6a6d87e9972999137a1ec590f4f559fbd6574ee169d",
+          "start_ms": 7100,
+          "end_ms": 11300,
+          "voice_active_from_ms": 7460,
+          "voice_active_to_ms": 10180,
+          "speech_gain_db": -1.009,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -38.088,
+          "margin_db": 20.088,
+          "aac_narration_residual_correlation": 0.99982,
+          "speech_gain_error_db": -0.013
+        },
+        {
+          "key": "sol-012100",
+          "canonical_clip_sha256": "2ee88e1a671d61c9c36001787f5315a68985f51a7482b9d4807413ed039aa092",
+          "start_ms": 12100,
+          "end_ms": 18400,
+          "voice_active_from_ms": 12430,
+          "voice_active_to_ms": 15490,
+          "speech_gain_db": -3.0,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -17.43,
+          "active_bed_rms_dbfs": -35.155,
+          "margin_db": 17.725,
+          "aac_narration_residual_correlation": 0.99977,
+          "speech_gain_error_db": -0.012
+        },
+        {
+          "key": "sol-022100",
+          "canonical_clip_sha256": "cabcfb47081e165ae376e8d1b92fc57eb04f4388d779e0c5eaf2c24aeb4890c3",
+          "start_ms": 22100,
+          "end_ms": 27400,
+          "voice_active_from_ms": 22580,
+          "voice_active_to_ms": 25460,
+          "speech_gain_db": -1.473,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -33.419,
+          "margin_db": 15.419,
+          "aac_narration_residual_correlation": 0.99972,
+          "speech_gain_error_db": -0.018
+        },
+        {
+          "key": "sol-029900",
+          "canonical_clip_sha256": "ee7f0db9b818d3132633bc2e606c6364082889186b3a519c4bf9317dd5ea8b32",
+          "start_ms": 29900,
+          "end_ms": 35600,
+          "voice_active_from_ms": 30230,
+          "voice_active_to_ms": 33170,
+          "speech_gain_db": -1.263,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -36.295,
+          "margin_db": 18.295,
+          "aac_narration_residual_correlation": 0.99962,
+          "speech_gain_error_db": -0.009
+        },
+        {
+          "key": "sol-036400",
+          "canonical_clip_sha256": "fb8d1d8ca169a1fa33a9a990925675a8d932de260664e35ae0b9ea97874f54aa",
+          "start_ms": 36400,
+          "end_ms": 39100,
+          "voice_active_from_ms": 36720,
+          "voice_active_to_ms": 38050,
+          "speech_gain_db": -1.665,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -32.299,
+          "margin_db": 14.299,
+          "aac_narration_residual_correlation": 0.99878,
+          "speech_gain_error_db": -0.024
+        },
+        {
+          "key": "sol-051900",
+          "canonical_clip_sha256": "1f4c88d584e3a4498a695fdf3e21536bff243d9dbfbea563e6ecad224a78af4b",
+          "start_ms": 51900,
+          "end_ms": 55600,
+          "voice_active_from_ms": 52250,
+          "voice_active_to_ms": 55070,
+          "speech_gain_db": -0.22,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -34.588,
+          "margin_db": 16.588,
+          "aac_narration_residual_correlation": 0.99963,
+          "speech_gain_error_db": -0.019
+        },
+        {
+          "key": "sol-069300",
+          "canonical_clip_sha256": "8777c969e2320333257382ccca5c395353ef3d1c71dee865cac78749f31fe085",
+          "start_ms": 69300,
+          "end_ms": 74800,
+          "voice_active_from_ms": 69630,
+          "voice_active_to_ms": 73060,
+          "speech_gain_db": -0.795,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -34.64,
+          "margin_db": 16.64,
+          "aac_narration_residual_correlation": 0.99958,
+          "speech_gain_error_db": -0.021
+        },
+        {
+          "key": "sol-078100",
+          "canonical_clip_sha256": "54662bcdf18670ac49c31d35c2f5faf03480fbaabb4129827de5232e920a295d",
+          "start_ms": 78100,
+          "end_ms": 84500,
+          "voice_active_from_ms": 78450,
+          "voice_active_to_ms": 81170,
+          "speech_gain_db": -1.637,
+          "music_duck_db": 4.547,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -25.0,
+          "margin_db": 7.0,
+          "aac_narration_residual_correlation": 0.99923,
+          "speech_gain_error_db": -0.01
+        },
+        {
+          "key": "sol-090900",
+          "canonical_clip_sha256": "50ca6127550b10f58a7f25f7cb93d4c1132b83d3a546010fb9d8ad32c89bb2a7",
+          "start_ms": 90900,
+          "end_ms": 94900,
+          "voice_active_from_ms": 91230,
+          "voice_active_to_ms": 94380,
+          "speech_gain_db": -1.223,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -26.591,
+          "margin_db": 8.591,
+          "aac_narration_residual_correlation": 0.99963,
+          "speech_gain_error_db": -0.016
+        },
+        {
+          "key": "sol-101000",
+          "canonical_clip_sha256": "83c20fb2f5793e20704c95ab194fe55d54f3902c6293fa33dcf6bc869c754892",
+          "start_ms": 101000,
+          "end_ms": 107800,
+          "voice_active_from_ms": 101360,
+          "voice_active_to_ms": 104240,
+          "speech_gain_db": -3.0,
+          "music_duck_db": 7.778,
+          "active_voice_rms_dbfs": -17.476,
+          "active_bed_rms_dbfs": -24.476,
+          "margin_db": 7.0,
+          "aac_narration_residual_correlation": 0.99958,
+          "speech_gain_error_db": -0.012
+        },
+        {
+          "key": "sol-125000",
+          "canonical_clip_sha256": "4386b2bb5a16933d9fa43572433459b7e71c582a3c127719fadc4a9070b82d15",
+          "start_ms": 125000,
+          "end_ms": 128800,
+          "voice_active_from_ms": 125350,
+          "voice_active_to_ms": 127840,
+          "speech_gain_db": -2.674,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -36.238,
+          "margin_db": 18.238,
+          "aac_narration_residual_correlation": 0.99955,
+          "speech_gain_error_db": -0.016
+        },
+        {
+          "key": "sol-132100",
+          "canonical_clip_sha256": "16d4506e7832aca9e477f6e1399187546317e356fd0d5c1afab4bd6a3cf74c6b",
+          "start_ms": 132100,
+          "end_ms": 138300,
+          "voice_active_from_ms": 132470,
+          "voice_active_to_ms": 135710,
+          "speech_gain_db": -1.434,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -49.709,
+          "margin_db": 31.709,
+          "aac_narration_residual_correlation": 0.99972,
+          "speech_gain_error_db": -0.018
+        },
+        {
+          "key": "sol-145200",
+          "canonical_clip_sha256": "32ddefcf007c004c587279bd20a840d07400fc7d1ecc994928058ba4afd5b356",
+          "start_ms": 145200,
+          "end_ms": 149400,
+          "voice_active_from_ms": 145560,
+          "voice_active_to_ms": 148590,
+          "speech_gain_db": -2.461,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -42.183,
+          "margin_db": 24.183,
+          "aac_narration_residual_correlation": 0.99983,
+          "speech_gain_error_db": -0.013
+        },
+        {
+          "key": "sol-153000",
+          "canonical_clip_sha256": "0d206c12376db0ce804f3590d5f5dae324b65fcb7b401454bd079b6a60fe6809",
+          "start_ms": 153000,
+          "end_ms": 155900,
+          "voice_active_from_ms": 153340,
+          "voice_active_to_ms": 154670,
+          "speech_gain_db": -3.0,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -16.242,
+          "active_bed_rms_dbfs": -47.941,
+          "margin_db": 31.698,
+          "aac_narration_residual_correlation": 0.99985,
+          "speech_gain_error_db": -0.012
+        },
+        {
+          "key": "sol-164100",
+          "canonical_clip_sha256": "17e0a498aec8771e68757eb7da26c501f86b61c1b79a50602536f81c31229e24",
+          "start_ms": 164100,
+          "end_ms": 168600,
+          "voice_active_from_ms": 164390,
+          "voice_active_to_ms": 166790,
+          "speech_gain_db": -1.522,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -38.43,
+          "margin_db": 20.43,
+          "aac_narration_residual_correlation": 0.9997,
+          "speech_gain_error_db": -0.016
+        },
+        {
+          "key": "sol-175400",
+          "canonical_clip_sha256": "2fad6727a5055bb9e09bc263e7e501656e10451b19c9236f4feba5f6b23aafe2",
+          "start_ms": 175400,
+          "end_ms": 180600,
+          "voice_active_from_ms": 175730,
+          "voice_active_to_ms": 178610,
+          "speech_gain_db": -0.489,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -51.02,
+          "margin_db": 33.02,
+          "aac_narration_residual_correlation": 0.99983,
+          "speech_gain_error_db": -0.014
+        },
+        {
+          "key": "sol-184500",
+          "canonical_clip_sha256": "88d8c22ad201874ede46fdd73250e436e949884ed9d979dd801a0394079bb5cd",
+          "start_ms": 184500,
+          "end_ms": 188900,
+          "voice_active_from_ms": 184890,
+          "voice_active_to_ms": 188100,
+          "speech_gain_db": -0.851,
+          "music_duck_db": 3.0,
+          "active_voice_rms_dbfs": -18.0,
+          "active_bed_rms_dbfs": -43.056,
+          "margin_db": 25.056,
+          "aac_narration_residual_correlation": 0.99971,
+          "speech_gain_error_db": -0.013
+        }
+      ],
+      "integrated_lufs": -19.6,
+      "true_peak_dbtp": -1.4
+    }
+  }
+]
