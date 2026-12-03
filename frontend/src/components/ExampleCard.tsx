@@ -11,6 +11,7 @@ import { StudyTranslationButton } from './StudyTranslationButton';
 
 const masks = ['全显', '藏中文', '盲听'] as const;
 type Mask = typeof masks[number];
+export type ExampleDisplay = { mask: Mask; peek: boolean };
 
 export function SceneVideo({ src, poster, loop, title }: { src: string; poster: string | null; loop: boolean; title: string }) {
   const { settings } = useApp();
@@ -52,11 +53,13 @@ export function SceneCredit({ meta }: { meta: Example['source_meta'] }) {
   </details>;
 }
 
-export function ExampleCard({ example, initialMask = '全显', onInspectToken, publicWord }: {
+export function ExampleCard({ example, initialMask = '全显', display, onDisplayChange, onInspectToken, publicWord }: {
   example: Example; initialMask?: Mask; onInspectToken?: (token: Token) => void; publicWord?: { deck: string; word: string };
+  display?: ExampleDisplay; onDisplayChange?: (display: ExampleDisplay) => void;
 }) {
-  const [mask, setMask] = useState<Mask>(initialMask);
-  const [peek, setPeek] = useState(false);
+  const [localDisplay, setLocalDisplay] = useState<ExampleDisplay>({ mask: initialMask, peek: false });
+  const { mask, peek } = display ?? localDisplay;
+  const setDisplay = onDisplayChange ?? setLocalDisplay;
   const [loop, setLoop] = useState(false);
   const [brokenImage, setBrokenImage] = useState(false);
   const { settings } = useApp();
@@ -69,9 +72,9 @@ export function ExampleCard({ example, initialMask = '全显', onInspectToken, p
       : example.image_url && !brokenImage && <img className="example-image" src={example.image_url} alt={example.source_title || '例句场景'} loading="lazy" onError={() => setBrokenImage(true)} />}
     <div className="example-body">
       <div className="example-top"><div className="inline-wrap"><span className={`badge scene-${example.source_type}`}>{animeExampleLabel(example) ?? sceneLabels[example.source_type]}</span>
-        {example.source_title && <span className="source-title">{example.source_title}</span>}
+        {example.source_title && (mask !== '盲听' || peek) && <span className="source-title">{example.source_title}</span>}
         {registers.map(tag => <span className="badge neutral" key={tag}>{registerLabel(tag)}</span>)}</div>
-        <div className="segments compact" aria-label="例句显示模式">{masks.map(item => <button key={item} aria-pressed={mask === item} onClick={() => { setMask(item); setPeek(false); }}>{item}</button>)}</div>
+        <div className="segments compact" aria-label="例句显示模式">{masks.map(item => <button key={item} aria-pressed={mask === item} onClick={() => setDisplay({ mask: item, peek: false })}>{item}</button>)}</div>
       </div>
       <div className="example-content"><div className="inline-wrap example-audio">
         <SpeakButton text={example.sentence} lang={example.lang} url={example.audio_url} loop={loop} label="播放例句" filled playIcon />
@@ -79,7 +82,7 @@ export function ExampleCard({ example, initialMask = '全显', onInspectToken, p
       </div><div className="example-text">
         {mask === '盲听' && !peek ? <div className="masked-line" aria-hidden="true" /> : <InteractiveSentence text={example.sentence} lang={example.lang} className="example-sentence" onInspectToken={onInspectToken} />}
         {mask === '全显' || peek ? <p className="translation-line">{example.translation_zh}</p> : null}
-        {mask !== '全显' && <button className="text-btn peek" onClick={() => setPeek(!peek)}>{peek ? <EyeOff size={14} /> : <Eye size={14} />}{peek ? '重新隐藏' : mask === '藏中文' ? '查看中文' : '偷看例句和中文'}</button>}
+        {mask !== '全显' && <button className="text-btn peek" onClick={() => setDisplay({ mask, peek: !peek })}>{peek ? <EyeOff size={14} /> : <Eye size={14} />}{peek ? '重新隐藏' : mask === '藏中文' ? '查看中文' : '偷看例句和中文'}</button>}
       </div></div>
       <StudyTranslationButton text={example.sentence} origin={publicWord}
         recording={example.audio_url && originalDialogueLabel(example) ? { url: example.audio_url, lang: example.lang } : undefined}
