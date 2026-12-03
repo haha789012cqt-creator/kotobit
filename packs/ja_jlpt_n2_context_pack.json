@@ -13582,6 +13582,114 @@
           }
         }
       ]
+    },
+    {
+      "lang": "ja",
+      "text": "当初",
+      "reading": "とうしょ",
+      "pitch_or_pos": "① 名词・副词",
+      "meaning_zh": "起初；某事开始时",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n2-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "当初は一日だけの展示を予定していました。予約が多かったので、日曜日も会場を開けることにしました。",
+          "translation_zh": "起初只计划展出一天。因为预约的人多，我们决定周日也开放场馆。",
+          "source_title": "调整展览计划 · 原创学习例句",
+          "external_key": "ja-jlpt-n2-core-applied-1",
+          "source_meta": {
+            "scene": "调整展览计划",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "とうしょはいちにちだけのてんじをよていしていました。よやくがおおかったので、にちようびもかいじょうをあけることにしました。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "部署",
+      "reading": "ぶしょ",
+      "pitch_or_pos": "① 名词",
+      "meaning_zh": "工作单位内的部门",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n2-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "修理の受付は別の部署が担当しております。担当者におつなぎしますので、そのまま少々お待ちください。",
+          "translation_zh": "报修由另一个部门负责。我帮您转接给负责人，请稍等，不要挂断。",
+          "source_title": "电话转接 · 原创学习例句",
+          "external_key": "ja-jlpt-n2-core-applied-2",
+          "source_meta": {
+            "scene": "电话转接",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "しゅうりのうけつけはべつのぶしょがたんとうしております。たんとうしゃにおつなぎしますので、そのまましょうしょうおまちください。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "口頭",
+      "reading": "こうとう",
+      "pitch_or_pos": "⓪ 名词",
+      "meaning_zh": "口头；用说话的方式",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n2-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "集合時間の変更は、先ほど口頭でお伝えしました。聞き間違いがないように、あとでメールでもお知らせします。",
+          "translation_zh": "集合时间的变动，刚才已经口头通知大家了。为免听错，稍后我也会发邮件说明。",
+          "source_title": "确认集合时间 · 原创学习例句",
+          "external_key": "ja-jlpt-n2-core-applied-3",
+          "source_meta": {
+            "scene": "确认集合时间",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "しゅうごうじかんのへんこうは、さきほどこうとうでおつたえしました。ききまちがいがないように、あとでメールでもおしらせします。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "復旧",
+      "reading": "ふっきゅう",
+      "pitch_or_pos": "⓪ 名词・サ变",
+      "meaning_zh": "发生故障或灾害后恢复正常",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n2-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "水道管の修理が終わり、午後には水道が復旧しました。水が濁っているときは、しばらく流してから使ってください。",
+          "translation_zh": "水管修好了，下午已经恢复供水。如果水有些浑浊，请先放一会儿再使用。",
+          "source_title": "供水恢复 · 原创学习例句",
+          "external_key": "ja-jlpt-n2-core-applied-4",
+          "source_meta": {
+            "scene": "供水恢复",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "すいどうかんのしゅうりがおわり、ごごにはすいどうがふっきゅうしました。みずがにごっているときは、しばらくながしてからつかってください。"
+        }
+      ]
     }
   ]
 }

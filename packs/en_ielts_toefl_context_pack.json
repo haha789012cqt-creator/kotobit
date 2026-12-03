@@ -17482,6 +17482,110 @@
           }
         }
       ]
+    },
+    {
+      "lang": "en",
+      "text": "robotics",
+      "reading": "/roʊˈbɑːtɪks/",
+      "pitch_or_pos": "n.",
+      "meaning_zh": "机器人学；机器人技术",
+      "register_tag": "雅思托福",
+      "tags": [
+        "en-ielts-toefl-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "Our robotics lab is testing a hand that can pick up a ripe peach. The challenge is to grip it firmly without bruising the fruit.",
+          "translation_zh": "我们的机器人实验室正在测试一只能拿起熟桃子的机械手。难点在于既要抓稳，又不能把果肉捏伤。",
+          "source_title": "实验室开放日 · 原创学习例句",
+          "external_key": "en-ielts-toefl-core-applied-1",
+          "source_meta": {
+            "scene": "实验室开放日",
+            "context_style": "original_learning_example",
+            "register": "雅思托福"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "overwrite",
+      "reading": "/ˌoʊvərˈraɪt/",
+      "pitch_or_pos": "v.",
+      "meaning_zh": "用新数据覆盖原有内容",
+      "register_tag": "雅思托福",
+      "tags": [
+        "en-ielts-toefl-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "Save the cleaned dataset under a new name. If you overwrite the original file, nobody can check which observations you removed.",
+          "translation_zh": "清洗后的数据集要另存为新文件。如果覆盖了原文件，别人就没法核查你删掉了哪些观测记录。",
+          "source_title": "研究数据管理 · 原创学习例句",
+          "external_key": "en-ielts-toefl-core-applied-2",
+          "source_meta": {
+            "scene": "研究数据管理",
+            "context_style": "original_learning_example",
+            "register": "雅思托福"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "admit",
+      "reading": "/ədˈmɪt/",
+      "pitch_or_pos": "v.",
+      "meaning_zh": "承认某事属实，尤指不愿接受的事实",
+      "register_tag": "雅思托福",
+      "tags": [
+        "en-ielts-toefl-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "The authors admit that their sample was small. They plan to repeat the study in three more cities before drawing a general conclusion.",
+          "translation_zh": "作者承认样本量较小。他们打算在另外三个城市重复这项研究，再得出普遍性结论。",
+          "source_title": "讨论研究局限 · 原创学习例句",
+          "external_key": "en-ielts-toefl-core-applied-3",
+          "source_meta": {
+            "scene": "讨论研究局限",
+            "context_style": "original_learning_example",
+            "register": "雅思托福"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "passion",
+      "reading": "/ˈpæʃən/",
+      "pitch_or_pos": "n.",
+      "meaning_zh": "热爱；强烈的兴趣或感情",
+      "register_tag": "雅思托福",
+      "tags": [
+        "en-ielts-toefl-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "My passion for architecture started with a bus stop. I wanted to know why one shelter stayed cool in summer while the one across the road felt like an oven.",
+          "translation_zh": "我对建筑的热爱始于一个公交车站。我想知道，为什么一个候车亭夏天还挺凉快，马路对面的那个却像烤箱。",
+          "source_title": "口语考试谈选专业 · 原创学习例句",
+          "external_key": "en-ielts-toefl-core-applied-4",
+          "source_meta": {
+            "scene": "口语考试谈选专业",
+            "context_style": "original_learning_example",
+            "register": "雅思托福"
+          }
+        }
+      ]
     }
   ]
 }

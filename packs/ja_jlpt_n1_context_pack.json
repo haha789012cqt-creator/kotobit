@@ -14982,6 +14982,114 @@
           }
         }
       ]
+    },
+    {
+      "lang": "ja",
+      "text": "根回し",
+      "reading": "ねまわし",
+      "pitch_or_pos": "② 名词・サ变",
+      "meaning_zh": "正式协商前先沟通协调，为达成共识做准备",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n1-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "いきなり会議で提案しても、現場は納得しないだろう。まず各部署に事情を説明して、根回しをしておこう。",
+          "translation_zh": "直接在会上提议，一线同事恐怕不会认同。先向各部门说明情况，事先沟通一下吧。",
+          "source_title": "会议前的协调 · 原创学习例句",
+          "external_key": "ja-jlpt-n1-core-applied-1",
+          "source_meta": {
+            "scene": "会议前的协调",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "いきなりかいぎでていあんしても、げんばはなっとくしないだろう。まずかくぶしょにじじょうをせつめいして、ねまわしをしておこう。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "確証",
+      "reading": "かくしょう",
+      "pitch_or_pos": "⓪ 名词",
+      "meaning_zh": "确凿的证据；足以证实判断的根据",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n1-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "二人の証言は一致しているが、それだけでは確証に欠ける。当日の記録も確認してから記事にしよう。",
+          "translation_zh": "两人的证词虽然一致，光凭这一点还缺乏确证。把当天的记录也核对过，再写成报道吧。",
+          "source_title": "核实消息 · 原创学习例句",
+          "external_key": "ja-jlpt-n1-core-applied-2",
+          "source_meta": {
+            "scene": "核实消息",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "ふたりのしょうげんはいっちしているが、それだけではかくしょうにかける。とうじつのきろくもかくにんしてからきじにしよう。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "糸口",
+      "reading": "いとぐち",
+      "pitch_or_pos": "② 名词",
+      "meaning_zh": "解决问题的线索；着手点",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n1-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "雨の降らない日にも床がぬれていた。その一言が、漏水の原因を突き止める糸口になった。",
+          "translation_zh": "有人提到，没下雨的日子地板也是湿的。这句话成了查明漏水原因的线索。",
+          "source_title": "调查漏水原因 · 原创学习例句",
+          "external_key": "ja-jlpt-n1-core-applied-3",
+          "source_meta": {
+            "scene": "调查漏水原因",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "あめのふらないひにもゆかがぬれていた。そのひとことが、ろうすいのげんいんをつきとめるいとぐちになった。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "杞憂",
+      "reading": "きゆう",
+      "pitch_or_pos": "⓪ 名词",
+      "meaning_zh": "不必要的担心；多虑",
+      "register_tag": "JLPT高频",
+      "tags": [
+        "ja-jlpt-n1-core",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "平日の開催では参加者が集まらないのでは、と心配していた。申し込みが初日で定員に達し、その心配は杞憂に終わった。",
+          "translation_zh": "我原本担心工作日举办会招不到人。结果报名第一天就满额了，看来是我多虑了。",
+          "source_title": "活动报名情况 · 原创学习例句",
+          "external_key": "ja-jlpt-n1-core-applied-4",
+          "source_meta": {
+            "scene": "活动报名情况",
+            "context_style": "original_learning_example",
+            "register": "JLPT高频"
+          },
+          "reading_sentence": "へいじつのかいさいではさんかしゃがあつまらないのでは、としんぱいしていた。もうしこみがしょにちでていいんにたっし、そのしんぱいはきゆうにおわった。"
+        }
+      ]
     }
   ]
 }

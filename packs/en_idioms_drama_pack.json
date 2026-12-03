@@ -7732,6 +7732,110 @@
           }
         }
       ]
+    },
+    {
+      "lang": "en",
+      "text": "like clockwork",
+      "reading": "/laɪk ˈklɑːkwɝːk/",
+      "pitch_or_pos": "习语",
+      "meaning_zh": "像钟表一样准时；运转得有条不紊",
+      "register_tag": "地道口语",
+      "tags": [
+        "en-idioms-drama",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "drama",
+          "sentence": "The shuttle turns up at ten past the hour, like clockwork. We don't even have to check the timetable anymore.",
+          "translation_zh": "接驳车每个整点过十分都准时出现。我们现在连时刻表都不用看了。",
+          "source_title": "火车接驳 · 原创学习例句",
+          "external_key": "en-idioms-drama-applied-1",
+          "source_meta": {
+            "scene": "火车接驳",
+            "context_style": "original_learning_example",
+            "register": "地道口语"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "freaked out",
+      "reading": "/friːkt aʊt/",
+      "pitch_or_pos": "口语短语",
+      "meaning_zh": "吓坏了；一下子慌了神",
+      "register_tag": "地道口语",
+      "tags": [
+        "en-idioms-drama",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "drama",
+          "sentence": "I freaked out when my name disappeared from the list. Then the stage manager showed me the second page.",
+          "translation_zh": "发现名单上没了自己的名字，我一下子慌了。后来舞台监督给我看了第二页。",
+          "source_title": "后台候场 · 原创学习例句",
+          "external_key": "en-idioms-drama-applied-2",
+          "source_meta": {
+            "scene": "后台候场",
+            "context_style": "original_learning_example",
+            "register": "地道口语"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "get tired of",
+      "reading": "/ɡet ˈtaɪərd əv/",
+      "pitch_or_pos": "动词短语",
+      "meaning_zh": "对……感到厌倦；听腻、做腻",
+      "register_tag": "地道口语",
+      "tags": [
+        "en-idioms-drama",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "drama",
+          "sentence": "Don't you get tired of having the same argument every week? Let's write down who takes the bins out on which day.",
+          "translation_zh": "每周都为同一件事争，你不烦吗？咱们写清楚哪天该谁去倒垃圾吧。",
+          "source_title": "室友争执 · 原创学习例句",
+          "external_key": "en-idioms-drama-applied-3",
+          "source_meta": {
+            "scene": "室友争执",
+            "context_style": "original_learning_example",
+            "register": "地道口语"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "broke my heart",
+      "reading": "/broʊk maɪ hɑːrt/",
+      "pitch_or_pos": "口语短语",
+      "meaning_zh": "让我心碎；使我十分难过（break my heart 的过去式）",
+      "register_tag": "地道口语",
+      "tags": [
+        "en-idioms-drama",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "drama",
+          "sentence": "It broke my heart to see the old cinema close. My grandfather used to take me there every Friday.",
+          "translation_zh": "看到那家老电影院关门，我心里特别难受。以前爷爷每周五都会带我去那儿。",
+          "source_title": "老电影院告别 · 原创学习例句",
+          "external_key": "en-idioms-drama-applied-4",
+          "source_meta": {
+            "scene": "老电影院告别",
+            "context_style": "original_learning_example",
+            "register": "地道口语"
+          }
+        }
+      ]
     }
   ]
 }

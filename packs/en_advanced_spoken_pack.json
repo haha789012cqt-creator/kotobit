@@ -12507,6 +12507,110 @@
           }
         }
       ]
+    },
+    {
+      "lang": "en",
+      "text": "How's it looking",
+      "reading": "/haʊz ɪt ˈlʊkɪŋ/",
+      "pitch_or_pos": "日常问句",
+      "meaning_zh": "进展怎么样？情况如何？",
+      "register_tag": "职场日常",
+      "tags": [
+        "en-advanced-spoken",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "How's it looking on your end? If the figures aren't ready yet, I can move the call to tomorrow.",
+          "translation_zh": "你那边进展怎么样？如果数据还没准备好，我可以把电话会议改到明天。",
+          "source_title": "询问进度 · 原创学习例句",
+          "external_key": "en-advanced-spoken-applied-1",
+          "source_meta": {
+            "scene": "询问进度",
+            "context_style": "original_learning_example",
+            "register": "职场日常"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "in progress",
+      "reading": "/ɪn ˈprɑːɡres/",
+      "pitch_or_pos": "介词短语",
+      "meaning_zh": "正在进行中",
+      "register_tag": "职场日常",
+      "tags": [
+        "en-advanced-spoken",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "The update is still in progress. Keep the laptop plugged in until you see the sign-in screen.",
+          "translation_zh": "更新还在进行中。看到登录界面之前，请让笔记本电脑一直接着电源。",
+          "source_title": "系统升级 · 原创学习例句",
+          "external_key": "en-advanced-spoken-applied-2",
+          "source_meta": {
+            "scene": "系统升级",
+            "context_style": "original_learning_example",
+            "register": "职场日常"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "speed it up",
+      "reading": "/spiːd ɪt ʌp/",
+      "pitch_or_pos": "动词短语",
+      "meaning_zh": "加快速度；让这件事快一点",
+      "register_tag": "职场日常",
+      "tags": [
+        "en-advanced-spoken",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "The approval process takes a week. Could we speed it up by sending both teams the draft at the same time?",
+          "translation_zh": "审批流程要花一周。要是同时把草稿发给两个团队，能不能快一点？",
+          "source_title": "缩短审批流程 · 原创学习例句",
+          "external_key": "en-advanced-spoken-applied-3",
+          "source_meta": {
+            "scene": "缩短审批流程",
+            "context_style": "original_learning_example",
+            "register": "职场日常"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "synced",
+      "reading": "/sɪŋkt/",
+      "pitch_or_pos": "动词过去式／过去分词",
+      "meaning_zh": "已同步；使数据保持一致（sync 的过去式或过去分词）",
+      "register_tag": "职场日常",
+      "tags": [
+        "en-advanced-spoken",
+        "context-passage"
+      ],
+      "examples": [
+        {
+          "source_type": "real_life",
+          "sentence": "I synced my calendar with yours this morning. The client visit now shows up at the same time on both phones.",
+          "translation_zh": "我今天早上把我的日历和你的同步了。现在两部手机上显示的客户拜访时间一致了。",
+          "source_title": "核对行程 · 原创学习例句",
+          "external_key": "en-advanced-spoken-applied-4",
+          "source_meta": {
+            "scene": "核对行程",
+            "context_style": "original_learning_example",
+            "register": "职场日常"
+          }
+        }
+      ]
     }
   ]
 }
