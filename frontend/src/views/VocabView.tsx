@@ -147,6 +147,8 @@ function WordStage({
   const [saved, setSaved] = useState(() => Boolean(personalDeckId && word.deck_ids.includes(personalDeckId)));
   const [mastered, setMastered] = useState(() => word.review_state.state === 2 && word.review_state.stability >= 21);
   const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const acting = useRef(false);
   const [related, setRelated] = useState<WordSummary[]>([]);
 
   useEffect(() => {
@@ -164,21 +166,25 @@ function WordStage({
   }, [word.id]);
 
   async function toggleSave() {
-    if (actionBusy) return;
-    setActionBusy(true);
+    if (acting.current) return;
+    acting.current = true;
+    setActionBusy(true); setActionError('');
     try {
       const res = saved ? await words.unsave(word.id) : await words.save(word.id);
       setSaved(res.saved);
-    } finally { setActionBusy(false); }
+    } catch (failure) { setActionError(`收藏状态尚未确认。${errorMessage(failure)}`); }
+    finally { acting.current = false; setActionBusy(false); }
   }
 
   async function toggleMaster() {
-    if (actionBusy || !canReview) return;
-    setActionBusy(true);
+    if (acting.current || !canReview) return;
+    acting.current = true;
+    setActionBusy(true); setActionError('');
     try {
-      const next = mastered ? await review.unmaster(word.id) : await review.master(word.id);
+      const next = mastered ? await review.unmaster(word.id, user?.id) : await review.master(word.id, user?.id);
       setMastered(next.state === 2 && next.stability >= 21);
-    } finally { setActionBusy(false); }
+    } catch (failure) { setActionError(`熟识状态尚未确认。${errorMessage(failure)}`); }
+    finally { acting.current = false; setActionBusy(false); }
   }
 
   const items = videoExamplesFirst([...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra], activeDeckId, preferredExample, activeOwner);
@@ -198,6 +204,7 @@ function WordStage({
           )}
         </div>
       </div>
+      {actionError && <ErrorNotice message={actionError} />}
       <div className="headword-line"><h2 lang={word.lang}><button onClick={() => void audio.playText(word.text, word.lang, { reading: word.reading, rate: settings.rate, voice: settings.voices[word.lang] || undefined })} title="朗读词汇">{word.text}</button></h2><SpeakButton text={word.text} lang={word.lang} reading={word.reading} filled /></div>
       <div className="inline-wrap word-meta">{word.reading && <span lang={word.lang} className="reading">{word.reading}</span>}{word.pitch_or_pos && <span className="badge neutral">{word.pitch_or_pos}</span>}{word.register_tag && <span className="badge neutral">{registerLabel(word.register_tag)}</span>}</div>
       <p className="word-meaning">{word.meaning_zh}</p>

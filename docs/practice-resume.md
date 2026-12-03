@@ -13,12 +13,18 @@
 
 换浏览器或清除站点数据后需要开始新轮。浏览器存储不可写时可继续当前练习，页面会提示无法在刷新后恢复。在同一账号的两个标签页打开同一轮时，其中一处放弃或推进后，另一处会提示回大厅同步。
 
+## 阅读词汇评分
+
+阅读页底部的「记得」和「需加强」分别向 FSRS 提交 3 分和 1 分。每个词在同一阅读标签页的这篇文章中评分一次，保存时两种评分都会锁定，收到回执后显示所选结果。
+
+如果断网或超时，点「重试保存」会沿用原分值和编号。刷新并重新打开这篇文章仍能核对原回执；已确认的词仍显示「已记录」。重试信息仅包含词条与文章编号、账号、评分和请求标识，保存在标签页会话存储中。会话存储受限时使用当前浏览器历史项作备用，可在刷新该条目后重试。服务端核对当前账号后才记分。在新的独立标签页会话中可再次评分。词卡的收藏和熟识操作出错时会保留最近确认的按钮状态，并显示具体失败信息。
+
 ## 本地验证
 
 以下回归在随机本机端口启动真实 FastAPI 服务，使用临时 SQLite、生产前端构建和 Google Chrome 的手机视窗。测试从服务端实际提交评分，再模拟丢失返回包，检查账号切换、回炉流水、同作品的视频和已删除的词。
 
 ```sh
 npm --prefix frontend run build
-KOTOBIT_BROWSER_TESTS=1 python -m pytest -q backend/tests/test_review_resume_browser.py
+KOTOBIT_BROWSER_TESTS=1 python -m pytest -q backend/tests/test_review_resume_browser.py backend/tests/test_reading_word_rating_browser.py
 node --test frontend/tests/review-resume.test.mjs
 ```
