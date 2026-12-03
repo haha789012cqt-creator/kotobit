@@ -263,6 +263,8 @@ export interface ReviewAnalytics {
 }
 export interface ReadingSegment {
   index: number;
+  start_ms?: number | null;
+  end_ms?: number | null;
   speaker: string;
   voice_gender: 'female' | 'male';
   text: string;

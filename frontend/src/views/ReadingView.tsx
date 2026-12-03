@@ -1,6 +1,6 @@
 import {
   ArrowLeft, AudioLines, BookOpen, BookOpenText, CheckCircle2, Clock, Eye, EyeOff,
-  FileText, Globe2, Headphones, Highlighter, ListChecks, LoaderCircle, MapPin, Mic, Pause,
+  FileText, Film, Globe2, Headphones, Highlighter, ListChecks, LoaderCircle, MapPin, Mic, Pause,
   Play, RotateCcw, Sparkles, Trash2, Volume2, X, XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +16,8 @@ import { decksForLang, groupDecksByCategory } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, LangBadge, Loading, ViewHeading } from '../components/Ui';
-import { LessonScene } from '../components/LessonScene';
+import { LessonScene, segmentBounds } from '../components/LessonScene';
+import type { LessonSceneHandle } from '../components/LessonScene';
 import { ReadingWordRating } from '../components/ReadingWordRating';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 
@@ -115,7 +116,11 @@ function PassageReader({
   const [playingAll, setPlayingAll] = useState(false);
   const [activeSegIdx, setActiveSegIdx] = useState<number | null>(null);
   const [evidenceSegIdx, setEvidenceSegIdx] = useState<number | null>(null);
-  const cancelPlayRef = useRef(false);
+  const readGeneration = useRef(0);
+  const scenePlayer = useRef<LessonSceneHandle>(null);
+  const [sceneAvailable, setSceneAvailable] = useState(false);
+  const [originalLine, setOriginalLine] = useState<number | null>(null);
+  const sceneWindow = passage.source_kind === 'curated' ? passage.episode_window : null;
   const segRefs = useRef<Record<number, HTMLElement | null>>({});
 
   // Quiz state
@@ -148,14 +153,27 @@ function PassageReader({
   const isDialogue = passage.style === 'dialogue' || passage.style === 'anime_dialogue';
   const effectiveRate = displayMode === 'shadow' && slowShadow ? 0.75 : settings.rate;
 
-  const stopAll = useCallback(() => {
-    cancelPlayRef.current = true;
+  const stopReading = useCallback(() => {
+    readGeneration.current += 1;
     setPlayingAll(false);
     setActiveSegIdx(null);
     audio.stop();
   }, []);
 
-  useEffect(() => () => { stopAll(); }, [stopAll]);
+  const stopAll = useCallback(() => {
+    scenePlayer.current?.close();
+    stopReading();
+  }, [stopReading]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') stopAll(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      readGeneration.current += 1;
+      audio.stop();
+    };
+  }, [stopAll]);
 
   // Fetch local 60k-catalog mastery statuses for all unique words/lemmas in the passage
   useEffect(() => {
@@ -218,15 +236,15 @@ function PassageReader({
       }
     };
     const unsub = audio.subscribe(check);
-    window.setTimeout(check, 60);
+    check();
   });
 
   async function playFromSegment(startIndex: number) {
     stopAll();
-    cancelPlayRef.current = false;
+    const generation = readGeneration.current;
     setPlayingAll(true);
     for (let i = startIndex; i < passage.segments.length; i++) {
-      if (cancelPlayRef.current) break;
+      if (readGeneration.current !== generation) break;
       const seg = passage.segments[i];
       setActiveSegIdx(i);
       if (displayMode !== 'listen_only') {
@@ -234,22 +252,42 @@ function PassageReader({
       }
       const voice = voiceForSegment(passage.lang, seg.voice_gender, settings.voices[passage.lang]);
       await audio.playText(seg.text, passage.lang, { rate: effectiveRate, voice, key: `reading-seg-${passage.id}-${i}` });
+      if (readGeneration.current !== generation) break;
       await waitUntilAudioIdle();
-      if (cancelPlayRef.current) break;
+      if (readGeneration.current !== generation) break;
       await new Promise(r => window.setTimeout(r, displayMode === 'shadow' ? 1100 : 450));
     }
-    if (!cancelPlayRef.current) {
+    if (readGeneration.current === generation) {
       setPlayingAll(false);
       setActiveSegIdx(null);
     }
   }
 
   function playSingleSegment(seg: ReadingSegment) {
-    stopAll();
-    setActiveSegIdx(seg.index);
-    const voice = voiceForSegment(passage.lang, seg.voice_gender, settings.voices[passage.lang]);
-    void audio.playText(seg.text, passage.lang, { rate: effectiveRate, voice, key: `reading-seg-${passage.id}-${seg.index}` });
+    const speak = () => {
+      stopReading();
+      const generation = readGeneration.current;
+      setActiveSegIdx(seg.index);
+      const voice = voiceForSegment(passage.lang, seg.voice_gender, settings.voices[passage.lang]);
+      void audio.playText(seg.text, passage.lang, { rate: effectiveRate, voice, key: `reading-seg-${passage.id}-${seg.index}` })
+        .then(async () => {
+          if (readGeneration.current !== generation) return;
+          await waitUntilAudioIdle();
+          if (readGeneration.current === generation) setActiveSegIdx(null);
+        });
+    };
+    const bounds = segmentBounds(seg, sceneWindow);
+    if (bounds && scenePlayer.current?.playLine({ bounds, lineIndex: seg.index, rate: effectiveRate, fallback: speak,
+      finished: () => setActiveSegIdx(current => current === seg.index ? null : current) })) {
+      setActiveSegIdx(seg.index);
+      return;
+    }
+    scenePlayer.current?.close();
+    speak();
   }
+  const viewPicture = <button type="button" className="text-btn small-copy" onClick={() => scenePlayer.current?.focusPlayer()}>
+    <Film size={14} />查看画面
+  </button>;
 
   async function submitQuiz() {
     setSubmitting(true);
@@ -303,6 +341,8 @@ function PassageReader({
     if (segIdx === null || segIdx < 0 || segIdx >= passage.segments.length) return;
     if (displayMode === 'listen_only') setDisplayMode('study');
     setEvidenceSegIdx(segIdx);
+    const segment = passage.segments.find(item => item.index === segIdx);
+    if (grade && sceneWindow && segment) playSingleSegment(segment);
     requestAnimationFrame(() => {
       segRefs.current[segIdx]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -345,8 +385,8 @@ function PassageReader({
         </div>
       </div>
 
-      {passage.episode_window && passage.source_kind === 'curated' &&
-        <LessonScene key={passage.id} deckId={passage.deck_id} window={passage.episode_window} stopReading={stopAll} />}
+      {sceneWindow && <LessonScene key={passage.id} ref={scenePlayer} deckId={passage.deck_id} window={sceneWindow}
+        stopReading={stopReading} onAvailable={setSceneAvailable} onLineSelected={setOriginalLine} />}
 
       {/* Audio & Display Mode Control Ribbon */}
       <section className="card reading-ribbon">
@@ -410,13 +450,14 @@ function PassageReader({
                 type="button"
                 className={`listen-orb ${playingAll ? 'is-playing' : ''}`}
                 onClick={() => { if (playingAll) stopAll(); else void playFromSegment(0); }}
-                aria-label="播放整篇音频"
+                aria-label={playingAll ? '暂停整文朗读' : '连续朗读全文'}
               >
                 {playingAll ? <AudioLines size={34} /> : <Volume2 size={34} />}
               </button>
               <h3>纯听力盲听模式</h3>
               <p className="muted">
-                正文与译文已隐藏。先完整听一遍（共 {passage.segments.length} 句/段），直接完成右侧题目，再点击下方揭晓原文复盘。
+                {sceneAvailable ? '可以先播放本幕原声，再点下方的句子编号重听。' : '可以先连续朗读一遍，再逐句听。'}
+                答完题后，揭晓原文与译文核对。
               </p>
               {activeSegIdx !== null && (
                 <span className="badge lang-en">正在播放第 {activeSegIdx + 1} / {passage.segments.length} 句…</span>
@@ -433,7 +474,8 @@ function PassageReader({
                   </button>
                 ))}
               </div>
-              <button type="button" className="btn" onClick={() => setDisplayMode('study')}>
+              {originalLine !== null && viewPicture}
+              <button type="button" className="btn" onClick={() => { setDisplayMode('study'); setShowTranslation(true); }}>
                 <Eye size={15} />揭晓原文与译文
               </button>
             </div>
@@ -441,6 +483,7 @@ function PassageReader({
             <div className={`reading-segments ${isDialogue ? 'is-dialogue' : 'is-prose'}`}>
               {passage.segments.map(seg => {
                 const isActive = activeSegIdx === seg.index;
+                const hasOriginal = sceneAvailable && Boolean(segmentBounds(seg, sceneWindow));
                 const isEvidence = evidenceSegIdx === seg.index;
                 const matchedTargets = highlightTargets
                   ? [...targetTexts].filter(w => seg.text.toLowerCase().includes(w.toLowerCase()))
@@ -464,15 +507,15 @@ function PassageReader({
                           <span key={w} className="target-hint-pill" lang={passage.lang}>{w}</span>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        title="朗读本句"
-                        aria-label={`朗读第 ${seg.index + 1} 句`}
-                        onClick={() => playSingleSegment(seg)}
-                      >
-                        <Volume2 size={15} />
-                      </button>
+                      <div className="inline-wrap">
+                        {originalLine === seg.index && viewPicture}
+                        <button type="button" className={hasOriginal ? 'btn small' : 'icon-btn'}
+                          title={hasOriginal ? '播放本句原声' : '朗读本句'}
+                          aria-label={hasOriginal ? `播放第 ${seg.index + 1} 句原声` : `朗读第 ${seg.index + 1} 句`}
+                          onClick={() => playSingleSegment(seg)}>
+                          {hasOriginal ? <><Play size={14} />原声</> : <Volume2 size={15} />}
+                        </button>
+                      </div>
                     </div>
                     <InteractiveSentence
                       text={seg.text}
@@ -551,7 +594,7 @@ function PassageReader({
                       </span>
                       {q.target_word && grade && <span className="badge neutral" lang={passage.lang}>{q.target_word}</span>}
                     </div>
-                    {q.segment_index !== null && (
+                    {q.segment_index !== null && (!sceneWindow || grade) && (
                       <button
                         type="button"
                         className="text-btn small-copy"
