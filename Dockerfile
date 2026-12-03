@@ -24,6 +24,7 @@ RUN pip install --no-cache-dir -i ${PIP_INDEX_URL} \
 
 COPY backend/app ./backend/app
 COPY backend/seed ./backend/seed
+COPY packs/kosys_scene_lessons.json ./packs/kosys_scene_lessons.json
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 RUN mkdir -p /data/media/tts /data/media/clips

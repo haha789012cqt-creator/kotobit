@@ -8,6 +8,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, StringConstraints, TypeAdapter, model_validator
 
+from .config import PROJECT_DIR
 from .db import connect, init_db, utc_timestamp
 from .schemas import Lang, ReadingContent, ReadingEpisodeWindow, ReadingLength, ReadingStyle, ReadingTargetWord
 
@@ -34,9 +35,14 @@ class CuratedPassage(ReadingContent):
     episode_window: ReadingEpisodeWindow | None = None
 
     @model_validator(mode="after")
-    def video_needs_deck(self) -> Self:
+    def validate_scene(self) -> Self:
         if self.episode_window and not self.deck_id:
             raise ValueError("A video lesson must identify its source deck")
+        for segment in self.segments:
+            if segment.start_ms is not None and segment.end_ms is not None:
+                if (self.episode_window is None or segment.start_ms < self.episode_window.start_ms
+                        or segment.end_ms > self.episode_window.end_ms):
+                    raise ValueError(f"Segment {segment.index} timestamps must be inside the lesson's episode_window")
         return self
 
 
@@ -52,6 +58,45 @@ def _read_passages(path: Path) -> list[CuratedPassage]:
         return PASSAGES.validate_python(passages)
     except (OSError, ValueError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
+
+
+def backfill_scene_timings() -> None:
+    """Restore verified line times discarded by older versions of the curated importer."""
+    source = PROJECT_DIR / "packs" / "kosys_scene_lessons.json"
+    if not source.is_file():
+        return
+    passages = _read_passages(source)
+    with connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        for passage in passages:
+            row = conn.execute(
+                """SELECT id, episode_window_json, segments_json FROM reading_passages
+                   WHERE slug = ? AND slug <> '' AND source_kind = 'curated' AND is_public = 1
+                     AND deck_id = ? AND lang = ? AND episode_window_json IS NOT NULL""",
+                (passage.slug, passage.deck_id, passage.lang),
+            ).fetchone()
+            if not row or passage.episode_window is None:
+                continue
+            try:
+                window = json.loads(row["episode_window_json"])
+                segments = json.loads(row["segments_json"])
+            except (ValueError, TypeError):
+                continue
+            if window != passage.episode_window.model_dump() or not isinstance(segments, list):
+                continue
+            changed = False
+            for index, (line, original) in enumerate(zip(segments, passage.segments)):
+                if original.start_ms is None or not isinstance(line, dict):
+                    continue
+                if line.get("start_ms") is not None or line.get("end_ms") is not None:
+                    continue
+                if (line.get("index") == original.index == index and line.get("speaker") == original.speaker
+                        and line.get("text") == original.text):
+                    line.update(start_ms=original.start_ms, end_ms=original.end_ms)
+                    changed = True
+            if changed:
+                conn.execute("UPDATE reading_passages SET segments_json = ? WHERE id = ?",
+                             (json.dumps(segments, ensure_ascii=False), row["id"]))
 
 
 def _resolve_words(conn: sqlite3.Connection, passage: CuratedPassage) -> list[ReadingTargetWord]:

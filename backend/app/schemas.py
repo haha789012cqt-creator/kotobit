@@ -172,6 +172,16 @@ class ReadingSegment(BaseModel):
     voice_gender: Literal["female", "male"]
     text: str = Field(min_length=1, max_length=580)
     translation_zh: str
+    start_ms: int | None = Field(default=None, ge=0, le=MAX_SQLITE_INTEGER, exclude_if=lambda value: value is None)
+    end_ms: int | None = Field(default=None, gt=0, le=MAX_SQLITE_INTEGER, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def validate_timing(self) -> Self:
+        if self.start_ms is None and self.end_ms is None:
+            return self
+        if self.start_ms is None or self.end_ms is None or self.end_ms <= self.start_ms:
+            raise ValueError("A timed segment requires both start_ms and a later end_ms")
+        return self
 
 
 class ReadingQuestion(BaseModel):

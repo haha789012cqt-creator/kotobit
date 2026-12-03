@@ -20,12 +20,12 @@ if [[ -n $ssh_config ]]; then ssh_cmd+=(-F "$ssh_config"); fi
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/src" "$stage/bundle/context/frontend"
-git -C "$repo" archive "$revision" backend/app backend/seed backend/requirements.txt frontend \
+git -C "$repo" archive "$revision" backend/app backend/seed backend/requirements.txt packs/kosys_scene_lessons.json frontend \
     Dockerfile.prebuilt docker-compose.yml ':(glob,exclude)**/.env' ':(glob,exclude)**/.env.*' | tar -x -C "$stage/src"
 echo "Building frontend for $revision"
 (cd "$stage/src/frontend" && npm ci --no-audit --no-fund && npm run build)
 
-mv "$stage/src/backend" "$stage/src/Dockerfile.prebuilt" "$stage/bundle/context/"
+mv "$stage/src/backend" "$stage/src/packs" "$stage/src/Dockerfile.prebuilt" "$stage/bundle/context/"
 mv "$stage/src/frontend/dist" "$stage/bundle/context/frontend/"
 mv "$stage/src/docker-compose.yml" "$stage/bundle/"
 COPYFILE_DISABLE=1 tar --exclude='.env' --exclude='.env.*' -czf "$stage/runtime.tgz" -C "$stage/bundle" context docker-compose.yml

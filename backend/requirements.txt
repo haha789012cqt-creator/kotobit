@@ -1,5 +1,6 @@
 fastapi
 uvicorn[standard]
+pydantic>=2.12,<3
 pydantic-settings
 edge-tts
 fugashi

@@ -16,6 +16,7 @@ from starlette.types import Scope
 from .auth import SESSION_COOKIE, session_user
 from .config import PROJECT_DIR, get_settings
 from .db import connect, init_db, seed_if_empty
+from .import_reading import backfill_scene_timings
 from .media_storage import MediaCapacityError
 from .response_transfer import StudyJsonCompression, accepts_gzip
 from .routers import Db, admin, ai, auth, decks, nlp, packs, reading, review, tts, words
@@ -110,6 +111,7 @@ class FrontendFiles(StaticFiles):
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     init_db()
     seed_if_empty()
+    backfill_scene_timings()
     yield
 
 

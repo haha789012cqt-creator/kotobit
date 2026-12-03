@@ -26,7 +26,7 @@ REMOTE_HOST=kotobit-prod ./scripts/deploy.sh -F ~/.ssh/kotobit.conf HEAD
 ## 发布过程
 
 1. 本机对指定提交执行 `git archive`，在临时目录根据该提交的锁文件执行 `npm ci` 和生产构建。本机工作区的未提交代码不会进入发布包。
-2. 单次 SSH 连接发送压缩包和 SHA-256 摘要。主机取得发布锁，校验通过后解包。镜像构建上下文仅有 `backend/app/`、`backend/seed/`、`backend/requirements.txt`、`frontend/dist/` 和 `Dockerfile.prebuilt`。Compose 配置在上下文之外。服务器上已有的 `data/media/`、独立词库包和原始 SQLite 均在本次发版范围之外。随前端编译的游客试听素材包含在 `frontend/dist/` 中。
+2. 单次 SSH 连接发送压缩包和 SHA-256 摘要。主机取得发布锁，校验通过后解包。镜像构建上下文包含 `backend/app/`、`backend/seed/`、`backend/requirements.txt`、`frontend/dist/`、`Dockerfile.prebuilt`，以及用于给已安装听力课补齐逐句时间的 `packs/kosys_scene_lessons.json`。Compose 配置在上下文之外，线上媒体和 SQLite 继续使用现有挂载。随前端编译的游客试听素材包含在 `frontend/dist/` 中。
 3. 主机为新镜像打上 `kotobit:<完整提交号>` 标签。对于已有数据库，使用 SQLite 在线备份 API 读取包含 WAL 已提交事务的快照，经 `PRAGMA quick_check` 后保存在 `$REMOTE_DIR/backups/pre-*.db`。临时健康检查使用另一份数据库副本。脚本会检查这两份副本的空间，并为对应文件系统留出 128 MiB 余量。
 4. 候选容器限制为 512 MiB，只挂载临时数据副本，并在隔离网络内启动。先在该容器内检查真实的 `/api/health`，通过后再切换正式容器。正式服务使用原数据挂载，脚本再次确认容器镜像 ID 和健康响应。切换期间原来的单容器服务会有短暂重启。
 

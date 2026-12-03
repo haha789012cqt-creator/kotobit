@@ -551,6 +551,87 @@ def test_curated_video_lesson_round_trips_window_and_filters_the_library(client,
     assert client.get(path).json()["episode_window"]["end_ms"] == 334000
 
 
+def test_bundled_scene_lesson_timings_survive_import_and_detail(client):
+    source = BACKEND_DIR.parent / "packs" / "kosys_scene_lessons.json"
+    result = run_reading_import(source)
+    assert result.returncode == 0, result.stderr
+    expected = {p["title"]: p for p in json.loads(source.read_text())["passages"]}
+    timed = evidence = 0
+    for item in client.get(READING, params={"video_only": "true"}).json()["items"]:
+        lesson = client.get(f"{READING}/{item['id']}").json()
+        assert lesson["segments"] == expected[item["title"]]["segments"]
+        timed += sum("start_ms" in seg for seg in lesson["segments"])
+        evidence += sum("start_ms" in lesson["segments"][q["segment_index"]] for q in lesson["questions"])
+    assert (timed, evidence) == (31, 18)
+
+
+@pytest.mark.parametrize(("window", "timing"), [
+    (None, {"start_ms": 100, "end_ms": 200}),
+    ((100, 200), {"start_ms": 120}),
+    ((100, 200), {"end_ms": 120}),
+    ((100, 200), {"start_ms": True, "end_ms": 200}),
+    ((100, 200), {"start_ms": "100", "end_ms": 200}),
+    ((100, 200), {"start_ms": 140, "end_ms": 140}),
+    ((100, 200), {"start_ms": 160, "end_ms": 130}),
+    ((100, 200), {"start_ms": 99, "end_ms": 160}),
+    ((100, 200), {"start_ms": 100, "end_ms": 201}),
+])
+def test_curated_segment_timing_requires_a_complete_range_inside_its_scene(curated_passage, window, timing):
+    from pydantic import ValidationError
+    from app.import_reading import CuratedPassage
+
+    curated_passage["segments"][0].update(timing)
+    if window:
+        curated_passage.update(deck_id="anime-kosys", episode_window={
+            "episode_id": "ep01", "start_ms": window[0], "end_ms": window[1],
+        })
+    with pytest.raises(ValidationError):
+        CuratedPassage.model_validate(curated_passage)
+
+
+def test_startup_backfills_only_missing_matching_lines_and_preserves_saved_answers(client, readers, tmp_path):
+    from fastapi.testclient import TestClient
+
+    source = BACKEND_DIR.parent / "packs" / "kosys_scene_lessons.json"
+    canonical = json.loads(source.read_text())["passages"]
+    legacy = json.loads(source.read_text())["passages"][:3]
+    for lesson in legacy:
+        for segment in lesson["segments"]:
+            segment.pop("start_ms", None)
+            segment.pop("end_ms", None)
+    # A site may correct a translation or independently re-time or replace a line.
+    first = legacy[0]["segments"]
+    first[0]["translation_zh"] = "站内修订的译文"
+    first[1].update(start_ms=72600, end_ms=75700)
+    first[2]["text"] = "局部修订过的另一句台词"
+    legacy[1]["episode_window"]["episode_id"] = "alternate-cut"
+    imported = tmp_path / "legacy-scenes.json"
+    imported.write_text(json.dumps(legacy, ensure_ascii=False))
+    assert run_reading_import(imported).returncode == 0
+    with connect() as db:
+        rows = db.execute("SELECT id,updated_at,quiz_revision FROM reading_passages ORDER BY id").fetchall()
+        db.execute("UPDATE reading_passages SET is_public=0 WHERE id=?", (rows[2]["id"],))
+    learner = readers[2]
+    url = f"{READING}/{rows[0]['id']}"
+    learner.post(url + "/submit", json={"answers": {"q1": 1}}).raise_for_status()
+    before = learner.get(url).json()
+    with TestClient(client.app):
+        after = learner.get(url).json()
+    expected = legacy[0]["segments"]
+    for index in (0, 3, 4, 5):
+        original = canonical[0]["segments"][index]
+        expected[index].update(start_ms=original["start_ms"], end_ms=original["end_ms"])
+    assert after["segments"] == expected
+    assert {k: v for k, v in after.items() if k != "segments"} == {k: v for k, v in before.items() if k != "segments"}
+    for row, lesson in zip(rows[1:], legacy[1:]):
+        assert client.get(f"{READING}/{row['id']}").json()["segments"] == lesson["segments"]
+    with connect() as db:
+        db.execute("""CREATE TRIGGER fail_repeated_backfill BEFORE UPDATE OF segments_json ON reading_passages
+                   BEGIN SELECT RAISE(ABORT, 'already backfilled'); END""")
+    with TestClient(client.app):
+        assert learner.get(url).json() == after
+
+
 def test_question_edits_reset_visible_grade_and_keep_prior_version_private(client, readers, word_scope, gateway):
     from app.db import connect, init_db
 

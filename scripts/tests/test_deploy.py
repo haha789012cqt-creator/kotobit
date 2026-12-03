@@ -21,7 +21,9 @@ with open(os.environ['EVENTS'],'a') as f: print(json.dumps(args),file=f)
 if args[0]=='build':
     root=Path(args[-1])
     files={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
-    assert files=={'Dockerfile.prebuilt','backend/requirements.txt','backend/app/code.txt','backend/seed/core.json','frontend/dist/index.html'},files
+    assert files=={'Dockerfile.prebuilt','backend/requirements.txt','backend/app/code.txt','backend/seed/core.json',
+                   'frontend/dist/index.html','packs/kosys_scene_lessons.json'},files
+    assert (root/'packs/kosys_scene_lessons.json').read_text()=='{"passages":[]}'
     assert (root/'backend/app/code.txt').read_text()=='committed'
     assert (root/'frontend/dist/index.html').read_text()=='built committed'
     s['tags'][args[args.index('-t')+1]]='new-id'
@@ -88,6 +90,7 @@ def deployment(tmp_path):
     for name, content in {
         "Dockerfile.prebuilt": "FROM scratch", "docker-compose.yml": "services: {}",
         "backend/app/code.txt": "committed", "backend/requirements.txt": "", "backend/seed/core.json": "{}",
+        "packs/kosys_scene_lessons.json": '{"passages":[]}', "packs/other.zip": "omit other packs",
         "backend/app/.env": "PRIVATE_FIXTURE_ONLY", "frontend/src/input": "committed", "frontend/package.json": "{}", "frontend/package-lock.json": "{}",
     }.items():
         path = repo / name
@@ -100,6 +103,7 @@ def deployment(tmp_path):
     rev = command(["git", "rev-parse", "HEAD"], cwd=repo)
     (repo / "backend/app/code.txt").write_text("dirty")
     (repo / "frontend/src/input").write_text("dirty")
+    (repo / "packs/kosys_scene_lessons.json").write_text("dirty")
     (repo / "backend/data").mkdir()
     (repo / "backend/data/never-ship").write_text("private")
     (repo / ".env").write_text("LOCAL_ONLY=yes")
