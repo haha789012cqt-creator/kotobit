@@ -44,7 +44,37 @@
               "kind": "spoken"
             },
             {
+              "word": "として",
+              "start": 4,
+              "end": 8,
+              "kind": "spoken"
+            },
+            {
+              "word": "一年間",
+              "start": 6,
+              "end": 9,
+              "kind": "spoken"
+            },
+            {
+              "word": "よろしく",
+              "start": 6,
+              "end": 9,
+              "kind": "spoken"
+            },
+            {
               "word": "青春",
+              "start": 9,
+              "end": 13,
+              "kind": "spoken"
+            },
+            {
+              "word": "学園",
+              "start": 9,
+              "end": 13,
+              "kind": "spoken"
+            },
+            {
+              "word": "小説",
               "start": 9,
               "end": 13,
               "kind": "spoken"
@@ -56,9 +86,39 @@
               "kind": "spoken"
             },
             {
+              "word": "胸",
+              "start": 12,
+              "end": 15,
+              "kind": "spoken"
+            },
+            {
+              "word": "違う",
+              "start": 30,
+              "end": 33,
+              "kind": "spoken"
+            },
+            {
+              "word": "どういうこと",
+              "start": 34,
+              "end": 36,
+              "kind": "spoken"
+            },
+            {
               "word": "なんちゃって",
               "start": 35,
               "end": 37,
+              "kind": "spoken"
+            },
+            {
+              "word": "開始",
+              "start": 53,
+              "end": 56,
+              "kind": "spoken"
+            },
+            {
+              "word": "放送",
+              "start": 53,
+              "end": 56,
               "kind": "spoken"
             }
           ]
@@ -68,6 +128,24 @@
           "youtube_id": "nHiaLaCVxmg",
           "source_url": "https://nama-anaru.com/news/?article_id=71302",
           "cues": [
+            {
+              "word": "密室",
+              "start": 6,
+              "end": 8,
+              "kind": "onscreen"
+            },
+            {
+              "word": "事件",
+              "start": 6,
+              "end": 8,
+              "kind": "onscreen"
+            },
+            {
+              "word": "仕事",
+              "start": 11,
+              "end": 15,
+              "kind": "spoken"
+            },
             {
               "word": "サポート",
               "start": 12,
@@ -87,6 +165,12 @@
               "kind": "spoken"
             },
             {
+              "word": "写真",
+              "start": 29,
+              "end": 32,
+              "kind": "spoken"
+            },
+            {
               "word": "遅刻",
               "start": 34,
               "end": 37,
@@ -100,6 +184,12 @@
             },
             {
               "word": "よろしく",
+              "start": 44,
+              "end": 48,
+              "kind": "spoken"
+            },
+            {
+              "word": "一年間",
               "start": 44,
               "end": 48,
               "kind": "spoken"
@@ -2641,6 +2731,306 @@
           },
           "sentence": "自己紹介の紙には、名前と得意科目を一つ書いてください。",
           "translation_zh": "请在自我介绍单上填写姓名，并写一门自己擅长的学科。"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "として",
+      "reading": "として",
+      "pitch_or_pos": "复合助词",
+      "meaning_zh": "作为……，以……的身份",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-f835331cd0a7",
+          "source_type": "anime",
+          "sentence": "今日はクラスの代表として、図書室の開館時間について話しに来ました。",
+          "translation_zh": "今天我作为班级代表，来谈谈图书室的开放时间。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "一年間",
+      "reading": "いちねんかん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "一年时间，整整一年",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-a08c320fd74e",
+          "source_type": "anime",
+          "sentence": "一年間使った会計ノートを、次の担当者に渡しました。",
+          "translation_zh": "我把用了一年的账本交给了下一位负责人。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "学園",
+      "reading": "がくえん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "学校，学园；常用于校名",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-87e2e64f63b5",
+          "source_type": "anime",
+          "sentence": "新しくできた学園の名前を、生徒たちが投票で選びました。",
+          "translation_zh": "新成立的学校叫什么名字，是学生们投票选出来的。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "小説",
+      "reading": "しょうせつ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "小说",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-9432dc178d97",
+          "source_type": "anime",
+          "sentence": "図書委員に勧められた小説を、帰りの電車で読み始めた。",
+          "translation_zh": "我在回程的电车上，开始读图书委员推荐的小说。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "胸",
+      "reading": "むね",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "胸口；心里",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-86d15422543b",
+          "source_type": "anime",
+          "sentence": "選挙の結果を待つ間、緊張で胸がどきどきした。",
+          "translation_zh": "等待选举结果时，我紧张得心怦怦直跳。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "違う",
+      "reading": "ちがう",
+      "pitch_or_pos": "五段动词",
+      "meaning_zh": "不同；不对，弄错了",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-98dd58dfdeb1",
+          "source_type": "anime",
+          "sentence": "プリントにある集合場所が、昨日聞いた場所と違うよ。",
+          "translation_zh": "通知单上的集合地点和我昨天听到的不一样。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "どういうこと",
+      "reading": "どういうこと",
+      "pitch_or_pos": "口语表达",
+      "meaning_zh": "是什么意思，怎么回事",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-7bd0ab6cc871",
+          "source_type": "anime",
+          "sentence": "「開会式だけ延期って、どういうこと？　試合は予定通りなの？」",
+          "translation_zh": "“只有开幕式推迟，是什么意思？比赛照常吗？”",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "密室",
+      "reading": "みっしつ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "密闭的房间；密室",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-06472bd026dc",
+          "source_type": "anime",
+          "sentence": "文化祭の劇は、鍵のかかった密室から一通の手紙が消える場面で始まる。",
+          "translation_zh": "文化节的戏剧一开场，就是一封信从上锁的密室里消失了。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "事件",
+      "reading": "じけん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "事件，案件",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-c560201b331c",
+          "source_type": "anime",
+          "sentence": "新聞部は、去年学校で起きた事件を当時の生徒に取材した。",
+          "translation_zh": "校报社就去年学校发生的事件采访了当时在校的学生。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "仕事",
+      "reading": "しごと",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "工作，差事",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-fb7db808eb03",
+          "source_type": "anime",
+          "sentence": "受付の仕事が終わったら、体育館の片づけも手伝ってください。",
+          "translation_zh": "做完接待工作后，也请帮忙收拾体育馆。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "写真",
+      "reading": "しゃしん",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "照片",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-9c3250ff63e1",
+          "source_type": "anime",
+          "sentence": "会報に載せる写真は、写っている人に確認してから選びましょう。",
+          "translation_zh": "挑选要登在会刊上的照片前，先向入镜的人确认一下吧。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "開始",
+      "reading": "かいし",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "开始，启动",
+      "tags": [
+        "anime-seitokai-ana",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-seitokai-ana-pv-cc147e162c82",
+          "source_type": "anime",
+          "sentence": "受付開始は九時です。少し早めに来て、机を並べてください。",
+          "translation_zh": "九点开始接待。请稍微早点来，把桌子摆好。",
+          "source_title": "《学生会也有洞！》· 校园原创例句",
+          "source_meta": {
+            "series": "生徒会にも穴はある！",
+            "scene": "校园原创例句",
+            "context_style": "original_learning_example"
+          }
         }
       ]
     }

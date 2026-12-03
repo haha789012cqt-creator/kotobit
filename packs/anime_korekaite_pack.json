@@ -5,7 +5,7 @@
     "name": "《画完这个再去死》精选词库",
     "lang": "ja",
     "category": "anime",
-    "description": "围绕《画完这个再去死》（これ描いて死ね）的漫画创作、同人展、伊豆王岛日常与青春心理精选零水词，每词均配 2–3 句上下文对话例句。",
+    "description": "围绕漫画创作、同人展与伊豆王岛的校园生活学日语。词卡附原创情境例句，部分词可跳到 VAP 官方预告核对对白或画面。",
     "meta": {
       "official_videos": [
         {
@@ -20,9 +20,45 @@
               "kind": "onscreen"
             },
             {
+              "word": "漫画",
+              "start": 1,
+              "end": 4,
+              "kind": "spoken"
+            },
+            {
+              "word": "主人公",
+              "start": 22,
+              "end": 25,
+              "kind": "spoken"
+            },
+            {
+              "word": "漫研",
+              "start": 26,
+              "end": 31,
+              "kind": "spoken"
+            },
+            {
+              "word": "活動",
+              "start": 26,
+              "end": 31,
+              "kind": "spoken"
+            },
+            {
+              "word": "学業",
+              "start": 27,
+              "end": 31,
+              "kind": "spoken"
+            },
+            {
               "word": "構成",
               "start": 78,
               "end": 82,
+              "kind": "spoken"
+            },
+            {
+              "word": "技術",
+              "start": 82,
+              "end": 86,
               "kind": "spoken"
             }
           ]
@@ -33,10 +69,65 @@
           "source_url": "https://www.vap.co.jp/korekaite-shine/",
           "cues": [
             {
+              "word": "テーマ",
+              "start": 17,
+              "end": 22,
+              "kind": "spoken"
+            },
+            {
               "word": "ネーム",
               "start": 38,
               "end": 41,
               "kind": "spoken"
+            },
+            {
+              "word": "掴み",
+              "start": 40,
+              "end": 43,
+              "kind": "spoken"
+            },
+            {
+              "word": "期待",
+              "start": 46,
+              "end": 49,
+              "kind": "spoken"
+            },
+            {
+              "word": "就職",
+              "start": 48,
+              "end": 51,
+              "kind": "spoken"
+            }
+          ]
+        },
+        {
+          "title": "先导预告 1",
+          "youtube_id": "ETQkgtnGvlQ",
+          "source_url": "https://www.vap.co.jp/korekaite-shine/",
+          "cues": [
+            {
+              "word": "原作",
+              "start": 9,
+              "end": 11,
+              "kind": "onscreen"
+            },
+            {
+              "word": "連載",
+              "start": 9,
+              "end": 11,
+              "kind": "onscreen"
+            },
+            {
+              "word": "踏み出す",
+              "start": 24,
+              "end": 27,
+              "kind": "onscreen"
+            },
+            {
+              "word": "一歩",
+              "start": 29,
+              "end": 32,
+              "kind": "onscreen"
             }
           ]
         }
@@ -13004,6 +13095,256 @@
             "scene": "コミティア感想",
             "context_style": "dialogue_passage",
             "register": "同人・出版"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "漫画",
+      "reading": "まんが",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "漫画",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-8447fb0532d1",
+          "source_type": "anime",
+          "sentence": "同じ出来事でも、文章で読むのと漫画で読むのとでは、印象がずいぶん違う。",
+          "translation_zh": "即使是同一件事，看文字叙述和看漫画的感受也很不一样。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "主人公",
+      "reading": "しゅじんこう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "故事的主角",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-16140def874d",
+          "source_type": "anime",
+          "sentence": "主人公が何を恐れているのか、一ページ目で読者に伝えたい。",
+          "translation_zh": "我想在第一页就让读者明白主角在害怕什么。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "活動",
+      "reading": "かつどう",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "活动；开展活动",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-e1ba21d79b75",
+          "source_type": "anime",
+          "sentence": "漫研の活動は週に二回で、金曜日は全員で作品を読み合います。",
+          "translation_zh": "漫画研究社每周活动两次，周五大家互相阅读彼此的作品。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "学業",
+      "reading": "がくぎょう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "学业，课业",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-64a3db6c46d0",
+          "source_type": "anime",
+          "sentence": "連載の手伝いを頼まれたけれど、学業との両立ができるか考えてから返事をした。",
+          "translation_zh": "有人请我给连载帮忙，我先想了想能不能兼顾学业，才给了答复。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "技術",
+      "reading": "ぎじゅつ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "技术，技法",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-7cc31f4fd029",
+          "source_type": "anime",
+          "sentence": "遠くのものを小さく描くだけでも、奥行きを表す技術が身につく。",
+          "translation_zh": "哪怕只是练习把远处的物体画小，也能学到表现纵深的技法。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "テーマ",
+      "reading": "てーま",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "主题，作品要探讨的问题",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-e94d83648592",
+          "source_type": "anime",
+          "sentence": "次の短編では、島を離れる友達との別れをテーマにしたい。",
+          "translation_zh": "我的下一篇短篇漫画想以和离岛的朋友告别为主题。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "掴み",
+      "reading": "つかみ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "开头吸引读者或听众的部分",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-549a06f5e656",
+          "source_type": "anime",
+          "sentence": "冒頭の一コマで謎を見せると、物語の掴みになる。",
+          "translation_zh": "在开头的一格里抛出一个谜团，就能一下抓住读者。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "期待",
+      "reading": "きたい",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "期待，期望",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-8f694c7f4f2a",
+          "source_type": "anime",
+          "sentence": "続きが気になる、と読者に言われた。その期待に応えたくて最終話を描き直した。",
+          "translation_zh": "读者说很想知道后续。我想回应这份期待，就把最后一话重新画了一遍。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "就職",
+      "reading": "しゅうしょく",
+      "pitch_or_pos": "名词・サ变动词",
+      "meaning_zh": "就业，参加工作",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-c10794a587f4",
+          "source_type": "anime",
+          "sentence": "卒業後は島の印刷所に就職して、休日に漫画を描くつもりです。",
+          "translation_zh": "我打算毕业后去岛上的印刷厂工作，休息日画漫画。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "一歩",
+      "reading": "いっぽ",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "一步；迈出的第一步",
+      "tags": [
+        "anime-korekaite",
+        "官方预告学词"
+      ],
+      "examples": [
+        {
+          "external_key": "anime-korekaite-pv-47a83719fbfb",
+          "source_type": "anime",
+          "sentence": "完成した原稿を初めて編集部に送った。小さくても、私にとっては大きな一歩だ。",
+          "translation_zh": "我第一次把画完的稿子寄给了编辑部。事情虽小，对我来说却是一大步。",
+          "source_title": "《画完这个再去死》· 漫画创作原创例句",
+          "source_meta": {
+            "series": "これ描いて死ね",
+            "scene": "漫画创作原创例句",
+            "context_style": "original_learning_example"
           }
         }
       ]

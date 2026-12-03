@@ -5,7 +5,7 @@
     "name": "《葬送的芙莉莲》精选词库",
     "lang": "ja",
     "category": "anime",
-    "description": "剔除基础水词后的《葬送的芙莉莲》精选奇幻与情感词库，每词均配 2–3 句贴合芙莉莲/菲伦/休塔尔克/辛美尔语境的上下文对话。",
+    "description": "从勇者一行的旅途练习谈论魔法、寿命和回忆的日语。词卡附情境例句，部分表达可跳到本作官方预告听原声。",
     "meta": {
       "official_videos": [
         {
@@ -29,6 +29,48 @@
               "word": "魔法",
               "start": 34,
               "end": 38,
+              "kind": "spoken"
+            },
+            {
+              "word": "ほどほど",
+              "start": 34,
+              "end": 38,
+              "kind": "spoken"
+            },
+            {
+              "word": "師匠",
+              "start": 62,
+              "end": 65,
+              "kind": "spoken"
+            },
+            {
+              "word": "勇者",
+              "start": 63,
+              "end": 68,
+              "kind": "spoken"
+            },
+            {
+              "word": "一行",
+              "start": 63,
+              "end": 68,
+              "kind": "spoken"
+            },
+            {
+              "word": "くだらない",
+              "start": 64,
+              "end": 68,
+              "kind": "spoken"
+            },
+            {
+              "word": "冒険",
+              "start": 78,
+              "end": 81,
+              "kind": "spoken"
+            },
+            {
+              "word": "天国",
+              "start": 99,
+              "end": 103,
               "kind": "spoken"
             }
           ]
@@ -54,6 +96,30 @@
               "word": "冒険",
               "start": 17,
               "end": 22,
+              "kind": "spoken"
+            },
+            {
+              "word": "些細",
+              "start": 32,
+              "end": 38,
+              "kind": "spoken"
+            },
+            {
+              "word": "人生",
+              "start": 40,
+              "end": 44,
+              "kind": "spoken"
+            },
+            {
+              "word": "想像",
+              "start": 48,
+              "end": 53,
+              "kind": "spoken"
+            },
+            {
+              "word": "寿命",
+              "start": 63,
+              "end": 68,
               "kind": "spoken"
             }
           ]
@@ -4764,7 +4830,7 @@
       "text": "引っかかる",
       "reading": "ひっかかる",
       "pitch_or_pos": "动词",
-      "meaning_zh": "中招；被勾住",
+      "meaning_zh": "挂住、卡住，中圈套，或心里总觉得哪里不对",
       "register_tag": "anime",
       "tags": [
         "anime-frieren-s1",
@@ -10179,6 +10245,168 @@
           "source_meta": {
             "scene": "魔法的疑问",
             "context_style": "dialogue_passage",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "ほどほど",
+      "reading": "ほどほど",
+      "pitch_or_pos": "名词、副词",
+      "meaning_zh": "适度，适可而止",
+      "register_tag": "anime",
+      "tags": [
+        "anime-frieren-s1",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "古い魔導書を調べるのはほどほどにして、今日はもう休みましょう。",
+          "translation_zh": "研究旧魔导书也得有个度，今天就休息吧。",
+          "source_title": "魔导书与休息 · 原创学习例句",
+          "external_key": "frieren-pv-moderation",
+          "source_meta": {
+            "series": "葬送のフリーレン",
+            "scene": "魔导书与休息",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "一行",
+      "reading": "いっこう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "一行人，同行的一群人",
+      "register_tag": "anime",
+      "tags": [
+        "anime-frieren-s1",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "大雪のため、一行は村にもう一晩泊まることになった。",
+          "translation_zh": "由于下大雪，一行人得在村里再住一晚。",
+          "source_title": "旅途中遇雪 · 原创学习例句",
+          "external_key": "frieren-pv-party",
+          "source_meta": {
+            "series": "葬送のフリーレン",
+            "scene": "旅途中遇雪",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "天国",
+      "reading": "てんごく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "天国，天堂",
+      "register_tag": "anime",
+      "tags": [
+        "anime-frieren-s1",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "墓前に花を供えながら、天国にいる仲間にもこの香りが届けばいいと思った。",
+          "translation_zh": "在墓前献花时，我想，要是天国的伙伴们也能闻到花香就好了。",
+          "source_title": "墓前献花 · 原创学习例句",
+          "external_key": "frieren-pv-heaven",
+          "source_meta": {
+            "series": "葬送のフリーレン",
+            "scene": "墓前献花",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "些細",
+      "reading": "ささい",
+      "pitch_or_pos": "形容动词",
+      "meaning_zh": "细小，微不足道",
+      "register_tag": "anime",
+      "tags": [
+        "anime-frieren-s1",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "長い旅が終わってみると、不思議と些細な出来事ばかり思い出す。",
+          "translation_zh": "漫长的旅途结束后，不知为何，想起的总是些小事。",
+          "source_title": "旅途回忆 · 原创学习例句",
+          "external_key": "frieren-pv-trivial",
+          "source_meta": {
+            "series": "葬送のフリーレン",
+            "scene": "旅途回忆",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "人生",
+      "reading": "じんせい",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "人的一生",
+      "register_tag": "anime",
+      "tags": [
+        "anime-frieren-s1",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "同じ十年でも、人間とエルフでは人生に占める割合がまるで違う。",
+          "translation_zh": "同样是十年，在人类和精灵的一生里所占的比重却截然不同。",
+          "source_title": "精灵与人类的时间 · 原创学习例句",
+          "external_key": "frieren-pv-lifetime",
+          "source_meta": {
+            "series": "葬送のフリーレン",
+            "scene": "精灵与人类的时间",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "想像",
+      "reading": "そうぞう",
+      "pitch_or_pos": "名词、サ变动词",
+      "meaning_zh": "想象",
+      "register_tag": "anime",
+      "tags": [
+        "anime-frieren-s1",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "地図で見ただけの村だったが、着いてみると想像よりずっとにぎやかだった。",
+          "translation_zh": "我原先只在地图上见过这个村子，到了才发现比想象中热闹得多。",
+          "source_title": "抵达新的村落 · 原创学习例句",
+          "external_key": "frieren-pv-imagination",
+          "source_meta": {
+            "series": "葬送のフリーレン",
+            "scene": "抵达新的村落",
+            "context_style": "original_learning_example",
             "register": "anime"
           }
         }

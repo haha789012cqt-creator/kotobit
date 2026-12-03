@@ -5,7 +5,7 @@
     "name": "《药屋少女的呢喃》精选词库",
     "lang": "ja",
     "category": "anime",
-    "description": "剔除基础水词后的《药屋少女的呢喃》精选药理、后宫与推理词库，每词均配 2–3 句贴合猫猫与壬氏语境的上下文对话。",
+    "description": "练习后宫职务、症状和推理用语。可以用猫猫、壬氏相关的情境例句记词，再到第一季官方预告核对读音和画面文字。",
     "meta": {
       "official_videos": [
         {
@@ -14,9 +14,45 @@
           "source_url": "https://kusuriyanohitorigoto.jp/news/254/",
           "cues": [
             {
+              "word": "生業",
+              "start": 7,
+              "end": 11,
+              "kind": "spoken"
+            },
+            {
+              "word": "毒見役",
+              "start": 11,
+              "end": 16,
+              "kind": "spoken"
+            },
+            {
+              "word": "後宮",
+              "start": 12,
+              "end": 14,
+              "kind": "onscreen"
+            },
+            {
+              "word": "宦官",
+              "start": 12,
+              "end": 14,
+              "kind": "onscreen"
+            },
+            {
               "word": "ご機嫌よう",
               "start": 23,
               "end": 26,
+              "kind": "spoken"
+            },
+            {
+              "word": "気付く",
+              "start": 36,
+              "end": 38,
+              "kind": "spoken"
+            },
+            {
+              "word": "引っかかる",
+              "start": 37,
+              "end": 40,
               "kind": "spoken"
             },
             {
@@ -29,6 +65,24 @@
               "word": "吐き気",
               "start": 48,
               "end": 53,
+              "kind": "spoken"
+            },
+            {
+              "word": "頭痛",
+              "start": 48,
+              "end": 53,
+              "kind": "spoken"
+            },
+            {
+              "word": "予感",
+              "start": 52,
+              "end": 55,
+              "kind": "spoken"
+            },
+            {
+              "word": "暗号",
+              "start": 77,
+              "end": 80,
               "kind": "spoken"
             }
           ]
@@ -10507,6 +10561,168 @@
           "source_meta": {
             "scene": "后继荒园",
             "context_style": "dialogue_passage",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "生業",
+      "reading": "なりわい",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "谋生的职业，生计",
+      "register_tag": "anime",
+      "tags": [
+        "anime-kusuriya",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "村で薬作りを生業にしている人に、この草の名前を教わった。",
+          "translation_zh": "村里一位以制药为生的人告诉了我这种草的名字。",
+          "source_title": "草药与生计 · 原创学习例句",
+          "external_key": "kusuriya-pv-livelihood",
+          "source_meta": {
+            "series": "薬屋のひとりごと",
+            "scene": "草药与生计",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "毒見役",
+      "reading": "どくみやく",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "负责尝试饮食以确认有无毒物的人",
+      "register_tag": "anime",
+      "tags": [
+        "anime-kusuriya",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "宴が始まる前に、毒見役が一皿ずつ料理を確かめた。",
+          "translation_zh": "宴席开始前，试毒的人逐道查验了菜肴。",
+          "source_title": "宴席上的分工 · 原创学习例句",
+          "external_key": "kusuriya-pv-food-taster",
+          "source_meta": {
+            "series": "薬屋のひとりごと",
+            "scene": "宴席上的分工",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "引っかかる",
+      "reading": "ひっかかる",
+      "pitch_or_pos": "五段动词",
+      "meaning_zh": "挂住、卡住，中圈套，或心里总觉得哪里不对",
+      "register_tag": "anime",
+      "tags": [
+        "anime-kusuriya",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "話の筋は通っている。でも、門が閉まった時刻だけがどうも引っかかる。",
+          "translation_zh": "说法倒是合乎情理，可唯独关门的时间总让我觉得哪里不对。",
+          "source_title": "核对证言 · 原创学习例句",
+          "external_key": "kusuriya-pv-nagging-doubt",
+          "source_meta": {
+            "series": "薬屋のひとりごと",
+            "scene": "核对证言",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "頭痛",
+      "reading": "ずつう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "头痛",
+      "register_tag": "anime",
+      "tags": [
+        "anime-kusuriya",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "「頭痛はいつからですか」と、薬師は帳面を開いて尋ねた。",
+          "translation_zh": "药师翻开记录本问：“您从什么时候开始头痛的？”",
+          "source_title": "药师问诊 · 原创学习例句",
+          "external_key": "kusuriya-pv-headache",
+          "source_meta": {
+            "series": "薬屋のひとりごと",
+            "scene": "药师问诊",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "予感",
+      "reading": "よかん",
+      "pitch_or_pos": "名词、サ变动词",
+      "meaning_zh": "预感，事情发生前的直觉",
+      "register_tag": "anime",
+      "tags": [
+        "anime-kusuriya",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "いつも人の多い回廊が妙に静かで、嫌な予感がした。",
+          "translation_zh": "平时人来人往的回廊静得出奇，我有种不好的预感。",
+          "source_title": "寂静的回廊 · 原创学习例句",
+          "external_key": "kusuriya-pv-premonition",
+          "source_meta": {
+            "series": "薬屋のひとりごと",
+            "scene": "寂静的回廊",
+            "context_style": "original_learning_example",
+            "register": "anime"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "text": "暗号",
+      "reading": "あんごう",
+      "pitch_or_pos": "名词",
+      "meaning_zh": "暗号，密码",
+      "register_tag": "anime",
+      "tags": [
+        "anime-kusuriya",
+        "预告对白"
+      ],
+      "examples": [
+        {
+          "source_type": "anime",
+          "sentence": "帳面の数字を一つおきに読むと、暗号の意味が分かった。",
+          "translation_zh": "把账册上的数字隔一个读一个，就看懂了暗号的意思。",
+          "source_title": "解读账册 · 原创学习例句",
+          "external_key": "kusuriya-pv-cipher",
+          "source_meta": {
+            "series": "薬屋のひとりごと",
+            "scene": "解读账册",
+            "context_style": "original_learning_example",
             "register": "anime"
           }
         }
