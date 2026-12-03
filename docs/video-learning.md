@@ -18,13 +18,13 @@
 
 ## 《Sol Levante》的奇幻画面
 
-《Sol Levante》是 Akira Saitoh 执导、Production I.G 与 Netflix 制作的日本动画短片。专属词库 `packs/anime-sol-levante.zip` 取 17 段本作镜头，关联 46 个词。比如第 69 秒的飞鸟对应「翼を広げる」，第 132 秒的光束对应「一筋の光が差し込む」。每段配原创日语场景旁白、假名和中文，卡片标注为学习旁白。整部 4 分 23 秒的日语场景旁白版保留原有配乐与片尾；学习旁白进入时降低配乐音量，播放器可按 17 个片段跳转，字幕随片播放。
+《Sol Levante》是 Akira Saitoh 执导、Production I.G 与 Netflix 制作的日本动画短片。专属词库 `packs/anime-sol-levante.zip` 取 17 段本作镜头，关联 50 个词和搭配。比如第 69 秒的飞鸟对应「翼を広げる」，第 132 秒的光束对应「一筋の光が差し込む」。每段配原创日语场景旁白、假名和中文，卡片标注为学习旁白。整部 4 分 23 秒的日语场景旁白版保留原有配乐与片尾；学习旁白进入时降低配乐音量，播放器可按 17 个片段跳转，字幕随片播放。
 
 影片使用 Netflix Open Content 的 CC BY 4.0 授权；片源为 Wikimedia Commons 列出的 Alexis Lours 编码版。Kotobit 截取画面并将音轨替换为教学旁白，语音使用名古屋工业大学 / MMDAgent Project Team 的 Mei 音色（CC BY 3.0）。[Netflix 官方素材库](https://opencontent.netflix.com/) · [原片及编码署名](https://commons.wikimedia.org/wiki/File:Sol_Levante.webm) · [影片许可原文](https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/creative-commons-attribution-4-intl-public-license.txt) · [Mei 音色声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
 
 ## 日本动画《太郎的火车》
 
-村田安司 1929 年的《太郎さんの汽車》由真人序幕与动画构成。专属词库 `packs/anime-taro-train.zip` 精选 15 段作品中的动画，38 个词覆盖汽車、鉄橋、車輪、洗面台等。所有镜头均为本站自托管。原片无声，站内日语旁白为原创场景描述，附假名和中文。卡片提供画面与音色署名、原片时间和作品链接。Wikimedia Commons 的原始文件页将影片标为公有领域。[作品与授权](https://commons.wikimedia.org/wiki/File:Tar%C3%B4-san_no_kisha_(1929).webm) · [Mei 音色声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
+村田安司 1929 年的《太郎さんの汽車》由真人序幕与动画构成。专属词库 `packs/anime-taro-train.zip` 精选 15 段作品中的动画，42 个词和搭配覆盖汽車、鉄橋、車輪、洗面台等。点「杖をつく」可以看山羊拄着手杖站在座位旁，再跟读旁白里的「杖をついたヤギ」。所有镜头均为本站自托管。原片无声，站内日语旁白为原创场景描述，附假名和中文。卡片提供画面与音色署名、原片时间和作品链接。Wikimedia Commons 的原始文件页将影片标为公有领域。[作品与授权](https://commons.wikimedia.org/wiki/File:Tar%C3%B4-san_no_kisha_(1929).webm) · [Mei 音色声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
 
 ## 英语电影原声
 
@@ -45,7 +45,7 @@
 
 ## 日本生活实拍
 
-「日本生活实拍 · 看场景记日语」收录 9 段实拍、25 个词。涩谷过街、地铁进站、公园划船等画面配原创日语场景描述、假名及中译，便于将「一斉に渡る」「ボートをこぐ」这样的搭配和动作对应起来。每条例句均标明合成旁白。
+「日本生活实拍 · 看场景记日语」收录 9 段实拍、29 个词和搭配。地铁进站的一幕可以练「入ってくる」，辨认动作朝说话人一侧移动的方向。涩谷过街、地铁进站、公园划船等画面配原创日语场景描述、假名及中译，便于将「一斉に渡る」「ボートをこぐ」这样的搭配和动作对应起来。每条例句均标明合成旁白。
 
 画面来自 Wikimedia Commons。每段的文件页、作者、具体许可与加工说明可在视频卡的「素材来源」或包内的 `pack.json` 查看。配音由 Open JTalk 使用 Mei 音色合成。音色署名为 © 2009–2013 Nagoya Institute of Technology, Department of Computer Science / MMDAgent Project Team。[音色许可声明](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
