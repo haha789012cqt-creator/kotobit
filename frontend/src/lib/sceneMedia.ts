@@ -1,5 +1,32 @@
 import type { Deck, Example } from './api';
 
+export function originalDialogueLabel(example: Example): '动画原声' | '电影原声' | undefined {
+  if (!example.audio_url || !example.sentence.trim()) return;
+  const { source_url, audio_source } = example.source_meta;
+  if (example.lang === 'ja' && example.source_type === 'anime' && audio_source === '作品日语原声'
+      && example.source_title.startsWith('《こうしす！》') && attributionUrl(source_url)
+      && /^\/media\/clips\/anime-kosys\/media\/[\w-]+\.mp3$/.test(example.audio_url)) return '动画原声';
+  if (example.lang !== 'en' || example.source_type !== 'drama' || audio_source
+      || !/^\/media\/clips\/en-scene-clips\/media\/[\w-]+\.mp3$/.test(example.audio_url)) return;
+  if ((example.source_title.startsWith('Tears of Steel ·') && source_url === 'https://mango.blender.org/sharing/')
+      || (example.source_title.startsWith('Elephants Dream ·') && source_url === 'https://orange.blender.org/blog/creative-commons-license-2/')) {
+    return '电影原声';
+  }
+}
+
+export function reviewExample(examples: Example[], deck?: Pick<Deck, 'id' | 'category'>): Example | undefined {
+  if (deck) {
+    const belongsToDeck = (url: string | null) =>
+      url?.match(/^\/media\/(?:clips|private-clips\/\d+)\/([^/]+)\//)?.[1] === deck.id;
+    const own = examples.filter(example => belongsToDeck(example.audio_url) || belongsToDeck(example.video_url));
+    if (own.length) return own.find(originalDialogueLabel) ?? own.find(example => example.audio_url) ?? own[0];
+    if (deck.category === 'anime' || deck.id === 'en-scene-clips' || deck.id === 'ja-scene-clips') {
+      return examples.find(example => !example.audio_url && !example.video_url);
+    }
+  }
+  return examples.find(originalDialogueLabel) ?? examples[0];
+}
+
 export function videoExamplesFirst(examples: Example[], deckId?: string, preferredId?: number, ownerId?: number) {
   const root = ownerId === undefined ? 'clips' : `private-clips/${ownerId}`;
   const ownPrefix = deckId ? `/media/${root}/${deckId}/` : undefined;

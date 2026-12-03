@@ -6,11 +6,11 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError, errorMessage, review } from '../lib/api';
-import type { Lang, QuizCard, Rating } from '../lib/api';
+import type { Deck, Lang, QuizCard, Rating } from '../lib/api';
 import { audio } from '../lib/audio';
 import { finishQuestion, newRound, readRound, roundKey, writeRound } from '../lib/reviewResume';
 import type { CardKind, PracticeMode, ReviewRound } from '../lib/reviewResume';
-import { animeVideoDecks } from '../lib/sceneMedia';
+import { animeVideoDecks, originalDialogueLabel, reviewExample } from '../lib/sceneMedia';
 import { VideoQuestion } from '../components/VideoQuestion';
 import { useApp, useAudio } from '../lib/settings';
 import { decksForLang, groupDecksByCategory, registerLabel, useLoad } from '../lib/ui';
@@ -125,9 +125,9 @@ function normalizeAnswer(value: string, lang: Lang) {
   return lang === 'en' ? cleaned.toLowerCase() : cleaned;
 }
 
-function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => void }) {
+function PlaylistStage({ cards, deck, onExit }: { cards: QuizCard[]; deck?: Deck; onExit: () => void }) {
   const { settings } = useApp();
-  const [index, setIndex] = useState(0);
+  const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [loopDeck, setLoopDeck] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
@@ -135,8 +135,10 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
   const timerRef = useRef<number | null>(null);
   const cancelRef = useRef(false);
 
+  const index = (position % cards.length + cards.length) % cards.length;
   const card = cards[index];
-  const example = card?.examples[0];
+  const example = card && reviewExample(card.examples, deck);
+  const recordingLabel = example && originalDialogueLabel(example);
 
   useEffect(() => {
     cancelRef.current = false;
@@ -194,10 +196,8 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
       await wait(1250);
       if (!active || cancelRef.current) return;
 
-      if (index + 1 < cards.length) {
-        setIndex(i => i + 1);
-      } else if (loopDeck) {
-        setIndex(0);
+      if (index + 1 < cards.length || loopDeck) {
+        setPosition(p => p + 1);
       } else {
         setPlaying(false);
       }
@@ -210,7 +210,7 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
       clearTimer();
       audio.stop();
     };
-  }, [index, playing, loopDeck, card, example, settings.rate, settings.voices, cards.length]);
+  }, [position, index, playing, loopDeck, card, example, settings.rate, settings.voices, cards.length]);
 
   if (!card) return null;
 
@@ -224,7 +224,9 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
           <span>磨耳朵连播 <b>{index + 1} / {cards.length}</b></span>
           <progress value={index + 1} max={cards.length} />
         </div>
-        <span className="badge lang-en"><ListMusic size={12} /> {phase === 'word' ? '正在读词' : phase === 'example' ? '正在读例句' : '切换中'}</span>
+        <span className="badge lang-en"><ListMusic size={12} /> {playing
+          ? phase === 'word' ? '正在读词' : phase === 'example' ? '正在播放例句' : '切换中'
+          : '已暂停'}</span>
       </div>
 
       <article className={`card practice-card playlist-card word-${card.lang}`}>
@@ -248,19 +250,20 @@ function PlaylistStage({ cards, onExit }: { cards: QuizCard[]; onExit: () => voi
 
         {example && (
           <div className={`playlist-example ${phase === 'example' ? 'is-speaking' : ''}`}>
+            {recordingLabel && <p className="muted small-copy">{recordingLabel} · {example.source_title}</p>}
             <InteractiveSentence text={example.sentence} lang={card.lang} className="example-sentence" />
             {showTranslation && <p className="translation-line">{example.translation_zh}</p>}
           </div>
         )}
 
         <div className="playlist-controls">
-          <button type="button" className="icon-btn" aria-label="上一词" onClick={() => setIndex(i => (i - 1 + cards.length) % cards.length)}>
+          <button type="button" className="icon-btn" aria-label="上一词" onClick={() => setPosition(p => p - 1)}>
             <SkipBack size={18} />
           </button>
           <button type="button" className="btn primary playlist-play-btn" onClick={() => setPlaying(p => !p)}>
             {playing ? <><Pause size={18} />暂停连播</> : <><Play size={18} />继续连播</>}
           </button>
-          <button type="button" className="icon-btn" aria-label="下一词" onClick={() => setIndex(i => (i + 1) % cards.length)}>
+          <button type="button" className="icon-btn" aria-label="下一词" onClick={() => setPosition(p => p + 1)}>
             <SkipForward size={18} />
           </button>
           <button type="button" className="btn small" aria-pressed={loopDeck} onClick={() => setLoopDeck(v => !v)}>
@@ -734,7 +737,7 @@ function ReviewPractice({ owner }: { owner: number }) {
 
   // Mode: Audio Playlist
   if (active && mode === 'playlist') {
-    return <PlaylistStage cards={rawCards} onExit={exitSession} />;
+    return <PlaylistStage cards={rawCards} deck={app.decks?.find(item => item.id === deck)} onExit={exitSession} />;
   }
 
   // Session Celebration
@@ -784,7 +787,12 @@ function ReviewPractice({ owner }: { owner: number }) {
 
   // Active Distraction-Free Practice Stage
   if (active && currentItem && card) {
-    const primaryExample = card.examples[0];
+    const activeDeck = app.decks?.find(item => item.id === round?.deck);
+    const primaryExample = currentItem.kind === 'cloze' || currentItem.kind === 'video'
+      ? card.examples[0] : reviewExample(card.examples, activeDeck);
+    const recordingLabel = primaryExample && originalDialogueLabel(primaryExample);
+    const contextAudio = primaryExample && <SpeakButton text={primaryExample.sentence} lang={card.lang}
+      url={primaryExample.audio_url} label={recordingLabel ? `听${recordingLabel}例句` : '听完整例句'} showLabel playIcon />;
     const kindLabel: Record<CardKind, string> = { listen: '听音选义', cloze: '语境填空', type: '拼写听写', flashcard: '极简闪卡', video: '看片选义' };
     const isPlayingAudio = Boolean(audioSnap.currentlyPlayingKey || audioSnap.loadingKey);
 
@@ -829,11 +837,7 @@ function ReviewPractice({ owner }: { owner: number }) {
                 <Volume2 size={32} />
               </button>
               <p className="muted">听发音，选出最贴切的中文释义（点圆圈重听）</p>
-              {primaryExample && (
-                <button type="button" className="text-btn small-copy" onClick={() => speakExample(card)}>
-                  <Headphones size={13} /> 听一句完整例句找语感
-                </button>
-              )}
+              {contextAudio}
             </div>
           )}
 
@@ -866,6 +870,7 @@ function ReviewPractice({ owner }: { owner: number }) {
                 <LangBadge lang={card.lang} full />
                 {card.pitch_or_pos && <span className="badge neutral">{card.pitch_or_pos}</span>}
                 <SpeakButton text={card.text} lang={card.lang} reading={card.reading} label="重听发音" showLabel filled />
+                {recordingLabel && contextAudio}
               </div>
               <h2 className="type-meaning">{card.meaning_zh}</h2>
               {cloze && (
@@ -994,7 +999,8 @@ function ReviewPractice({ owner }: { owner: number }) {
               {primaryExample && (
                 <div className="compact-example">
                   <div className="section-row">
-                    <span className="badge neutral">{currentItem.kind === 'video' && card.video_cue ? '词条用法例句' : primaryExample.source_title || '核心例句'}</span>
+                    <span className="badge neutral">{currentItem.kind === 'video' && card.video_cue ? '词条用法例句' :
+                      <>{recordingLabel && `${recordingLabel} · `}{primaryExample.source_title || '核心例句'}</>}</span>
                     <SpeakButton text={primaryExample.sentence} lang={card.lang} url={primaryExample.audio_url} />
                   </div>
                   <InteractiveSentence text={primaryExample.sentence} lang={card.lang} className="example-sentence" />

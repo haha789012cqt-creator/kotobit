@@ -37,6 +37,12 @@
 
 素材源自 [Tears of Steel 720p](https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov)、[官方英语字幕](https://download.blender.org/demo/movies/ToS/subtitles/TOS-en.srt) 和 [Elephants Dream 720p](https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov)。详细许可证见 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 和 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)。
 
+## 在复习中听原声
+
+在「刷题复习」选「听音选义」或「拼写听写」。先听单词发音，如果词条有对应对白，还可以点「听动画原声例句」或「听电影原声例句」。例如练习 *worry about* 时可以听到角色说完整的 “Nothing to worry about.”，答题后能对照台词、中文和作品出处。
+
+「磨耳朵连播」也会在读词之后播放选中的例句。指定作品时优先使用本作录音。可用的原声来自《こうしす！》的 87 段动画对白和两部 Blender 电影的 55 段英语对白，直接复用片段已有的 MP3。
+
 ## 日本生活实拍
 
 「日本生活实拍 · 看场景记日语」收录 9 段实拍、25 个词。涩谷过街、地铁进站、公园划船等画面配原创日语场景描述、假名及中译，便于将「一斉に渡る」「ボートをこぐ」这样的搭配和动作对应起来。每条例句均标明合成旁白。
