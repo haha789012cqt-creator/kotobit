@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 from urllib.parse import urlsplit
@@ -7,15 +8,32 @@ from urllib.parse import urlsplit
 from test_workbench_browser import URL, browser, expect
 
 
-@pytest.mark.parametrize(("public", "whole_quote"), [(True,False),(False,False),(True,True)])
-def test_example_enters_translation_with_context_and_waits_for_submit(browser, public, whole_quote):
+@pytest.mark.parametrize(("public", "whole_quote", "with_recording"), [
+    (True, False, False), (False, False, False), (True, True, False), (True, False, True),
+])
+def test_example_enters_translation_with_context_and_waits_for_submit(browser, public, whole_quote, with_recording):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.set_default_timeout(3000)
     sentence = "少々お待ちください。"
     source = "职场对话 · 接听电话"
     example = {"id": 1, "lang": "ja", "source_type": "anime", "source_title": source, "source_meta": {},
                "sentence": sentence, "translation_zh": "请稍等。"}
-    word = {"id": 8, "lang": "ja", "text": "少々", "reading": "しょうしょう", "meaning_zh": "稍微", "deck_ids": [],
+    headword = "少々"
+    played = []
+    if with_recording:
+        with ZipFile(Path(__file__).resolve().parents[2] / "packs/anime-kosys.zip") as pack:
+            term = json.loads(pack.read("pack.json"))["words"][0]
+            original = term["examples"][0]
+            headword, source, sentence = term["text"], original["source_title"], original["sentence"]
+            clip = "/media/clips/anime-kosys/" + original["media"]["audio"]
+            mp3 = pack.read(original["media"]["audio"])
+            example.update(original, audio_url=clip)
+
+        def serve_mp3(route):
+            played.append(route.request.url)
+            route.fulfill(body=mp3, content_type="audio/mpeg")
+        page.route("**" + clip, serve_mp3)
+    word = {"id": 8, "lang": "ja", "text": headword, "reading": "しょうしょう", "meaning_zh": "稍微", "deck_ids": [],
             "examples": [example], "review_state": {"state": 0, "stability": 0}}
     deck = {"id":"study-phone","name":"接听电话","lang":"ja","category":"anime","word_count":1,"is_public":True,"meta":{}}
     word.update(is_public=public,deck_ids=[deck["id"]] if public else [])
@@ -36,11 +54,24 @@ def test_example_enters_translation_with_context_and_waits_for_submit(browser, p
     try:
         page.route("**/api/**", mock)
         page.goto(URL+"/#vocab")
-        page.get_by_role("button", name="少々", exact=False).filter(has=page.locator("strong")).first.click()
+        page.locator(".word-row").first.click()
         page.get_by_role("button", name="带到翻译工作台").click()
         expect(page.get_by_placeholder("在这里输入或粘贴原文…")).to_have_value(sentence)
         assert source in page.get_by_label("语境",exact=False).first.input_value()
-        assert calls == [] and page.url.endswith("#workbench")
+        assert calls == [] and not played and page.url.endswith("#workbench")
+        replay = page.get_by_role("button", name="听原句原声", exact=True)
+        if with_recording:
+            replay.click()
+            expect(page.get_by_role("button", name="停止播放")).to_be_visible()
+            assert played and not calls
+            field = page.get_by_placeholder("在这里输入或粘贴原文…")
+            field.fill("次の文章です。")
+            expect(page.get_by_role("button", name="停止播放")).to_have_count(0)
+            expect(replay).to_have_count(0)
+            field.fill(sentence)
+            expect(replay).to_be_visible()
+        else:
+            expect(replay).to_have_count(0)
         storage = page.evaluate("JSON.stringify([localStorage,sessionStorage])")
         assert sentence not in storage and source not in storage
         page.get_by_label("语境",exact=False).first.fill(source + "，面对的是来电客户。")
@@ -48,13 +79,20 @@ def test_example_enters_translation_with_context_and_waits_for_submit(browser, p
         expect(page.get_by_text("请您稍等一下。", exact=True)).to_be_visible()
         assert len(calls) == 1 and calls[0]["text"] == sentence and source in calls[0]["context"]
         assert calls[0]["context"].endswith("来电客户。")
+        if with_recording:
+            assert clip not in json.dumps(calls) and clip not in storage
+            result = page.get_by_role("region", name="原文", exact=True)
+            page.get_by_placeholder("在这里输入或粘贴原文…").fill("另起一段")
+            expect(replay).to_have_count(0)
+            result.get_by_role("button", name="重听原句原声").click()
+            expect(result.get_by_role("button", name="停止播放")).to_be_visible()
         label = "返回本作词库" if whole_quote else "返回词卡" if public else "返回词汇列表"
         page.get_by_role("link", name=label).click()
         if whole_quote:
             expect(page.locator(".word-row").first).to_be_visible()
             assert page.url.endswith("#vocab?deck=study-phone")
         elif public:
-            expect(page.locator(".detail-stage .headword-line h2")).to_have_text("少々")
+            expect(page.locator(".detail-stage .headword-line h2")).to_have_text(headword)
             expect(page.get_by_role("button", name="带到翻译工作台")).to_be_visible()
         else:
             expect(page.locator(".word-row").first).to_be_visible()

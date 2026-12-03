@@ -2,7 +2,7 @@ import { Eye, EyeOff, Repeat2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Example, Token } from '../lib/api';
 import { audio, textKey, unloadVideo, urlKey } from '../lib/audio';
-import { animeExampleLabel, attributionUrl } from '../lib/sceneMedia';
+import { animeExampleLabel, attributionUrl, originalDialogueLabel } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { registerLabel, sceneLabels } from '../lib/ui';
 import { InteractiveSentence } from './InteractiveSentence';
@@ -82,6 +82,7 @@ export function ExampleCard({ example, initialMask = '全显', onInspectToken, p
         {mask !== '全显' && <button className="text-btn peek" onClick={() => setPeek(!peek)}>{peek ? <EyeOff size={14} /> : <Eye size={14} />}{peek ? '重新隐藏' : mask === '藏中文' ? '查看中文' : '偷看例句和中文'}</button>}
       </div></div>
       <StudyTranslationButton text={example.sentence} origin={publicWord}
+        recording={example.audio_url && originalDialogueLabel(example) ? { url: example.audio_url, lang: example.lang } : undefined}
         sources={[example.source_meta?.series, example.source_title || sceneLabels[example.source_type], example.source_meta?.scene]} />
       {example.video_url && <SceneCredit meta={example.source_meta} />}
     </div>

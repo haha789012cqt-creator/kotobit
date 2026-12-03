@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClipboardEvent as ReactClipboardEvent, FormEvent, ReactNode } from 'react';
 import { ai, errorMessage } from '../lib/api';
 import type { AiHistoryItem, AiHistoryKind, Context, Correction, ImageTranslation, Lang, TargetLang, Translation, TranslationOptions, TranslationStyle, VocabItem } from '../lib/api';
-import { audio } from '../lib/audio';
+import { audio, urlKey } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { studyHash } from '../lib/studyLinks';
 import { asLang, useLoad } from '../lib/ui';
@@ -130,12 +130,16 @@ const translationStyles = { natural: '自然表达', literal: '贴近原文' } s
 
 function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskProps) {
   const { user, hasPerm, studyTranslation, consumeStudyTranslation } = useApp();
-  const [origin, setOrigin] = useState(studyTranslation?.origin);
+  const [draft, setDraft] = useState(studyTranslation);
+  const origin = draft?.origin;
   const [text, setText] = useState(studyTranslation?.text ?? '');
   const [target, setTarget] = useState<TargetLang>('zh');
   const [context, setContext] = useState(studyTranslation?.context ?? '');
   const [style, setStyle] = useState<TranslationStyle>('natural');
   const task = useTask<Translation & { source: string; options?: TranslationOptions }>(onStarted, onCompleted);
+  const matchingRecording = (source: string) =>
+    hasPerm('vocab.read') && draft?.text.trim() === source.trim() ? draft.recording : undefined;
+  const recording = matchingRecording(text);
 
   useEffect(() => {
     if (studyTranslation) consumeStudyTranslation(studyTranslation);
@@ -143,7 +147,7 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
 
   useEffect(() => {
     if (recalled && recalled.kind === 'translate') {
-      setOrigin(undefined);
+      setDraft(undefined);
       setText(recalled.input_text);
       if (recalled.target_lang === 'zh' || recalled.target_lang === 'en' || recalled.target_lang === 'ja') {
         setTarget(recalled.target_lang);
@@ -181,8 +185,18 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
           <p className="muted">除了译文，还会提取值得记住的表达并自动记入历史。</p>
           <label>
             原文
-            <textarea rows={9} value={text} maxLength={5000} onChange={event => setText(event.target.value)} placeholder="在这里输入或粘贴原文…" required disabled={task.busy} />
+            <textarea rows={9} value={text} maxLength={5000} onChange={event => {
+              const next = event.target.value;
+              if (recording && !matchingRecording(next)) {
+                const key = urlKey(recording.url);
+                const { currentlyPlayingKey, loadingKey } = audio.getSnapshot();
+                if (currentlyPlayingKey === key || loadingKey === key) audio.stop();
+              }
+              setText(next);
+            }} placeholder="在这里输入或粘贴原文…" required disabled={task.busy} />
           </label>
+          {recording && <div className="inline-wrap"><SpeakButton text={text} lang={recording.lang} url={recording.url}
+            label="听原句原声" showLabel playIcon /></div>}
           <label>
             语境（选填）
             <textarea rows={2} value={context} maxLength={800} onChange={event => setContext(event.target.value)}
@@ -206,7 +220,8 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
       result={task.data && (
         <>
           <TranslationComparison key={JSON.stringify([task.data.source, task.data.translation])} source={task.data.source}
-            sourceLang={asLang(task.data.source_lang)} translation={task.data.translation} targetLang={asLang(task.data.target_lang)} />
+            sourceLang={asLang(task.data.source_lang)} translation={task.data.translation} targetLang={asLang(task.data.target_lang)}
+            recording={matchingRecording(task.data.source)} />
           {task.data.options && <section className="result-block" aria-label="本次翻译设置">
             <div className="inline-wrap"><h3>本次翻译设置</h3><span className="badge neutral">{translationStyles[task.data.options.style]}</span></div>
             {task.data.options.context && <p className="muted preserve-lines">语境 · {task.data.options.context}</p>}

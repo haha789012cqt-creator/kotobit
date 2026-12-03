@@ -28,6 +28,7 @@ export interface StudyTranslationDraft {
   text: string;
   context: string;
   origin: { deck?: string; word?: string };
+  recording?: { url: string; lang: Lang };
 }
 
 export interface AppData {
