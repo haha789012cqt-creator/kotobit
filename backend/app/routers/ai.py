@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from anyio import CancelScope
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Response, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 from starlette.concurrency import run_in_threadpool
 
 from .. import ai_history, llm
@@ -35,6 +35,21 @@ class TranslateRequest(TranslationOptions):
     text: LongText
     target_lang: TargetLanguage = "zh"
     include_vocab: bool = True
+
+
+class DocumentTranslationRequest(TranslationOptions):
+    expected_user_id: int = Field(strict=True, gt=0, le=MAX_SQLITE_INTEGER)
+    target_lang: TargetLanguage
+    segments: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2800)]] = Field(
+        min_length=1, max_length=24,
+    )
+
+    @field_validator("segments")
+    @classmethod
+    def bounded(cls, segments: list[str]) -> list[str]:
+        if sum(map(len, segments)) > 2800 or any("\x00" in text for text in segments):
+            raise ValueError("Invalid document batch")
+        return segments
 
 
 class CorrectRequest(BaseModel):
@@ -94,6 +109,22 @@ async def translate(payload: TranslateRequest, conn: Db, user: Translator) -> ll
     stored = dict(result, translation_options=payload.model_dump(include={"context", "style"}))
     await run_in_threadpool(ai_history.record, conn, user.id, "translate", payload.text, payload.target_lang, stored)
     return result
+
+
+@router.post("/translate-document")
+async def translate_document(
+    payload: DocumentTranslationRequest, conn: Db, user: Translator, response: Response,
+) -> dict[str, list[str]]:
+    if user.id != payload.expected_user_id:
+        raise HTTPException(409, "Translation account changed")
+    response.headers["Cache-Control"] = "private, no-store"
+    # A document is not a history entry. Only the ordinary usage reservation is persisted.
+    output = await _from_llm(
+        conn, user, "translate", lambda: llm.translate_document(
+            payload.segments, payload.target_lang, context=payload.context, style=payload.style,
+        ),
+    )
+    return {"translations": output}
 
 
 async def _read_thumbnail(upload: UploadFile) -> tuple[bytes, str]:
