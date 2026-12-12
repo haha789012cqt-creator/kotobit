@@ -9,12 +9,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@embedpdf/pdfium": "2.15.1",
+    "fonteditor-core": "2.6.3",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.4",
+    "@types/emscripten": "^1.41.6",
     "@types/node": "^20.19.43",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.2",

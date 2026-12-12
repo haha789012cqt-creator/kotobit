@@ -40,3 +40,17 @@ def test_word_catalog_compresses_for_mobile_and_preserves_json(client):
     assert int(zipped.headers["content-length"]) < len(plain.content)
     assert "private" in zipped.headers["cache-control"] and "Accept-Encoding" in plain.headers["vary"]
     assert "content-encoding" not in client.get(url,headers={"Accept-Encoding":"gzip;q=0"}).headers
+
+
+def test_pdf_worker_and_fonts_use_correct_cached_mime_and_precompression(tmp_path,settings):
+    assets=tmp_path/"dist"/"assets"
+    assets.mkdir(parents=True)
+    (assets.parent/"index.html").write_text("<html></html>")
+    with TestClient(create_app(assets.parent)) as c:
+        for ext,mime in [("wasm","application/wasm"),("ttf","font/ttf")]:
+            asset=assets/("pdfium-xYz123aB."+ext)
+            asset.write_bytes(b"sample"*1000)
+            asset.with_name(asset.name+".gz").write_bytes(gzip.compress(asset.read_bytes()))
+            res=c.get("/assets/"+asset.name,headers={"Accept-Encoding":"gzip"})
+            assert res.headers.get("content-encoding")=="gzip" and res.content==asset.read_bytes()
+            assert res.headers["content-type"]==mime and "immutable" in res.headers["cache-control"]

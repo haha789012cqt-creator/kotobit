@@ -74,18 +74,20 @@ class FrontendFiles(StaticFiles):
         first_segment = path.split("/", 1)[0]
         if first_segment in {"api", "media"}:
             raise HTTPException(404)
-        hashed = bool(re.fullmatch(r"assets/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css|webp|mp4|png|jpe?g|vtt|woff2?)", path))
+        hashed = bool(re.fullmatch(r"assets/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css|webp|mp4|png|jpe?g|vtt|woff2?|ttf|wasm)", path))
         suffix = PurePosixPath(path).suffix
-        has_text_variant = hashed and suffix in {".js", ".css"}
+        mime = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+                ".ttf": "font/ttf", ".wasm": "application/wasm"}.get(suffix)
+        precompressed = hashed and mime is not None
         request_headers = Request(scope).headers
-        if has_text_variant and "range" not in request_headers and accepts_gzip(request_headers.get("accept-encoding", "")):
+        if precompressed and "range" not in request_headers and accepts_gzip(request_headers.get("accept-encoding", "")):
             try:
                 response = await super().get_response(path + ".gz", scope)
             except HTTPException as exc:
                 if exc.status_code != 404:
                     raise
             else:
-                response.headers["Content-Type"] = "text/javascript; charset=utf-8" if suffix == ".js" else "text/css; charset=utf-8"
+                response.headers["Content-Type"] = mime
                 response.headers["Content-Encoding"] = "gzip"
                 response.headers["Accept-Ranges"] = "none"
                 response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
@@ -102,7 +104,7 @@ class FrontendFiles(StaticFiles):
             response.headers["Cache-Control"] = "no-cache"
         elif hashed:
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-        if has_text_variant:
+        if precompressed:
             response.headers.add_vary_header("Accept-Encoding")
         return response
 
