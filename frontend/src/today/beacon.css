@@ -1,0 +1,373 @@
+.beacon {
+  max-width: 1060px;
+  margin: auto;
+  gap: 16px;
+}
+.beacon-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(305px, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.beacon-game,
+.beacon-week {
+  background: white;
+  border: 1.5px solid #c9d4e5;
+  border-radius: 19px;
+  box-shadow: 0 3px #dbe3f2;
+  overflow: hidden;
+  min-width: 0;
+}
+.beacon-game {
+  border: 2px solid var(--sea-ink);
+  box-shadow: 0 4px var(--sea-ink);
+}
+.beacon-sky {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 2.6;
+  background: #132273 url(./art/beacon.webp) center/100% 100%;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding-left: 6%;
+}
+.beacon-sky h1 {
+  font-size: clamp(34px, 4.1vw, 54px);
+  font-weight: 850;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  margin: 12px 0 19px;
+  text-shadow: 0 4px 0 #131e65;
+}
+.beacon-sky small,
+.signal-stars,
+.beacon-week h2,
+.signal-answer > span,
+.signal-example,
+.signal-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.beacon-sky small {
+  font-size: 14px;
+  font-weight: 650;
+  color: #ffdf83;
+  letter-spacing: 1px;
+}
+.signal-stars svg {
+  stroke-width: 2.3;
+  color: #f7f8ff99;
+  filter: drop-shadow(0 2px 1px #0e215c);
+}
+.signal-stars svg[data-lit='true'] {
+  color: #ffdd57;
+  filter: drop-shadow(0 0 6px #ffdd5799);
+}
+.beacon-light {
+  position: absolute;
+  left: 71.05%;
+  top: 19.7%;
+  width: 1%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.beacon-sky[data-glow='true'] .beacon-light {
+  background: #fff;
+  box-shadow:
+    0 0 13px 5px #fff8cd,
+    0 0 20px 12px #ffc44188;
+}
+.beacon-sky[data-glow='true'] .beacon-light:before {
+  content: '';
+  position: absolute;
+  width: 3600%;
+  height: 780%;
+  top: -340%;
+  right: 50%;
+  clip-path: polygon(0 0, 100% 46%, 100% 54%, 0 100%);
+  background: linear-gradient(90deg, transparent, #fff1a3bb);
+  transform-origin: right center;
+  animation: beaconSweep 5.5s alternate infinite ease-in-out;
+}
+.beacon-sky[data-complete='true'] .beacon-light:after {
+  content: '';
+  position: absolute;
+  inset: -240%;
+  border-radius: 50%;
+  box-shadow: 0 0 20px 14px #ffca555e;
+}
+@keyframes beaconSweep {
+  from {
+    transform: rotate(8deg);
+    opacity: 0.68;
+  }
+  to {
+    transform: rotate(-20deg);
+    opacity: 1;
+  }
+}
+.beacon-week {
+  padding: 24px;
+}
+.beacon-week h2 {
+  font-size: 18px;
+}
+.beacon-week h2 svg {
+  color: #6145c8;
+}
+.beacon-week > strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 13px;
+  letter-spacing: -0.02em;
+}
+.beacon-week p,
+.beacon-report p,
+.beacon-empty p,
+.signal-answer p,
+.signal-example small {
+  color: var(--sea-grey);
+  font-size: 13px;
+}
+.beacon-week ol {
+  margin: 20px -5px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  color: var(--sea-grey);
+}
+.beacon-week li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.beacon-week li small {
+  font-size: 10px;
+}
+.beacon-week li div {
+  width: 17px;
+  height: 67px;
+  background: #eff2f9;
+  border-radius: 5px;
+  display: flex;
+  align-items: end;
+}
+.beacon-week li i {
+  width: 100%;
+  background: #745fce;
+  border-radius: 5px;
+}
+.beacon-week li:last-child i {
+  background: #ec9c38;
+}
+.beacon-rule {
+  padding-top: 18px;
+  border-top: 1px dashed #d0d9eb;
+}
+.beacon-rule p {
+  line-height: 1.85;
+  margin-top: 8px;
+}
+.beacon-empty,
+.beacon-round,
+.beacon-report {
+  padding: 26px 32px 32px;
+  overflow-wrap: anywhere;
+}
+.beacon-round > .section-row {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--sea-grey);
+}
+.beacon-round > h2,
+.beacon-empty h2 {
+  font-size: clamp(24px, 2.5vw, 32px);
+  text-align: center;
+  margin: 22px 0 26px;
+}
+.beacon-round form,
+.signal-feedback,
+.beacon-empty {
+  display: grid;
+  gap: 19px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.beacon-empty {
+  justify-items: center;
+  text-align: center;
+}
+.beacon-empty h2 {
+  margin: 0;
+}
+.beacon-round form input {
+  height: 58px;
+  background: #f9fbff;
+  border: 1.5px solid #c9d5ec;
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+  font-size: 19px;
+  width: 100%;
+}
+.beacon-round form input::placeholder {
+  font-size: 16px;
+}
+.beacon-hint {
+  text-align: center;
+  letter-spacing: 3px;
+  font-size: 19px;
+  color: #4660ab;
+}
+.signal-actions {
+  gap: 22px;
+}
+.beacon .trip-start {
+  font-size: 16px;
+  min-height: 46px;
+}
+.signal-actions .trip-start {
+  margin-left: auto;
+}
+.signal-feedback .trip-start,
+.beacon-report .trip-start {
+  justify-self: center;
+}
+.signal-answer {
+  background: #fff6e9;
+  color: #a8500a;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 15px;
+  border-radius: 14px;
+}
+.signal-answer[data-lit='true'] {
+  color: #196448;
+  background: #e6f9f2;
+}
+.signal-answer strong {
+  font-size: 24px;
+}
+.signal-answer .inline-wrap {
+  justify-content: center;
+}
+.signal-example {
+  justify-content: space-between;
+  gap: 14px;
+}
+.signal-example p {
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.6;
+}
+.signal-example button {
+  flex: none;
+}
+.beacon-report {
+  display: grid;
+  gap: 14px;
+}
+.beacon-report .section-row h2 {
+  font-size: 21px;
+}
+.beacon-score {
+  font-size: 26px;
+  white-space: nowrap;
+  color: #3b56b8;
+}
+.signal-word {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #dfe6f3;
+  padding-top: 12px;
+}
+.signal-word small {
+  font-weight: 650;
+  color: #a8500a;
+}
+.signal-word small[data-lit='true'] {
+  color: #237456;
+}
+@media (max-width: 840px) {
+  .beacon-layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 670px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .beacon > .section-row {
+    width: 100%;
+    max-width: 670px;
+    margin: auto;
+  }
+  .beacon-week ol {
+    max-width: 390px;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 570px) {
+  .beacon-sky h1 {
+    font-size: clamp(24px, 7vw, 35px);
+    margin: 7px 0 9px;
+  }
+  .beacon-sky small {
+    font-size: 11px;
+    letter-spacing: 0;
+    gap: 5px;
+  }
+  .signal-stars {
+    gap: 5px;
+  }
+  .signal-stars svg {
+    width: 17px;
+    height: 17px;
+  }
+  .beacon-week,
+  .beacon-round,
+  .beacon-report,
+  .beacon-empty {
+    padding: 18px 16px 22px;
+  }
+  .signal-actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 13px;
+  }
+  .signal-actions .trip-link {
+    font-size: 14px;
+    min-height: 34px;
+  }
+  .signal-actions .trip-start {
+    width: 100%;
+    justify-content: center;
+  }
+  .beacon-report .section-row h2 {
+    font-size: 17px;
+  }
+  .beacon-score {
+    font-size: 20px;
+  }
+  .beacon-week li div {
+    height: 45px;
+  }
+  .beacon-round > h2 {
+    font-size: 24px;
+    margin: 20px 0;
+  }
+  .beacon-round form {
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beacon-sky[data-glow='true'] .beacon-light:before {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
+  Compass,
   Check,
   ChevronRight,
   Flame,
@@ -28,6 +29,7 @@ import { PostPicture } from '../today/PostPicture';
 import { scenery } from '../today/scenery';
 import '../today/today.css';
 
+const Beacon = lazy(() => import('../today/Beacon'));
 const Album = lazy(() => import('../today/Album'));
 const weekday = (day: string) => '日一二三四五六'[new Date(day).getUTCDay()];
 const dateLabel = (day: string) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日　星期${weekday(day)}`;
@@ -130,6 +132,7 @@ function Mailbox({ data, open }: { data: StudyJournal; open: (day?: string) => v
 
 function Explore({ lang }: { lang: string }) {
   const routes = [
+    { title: '记忆灯塔', detail: '看中文回想原词', icon: Compass, art: 'beacon', link: '#today?view=beacon' },
     {
       title: '单词远征',
       detail: '听原声，闯过六座岛',
@@ -330,5 +333,6 @@ function Journal({ owner, hash }: { owner: number; hash: string }) {
 
 export default function TodayView({ hash }: { hash: string }) {
   const { user } = useApp();
+  if (user && new URLSearchParams(hash.split('?')[1]).get('view') === 'beacon') return <Beacon owner={user.id} />;
   return user ? <Journal owner={user.id} hash={hash} /> : null;
 }

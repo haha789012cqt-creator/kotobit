@@ -397,7 +397,7 @@ body:has(.trip) {
 }
 .trip-explore > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   margin-top: 14px;
 }
@@ -684,4 +684,20 @@ body:has(.trip) {
   background-image: url(./art/radio.webp);
   background-size: cover;
   background-position: 92% center;
+}
+
+.trip-tile.beacon {background:url(./art/beacon-small.webp) 100% 50%/cover}
+.trip-explore>div>a {gap:10px;padding:9px}
+.trip-explore strong {font-size:16px;gap:6px}
+.trip-explore small {font-size:12px}
+@media(min-width:801px) and (max-width:1080px){
+ .trip-explore>div {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trip-tile {width:110px;aspect-ratio:1.5}
+}
+@media(min-width:1081px) and (max-width:1160px) {
+ .trip-explore>div {gap:12px}
+ .trip-explore a>svg:last-child {display:none}
+}
+@media(max-width:800px) {
+ .trip-explore>div>a {gap:16px}
 }
