@@ -146,3 +146,40 @@ def test_practice_uses_verified_answers_and_shares_xp_with_battle(client, settin
                    request_id=str(uuid.uuid4()), answers=[{"word": 999999, "choice": 999999}])
     assert client.post(API, json=invalid).status_code == 409
     assert client.get(API).json()["revision"] == a.data["revision"]
+
+
+def test_two_tabs_retry_a_turn_without_duplicate_credit(client, settings):
+    from concurrent.futures import ThreadPoolExecutor
+
+    game = Arcade(client, settings)
+    game.send("stage", stage=0)
+    cmd = dict(game.last, action="answer", revision=1, choice=game.run()["word"], request_id=str(uuid.uuid4()))
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: client.post(API, json=cmd), range(2)))
+    assert all(r.status_code == 200 for r in results)
+    assert [r.json()["revision"] for r in results] == [2, 2]
+    assert client.get(API).json()["profile"]["xp"] == 10
+
+
+def test_midnight_refreshes_daily_rewards_without_touching_runs(client, settings, monkeypatch):
+    from datetime import UTC, datetime
+    from app.routers import arcade
+
+    class Clock(datetime):
+        instant = datetime(2026, 12, 12, 15, 59, 59, tzinfo=UTC)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.instant.astimezone(tz)
+
+    monkeypatch.setattr(arcade, "datetime", Clock)
+    game = Arcade(client, settings)
+    game.send("stage", stage=0)
+    word = game.answer()["word"]
+    assert game.data["profile"]["day"] == "2026-12-12"
+    Clock.instant = datetime(2026, 12, 12, 16, 0, 0, tzinfo=UTC)
+    refreshed = client.get(API).json()["profile"]
+    assert refreshed["day"] == "2026-12-13"
+    assert not refreshed["earned"] and not refreshed["seen"]
+    assert refreshed["paths"] == game.data["profile"]["paths"]
+    assert game.send("practice", mode="review", answers=[{"word": word, "choice": word}])["xp"] == 20
