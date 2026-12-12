@@ -94,3 +94,31 @@ def test_daily_flashcards_offer_context_and_a_review_calendar(client, url, admin
         pw.expect(page.locator(".trip-recap")).to_contain_text("figure out")
         pw.expect(page.locator(".trip-recap time")).to_have_count(1)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_pick_a_film_deck_without_replacing_an_active_round(client, url, settings, admin_credentials):
+    from test_arcade import install
+    install(settings)
+    pw = pytest.importorskip("playwright.sync_api")
+    with pw.sync_playwright() as api, api.chromium.launch(channel="chrome") as browser:
+        page = browser.new_page(viewport={"width":390,"height":844})
+        page.set_default_timeout(3500)
+        assert page.request.post(url+"/api/auth/login",data=admin_credentials).ok
+        client.patch("/api/review/plan",json={"daily_new_goal":9,"daily_review_goal":22}).raise_for_status()
+        page.goto(url+"/#vocab?deck=en-scene-clips")
+        page.get_by_role("button",name="练这本").click()
+        dialog = page.get_by_role("dialog",name="词书练习")
+        dialog.get_by_role("button",name="先练 5 词").click()
+        page.locator(".flashcard-headword").wait_for()
+        assert client.get("/api/review/plan").json()["active_deck_id"] == ""
+        original = page.locator(".flashcard-headword").inner_text()
+        page.goto(url+"/#vocab?deck=anime-kosys")
+        page.get_by_role("button",name="练这本").click()
+        pw.expect(dialog).to_contain_text("还有一轮练习未完成")
+        dialog.get_by_role("button",name="设为主攻词书").click()
+        page.get_by_role("main",name="今日学习").wait_for()
+        plan=client.get("/api/review/plan").json()
+        assert (plan["active_deck_id"],plan["daily_new_goal"],plan["daily_review_goal"]) == ("anime-kosys",9,22)
+        page.get_by_role("button",name="继续上次练习").click()
+        pw.expect(page.locator(".flashcard-headword")).to_have_text(original)
+        assert client.get("/api/review/stats").json()["today_reviewed"] == 0

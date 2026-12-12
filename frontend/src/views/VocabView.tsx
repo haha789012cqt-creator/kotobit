@@ -8,6 +8,7 @@ import { animeVideoDecks, videoExamplesFirst } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
+import { DeckPractice } from '../components/DeckPractice';
 import { DictionaryCredit } from '../components/DictionaryCredit';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { EpisodeStudy } from '../components/EpisodeStudy';
@@ -560,6 +561,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
                 setPrivateShelf(showShelf ? '' : selectedDeck.id);
               }
             }}>{showShelf ? '返回词表' : '浏览视频片段'}</button>}
+          {selectedDeck && selectedDeck.word_count > 0 && app.hasPerm('review.use') &&
+            <DeckPractice key={selectedDeck.id} deck={selectedDeck} />}
           {selectedDeck && app.hasPerm('review.use') && animeVideoDecks([selectedDeck]).length > 0
             && <a className="btn small" href={`#review?mode=video&deck=${encodeURIComponent(selectedDeck.id)}`}>看片选义</a>}
           {selectedDeck?.is_public && <StudyShareButton deck={selectedDeck.id} />}

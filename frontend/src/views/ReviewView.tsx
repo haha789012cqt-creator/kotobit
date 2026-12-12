@@ -295,7 +295,7 @@ function ReviewPractice({ owner }: { owner: number }) {
   const app = useApp();
   const audioSnap = useAudio();
   const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>('practice');
-  const [deck, setDeck] = useState('');
+  const [deck, setDeck] = useState(() => app.practiceStart?.kind === 'deck' ? app.practiceStart.deck : '');
   const [lang, setLang] = useState<Lang | ''>('');
   const [start] = useState(app.practiceStart);
   const [limit, setLimit] = useState<ReviewRound['limit']>(start ? 5 : 15);
@@ -364,6 +364,7 @@ function ReviewPractice({ owner }: { owner: number }) {
     app.consumePractice();
     // Never replace a checkpoint (including an unacknowledged grade) on a shortcut.
     if (latest.current?.remaining.length) void resumeSession();
+    else if (start.kind === 'deck') void startSession();
     else if (start.kind !== 'resume') void startSession(start.kind === 'daily' ? { dailyPlan: true } : { recovery: true });
   }, [start]);
 

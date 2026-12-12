@@ -1148,3 +1148,8 @@ kbd { font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; bord
   .mobile-nav:has(a:nth-child(6)) a::after {content:attr(data-short)}
   .mobile-nav:has(a:nth-child(8)) a {font-size:10px;letter-spacing:-.02em;padding-inline:0}
 }
+
+.book-practice {display:grid;gap:13px;min-width:0;overflow-wrap:anywhere}
+.book-practice h3 {font-size:18px;color:#203461}
+.book-practice hr {border-color:var(--line);margin:6px 0}
+.book-practice .btn {min-height:44px}
