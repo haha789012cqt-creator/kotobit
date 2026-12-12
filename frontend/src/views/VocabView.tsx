@@ -131,6 +131,7 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
 function WordStage({
   word, shareDeck, activeDeckId, activeOwner, preferredExample,
   onSelectWordId,
+  onUpdate,
   onInspectToken,
 }: {
   word: Word;
@@ -139,6 +140,7 @@ function WordStage({
   activeOwner?: number;
   preferredExample?: number;
   onSelectWordId: (id: number) => void;
+  onUpdate: (word: Word) => void;
   onInspectToken: (token: Token) => void;
 }) {
   const { settings, user, hasPerm } = useApp();
@@ -173,8 +175,10 @@ function WordStage({
     acting.current = true;
     setActionBusy(true); setActionError('');
     try {
-      const res = saved ? await words.unsave(word.id) : await words.save(word.id);
+      const res = saved ? await words.unsave(word.id, user?.id) : await words.save(word.id, user?.id);
       setSaved(res.saved);
+      const otherDecks = word.deck_ids.filter(id => id !== personalDeckId);
+      onUpdate({ ...word, deck_ids: res.saved ? [...otherDecks, personalDeckId] : otherDecks });
     } catch (failure) { setActionError(`收藏状态尚未确认。${errorMessage(failure)}`); }
     finally { acting.current = false; setActionBusy(false); }
   }
@@ -186,6 +190,7 @@ function WordStage({
     try {
       const next = mastered ? await review.unmaster(word.id, user?.id) : await review.master(word.id, user?.id);
       setMastered(next.state === 2 && next.stability >= 21);
+      onUpdate({ ...word, review_state: next });
     } catch (failure) { setActionError(`熟识状态尚未确认。${errorMessage(failure)}`); }
     finally { acting.current = false; setActionBusy(false); }
   }
@@ -639,6 +644,11 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
                 privateClip?.deck === deck && privateClip.word === current.id ? privateClip.example : undefined}
               shareDeck={selectedDeck ? (selectedDeck.is_public && current.deck_ids.includes(selectedDeck.id) ? selectedDeck.id : undefined)
                 : deckList.find(item => item.is_public && current.deck_ids.includes(item.id))?.id}
+              onUpdate={updated => {
+                setPinned(previous => previous?.id === updated.id ? updated : previous);
+                catalog.refresh();
+                app.refreshCatalog();
+              }}
               onSelectWordId={id => void openMatch(id)}
               onInspectToken={token => setLookupToken({ lang: current.lang, token })}
             />

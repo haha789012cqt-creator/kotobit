@@ -102,3 +102,36 @@ def test_empty_notebook_returns_to_practice_and_tabs_keep_their_links(client, ur
         page.get_by_role("region", name="我的错题本").wait_for()
         page.go_back()
         page.get_by_role("link", name="去练习").wait_for()
+
+
+def test_vocabulary_bookmarks_refresh_the_list_and_cannot_follow_a_changed_login(
+    client, url, admin_credentials
+):
+    from test_auth_rbac import register, patch_user, PASSWORD
+
+    session, user = register(client.app, "18217778192")
+    patch_user(client, user, permissions_override=["vocab.read"])
+    pw = pytest.importorskip("playwright.sync_api")
+    with pw.sync_playwright() as api, api.chromium.launch(channel="chrome") as browser:
+        page = browser.new_page(viewport={"width": 1360, "height": 860})
+        page.set_default_timeout(4000)
+        assert page.request.post(url + "/api/auth/login", data=admin_credentials).ok
+        page.goto(url + "/#vocab")
+        save = page.get_by_role("button", name="收入生词本", exact=True)
+        save.wait_for()
+        assert page.request.post(url + "/api/auth/logout").ok
+        assert page.request.post(
+            url + "/api/auth/login", data={"phone": user["phone"], "password": PASSWORD}
+        ).ok
+        with page.expect_response(lambda r: "/save" in r.url and r.request.method == "POST") as result:
+            save.click()
+        assert result.value.status == 409
+        assert session.get("/api/words", params={"deck_id": user["personal_deck_id"]}).json()["total"] == 0
+        page.reload()
+        save.click()
+        tab = page.locator(".deck-tabs button").filter(has_text="我的生词本")
+        pw.expect(tab.locator(".deck-count")).to_have_text("1")
+        page.locator(".word-list .word-row").nth(1).click()
+        page.locator(".word-list .word-row").first.click()
+        page.get_by_role("button", name="已在生词本", exact=True).click()
+        pw.expect(tab.locator(".deck-count")).to_have_text("0")
