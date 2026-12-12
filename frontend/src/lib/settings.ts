@@ -32,7 +32,11 @@ export interface StudyTranslationDraft {
 }
 
 export type PracticeStart = { kind: 'daily' | 'resume' | 'recovery' } | { kind: 'deck' | 'due'; deck: string };
+export interface ReadingPreset {lang: Lang; word_ids: number[]; words: string[]}
 export interface AppData {
+  readingPreset?: ReadingPreset;
+  openReading: (preset: ReadingPreset) => void;
+  consumeReading: () => void;
   practiceStart?: PracticeStart;
   openPractice: (start: PracticeStart) => void;
   consumePractice: () => void;
@@ -52,6 +56,7 @@ export interface AppData {
   markSaved: (key: string) => void;
 }
 export const AppContext = createContext<AppData>({
+  openReading() {}, consumeReading() {},
   openPractice() {}, consumePractice() {},
   settings: defaults,
   openStudyTranslation() {},

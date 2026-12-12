@@ -1,0 +1,147 @@
+.mistake-book,
+.mistake-tools {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mistake-tools {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+.mistake-tools > .section-row,
+.mistake-nav,
+.mistake-meta,
+.mistake-tools .notice {
+  flex-wrap: wrap;
+}
+.mistake-tools .notice .text-btn {
+  margin-left: auto;
+}
+.mistake-filters {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 140px minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.mistake-filters .field,
+.mistake-filters label {
+  width: 100%;
+  min-width: 0;
+}
+.mistake-filters label {
+  display: block;
+  position: relative;
+}
+.mistake-filters label svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.mistake-filters label input {
+  padding-left: 36px;
+}
+.mistake-book .mistake-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  background: white;
+  padding: 15px;
+  border: 1.5px solid #d4dded;
+  border-radius: 14px;
+  box-shadow: 0 2px #dfe6f0;
+  overflow-wrap: anywhere;
+}
+.mistake-book .mistake-item[data-checked='true'] {
+  border-color: #586bd1;
+  background: #f5f7ff;
+  box-shadow: 0 2px #a8b5f1;
+}
+.mistake-item > .section-row .icon-btn {
+  flex: none;
+}
+.mistake-pick {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 17px;
+  cursor: pointer;
+  color: #18294b;
+}
+.mistake-pick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+  flex: none;
+}
+.mistake-meaning,
+.mistake-reveal {
+  flex: 1;
+  min-height: 54px;
+}
+.mistake-meaning small,
+.mistake-meta {
+  color: #5d697c;
+  font-size: 12px;
+}
+.mistake-meaning p {
+  line-height: 1.7;
+}
+.mistake-reveal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #eef3fa;
+  color: #425883;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.mistake-meta {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px dashed #d7dfec;
+}
+.mistake-meta .text-btn {
+  margin-left: auto;
+  font-size: 12px;
+  gap: 3px;
+}
+.mistake-book .mistake-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+@media (max-width: 960px) {
+  .mistake-book .mistake-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mistake-filters {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .mistake-filters label {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 600px) {
+  .mistake-book .mistake-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mistake-tools {
+    padding: 12px;
+    gap: 10px;
+  }
+  .mistake-tools .segments button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .mistake-tools .field {
+    font-size: 14px;
+  }
+  .mistake-tools input.field {
+    font-size: 16px;
+  }
+}

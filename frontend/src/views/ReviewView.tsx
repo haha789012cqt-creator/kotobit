@@ -20,7 +20,8 @@ import { InteractiveSentence } from '../components/InteractiveSentence';
 import { MnemonicCard } from '../components/MnemonicCard';
 import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
-import { AnalyticsPanel, MistakeBookPanel, StudyPlanBanner } from '../components/StudyInsights';
+import { MistakeBookPanel } from '../components/MistakeBook';
+import { AnalyticsPanel, StudyPlanBanner } from '../components/StudyInsights';
 import { Empty, ErrorNotice, LangBadge, ViewHeading } from '../components/Ui';
 
 interface SessionItem {
@@ -294,7 +295,8 @@ export default function ReviewView() {
 function ReviewPractice({ owner }: { owner: number }) {
   const app = useApp();
   const audioSnap = useAudio();
-  const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>('practice');
+  const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>(() =>
+    new URLSearchParams(window.location.hash.split('?')[1]).get('tab') === 'mistakes' ? 'mistakes' : 'practice');
   const [deck, setDeck] = useState(() => app.practiceStart && 'deck' in app.practiceStart ? app.practiceStart.deck : '');
   const [lang, setLang] = useState<Lang | ''>('');
   const [start] = useState(app.practiceStart);
@@ -1088,26 +1090,29 @@ function ReviewPractice({ owner }: { owner: number }) {
     <div className="view-stack">
       <ViewHeading
         marker="02 / PRACTICE STUDIO"
-        title="刷题与间隔复习"
-        description="用听音选义、语境填空、听写与磨耳朵连播把词汇真正刻进长期记忆，自动联动 FSRS 曲线。"
+        title={subTab === 'mistakes' ? '我的错题本' : subTab === 'analytics' ? '学习进度' : '刷题与间隔复习'}
+        description={subTab === 'mistakes' ? '收录评过「忘记」的词。遮住释义试一试，勾选想再练的词。' :
+          subTab === 'analytics' ? '回顾近 90 天的练习，查看各本词书的掌握进度。' :
+          '先复习到期词，再学新词。选择喜欢的题型，或从上次停下的地方继续。'}
       />
 
-      <div className="card work-tabs">
+      <div className="card work-tabs practice-tabs">
         <button type="button" className="btn" aria-pressed={subTab === 'practice'} onClick={() => setSubTab('practice')}>
-          <Shuffle size={15} />今日计划与刷题
+          <Shuffle size={15} />今日计划
         </button>
         <button type="button" className="btn" aria-pressed={subTab === 'mistakes'} onClick={() => setSubTab('mistakes')}>
           <AlertTriangle size={15} />顽固错题本
         </button>
         <button type="button" className="btn" aria-pressed={subTab === 'analytics'} onClick={() => setSubTab('analytics')}>
-          <BarChart3 size={15} />90 天热力图与进度
+          <BarChart3 size={15} />学习进度
         </button>
       </div>
 
       {subTab === 'mistakes' ? (
         <MistakeBookPanel
-          decks={app.decks ?? []}
-          canGenerateReading={app.hasPerm('ai.story')}
+          hasRound={!!round?.remaining.length}
+          onResume={() => { setSubTab('practice'); void resumeSession(); }}
+          onMastered={() => { stats.refresh(); app.refreshCatalog(); }}
           onStartMistakeDrill={ids => { setSubTab('practice'); void startSession({ wordIds: ids }); }}
         />
       ) : subTab === 'analytics' ? (

@@ -957,13 +957,6 @@ kbd { font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; bord
   padding-top: 12px; border-top: 1px solid var(--line);
 }
 
-.mistake-toolbar { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.mistake-list { padding: 18px 20px; }
-.mistake-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.mistake-item {
-  padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-subtle);
-  display: grid; gap: 8px;
-}
 .mistake-preset-banner {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   padding: 13px 15px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #f59e0b66; color: #92400e;

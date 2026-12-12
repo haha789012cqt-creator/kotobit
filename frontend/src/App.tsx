@@ -6,7 +6,7 @@ import type { Lang, PermissionKey, UserMe } from './lib/api';
 import { audio } from './lib/audio';
 import type { PlaybackRate } from './lib/audio';
 import { AppContext, loadSettings, saveSettings, useAudio } from './lib/settings';
-import type { PracticeStart, Settings, StudyTranslationDraft } from './lib/settings';
+import type { PracticeStart, ReadingPreset, Settings, StudyTranslationDraft } from './lib/settings';
 import { useLoad } from './lib/ui';
 import { ErrorNotice, Loading } from './components/Ui';
 import AuthView from './views/AuthView';
@@ -159,6 +159,7 @@ export function App() {
   const requestedPage = hashPage(hash);
   const [settings, setSettings] = useState(loadSettings);
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
+  const [readingPreset, setReadingPreset] = useState<{ owner: number; draft: ReadingPreset }>();
   const [practice, setPractice] = useState<{ owner: number; start: PracticeStart }>();
   const [handoff, setHandoff] = useState<{ owner: number; draft: StudyTranslationDraft }>();
   const status = useLoad(health);
@@ -211,6 +212,7 @@ export function App() {
 
   useEffect(() => {
     function onNavigation(event: HashChangeEvent) {
+      if (hashPage(window.location.hash) !== 'reading') setReadingPreset(undefined);
       if (hashPage(window.location.hash) !== 'review') setPractice(undefined);
       audio.stop();
       setHash(window.location.hash);
@@ -241,7 +243,7 @@ export function App() {
     setSaved(new Set());
   }, [logoutState]);
 
-  useEffect(() => { setPractice(undefined); }, [user?.id]);
+  useEffect(() => { setPractice(undefined); setReadingPreset(undefined); }, [user?.id]);
 
   if (user === undefined) {
     return (
@@ -304,6 +306,13 @@ export function App() {
         health: status.data,
         user,
         hasPerm,
+        readingPreset: readingPreset?.owner === user.id && hasPerm('ai.story') ? readingPreset.draft : undefined,
+        openReading: draft => {
+          if (!hasPerm('ai.story') || !hasPerm('vocab.read')) return;
+          setReadingPreset({ owner:user.id, draft });
+          window.location.hash = '#reading';
+        },
+        consumeReading: () => setReadingPreset(undefined),
         practiceStart: practice?.owner === user.id ? practice.start : undefined,
         openPractice: start => {
           if (!hasPerm('review.use')) return;

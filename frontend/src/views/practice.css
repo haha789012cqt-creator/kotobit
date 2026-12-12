@@ -55,3 +55,9 @@ body:has(.practice-shell) {
   .trip-recap time {max-width:66px;font-size:12px}
   .trip-recap {padding:12px}
 }
+@media(max-width:440px) {
+ .practice-tabs.work-tabs .btn {padding-inline:4px;white-space:nowrap;gap:4px}
+}
+@media(max-width:365px) {
+ .practice-tabs.work-tabs .btn svg {display:none}
+}

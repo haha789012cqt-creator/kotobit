@@ -711,7 +711,7 @@ function PassageReader({
 }
 
 export default function ReadingView() {
-  const { decks, health, user, hasPerm, refreshUser } = useApp();
+  const { decks, health, user, hasPerm, refreshUser, readingPreset, consumeReading } = useApp();
   const deckList = decks ?? [];
   const canGenerate = hasPerm('ai.story');
   const isAdmin = hasPerm('admin.access');
@@ -791,23 +791,20 @@ export default function ReadingView() {
   useEffect(() => { void loadLibrary(); return () => libraryRequest.current?.abort(); }, [loadLibrary]);
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem('kotobit_reading_mistake_words');
-      if (!raw) return;
-      sessionStorage.removeItem('kotobit_reading_mistake_words');
-      const parsed = JSON.parse(raw) as { lang?: Lang; word_ids?: number[]; words?: string[] };
-      if ((parsed.lang === 'en' || parsed.lang === 'ja') && Array.isArray(parsed.word_ids) && parsed.word_ids.length >= 4) {
-        setMistakePreset({ lang: parsed.lang, word_ids: parsed.word_ids.slice(0, 12), words: parsed.words ?? [] });
-        setLang(parsed.lang);
-        setDeckId('');
-        setDifficulty(parsed.lang === 'ja' ? 'N4-N3' : 'intermediate');
-        setStyle(parsed.lang === 'ja' ? 'anime_dialogue' : 'dialogue');
-        if (canGenerate) setSubTab('generate');
-      }
-    } catch { /* ignore invalid storage */ }
-  }, [canGenerate]);
+    // Previous releases used a shared storage key, which has no safe account association.
+    try { sessionStorage.removeItem('kotobit_reading_mistake_words'); } catch { /* Storage is optional. */ }
+    if (!readingPreset || !canGenerate) return;
+    consumeReading();
+    setMistakePreset(readingPreset);
+    setLang(readingPreset.lang);
+    setDeckId('');
+    setDifficulty(readingPreset.lang === 'ja' ? 'N4-N3' : 'intermediate');
+    setStyle(readingPreset.lang === 'ja' ? 'anime_dialogue' : 'dialogue');
+    setSubTab('generate');
+  }, [readingPreset, canGenerate]);
 
   function handleLangChange(nextLang: Lang) {
+    if (mistakePreset && nextLang !== mistakePreset.lang) setMistakePreset(null);
     setLang(nextLang);
     const allowed = decksForLang(deckList, nextLang);
     if (deckId && !allowed.some(d => d.id === deckId)) setDeckId('');
@@ -816,6 +813,7 @@ export default function ReadingView() {
   }
 
   function handleDeckChange(nextDeckId: string) {
+    if (nextDeckId) setMistakePreset(null);
     setDeckId(nextDeckId);
     const chosen = deckList.find(d => d.id === nextDeckId);
     if (chosen?.category === 'anime') setStyle('anime_dialogue');

@@ -169,6 +169,8 @@ export interface Word extends Required<WordInput> {
   id: number; created_at: string; updated_at: string; deck_ids: string[]; examples: Example[]; review_state: ReviewState;
   mnemonic?: Mnemonic | null;
 }
+export interface MistakeWord extends Word { wrong_count: number; last_wrong_at: string | null }
+export type MistakeScope = 'all' | 'recent' | 'due';
 export interface WordPage { items: Word[]; total: number; limit: number; offset: number }
 export interface ReviewCard extends Word { interval_previews: Record<Rating, string> }
 export interface QuizVideoCue {
@@ -518,8 +520,8 @@ export const review = {
   stats: (signal?: AbortSignal) => request<ReviewStats>('/review/stats', { signal }),
   master: (word_id: number, expected_user_id?: number) => request<ReviewState>('/review/master', json('POST', { word_id, expected_user_id })),
   unmaster: (word_id: number, expected_user_id?: number) => request<ReviewState>('/review/unmaster', json('POST', { word_id, expected_user_id })),
-  mistakes: (filters?: { lang?: Lang; deck_id?: string; limit?: number; offset?: number }, signal?: AbortSignal) =>
-    request<WordPage>(`/review/mistakes${query(filters)}`, { signal }),
+  mistakes: (filters?: WordFilters & {scope?: MistakeScope; expected_user_id?: number}, signal?: AbortSignal) =>
+    request<Omit<WordPage,'items'> & {items: MistakeWord[]}>(`/review/mistakes${query(filters)}`, { signal }),
   plan: {
     get: (signal?: AbortSignal) => request<StudyPlanDetail>('/review/plan', { signal }),
     patch: (data: { expected_user_id?: number; active_deck_id?: string; daily_new_goal?: number; daily_review_goal?: number }) =>
