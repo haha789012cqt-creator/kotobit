@@ -24,48 +24,6 @@
   position: static;
   flex: none;
 }
-.vocab-shelf .film-banner {
-  color: #fff;
-  background: #111f75;
-  isolation: isolate;
-  min-height: 225px;
-  padding: 30px 4%;
-  border: 2px solid #17284b;
-  box-shadow: 0 3px #17284b;
-}
-.film-banner:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: url(../arcade/art/radio.webp) 80% 45% / cover;
-}
-.film-banner:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #101d72de 8%, #10216dbf 34%, transparent 66%);
-}
-.film-banner h1 {
-  font-size: clamp(27px, 3.5vw, 44px);
-  font-weight: 850;
-  line-height: 1.3;
-  text-shadow: 0 2px #0c145a;
-}
-.film-banner p {
-  color: #f6f7ff;
-  margin: 7px 0 20px;
-  text-shadow: 0 1px 2px #0c145a;
-}
-.film-banner .inline-wrap {
-  gap: 12px;
-}
-.film-banner button.btn {
-  background: #ffde69;
-  border-color: #ffd349;
-  color: #15233f;
-}
 .word-nav {
   display: flex;
   align-items: center;
@@ -133,38 +91,6 @@
     padding-inline: 7px;
     gap: 3px;
   }
-  .vocab-shelf .anime-banner h1 {
-    padding-right: 77px;
-  }
-  .vocab-shelf .film-banner {
-    min-height: 208px;
-    padding: 18px 16px;
-  }
-  .film-banner:before {
-    background-position: 77% 50%;
-  }
-  .film-banner p {
-    max-width: 55%;
-    font-size: 13px;
-  }
-  .film-banner .inline-wrap {
-    gap: 7px;
-  }
-}
-@media (max-width: 425px) {
-  .vocab-shelf .banner-content .eyebrow {
-    max-width: 63%;
-  }
-  .vocab-shelf .film-banner {
-    padding-top: 27px;
-  }
-  .film-banner h1 {
-    font-size: 24px;
-  }
-  .film-banner .btn {
-    padding-inline: 8px;
-    font-size: 12px;
-  }
 }
 .turn-audio {
   font-size: 13px;
@@ -206,15 +132,5 @@
   }
   .word-nav button.btn:not(.mobile-back) {
     width: 36px;
-  }
-}
-@media (min-width: 1000px) {
-  .film-banner:before {
-    background-position: 100% 44%;
-    background-size: auto 171%;
-    background-repeat: no-repeat;
-  }
-  .film-banner:after {
-    background: linear-gradient(90deg, #101d72 12%, #101d72cc 30%, transparent 65%);
   }
 }

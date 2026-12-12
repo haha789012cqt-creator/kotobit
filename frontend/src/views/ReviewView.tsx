@@ -1,6 +1,6 @@
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Eye, Flame, Headphones,
-  Film, HelpCircle, Keyboard, NotebookPen, Layers3, ListMusic, Pause, PenLine, Play, Repeat,
+  AlertTriangle, ArrowLeft, ArrowRight, BarChart3, CheckCircle2, Eye, Flame,
+  HelpCircle, Keyboard, NotebookPen, ListMusic, Pause, Play, Repeat,
   RotateCcw, Shuffle, SkipBack, SkipForward, Sparkles, Trophy, Volume2, XCircle, Zap,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,7 +23,9 @@ import { SpeakButton } from '../components/SpeakButton';
 import { StoryPanel, useStory } from '../components/StoryPanel';
 import { MistakeBookPanel } from '../components/MistakeBook';
 import { AnalyticsPanel, StudyPlanBanner } from '../components/StudyInsights';
-import { Empty, ErrorNotice, LangBadge, ViewHeading } from '../components/Ui';
+import { Empty, ErrorNotice, LangBadge } from '../components/Ui';
+import { RoomHeading } from '../rooms/RoomHeading';
+import { Pixel, type Motif } from '../rooms/Pixel';
 
 interface SessionItem {
   key: string;
@@ -38,14 +40,14 @@ interface GradeAttempt {
   status: 'waiting' | 'saving' | 'saved' | 'advanced';
 }
 
-const modeOptions: { id: PracticeMode; name: string; desc: string; icon: typeof Shuffle; badge?: string }[] = [
-  { id: 'mix', name: '混合闯关', desc: '自动混排听音、语境填空与拼写，记忆最牢', icon: Shuffle, badge: '推荐' },
-  { id: 'video', name: '看片选义', desc: '看本作动画片段，选择词义', icon: Film },
-  { id: 'listen', name: '听音选义', desc: '先听地道发音再选释义，训练听力反射', icon: Headphones },
-  { id: 'cloze', name: '语境填空', desc: '用动漫/生活例句挖空 4 选 1，练实战语感', icon: BookOpenCheck },
-  { id: 'type', name: '拼写听写', desc: '看释义听发音，输入英文或日语假名', icon: PenLine },
-  { id: 'flashcard', name: '极简闪卡', desc: '居中专注快刷，Space 翻面 + 1–4 评分', icon: Layers3 },
-  { id: 'playlist', name: '磨耳朵连播', desc: '单词与例句连续播放，退出后从头开始', icon: ListMusic },
+const modeOptions: { id: PracticeMode; name: string; desc: string; icon: Motif; badge?: string }[] = [
+  { id: 'mix', name: '混合闯关', desc: '自动混排听音、语境填空与拼写，记忆最牢', icon: 'star', badge: '推荐' },
+  { id: 'video', name: '看片选义', desc: '看本作动画片段，选择词义', icon: 'ticket' },
+  { id: 'listen', name: '听音选义', desc: '先听地道发音再选释义，训练听力反射', icon: 'phones' },
+  { id: 'cloze', name: '语境填空', desc: '用动漫/生活例句挖空 4 选 1，练实战语感', icon: 'book' },
+  { id: 'type', name: '拼写听写', desc: '看释义听发音，输入英文或日语假名', icon: 'pencil' },
+  { id: 'flashcard', name: '极简闪卡', desc: '居中专注快刷，Space 翻面 + 1–4 评分', icon: 'notes' },
+  { id: 'playlist', name: '磨耳朵连播', desc: '单词与例句连续播放，退出后从头开始', icon: 'cup' },
 ];
 
 const ratings: { id: Rating; name: string }[] = [
@@ -1104,12 +1106,11 @@ function ReviewPractice({ owner, subTab }: { owner: number; subTab: ReviewTab })
   // Launchpad View (Clean, inviting setup before entering focused practice)
   return (
     <div className="view-stack">
-      <ViewHeading
-        marker="02 / PRACTICE STUDIO"
+      <RoomHeading room="review"
         title={subTab === 'notes' ? '我的笔记' : subTab === 'mistakes' ? '我的错题本' : subTab === 'analytics' ? '学习进度' : '刷题与间隔复习'}
-        description={subTab === 'notes' ? '只保存在你的账号里，按最近修改时间排列。' : subTab === 'mistakes' ? '收录评过「忘记」的词。遮住释义试一试，勾选想再练的词。' :
-          subTab === 'analytics' ? '回顾近 90 天的练习，查看各本词书的掌握进度。' :
-          '先复习到期词，再学新词。选择喜欢的题型，或从上次停下的地方继续。'}
+        description={subTab === 'notes' ? '写下自己的记法，随时回来翻一翻。' : subTab === 'mistakes' ? '遮住释义想一想，挑出想再练的词。' :
+          subTab === 'analytics' ? '回顾近 90 天的练习，看看每本词书学到了哪里。' :
+          '先复习到期词，再用喜欢的题型学新词。'}
       />
 
       <div className="card work-tabs practice-tabs">
@@ -1154,10 +1155,10 @@ function ReviewPractice({ owner, subTab }: { owner: number; subTab: ReviewTab })
           />
 
           <div className="launchpad-stats">
-        <div className="mini-stat"><span>今日已练</span><strong>{stats.data?.today_reviewed ?? '—'}</strong></div>
-        <div className="mini-stat"><span>待复习</span><strong>{stats.data?.due_count ?? '—'}</strong></div>
-        <div className="mini-stat"><span>已掌握</span><strong>{stats.data?.mastered_count ?? '—'}</strong></div>
-        <div className="mini-stat accent"><span>连续天数</span><strong>{stats.data?.streak ?? '—'}</strong></div>
+        <div className="mini-stat"><span><Pixel name="pencil" />今日已练</span><strong>{stats.data?.today_reviewed ?? '—'}</strong></div>
+        <div className="mini-stat"><span><Pixel name="clock" />待复习</span><strong>{stats.data?.due_count ?? '—'}</strong></div>
+        <div className="mini-stat"><span><Pixel name="star" />已掌握</span><strong>{stats.data?.mastered_count ?? '—'}</strong></div>
+        <div className="mini-stat accent"><span><Pixel name="heart" />连续天数</span><strong>{stats.data?.streak ?? '—'}</strong></div>
       </div>
 
       <section className="card launchpad-card stack">
@@ -1209,7 +1210,6 @@ function ReviewPractice({ owner, subTab }: { owner: number; subTab: ReviewTab })
           <p className="field-caption">选择训练模式</p>
           <div className="mode-grid">
             {modeOptions.filter(opt => opt.id !== 'video' || works.length > 0).map(opt => {
-              const Icon = opt.icon;
               const selected = mode === opt.id;
               return (
                 <button
@@ -1220,7 +1220,7 @@ function ReviewPractice({ owner, subTab }: { owner: number; subTab: ReviewTab })
                   onClick={() => chooseMode(opt.id)}
                 >
                   <div className="section-row">
-                    <span className="mode-icon"><Icon size={19} /></span>
+                    <span className="mode-icon"><Pixel name={opt.icon} size={30} /></span>
                     {opt.badge && <span className="badge lang-en">{opt.badge}</span>}
                   </div>
                   <strong>{opt.name}</strong>

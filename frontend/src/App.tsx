@@ -369,7 +369,9 @@ export function App() {
         </div>
       </header>
 
-      <main className="main" id="main-content" aria-label={activeNav?.label ?? 'Kotobit'} tabIndex={-1}>
+      <main className="main" id="main-content"
+        data-room={activePageId === 'today' || activePageId === 'arcade' ? undefined : activePageId}
+        aria-label={activeNav?.label ?? 'Kotobit'} tabIndex={-1}>
         {logoutState === 'failed' && <ErrorNotice message="退出请求未确认，当前账号仍保持登录。" retry={() => void logout()} />}
         {profileUnavailable && <ErrorNotice message="暂时无法刷新账号信息。" retry={() => void loadUser()} />}
         {status.error && (

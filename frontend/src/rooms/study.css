@@ -1,0 +1,415 @@
+/* Practice lobby and grading */
+.main[data-room='review'] .study-plan-card {
+  background: linear-gradient(110deg, #fff 50%, var(--tint));
+  padding: 20px 23px;
+}
+.main[data-room] .plan-icon {
+  background: #fff1d5;
+  border-radius: 12px;
+  color: var(--accent);
+  width: 44px;
+  height: 44px;
+}
+.main[data-room] .study-plan-card > .section-row > .inline-wrap:first-child {
+  flex-wrap: nowrap;
+  gap: 13px;
+}
+.main[data-room] .study-plan-card .section-row .inline-wrap + .inline-wrap {
+  flex: none;
+}
+.main[data-room] .study-plan-card .inline-wrap strong {
+  font-size: 17px;
+}
+.main[data-room] .plan-bars {
+  gap: 22px;
+}
+.main[data-room] .meter-track {
+  background: #e7edf7;
+  border-radius: 5px;
+}
+.main[data-room] .meter-new {
+  background: #5883e4;
+}
+.main[data-room] .meter-rev,
+.main[data-room] .meter-mastered {
+  background: #2fa68b;
+}
+.main[data-room] .mini-stat {
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  align-items: center;
+  padding: 13px 17px;
+}
+.main[data-room] .mini-stat > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.main[data-room] .mini-stat strong {
+  letter-spacing: 0;
+}
+.main[data-room] .launchpad-filters {
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 1.25fr) auto;
+  gap: 18px;
+}
+.main[data-room='reading'] .launchpad-filters {
+  grid-template-columns: minmax(0, 0.8fr) minmax(210px, 1.4fr) minmax(150px, 0.75fr);
+}
+.main[data-room] .launchpad-filters .segments {
+  display: flex;
+}
+.main[data-room] .launchpad-filters .segments button {
+  flex: 1;
+  padding-inline: 9px;
+}
+.main[data-room] .launchpad-filters .segments,
+.main[data-room] .launchpad-filters .field {
+  min-height: 40px;
+}
+.main[data-room] .launchpad-filters .compact-field > span {
+  font-size: 13px;
+}
+.main[data-room] .field-caption {
+  font-size: 16px;
+  font-weight: 730;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.main[data-room] .mode-card {
+  position: relative;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 2px #e2ebf7;
+  min-width: 0;
+}
+.main[data-room] .mode-card strong {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.main[data-room] .mode-card:hover {
+  border-color: var(--accent-line);
+  background: var(--tint);
+}
+.main[data-room] .mode-card.selected {
+  background: var(--tint);
+  border: 1.5px solid var(--accent-line);
+  box-shadow: 0 2px var(--accent-line);
+}
+.main[data-room] .mode-card.selected strong {
+  color: var(--accent);
+}
+.main[data-room] .mode-icon {
+  background: transparent;
+  border: 0;
+  justify-items: start;
+  height: 32px;
+}
+.main[data-room] .mode-card .badge {
+  background: #ffefb1;
+  color: #80460e;
+}
+.main[data-room] .mode-grid .mode-card {
+  grid-template-columns: auto 1fr;
+  gap: 3px 9px;
+  align-items: center;
+}
+.main[data-room] .mode-grid .mode-card .section-row {
+  display: contents;
+}
+.main[data-room] .mode-grid .mode-card p {
+  grid-column: 1/-1;
+  margin-top: 3px;
+}
+.main[data-room] .mode-grid .mode-card .badge {
+  position: absolute;
+  top: 19px;
+  right: 16px;
+}
+.main[data-room] .practice-hud {
+  box-shadow: var(--shadow-xs);
+}
+.main[data-room] .practice-card {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+.main[data-room] .practice-shell .choice-btn:not(.is-correct, .is-wrong):hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--accent-line);
+}
+.main[data-room] .practice-shell .rating:is(:hover, :focus-visible):not(:disabled) {
+  box-shadow: 0 2px var(--line-strong);
+}
+.main[data-room] .practice-shell .btn.primary:not(.small) {
+  font-size: 15px;
+  min-height: 45px;
+}
+.main[data-room] .analytics-kpis .mini-stat {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.main[data-room] .deck-progress-card {
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.main[data-room] .heatmap-card .hm-cell {
+  min-width: 0;
+}
+.main[data-room] .heatmap-card .section-row .hm-cell {
+  width: 14px;
+}
+.main[data-room] .heatmap-card .hm-l0 {
+  background: #edf2fa;
+}
+.main[data-room] .notebook-entry {
+  box-shadow: 0 3px #e4dccc;
+}
+.main[data-room] .mistake-item[data-checked='true'] {
+  background: var(--tint);
+  border-color: var(--accent-line);
+  box-shadow: 0 2px var(--accent-line);
+}
+.main[data-room] .plan-edit-form {
+  border-top-style: dashed;
+}
+.main[data-room] .plan-edit-form .field {
+  width: 100%;
+}
+
+/* Reading */
+.main[data-room] .reading-gen-card {
+  gap: 20px;
+}
+.main[data-room] .gen-section {
+  gap: 12px;
+}
+.main[data-room] .gen-section + .gen-section {
+  border-top: 1px dashed #d8e1ee;
+  padding-top: 17px;
+}
+.main[data-room] .gen-section .field-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.step-no {
+  display: inline-grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 800;
+  background: #d7f3e6;
+  border: 1px solid var(--accent-line);
+  min-width: 26px;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  box-shadow: 0 1px var(--accent-line);
+}
+.main[data-room] .gen-section > .section-row {
+  flex-wrap: wrap;
+}
+.main[data-room] .gen-section .mode-card .badge {
+  color: var(--accent);
+  background: #eef8f3;
+}
+.main[data-room] .gen-section .length-card.selected .badge {
+  background: #c8ecdc;
+}
+.main[data-room] .style-grid .mode-card {
+  align-content: start;
+}
+.main[data-room] .reading-article-head {
+  border-bottom: 1px dashed var(--accent-line);
+}
+.main[data-room] .reading-article-head h2 {
+  line-height: 1.55;
+}
+.main[data-room] .reading-stage,
+.main[data-room] .reading-quiz-pane {
+  grid-template-columns: minmax(0, 1fr);
+}
+.main[data-room] .reading-seg.is-active {
+  background: var(--tint);
+  border-color: var(--accent-line);
+  box-shadow: 0 2px var(--accent-line);
+}
+.main[data-room] .reading-seg-text {
+  line-height: 1.95;
+}
+.main[data-room] .library-card:hover {
+  border-color: var(--accent-line);
+}
+.main[data-room='reading'] .perm-chip.checked {
+  background: var(--tint);
+  border-color: var(--accent-line);
+}
+.main[data-room='reading'] .perm-chip.checked .perm-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.main[data-room] .library-toolbar {
+  gap: 8px;
+}
+.main[data-room] .library-toolbar .segments {
+  flex-wrap: wrap;
+}
+@media (max-width: 970px) {
+  .main[data-room] .launchpad-filters,
+  .main[data-room='reading'] .launchpad-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .main[data-room] .launchpad-filters .compact-field:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .main[data-room] :is(.length-grid, .style-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .main[data-room] .mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .main[data-room] .launchpad-stats,
+  .main[data-room] .analytics-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .main[data-room] .reading-library-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  }
+  .main[data-room] .reading-library-grid .section-row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  .main[data-room='review'] .study-plan-card {
+    padding: 16px;
+  }
+  .main[data-room] .study-plan-card > .section-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .main[data-room] .study-plan-card > .section-row > .inline-wrap + .inline-wrap > .btn {
+    flex: 1 0 auto;
+  }
+  .main[data-room] .plan-bars {
+    gap: 12px;
+  }
+  .main[data-room] .launchpad-card,
+  .main[data-room] .reading-gen-card {
+    padding: 17px;
+  }
+  .main[data-room] .mini-stat {
+    padding: 10px 13px;
+  }
+  .main[data-room] .mini-stat > span {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .main[data-room] .mini-stat strong {
+    font-size: 20px;
+  }
+  .main[data-room] .mini-stat .room-pixel {
+    width: 20px;
+    height: 20px;
+  }
+  .main[data-room] .reading-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main[data-room] .reading-ribbon-left {
+    min-width: 0;
+  }
+  .main[data-room] .reading-ribbon {
+    position: static;
+  }
+  .main[data-room] .reading-quiz-pane {
+    position: static;
+    max-height: none;
+  }
+  .main[data-room] .gen-section .pick-note {
+    display: none;
+  }
+  .main[data-room] .mode-grid .mode-card {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main[data-room] .mode-grid .mode-card .badge {
+    top: 14px;
+    right: 10px;
+  }
+}
+@media (max-width: 580px) {
+  .main[data-room] .heatmap-card,
+  .main[data-room] .deck-progress-card {
+    padding: 14px;
+  }
+  .main[data-room] :is(.heatmap-card, .deck-progress-card) .section-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .main[data-room] .analytics-kpis .mini-stat {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .main[data-room] .heatmap-grid {
+    gap: 4px;
+  }
+  .main[data-room] .launchpad-filters,
+  .main[data-room='reading'] .launchpad-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main[data-room] .mode-card strong {
+    font-size: 14px;
+  }
+  .main[data-room] .length-card,
+  .main[data-room] .style-grid .mode-card {
+    padding: 12px 10px;
+  }
+  .main[data-room] .gen-section .length-card .badge {
+    display: none;
+  }
+  .main[data-room] .gen-section .segments {
+    display: flex;
+    width: 100%;
+    gap: 2px;
+  }
+  .main[data-room] .gen-section .segments button {
+    flex: auto;
+    padding-inline: 4px;
+  }
+  .main[data-room] .launchpad-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .main[data-room] .gen-section .style-grid strong {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .main[data-room] .reading-top-actions {
+    margin: 0;
+  }
+}
+@media (max-width: 370px) {
+  .main[data-room] .mini-stat {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .main[data-room] .mini-stat > span {
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .main[data-room] .mini-stat strong {
+    font-size: 17px;
+  }
+  .main[data-room] .gen-section .style-grid strong .room-pixel {
+    width: 19px;
+    height: 19px;
+  }
+  .main[data-room] .mode-card strong {
+    font-size: 13px;
+  }
+}

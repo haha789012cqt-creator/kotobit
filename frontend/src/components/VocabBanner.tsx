@@ -1,4 +1,6 @@
-import { ArrowRight, Film, Radio, Waves } from 'lucide-react';
+import { ArrowRight, Film, Radio } from 'lucide-react';
+import { RoomHeading } from '../rooms/RoomHeading';
+import { Pixel } from '../rooms/Pixel';
 import { useCallback, useEffect, useMemo } from 'react';
 import kosysCab from '../assets/anime-covers/kosys-cab.webp';
 import { decks as catalog } from '../lib/api';
@@ -28,23 +30,21 @@ export function VocabBanner({ decks, activeId, total, lang, onOpen }: {
   </div> : null;
 
   const film = clips.find(item => item.id === 'en-scene-clips');
-  if (lang === 'en' && film) return <section className="vocab-banner film-banner" aria-label="英语电影词库">
-    <div>
-      <h1>看电影学英语</h1>
-      <p>听原声，跟读台词，记住片中的表达。</p>
-      <div className="inline-wrap">
+  if (lang === 'en' && film) return <section className="vocab-banner" aria-label="英语电影词库">
+    <RoomHeading room="vocab" title="看电影学英语" description="听原声，跟读台词，记住片中的表达。">
+      <div className="inline-wrap film-links">
         <button className="btn small" onClick={() => onOpen(film)} aria-pressed={activeId===film.id}>
           <Film size={15}/>英语电影原声
         </button>
         <a className="btn small" href="#arcade?mode=radio&lang=en"><Radio size={15}/>听英语电台</a>
       </div>
-    </div>
+    </RoomHeading>
   </section>;
   const featured = anime.find(item => item.id === 'anime-kosys');
   const otherWorks = featured ? anime.filter(item => item !== featured) : anime;
   if (lang !== 'en' && anime.length > 0) return <section className="vocab-banner anime-banner" aria-label="视频词库">
-    <div className="banner-content">
-      <h1>看动漫学日语</h1>
+    <RoomHeading room="vocab" title="看动漫学日语" description="从喜欢的作品出发，听一句台词，学一个词。"/>
+    <div className={`card cinema-shelf${featured && !otherWorks.length ? ' single-feature' : ''}`}>
       <div className={`anime-works${featured ? ' has-cover' : ''}`} role="group" aria-label="动漫作品">
         {featured && <div className="anime-feature">
           <button type="button" className="anime-cover" title={featured.name} aria-pressed={activeId === featured.id}
@@ -78,33 +78,22 @@ export function VocabBanner({ decks, activeId, total, lang, onOpen }: {
           })}
         </div>}
       </div>
-      {today?.word && <a className="daily-scene-link" aria-label={`今日一幕：${today.word}`}
-        href={studyHash(today.deck_id, today.word, today.example_id)}>
-        <span>今日一幕 <time dateTime={today.study_date}>{today.study_date.slice(5).replace('-', '/')}</time></span>
-        <strong lang="ja">{today.word}</strong>
-        <small>{today.deck_name.match(/《([^》]+)》/)?.[1] || today.deck_name} · {today.audio_kind === 'original' ? '原声' : '旁白'} {Math.ceil(today.duration_ms / 1000)} 秒</small>
-        <ArrowRight size={15} />
-      </a>}
-      {otherVideos}
+      <div className="cinema-links">
+        {today?.word && <a className="daily-scene-link" aria-label={`今日一幕：${today.word}`}
+          href={studyHash(today.deck_id, today.word, today.example_id)}>
+          <span><Pixel name="star" size={18}/>今日一幕 <time dateTime={today.study_date}>{today.study_date.slice(5).replace('-', '/')}</time></span>
+          <strong lang="ja">{today.word}</strong>
+          <small>{today.deck_name.match(/《([^》]+)》/)?.[1] || today.deck_name} · {today.audio_kind === 'original' ? '原声' : '旁白'} {Math.ceil(today.duration_ms / 1000)} 秒</small>
+          <ArrowRight size={15} />
+        </a>}
+        {otherVideos}
+      </div>
     </div>
   </section>;
 
   return <section className="vocab-banner">
-    <div className="banner-content">
-      <p className="eyebrow"><i /> KOTOBIT · 01 VOCABULARY STUDIO</p>
-      <h1>词汇训练<span>。</span></h1>
-      <p>点词即读、假名可控、动漫与现实双语境对照，让每个词长在画面与声音里。</p>
-      {otherVideos ?? <div className="inline-wrap banner-languages">
-        <span className="banner-pill pill-en">EN <small>English</small></span>
-        <span className="banner-pill pill-ja">JA <small>日本語</small></span>
-        <span className="banner-pill pill-count">{total !== undefined ? `${total} 词条` : `${decks.length} 套词库`}</span>
-      </div>}
-    </div>
-    <div className="banner-art" aria-hidden="true">
-      <div className="art-orb art-orb-1" /><div className="art-orb art-orb-2" />
-      <div className="art-card art-en"><small>EN · IPA</small><strong>Aa</strong></div>
-      <div className="art-card art-ja" lang="ja"><small>JA · 仮名</small><strong>あ</strong></div>
-      <span className="art-wave"><Waves size={26} strokeWidth={1.6} /></span>
-    </div>
+    <RoomHeading room="vocab" title="词汇训练。" description={`${total !== undefined ? total + ' 个词条' : decks.length + ' 套词库'} · 点读单词，在例句里理解用法。`}>
+      {otherVideos}
+    </RoomHeading>
   </section>;
 }

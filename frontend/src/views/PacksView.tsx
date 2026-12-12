@@ -5,7 +5,9 @@ import { decks, errorMessage, packs } from '../lib/api';
 import type { ContentPack, Deck, DeckLang, PackReport } from '../lib/api';
 import { useApp } from '../lib/settings';
 import { categoryLabels } from '../lib/ui';
-import { Empty, ErrorNotice, LangBadge, Loading, Modal, ViewHeading } from '../components/Ui';
+import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
+import { RoomHeading } from '../rooms/RoomHeading';
+import { Pixel } from '../rooms/Pixel';
 
 const schemaExample: ContentPack = {
   schema: 'kotobit-pack-v1',
@@ -74,10 +76,9 @@ export default function PacksView() {
   }
 
   return <div className="view-stack">
-    <ViewHeading
-      marker="04 / COLLECTIONS"
+    <RoomHeading room="packs"
       title="词库与扩展"
-      description="管理公共词库与个人词本，随时导入动漫、影视剧或自建词汇内容包。"
+      description="整理个人词本，浏览和导入更多词库。"
       action={canWrite ? <button className="btn primary" onClick={() => setCreating(true)}><FolderPlus size={17} />新建词库</button> : undefined}
     />
     <div className="section-row"><div className="inline-wrap"><BookOpen size={18} /><h2>可用词库</h2></div><span className="muted small-copy">{app.decks ? `${app.decks.length} 套词库` : ''}</span></div>
@@ -85,7 +86,11 @@ export default function PacksView() {
       const canDelete = canWrite && deck.id !== personalDeckId && ((deck.is_public === false && deck.category === 'custom') || (isAdmin && deck.id !== 'en-core-starter' && deck.id !== 'ja-core-starter'));
       return <article className={`card deck-card deck-${deck.lang} deck-cat-${deck.category}`} key={deck.id}>
         <div className="section-row">
-          <div className="deck-icon"><BookOpen size={21} /></div>
+          <div className="deck-icon">
+            <Pixel size={34} name={deck.id === personalDeckId ? 'heart' : deck.category === 'anime' ? 'blossom' :
+              deck.category === 'drama' ? 'ticket' : deck.category === 'real_life' ? 'cup' :
+              deck.category === 'custom' ? 'pack' : deck.lang === 'ja' ? 'notes' : 'book'}/>
+          </div>
           <div className="inline-wrap">
             <LangBadge lang={deck.lang} />
             <span className={`badge ${deck.category === 'anime' ? 'scene-anime' : 'neutral'}`}>{categoryLabels[deck.category]}</span>

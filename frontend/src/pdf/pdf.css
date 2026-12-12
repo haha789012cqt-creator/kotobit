@@ -232,12 +232,12 @@ body:has(.view-stack > div:not([hidden]) > .pdf-lab) {
   min-height: 41px;
   padding: 8px 18px;
 }
-.pdf-export:not(:disabled) {
+.main[data-room] .pdf-export:not(:disabled) {
   background: #172a50;
   color: white;
   border-color: #172a50;
 }
-.pdf-lab .pdf-export:hover:not(:disabled) {
+.main[data-room] .pdf-lab .pdf-export:hover:not(:disabled) {
   background: #273d68;
   color: #fff;
 }

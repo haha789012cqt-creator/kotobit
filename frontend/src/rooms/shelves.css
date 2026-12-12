@@ -1,0 +1,253 @@
+/* The cinema shelf can contain a cover, a list, or both, depending on installed packs. */
+.vocab-banner,
+.cinema-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 18px;
+}
+.cinema-shelf {
+  padding: 17px 19px;
+  gap: 12px;
+}
+.cinema-shelf .anime-cover {
+  border-radius: 12px;
+  outline: 1px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+.cinema-shelf .anime-cover:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.cinema-shelf .anime-cover-action {
+  color: #fff1b9;
+}
+.cinema-shelf .anime-cover-credit {
+  color: var(--muted);
+}
+.cinema-shelf .anime-work {
+  border-color: var(--line);
+  box-shadow: var(--shadow-xs);
+  background: var(--paper-subtle);
+  gap: 3px;
+}
+.cinema-shelf .anime-work:is(:hover, [aria-pressed='true']) {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--accent-line);
+  box-shadow: 0 2px var(--accent-line);
+}
+.cinema-shelf .anime-work-list {
+  gap: 10px;
+  align-self: stretch;
+}
+.cinema-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.cinema-links:empty {
+  display: none;
+}
+.cinema-links .daily-scene-link {
+  background: var(--tint);
+  border: 1px dashed var(--accent-line);
+  padding: 8px 12px;
+  border-radius: 10px;
+  align-items: center;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.cinema-links .daily-scene-link > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cinema-links .daily-scene-link > svg {
+  margin-left: auto;
+}
+.cinema-links .banner-secondary {
+  margin: 0;
+  gap: 7px;
+}
+.cinema-links .banner-secondary .text-btn {
+  padding: 6px 11px;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.cinema-links .banner-secondary .text-btn:is(:hover, [aria-pressed='true']),
+.main[data-room] .film-links [aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.film-links {
+  margin-top: 12px;
+}
+.main[data-room] .vocab-shelf .shelf-trigger {
+  color: var(--ink);
+  border-color: #b9d7e8;
+  background: #fffffff5;
+  box-shadow: 0 2px #24345133;
+}
+.main[data-room] .word-list-heading {
+  background: var(--tint);
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.main[data-room] .word-row:hover {
+  background: var(--paper-subtle);
+}
+.main[data-room] .word-row.selected {
+  background: var(--tint);
+  border-color: var(--accent-line);
+}
+.main[data-room] .word-row.selected strong,
+.main[data-room] .word-nav-index {
+  color: var(--accent);
+}
+.main[data-room] .headword-card {
+  --head-border: #bfd5f3;
+  --head-ink: #244980;
+  --head-bg: linear-gradient(110deg, #fff 35%, #eaf6ff);
+}
+.main[data-room] .headword-card.word-ja {
+  --head-border: #ead1cc;
+  --head-ink: #883f34;
+  --head-bg: linear-gradient(110deg, #fff 35%, #fff2eb);
+}
+.main[data-room] .headword-line h2 {
+  color: var(--head-ink);
+}
+.main[data-room] .headword-card::after {
+  right: 0;
+  bottom: 0;
+  width: 24%;
+  height: 100%;
+  border-radius: 0;
+  background: radial-gradient(currentColor 1px, transparent 1px) 0 0/12px 12px;
+  opacity: 0.12;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.main[data-room] .example-card:hover {
+  border-color: var(--accent-line);
+}
+@media (min-width: 761px) {
+  .cinema-shelf .anime-works.has-cover {
+    grid-template-columns: minmax(270px, 0.7fr) minmax(0, 1.7fr);
+  }
+  .cinema-shelf.single-feature {
+    grid-template-columns: minmax(270px, 0.7fr) minmax(0, 1.7fr);
+    gap: 22px;
+  }
+  .cinema-shelf.single-feature .anime-works {
+    display: block;
+  }
+  .cinema-shelf.single-feature .cinema-links {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    align-content: center;
+    gap: 14px;
+  }
+  .cinema-shelf.single-feature .daily-scene-link {
+    width: 100%;
+    padding: 16px;
+  }
+  .cinema-shelf.single-feature .daily-scene-link strong {
+    font-size: 19px;
+  }
+}
+@media (min-width: 960px) {
+  .cinema-shelf .anime-works.has-cover .anime-work-list:has(:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .vocab-banner {
+    gap: 16px;
+  }
+  .cinema-shelf {
+    padding: 13px;
+    gap: 10px;
+  }
+  .cinema-shelf .anime-works.has-cover {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .cinema-shelf .anime-work-list {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .cinema-shelf .anime-cover {
+    max-height: 182px;
+  }
+  .cinema-links .daily-scene-link {
+    gap: 3px 9px;
+  }
+  .cinema-links .banner-secondary {
+    width: 100%;
+  }
+  .cinema-links .banner-secondary .text-btn {
+    flex: auto;
+    justify-content: center;
+  }
+  .main[data-room] .vocab-shelf[data-folded='false'] .shelf-trigger {
+    top: 7px;
+    right: 8px;
+    min-height: 29px;
+    font-size: 11px;
+    padding-block: 4px;
+  }
+  .film-links {
+    margin-top: 8px;
+    gap: 5px;
+  }
+  .main[data-room] .film-links .btn {
+    font-size: 12px;
+    min-height: 33px;
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 640px) {
+  .main[data-room] .headword-card > .section-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .main[data-room] .headword-card > .section-row > .inline-wrap:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .main[data-room] .headword-card > .section-row > .inline-wrap:last-child > .inline-wrap > .btn {
+    width: 100%;
+  }
+  .main[data-room] .headword-card > .section-row .btn {
+    padding-inline: 6px;
+    min-height: 36px;
+  }
+  .main[data-room] .headword-card > .section-row .field {
+    width: 100%;
+  }
+}
+@media (max-width: 370px) {
+  .cinema-shelf .anime-cover-action {
+    right: 9px;
+    font-size: 11px;
+  }
+  .cinema-shelf .anime-cover-info {
+    left: 8px;
+  }
+  .cinema-shelf .anime-cover-info > span {
+    font-size: 11px;
+  }
+  .cinema-links .banner-secondary .text-btn {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}

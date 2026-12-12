@@ -1,0 +1,210 @@
+/* Translation desk */
+.work-form h2:has(.room-pixel) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.main[data-room] .work-result-heading {
+  border-bottom-style: dashed;
+}
+.main[data-room] .work-result:has(> .empty, > .loading) {
+  display: grid;
+  align-self: stretch;
+  grid-template-rows: auto 1fr;
+  background: linear-gradient(180deg, white 56%, #faf9ff);
+}
+.main[data-room] .work-result > .empty .empty-icon {
+  background: transparent url(./art/letter.svg) center/contain no-repeat;
+  width: 148px;
+  height: 86px;
+  border: 0;
+  margin-bottom: 4px;
+}
+.work-result > .empty .empty-icon svg {
+  display: none;
+}
+.main[data-room] .quota-pill.scene-drama {
+  color: #8d352b;
+  background: #fff3e9;
+}
+.main[data-room] .history-section {
+  grid-template-columns: minmax(0, 1fr);
+}
+.main[data-room] .history-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+}
+.main[data-room] .history-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.main[data-room] .history-card-top {
+  flex-wrap: wrap;
+}
+.main[data-room] .history-card:is(:hover, .selected) {
+  background: var(--tint);
+  border-color: var(--accent-line);
+}
+.main[data-room] .star-btn.is-starred {
+  color: #a86509;
+}
+.main[data-room] .work-form .drop-zone {
+  background: var(--tint);
+  border-color: var(--accent-line);
+}
+.main[data-room] .work-form .drop-zone.dragging {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+/* Library */
+.main[data-room] .deck-card {
+  --spine: #9abef1;
+  background: linear-gradient(90deg, var(--spine) 6px, #fff 6px);
+  padding-left: 24px;
+}
+.main[data-room] .deck-ja {
+  --spine: #f9ae9a;
+}
+.main[data-room] .deck-mixed {
+  --spine: #f5cb75;
+}
+.main[data-room] .deck-cat-anime {
+  --spine: #c0acf2;
+}
+.main[data-room] .deck-cat-custom {
+  --spine: #89d5bb;
+}
+.main[data-room] .deck-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--spine);
+}
+.main[data-room] .deck-card .deck-icon {
+  background: transparent;
+  width: 36px;
+  height: 36px;
+}
+.main[data-room] .deck-card .section-row > .inline-wrap {
+  gap: 5px;
+  justify-content: flex-end;
+}
+.main[data-room] .deck-counts {
+  border-block-style: dashed;
+}
+.main[data-room] .pack-docs {
+  min-width: 0;
+}
+.main[data-room] .pack-drop {
+  border-color: var(--accent-line);
+  background: var(--tint);
+}
+.main[data-room] .pack-drop.dragging {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+/* Account and role management */
+.main[data-room='admin'] .stat-icon {
+  border-radius: 12px;
+  background: var(--tint);
+}
+.main[data-room='admin'] .stat:nth-child(1) .stat-icon {
+  background: #fff0f4;
+}
+.main[data-room='admin'] .stat:nth-child(2) .stat-icon {
+  background: #e5faee;
+}
+.main[data-room='admin'] .stat:nth-child(3) .stat-icon {
+  background: #fff3d1;
+}
+.main[data-room] .storage-panel {
+  background: linear-gradient(105deg, white 45%, var(--tint));
+}
+.main[data-room] .storage-panel dd {
+  font-size: 17px;
+}
+.main[data-room] .user-avatar {
+  border: 1px solid #c4d7f7;
+  box-shadow: 0 2px #d2dff4;
+}
+.main[data-room] .user-avatar.avatar-admin {
+  border-color: #d6c6f3;
+  box-shadow: 0 2px #e1d8f5;
+}
+.main[data-room] .admin-user-actions {
+  border-top-style: dashed;
+}
+.main[data-room] .admin-user-card,
+.main[data-room] .role-card {
+  overflow-wrap: anywhere;
+}
+.main[data-room] .role-card > .section-row {
+  flex-wrap: wrap;
+}
+.main[data-room] .role-card > .section-row > .inline-wrap:first-child {
+  flex-wrap: nowrap;
+}
+.main[data-room] .role-card > .section-row > .inline-wrap:last-child {
+  margin-left: auto;
+}
+@media (max-width: 960px) {
+  .main[data-room] .decks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .main[data-room='admin'] .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .main[data-room] .decks-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main[data-room] .role-card > .section-row > .inline-wrap:last-child {
+    width: 100%;
+  }
+  .main[data-room] .role-card > .section-row .btn {
+    flex: 1;
+  }
+  .main[data-room] .history-section {
+    padding: 14px;
+  }
+  .main[data-room] .history-toolbar .segments {
+    width: 100%;
+  }
+  .main[data-room] .history-toolbar .segments button {
+    flex: auto;
+    padding-inline: 6px;
+  }
+  .main[data-room] .history-search {
+    max-width: none;
+  }
+  .main[data-room] .pack-drop {
+    flex-wrap: wrap;
+  }
+  .main[data-room] .form-card > .section-row,
+  .main[data-room] .storage-panel .section-row {
+    flex-wrap: wrap;
+  }
+  .main[data-room] .admin-user-card,
+  .main[data-room] .role-card {
+    padding: 14px;
+  }
+  .main[data-room] .storage-panel dd {
+    font-size: 14px;
+  }
+  .main[data-room] .storage-panel {
+    padding: 14px;
+  }
+  .main[data-room='admin'] .stat {
+    gap: 8px;
+    padding: 11px;
+  }
+  .main[data-room='admin'] .stat-icon {
+    height: 35px;
+    width: 35px;
+  }
+  .main[data-room='admin'] .stat strong {
+    font-size: 21px;
+  }
+  .main[data-room='admin'] .stat p {
+    font-size: 12px;
+  }
+}

@@ -15,7 +15,9 @@ import { useApp } from '../lib/settings';
 import { decksForLang, groupDecksByCategory } from '../lib/ui';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
-import { Empty, ErrorNotice, LangBadge, Loading, ViewHeading } from '../components/Ui';
+import { Empty, ErrorNotice, LangBadge, Loading } from '../components/Ui';
+import { RoomHeading } from '../rooms/RoomHeading';
+import { Pixel } from '../rooms/Pixel';
 import { LessonScene, segmentBounds } from '../components/LessonScene';
 import type { LessonSceneHandle } from '../components/LessonScene';
 import { ReadingWordRating } from '../components/ReadingWordRating';
@@ -438,6 +440,7 @@ function PassageReader({
         {/* Left: Text / Dialogue / Blind-Listening Stage */}
         <section className={`card reading-stage mode-${displayMode}`}>
           <header className="reading-article-head">
+            <Pixel name="book" size={30} />
             <h2 lang={passage.lang}>{passage.title}</h2>
             {(showTranslation || displayMode !== 'listen_only') && passage.title_zh && (
               <p className="muted">{passage.title_zh}</p>
@@ -951,23 +954,22 @@ export default function ReadingView() {
 
   return (
     <div className="view-stack">
-      <ViewHeading
-        marker="03 / READING & LISTENING LAB"
+      <RoomHeading room="reading"
         title="阅读理解"
-        description="按词库与学习进度现场生成动漫对话或日常短文，支持整文男女声连播、看着跟读、纯听力盲听与多题型测验。"
+        description="选一篇喜欢的故事，慢慢读，跟着听。"
       />
 
       <div className="card work-tabs">
         {canGenerate && (
-          <button className="btn" aria-pressed={subTab === 'generate'} onClick={() => setSubTab('generate')}>
-            <Sparkles size={16} />现场生成阅读
+          <button className="btn" aria-label="现场生成阅读" aria-pressed={subTab === 'generate'} onClick={() => setSubTab('generate')}>
+            <Sparkles size={16} />生成阅读
           </button>
         )}
-        <button className="btn" aria-pressed={subTab === 'import'} onClick={() => setSubTab('import')}>
-          <FileText size={16} />导入外部文本精读
+        <button className="btn" aria-label="导入外部文本精读" aria-pressed={subTab === 'import'} onClick={() => setSubTab('import')}>
+          <FileText size={16} />导入精读
         </button>
-        <button className="btn" aria-pressed={subTab === 'library'} onClick={() => setSubTab('library')}>
-          <Clock size={16} />历史阅读文库 ({libTotal})
+        <button className="btn" aria-label={`历史阅读文库 (${libTotal})`} aria-pressed={subTab === 'library'} onClick={() => setSubTab('library')}>
+          <Clock size={16} /><span>阅读文库 ({libTotal})</span>
         </button>
       </div>
 
@@ -1046,7 +1048,7 @@ export default function ReadingView() {
             </div>
           )}
           <div className="gen-section">
-            <p className="field-caption">第 1 步 · 选择语言与对应词库</p>
+            <p className="field-caption"><span className="step-no">1</span>语言与词库</p>
             <div className="launchpad-filters">
               <label className="compact-field">
                 <span>目标语言</span>
@@ -1080,12 +1082,12 @@ export default function ReadingView() {
           </div>
 
           <div className="gen-section">
-            <p className="field-caption">第 2 步 · 选词规则与数量</p>
+            <p className="field-caption"><span className="step-no">2</span>选词方式与数量</p>
             <div className="inline-wrap gen-row-spaced">
               <div className="segments">
-                <button type="button" aria-pressed={selectionMode === 'smart'} onClick={() => setSelectionMode('smart')}>智能选词（优先待复习/错词）</button>
-                <button type="button" aria-pressed={selectionMode === 'deck_random'} onClick={() => setSelectionMode('deck_random')}>词库随机抽词</button>
-                <button type="button" aria-pressed={selectionMode === 'range'} onClick={() => setSelectionMode('range')}>指定词序区间</button>
+                <button type="button" aria-pressed={selectionMode === 'smart'} onClick={() => setSelectionMode('smart')}>智能选词<span className="pick-note">（优先复习和错词）</span></button>
+                <button type="button" aria-pressed={selectionMode === 'deck_random'} onClick={() => setSelectionMode('deck_random')}>随机抽词</button>
+                <button type="button" aria-pressed={selectionMode === 'range'} onClick={() => setSelectionMode('range')}>指定范围</button>
               </div>
               <div className="segments">
                 {([6, 8, 10, 12] as const).map(n => (
@@ -1105,7 +1107,7 @@ export default function ReadingView() {
           </div>
 
           <div className="gen-section">
-            <p className="field-caption">第 3 步 · 篇幅长度、文体风格与主题</p>
+            <p className="field-caption"><span className="step-no">3</span>篇幅、文体与主题</p>
             <div className="length-grid">
               {lengthOptions.map(opt => (
                 <button
@@ -1132,7 +1134,7 @@ export default function ReadingView() {
                   aria-pressed={style === opt.id}
                   onClick={() => setStyle(opt.id)}
                 >
-                  <strong>{opt.label}</strong>
+                  <strong><Pixel name={opt.id === 'anime_dialogue' ? 'blossom' : opt.id === 'dialogue' ? 'cup' : opt.id === 'story' ? 'book' : 'pencil'}/>{opt.label}</strong>
                   <p>{opt.desc}</p>
                 </button>
               ))}
@@ -1152,7 +1154,7 @@ export default function ReadingView() {
 
           <div className="gen-section">
             <div className="section-row">
-              <p className="field-caption" style={{ margin: 0 }}>第 4 步 · 自由勾选题型与题量</p>
+              <p className="field-caption" style={{ margin: 0 }}><span className="step-no">4</span>题型与题量</p>
               <div className="segments">
                 {([4, 5, 6, 8] as const).map(n => (
                   <button key={n} type="button" aria-pressed={qCount === n} onClick={() => setQCount(n)}>{n} 道题</button>
@@ -1176,8 +1178,8 @@ export default function ReadingView() {
             </div>
           </div>
 
-          {llmDisabled && <ErrorNotice message="AI 服务尚未配置，暂不能现场生成，可切换至「历史阅读文库」阅读已有范文。" />}
-          {quotaExhausted && <ErrorNotice message="今日 AI 额度已用完，可前往「历史阅读文库」免费重听、重做历史文章。" />}
+          {llmDisabled && <ErrorNotice message="AI 服务尚未配置，暂不能现场生成，可切换至「阅读文库」阅读已有范文。" />}
+          {quotaExhausted && <ErrorNotice message="今日 AI 额度已用完，可前往「阅读文库」免费重听、重做历史文章。" />}
           {genError && <ErrorNotice message={genError} />}
 
           <div className="launchpad-cta">
@@ -1220,7 +1222,7 @@ export default function ReadingView() {
             <div className="card">
               <Empty
                 title="还没有阅读文章"
-                description={canGenerate ? '切换到「现场生成阅读」，选一个词库 15 秒即可生成专属对话或短文！' : '管理员暂未发布全站精选范文，或联系管理员开通阅读生成权限。'}
+                description={canGenerate ? '到「生成阅读」里选一本词书，生成一段对话或短文。' : '管理员暂未发布全站精选范文，或联系管理员开通阅读生成权限。'}
                 action={canGenerate ? <button className="btn primary" onClick={() => setSubTab('generate')}><Sparkles size={15} />立即生成第一篇</button> : undefined}
               />
             </div>

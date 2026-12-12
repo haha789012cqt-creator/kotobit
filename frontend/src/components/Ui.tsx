@@ -20,10 +20,6 @@ export function Empty({ title, description, action }: { title: string; descripti
   return <div className="empty"><div className="empty-icon"><BookOpen size={22} /></div><strong>{title}</strong>{description && <p>{description}</p>}{action}</div>;
 }
 
-export function ViewHeading({ marker, title, description, action }: { marker: string; title: string; description: string; action?: ReactNode }) {
-  return <header className="view-heading"><div><p className="eyebrow"><i />{marker}</p><h1>{title}</h1><p>{description}</p></div>{action}</header>;
-}
-
 export function Modal({ title, children, onClose, busy = false }: { title: string; children: ReactNode; onClose: () => void; busy?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {

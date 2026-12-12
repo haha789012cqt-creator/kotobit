@@ -10,7 +10,9 @@ import { asLang, useLoad } from '../lib/ui';
 import { TranslationComparison } from '../components/TranslationComparison';
 import { InteractiveSentence } from '../components/InteractiveSentence';
 import { SpeakButton } from '../components/SpeakButton';
-import { Empty, ErrorNotice, Loading, ViewHeading } from '../components/Ui';
+import { Empty, ErrorNotice, Loading } from '../components/Ui';
+import { RoomHeading } from '../rooms/RoomHeading';
+import { Pixel } from '../rooms/Pixel';
 import { VocabSaveCard } from '../components/VocabSaveCard';
 
 const PdfLab = lazy(() => import('../pdf/PdfLab'));
@@ -122,7 +124,7 @@ function Workspace({ form, busy, error, result, loading, placeholder }: { form: 
     <div className="work-grid">
       <div className="card work-form">{form}</div>
       <div className="card work-result" aria-live="polite">
-        <div className="section-row work-result-heading"><div className="inline-wrap"><Sparkles size={18} /><h2>结果</h2></div></div>
+        <div className="section-row work-result-heading"><div className="inline-wrap"><Pixel name="letter" size={24}/><h2>结果</h2></div></div>
         {busy ? <Loading label={loading} /> : error ? <ErrorNotice message={error} /> : result || <Empty title="结果会显示在这里" description={placeholder} />}
       </div>
     </div>
@@ -180,15 +182,15 @@ function TextTranslation({ disabled, recalled, onStarted, onCompleted }: TaskPro
       placeholder="翻译完成后，可以点读英日文本并收藏生词。"
       form={
         <form className="form-stack" onSubmit={submit}>
-          <div className="section-row"><h2>翻译一段文字</h2>
+          <div className="section-row"><h2><Pixel name="pencil"/>翻译一段文字</h2>
             {origin && hasPerm('vocab.read') && <a className="text-btn small-copy" href={origin.deck ? studyHash(origin.deck, origin.word) : '#vocab'}>
               {origin.word ? '返回词卡' : origin.deck ? '返回本作词库' : '返回词汇列表'}
             </a>}
           </div>
-          <p className="muted">除了译文，还会提取值得记住的表达并自动记入历史。</p>
+          <p className="muted">自动提取实用表达，译文会存入历史记录。</p>
           <label>
             原文
-            <textarea rows={9} value={text} maxLength={5000} onChange={event => {
+            <textarea rows={6} value={text} maxLength={5000} onChange={event => {
               const next = event.target.value;
               if (recording && !matchingRecording(next)) {
                 const key = urlKey(recording.url);
@@ -334,7 +336,7 @@ function ScreenshotTranslation({ disabled, recalled, onStarted, onCompleted, act
         <form className="form-stack" onSubmit={submit}>
           <div className="section-row">
             <div>
-              <h2>翻译一张截图</h2>
+              <h2><Pixel name="ticket"/>翻译一张截图</h2>
               <p className="muted">支持<strong>右键直接粘贴</strong>、快捷键 <kbd>⌘ / Ctrl + V</kbd>、拖拽或选图。</p>
             </div>
           </div>
@@ -461,7 +463,7 @@ function ExpressionCorrection({ disabled, recalled, onStarted, onCompleted }: Ta
       placeholder="查看修改理由，以及不同语气下的地道说法。"
       form={
         <form className="form-stack" onSubmit={submit}>
-          <h2>让表达更自然</h2>
+          <h2><Pixel name="blossom"/>让表达更自然</h2>
           <p className="muted">输入一句想说的话，看看在这个情境下怎么说更合适。</p>
           <div className="form-row">
             <label>
@@ -698,10 +700,9 @@ export default function WorkbenchView({hash}: {hash:string}) {
 
   return (
     <div className="view-stack">
-      <ViewHeading
-        marker="03 / LANGUAGE LAB"
+      <RoomHeading room="workbench"
         title="AI 工作台"
-        description="翻译文字、截图和 PDF，也可以校对表达。PDF 在浏览器里排版，译文不进入历史记录。"
+        description="翻译文字、截图和 PDF，校对英日语表达。"
         action={quotaBadge ? <span className={`badge quota-pill ${quotaExhausted ? 'scene-drama' : 'lang-en'}`}>{quotaBadge}</span> : undefined}
       />
       {llmDisabled && <div className="notice config-notice" role="status"><Sparkles size={18} /><div><strong>AI 服务尚未配置</strong><p>请在服务端配置模型地址和密钥。词汇训练、点读和复习仍可使用。</p></div></div>}

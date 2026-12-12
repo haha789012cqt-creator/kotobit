@@ -1,11 +1,13 @@
-import { Check, CheckCircle2, KeyRound, Plus, Save, Shield, ShieldCheck, Sliders, Trash2, UserCheck, UserPlus, Users, UserX } from 'lucide-react';
+import { Check, CheckCircle2, KeyRound, Plus, Save, ShieldCheck, Sliders, Trash2, UserCheck, UserPlus, Users, UserX } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { admin, errorMessage } from '../lib/api';
 import type { AdminUserDetail, PermissionDef, PermissionKey, RoleDetail } from '../lib/api';
 import { useApp } from '../lib/settings';
 import { useLoad } from '../lib/ui';
-import { Empty, ErrorNotice, Loading, Modal, ViewHeading } from '../components/Ui';
+import { Empty, ErrorNotice, Loading, Modal } from '../components/Ui';
+import { RoomHeading } from '../rooms/RoomHeading';
+import { Pixel } from '../rooms/Pixel';
 
 type AdminTab = 'users' | 'roles';
 
@@ -502,7 +504,7 @@ function RoleCard({
       <div className="section-row">
         <div className="inline-wrap">
           <div className={`deck-icon ${isAdminRole ? '' : 'role-icon-alt'}`}>
-            {isAdminRole ? <ShieldCheck size={20} /> : <Shield size={19} />}
+            <Pixel name={isAdminRole ? 'crown' : 'sprout'} size={27} />
           </div>
           <div>
             <div className="inline-wrap">
@@ -620,10 +622,9 @@ export default function AdminView() {
 
   return (
     <div className="view-stack">
-      <ViewHeading
-        marker="05 / ADMIN CONSOLE"
+      <RoomHeading room="admin"
         title="后台管理"
-        description="查看注册用户、分配角色与功能权限、控制每日 AI 使用额度。"
+        description="管理账号、角色、权限与每日 AI 额度。"
         action={
           tab === 'users' ? (
             <button className="btn primary" onClick={() => setCreatingUser(true)}><UserPlus size={16} />新增用户</button>
@@ -634,10 +635,10 @@ export default function AdminView() {
       />
 
       <div className="stats-strip">
-        <div className="card stat"><div className="stat-icon"><Users size={19} /></div><div><p>注册用户</p><strong>{users.length}</strong></div></div>
-        <div className="card stat"><div className="stat-icon"><UserCheck size={19} /></div><div><p>启用中</p><strong>{activeCount}</strong></div></div>
-        <div className="card stat"><div className="stat-icon"><Shield size={19} /></div><div><p>角色数量</p><strong>{roles.length}</strong></div></div>
-        <div className="card stat"><div className="stat-icon"><Sliders size={19} /></div><div><p>今日全站 AI</p><strong>{totalAiToday}</strong></div></div>
+        <div className="card stat"><div className="stat-icon"><Pixel name="heart" size={27}/></div><div><p>注册用户</p><strong>{users.length}</strong></div></div>
+        <div className="card stat"><div className="stat-icon"><Pixel name="sprout" size={27}/></div><div><p>启用中</p><strong>{activeCount}</strong></div></div>
+        <div className="card stat"><div className="stat-icon"><Pixel name="crown" size={27}/></div><div><p>角色数量</p><strong>{roles.length}</strong></div></div>
+        <div className="card stat"><div className="stat-icon"><Pixel name="gem" size={27}/></div><div><p>今日全站 AI</p><strong>{totalAiToday}</strong></div></div>
       </div>
 
       <StoragePanel />

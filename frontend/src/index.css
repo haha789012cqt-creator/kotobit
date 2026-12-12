@@ -261,25 +261,8 @@ textarea { resize: vertical; }
 .pending-access h2 { font-size: 22px; }
 .pending-access p { max-width: 440px; line-height: 1.7; }
 
-/* ---------- Refined Editorial Hero Banner ---------- */
+/* ---------- Media shelf ---------- */
 .eyebrow, .micro-label { display: flex; align-items: center; gap: 8px; font: 700 11px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .12em; color: var(--blue); }
-.vocab-banner {
-  min-height: 176px; border-radius: 20px;
-  background:
-    radial-gradient(circle at 85% 20%, rgba(200, 75, 49, 0.12) 0%, transparent 48%),
-    radial-gradient(circle at 18% 85%, rgba(59, 73, 223, 0.11) 0%, transparent 52%),
-    linear-gradient(135deg, #ffffff 0%, #f5f6ff 55%, #fdf6f3 100%);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-sm);
-  position: relative; overflow: hidden; display: flex; align-items: center;
-}
-.banner-content { position: relative; z-index: 2; padding: 26px 32px; max-width: 620px; }
-.banner-content h1, .view-heading h1 { font-size: clamp(28px, 3.8vw, 40px); line-height: 1.15; letter-spacing: -.045em; margin-block: 8px 8px; font-weight: 800; color: var(--ink); }
-.banner-content h1 span { color: var(--blue); }
-.banner-content > p:not(.eyebrow) { color: var(--ink-soft); font-size: 14px; }
-.banner-languages { margin-top: 14px; }
-.anime-banner .banner-content { width: 100%; max-width: none; padding: clamp(18px, 3vw, 30px); }
-.anime-banner .banner-content h1 { margin: 0 0 14px; font-size: clamp(25px, 3vw, 34px); }
 .anime-works { min-width: 0; }
 .anime-works.has-cover { display: grid; grid-template-columns: minmax(245px, .85fr) minmax(0, 1.7fr); gap: 18px; align-items: start; }
 .anime-work-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 8px; }
@@ -310,41 +293,6 @@ textarea { resize: vertical; }
   .anime-works.has-cover .anime-work { min-height: 48px; padding: 7px 9px; gap: 2px; }
   .anime-work:only-child { grid-column: 1 / -1; }
 }
-.banner-pill {
-  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
-  font-size: 11px; font-weight: 700; border: 1px solid transparent;
-}
-.banner-pill small { font-weight: 500; opacity: .82; }
-.pill-en { background: var(--blue-soft); color: var(--blue-dark); border-color: #d7deff; }
-.pill-ja { background: var(--terra-soft); color: var(--terra-dark); border-color: #f4d6cc; }
-.pill-count { background: #fff; color: var(--ink-soft); border-color: var(--line); }
-
-.banner-art { position: absolute; inset: 0 0 0 auto; width: min(44%, 440px); pointer-events: none; }
-.art-orb { position: absolute; border-radius: 50%; filter: blur(30px); opacity: .55; }
-.art-orb-1 { width: 180px; height: 180px; background: #cfd8ff; right: 110px; top: -40px; }
-.art-orb-2 { width: 160px; height: 160px; background: #f8d4c8; right: 20px; bottom: -40px; }
-.art-card {
-  position: absolute; display: grid; align-content: space-between;
-  width: 118px; height: 126px; padding: 12px 14px; border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 12px 30px rgba(24, 24, 27, 0.08);
-}
-.art-card small { font: 700 9.5px/1 ui-monospace, monospace; letter-spacing: .08em; opacity: .72; }
-.art-card strong { font-size: 46px; line-height: 1; font-weight: 800; }
-.art-en { color: var(--blue-dark); left: 16%; top: 22px; transform: rotate(-6deg); }
-.art-en strong { font-family: Georgia, "Times New Roman", serif; }
-.art-ja { color: var(--terra-dark); left: 45%; top: 32px; transform: rotate(5deg); }
-.art-wave {
-  position: absolute; display: grid; place-items: center; right: 26px; bottom: 22px;
-  width: 48px; height: 48px; border-radius: 50%;
-  background: #fff; border: 1px solid var(--line); color: var(--blue); box-shadow: var(--shadow-sm);
-}
-
-.view-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; padding: 6px 0 14px; border-bottom: 1px solid var(--line); }
-.view-heading h1 { font-size: clamp(26px, 3.5vw, 36px); margin-block: 6px 4px; }
-.view-heading p:not(.eyebrow) { color: var(--muted); }
-.view-heading > .btn { flex: none; }
-
 /* ---------- Vocab View ---------- */
 .filter-card { padding: 0 16px; }
 .filter-hierarchy-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 11px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -1040,9 +988,6 @@ kbd { font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; bord
   .main { padding: 16px 12px calc(72px + env(safe-area-inset-bottom)); }
   .audio-toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
   .view-stack { gap: 15px; }
-  .vocab-banner { min-height: 148px; }
-  .banner-content { padding: 20px; }
-  .banner-art { display: none; }
   .vocab-grid { display: flex; flex-direction: column; gap: 14px; }
   .word-list, .vocab-work-area { width: 100%; }
   .vocab-grid:not(.mobile-detail) .vocab-work-area { order: -1; }

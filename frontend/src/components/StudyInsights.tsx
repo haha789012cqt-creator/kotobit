@@ -1,8 +1,6 @@
-import {
-  ArrowRight, BarChart3, Calendar, CheckCircle2,
-  Flame, Settings2, Sparkles, Target,
-} from 'lucide-react';
+import { ArrowRight, Calendar, Settings2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { Pixel } from '../rooms/Pixel';
 import { PlanEditor } from './PlanEditor';
 import { errorMessage, review } from '../lib/api';
 import type { Deck, ReviewAnalytics, StudyPlanDetail } from '../lib/api';
@@ -41,13 +39,13 @@ export function StudyPlanBanner({
     <section className="card study-plan-card stack">
       <div className="section-row">
         <div className="inline-wrap">
-          <span className="plan-icon"><Target size={18} /></span>
+          <span className="plan-icon"><Pixel name="sprout" size={35}/></span>
           <div>
             <strong>今日学习计划</strong>
             <p className="muted small-copy">
               {plan.active_deck
                 ? <>主攻词书：<b>{plan.active_deck.name}</b>（已掌握 {plan.active_deck.mastered_count}/{plan.active_deck.total_words} · {deckPct}%{plan.active_deck.estimated_days_left ? ` · 预计 ${plan.active_deck.estimated_days_left} 天完成` : ''}）</>
-                : '尚未选定主攻词书，点右侧「调整计划」选一本开始每日打卡'}
+                : '在「调整计划」里选一本主攻词书。'}
             </p>
           </div>
         </div>
@@ -126,10 +124,10 @@ export function AnalyticsPanel() {
   return (
     <section className="stack">
       <div className="analytics-kpis">
-        <div className="mini-stat accent"><span><Flame size={13} /> 连续打卡</span><strong>{totals.streak} 天</strong></div>
-        <div className="mini-stat"><span><CheckCircle2 size={13} /> 90 天留存率</span><strong>{totals.retention_rate.toFixed(0)}%</strong></div>
-        <div className="mini-stat"><span><Sparkles size={13} /> 累计掌握</span><strong>{totals.total_mastered} 词</strong></div>
-        <div className="mini-stat"><span><BarChart3 size={13} /> 90 天总练习</span><strong>{totals.total_reviews_period} 次</strong></div>
+        <div className="mini-stat accent"><span><Pixel name="heart" /> 连续打卡</span><strong>{totals.streak} 天</strong></div>
+        <div className="mini-stat"><span><Pixel name="sprout" /> 90 天留存率</span><strong>{totals.retention_rate.toFixed(0)}%</strong></div>
+        <div className="mini-stat"><span><Pixel name="star" /> 累计掌握</span><strong>{totals.total_mastered} 词</strong></div>
+        <div className="mini-stat"><span><Pixel name="pencil" /> 90 天总练习</span><strong>{totals.total_reviews_period} 次</strong></div>
       </div>
 
       <div className="card heatmap-card stack">
@@ -152,7 +150,7 @@ export function AnalyticsPanel() {
         </div>
       </div>
 
-      <div className="card stack" style={{ padding: 20 }}>
+      <div className="card stack deck-progress-card">
         <div className="section-row">
           <strong>各词库掌握进度</strong>
           <span className="muted small-copy">按活跃学习进度优先排序（已掌握 / 学习中 / 总词数）</span>
