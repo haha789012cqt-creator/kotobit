@@ -9,9 +9,6 @@
   gap: 16px;
   min-width: 0;
 }
-body:has(.view-stack > div:not([hidden]) > .pdf-lab) {
-  background: #f4f6fa;
-}
 .pdf-lab .card {
   border-color: var(--pdf-line);
   box-shadow: 0 2px 4px #26345208;
@@ -275,6 +272,7 @@ body:has(.view-stack > div:not([hidden]) > .pdf-lab) {
   border-radius: 16px;
   position: sticky;
   top: 78px;
+  scroll-margin-top: 78px;
 }
 .pdf-preview .segments {
   background: #d5ddeb;
@@ -292,6 +290,11 @@ body:has(.view-stack > div:not([hidden]) > .pdf-lab) {
 }
 .pdf-paper[data-zoom='true'] .pdf-sheet {
   width: 175%;
+}
+@media (min-width: 901px) {
+  .pdf-preview:has(.pdf-crop-bar) .pdf-paper {
+    max-height: clamp(280px, calc(100dvh - 330px), 820px);
+  }
 }
 .pdf-sheet {
   position: relative;

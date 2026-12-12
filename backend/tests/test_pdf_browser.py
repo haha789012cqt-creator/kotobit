@@ -129,8 +129,9 @@ def test_pdf_requires_text_translation_permission(client, url):
         assert not page.locator(".pdf-lab").count()
 
 
+@pytest.mark.parametrize("width,height", [(1230, 900), (390, 844)])
 def test_scanned_page_sends_only_the_selected_crop_and_exports_selectable_text(
-    client, url, settings, admin_credentials, monkeypatch
+    client, url, settings, admin_credentials, monkeypatch, width, height
 ):
     from PIL import Image, ImageDraw
     from reportlab.lib.utils import ImageReader
@@ -163,7 +164,7 @@ def test_scanned_page_sends_only_the_selected_crop_and_exports_selectable_text(
     settings.LLM_API_KEY = SecretStr("local-test")
     monkeypatch.setattr(llm, "translate_image", image_call)
     with pw.sync_playwright() as api, api.chromium.launch(channel="chrome") as browser:
-        page = browser.new_page(viewport={"width": 1230, "height": 900})
+        page = browser.new_page(viewport={"width": width, "height": height})
         page.set_default_timeout(7500)
         assert page.request.post(url + "/api/auth/login", data=admin_credentials).ok
         page.goto(url + "/#workbench?tab=pdf")
@@ -171,6 +172,7 @@ def test_scanned_page_sends_only_the_selected_crop_and_exports_selectable_text(
         page.get_by_role("button", name="框选文字").click()
         bounds = page.locator(".pdf-sheet canvas").bounding_box()
         x, y = bounds["x"], bounds["y"]
+        assert 0 < y and y + 0.17 * bounds["height"] < height
         page.mouse.move(x + 0.08 * bounds["width"], y + 0.08 * bounds["height"])
         page.mouse.down()
         page.mouse.move(x + 0.43 * bounds["width"], y + 0.17 * bounds["height"], steps=10)

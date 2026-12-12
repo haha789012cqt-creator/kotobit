@@ -44,6 +44,7 @@ export function Preview({
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(true);
   const [painted, setPainted] = useState(false);
+  const preview = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const change = translated ? edit : null;
   useEffect(() => {
@@ -84,7 +85,7 @@ export function Preview({
     };
   }, [client, page, change, revision]);
   return (
-    <div className="pdf-preview">
+    <div className="pdf-preview" ref={preview}>
       <div className="pdf-bar">
         <div className="segments compact">
           <button aria-pressed={!translated} onClick={() => setTranslated(false)}>
@@ -105,6 +106,8 @@ export function Preview({
             disabled={busy || !!error}
             aria-pressed={selecting}
             onClick={() => {
+              // Reveal the drawing surface without resetting a zoomed page's own scroll position.
+              if (!selecting) preview.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
               setSelecting(!selecting);
               setWarning('');
             }}
