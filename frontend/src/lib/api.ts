@@ -404,7 +404,7 @@ const errorLabels: Record<string, string> = {
 
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : '操作未完成，请重试。';
 
-async function request<Result>(path: string, init?: RequestInit): Promise<Result> {
+export async function request<Result>(path: string, init?: RequestInit): Promise<Result> {
   let response: Response;
   try { response = await fetch(`/api${path}`, { credentials: 'same-origin', ...init }); }
   catch (error) {

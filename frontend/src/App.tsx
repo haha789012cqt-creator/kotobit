@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, BookOpenText, ChevronDown, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { AudioLines, BookOpen, BookOpenText, ChevronDown, Gamepad2, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError, auth, decks, health, tts } from './lib/api';
@@ -13,16 +13,21 @@ import AuthView from './views/AuthView';
 import VocabView from './views/VocabView';
 
 const ReviewView = lazy(() => import('./views/ReviewView'));
+const ArcadeView = lazy(() => import('./views/ArcadeView'));
 const ReadingView = lazy(() => import('./views/ReadingView'));
 const WorkbenchView = lazy(() => import('./views/WorkbenchView'));
 const PacksView = lazy(() => import('./views/PacksView'));
 const AdminView = lazy(() => import('./views/AdminView'));
 
-type Page = 'vocab' | 'review' | 'reading' | 'workbench' | 'packs' | 'admin';
+type Page = 'vocab' | 'review' | 'arcade' | 'reading' | 'workbench' | 'packs' | 'admin';
+const compactLabels: Record<Page, string> = {
+  vocab: '词汇', review: '复习', arcade: '游戏厅', reading: '阅读', workbench: '翻译', packs: '词库', admin: '管理',
+};
 
 const allNav = [
   { id: 'vocab' as const, label: '词汇训练', icon: BookOpen, View: VocabView, check: (has: (p: PermissionKey) => boolean) => has('vocab.read') },
   { id: 'review' as const, label: '刷题复习', icon: RotateCcw, View: ReviewView, check: (has: (p: PermissionKey) => boolean) => has('review.use') },
+  { id: 'arcade' as const, label: '游戏厅', icon: Gamepad2, View: ArcadeView, check: (has: (p: PermissionKey) => boolean) => has('vocab.read') },
   { id: 'reading' as const, label: '阅读理解', icon: BookOpenText, View: ReadingView, check: (has: (p: PermissionKey) => boolean) => has('vocab.read') },
   {
     id: 'workbench' as const,
@@ -273,6 +278,8 @@ export function App() {
         <a
           key={id}
           href={`#${id}`}
+          aria-label={label}
+          data-short={compactLabels[id]}
           className={id === 'admin' ? 'nav-admin' : undefined}
           aria-current={activePageId === id ? 'page' : undefined}
         >
@@ -352,7 +359,7 @@ export function App() {
         {activeNav ? (
           <ViewBoundary key={`${user.id}/${activeNav.id}`}>
             <Suspense fallback={<Loading label="正在打开页面…" />}>
-              {activeNav.id === 'vocab' ? <VocabView hash={hash} /> : <activeNav.View key={activeNav.id} />}
+              <activeNav.View key={activeNav.id} hash={hash} />
             </Suspense>
           </ViewBoundary>
         ) : (
