@@ -1,0 +1,115 @@
+.private-link,
+.private-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-width: 0;
+}
+.main[data-room] .private-link,
+.main[data-room] .private-screen,
+.main[data-room] .private-line {
+  background: linear-gradient(112deg, #fff9eb, #fff 65%, #eaf8ff);
+  padding: 18px 21px;
+  border-color: #dfc898;
+}
+.private-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+.private-link > span {
+  flex: 1;
+  min-width: 135px;
+}
+.private-link strong,
+.private-bar strong {
+  font-weight: 750;
+  font-size: 16px;
+}
+.private-bar small,
+.private-link small,
+.private-bar strong,
+.private-link b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.private-bar small,
+.private-link small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.private-link b {
+  color: #82410a;
+  font-size: 13px;
+}
+.private-screen,
+.private-line {
+  grid-template-columns: minmax(0, 1fr);
+  scroll-margin-top: 80px;
+  overflow-wrap: anywhere;
+}
+.private-screen video,
+.private-line video {
+  width: 100%;
+  max-height: 70dvh;
+  aspect-ratio: 16/9;
+  background: #111c36;
+  border-radius: 12px;
+}
+.private-screen .field,
+.private-line .field {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.private-episodes {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.private-episodes button {
+  position: relative;
+  border-radius: 9px;
+  border: 1px solid #c6d8ef;
+  background: white;
+  box-shadow: 0 2px #d6e1ef;
+  min-height: 38px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.private-episodes button[aria-pressed='true'] {
+  background: var(--gold);
+  border-color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+.private-episodes button:hover {
+  border-color: var(--ink);
+}
+.private-episodes i {
+  position: absolute;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--blue);
+  left: calc(50% - 2px);
+}
+@media (max-width: 760px) {
+  .private-episodes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .main[data-room] .private-link,
+  .main[data-room] .private-screen,
+  .main[data-room] .private-line {
+    padding: 14px;
+  }
+  .private-bar button.primary {
+    flex: 1 0 auto;
+  }
+  .private-link strong,
+  .private-bar strong {
+    font-size: 14px;
+  }
+}

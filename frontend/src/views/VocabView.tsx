@@ -25,6 +25,7 @@ import { VocabBanner } from '../components/VocabBanner';
 import { RoomHeading } from '../rooms/RoomHeading';
 import { Pixel } from '../rooms/Pixel';
 import { VoiceCard } from '../components/VoiceCard';
+import { PrivateSeries, PrivateExcerpt, SeriesLink, usePrivateEdition, activeEdition } from '../components/PrivateSeries';
 import { recordingsFor, type Recording, type RecordingScope } from '../lib/recordings';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 import './card-navigation.css';
@@ -135,7 +136,7 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
 }
 
 function WordStage({
-  word, shareDeck, activeDeckId, activeOwner, preferredExample, clips,
+  word, shareDeck, activeDeckId, activeOwner, preferredExample, clips, privateClipPlayer,
   onSelectWordId,
   onUpdate,
   onInspectToken,
@@ -146,6 +147,7 @@ function WordStage({
   activeOwner?: number;
   preferredExample?: number;
   clips?: Recording[];
+  privateClipPlayer?: React.ReactNode;
   onSelectWordId: (id: number) => void;
   onUpdate: (word: Word) => void;
   onInspectToken: (token: Token) => void;
@@ -248,6 +250,7 @@ function WordStage({
       {word.dictionary_credit && <DictionaryCredit credit={word.dictionary_credit} />}
       {word.notes && <p className="word-notes">{word.notes}</p>}
     </section>
+    {privateClipPlayer}
     {!!clips?.length && <VoiceCard word={word.text} clips={clips} />}
     {!examFirst && extras}
     <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div>{canWrite && <button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button>}</div>
@@ -310,6 +313,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const [openVideoDeck, setOpenVideoDeck] = useState<string | null>(null);
   const pendingScrollIdRef = useRef<number | undefined>(initialPos?.wordId);
   const selectedDeck = deckList.find(item => item.id === deck);
+  const edition = usePrivateEdition(selectedDeck);
+  const focusSeason = !!(link && 'deck' in link && link.deck === deck && link.view === 'season');
   const examBook = selectedDeck?.is_public && typeof selectedDeck.meta?.exam === 'string' ? selectedDeck : undefined;
   const shelfLabel = examBook ? '插画' : '推荐';
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -331,7 +336,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     return word.deck_ids.flatMap(id => byWork.get(id)?.get(word.text) ?? []);
   }
   const biliCount = useMemo(() => [...voices.values()].filter(clips => clips.some(c => c.bvid)).length, [voices]);
-  const scope = mode === 'words' && voices.size ? recordingScope : undefined;
+  const seasonWords = activeEdition(selectedDeck)?.words ?? 0;
+  const scope = mode === 'words' && (recordingScope === 'season' ? seasonWords : voices.size) ? recordingScope : undefined;
   const hasShelf = !!selectedDeck && (selectedDeck.meta?.has_local_video === true ||
     selectedDeck.id === 'en-scene-clips' || selectedDeck.id === 'ja-scene-clips');
   const showShelf = mode === 'words' && hasShelf && (selectedDeck?.is_public
@@ -367,7 +373,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         if (controller.signal.aborted || window.location.hash !== hash) return;
         const bookmark = positionsRef.current[positionKey(targetDeck.id, nextLang)];
         setMode('words');
-        const scoped = (linkView === 'bili' || linkView === 'voices') && recordingsFor(targetDeck).size ? linkView : undefined;
+        const scoped = linkView === 'season' && activeEdition(targetDeck)?.words ? 'season'
+          : (linkView === 'bili' || linkView === 'voices') && recordingsFor(targetDeck).size ? linkView : undefined;
         setRecordingScope(scoped);
         setDeck(targetDeck.id);
         setCategory(targetDeck.category);
@@ -378,7 +385,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         pendingScrollIdRef.current = undefined;
         focusLinkedWord.current = located?.word_id ?? null;
         setMobileDetail(Boolean(scoped || located || targetDeck.meta?.has_local_video));
-        setOpenVideoDeck(!located && targetDeck.category === 'anime' ? targetDeck.id : null);
+        setOpenVideoDeck(!located && linkView !== 'season' && targetDeck.category === 'anime' ? targetDeck.id : null);
         setLinkResult({ hash });
       } catch (error) {
         if (!controller.signal.aborted && window.location.hash === hash) {
@@ -618,7 +625,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
 
   function openSceneDeck(item: Deck) {
     if (byWork.get(item.id)?.size) {
-      const target = studyHash(item.id) + '&view=bili';
+      const target = studyHash(item.id) + (activeEdition(item) ? '&view=season' : '&view=bili');
       if (window.location.hash !== target) window.location.hash = target;
       else setOpenVideoDeck(item.id);
       return;
@@ -689,7 +696,9 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const previews = !showShelf && mode === 'words' && selectedDeck && <OfficialDeckVideos key={`trailers:${selectedDeck.id}`} deck={selectedDeck}
     word={current?.text} lang={lang || undefined} onPick={selectCueWord} />;
   const currentClips = current && clipsFor(current);
+  const editionClips = current?.is_public && edition.byWord.get(current.text);
   return <div className="view-stack">
+    {!activeEdition(selectedDeck) && <SeriesLink decks={deckList}/>}
     <div className="vocab-shelf" data-folded={compact}>
       {!compact && (examBook ? (
         <RoomHeading room="vocab" title={examBook.name.split(' · ')[0]}
@@ -773,12 +782,16 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     </Suspense>}
     {!showShelf && mode === 'words' && selectedDeck?.is_public && selectedDeck.meta?.has_episode_library === true &&
       <EpisodeStudy key={`episodes:${selectedDeck.id}`} deckId={selectedDeck.id} />}
-    {voices.size > 0 && mode === 'words' && selectedDeck ? <>
+    {edition.error && <ErrorNotice message="本期放映目录暂时不可用，换片后请刷新页面。" retry={edition.retry} />}
+    {edition.data && !showShelf && mode === 'words' && <PrivateSeries key={edition.data.revision}
+      edition={edition.data} focus={focusSeason}/>}
+    {(voices.size > 0 || seasonWords > 0) && mode === 'words' && selectedDeck ? <>
       <section id="listening-tools" className="card listen-tools" tabIndex={-1} aria-label="原声词表">
         <strong><Pixel name="ticket" size={26} />{selectedDeck.name.match(/《[^》]+》/)?.[0] ?? selectedDeck.name}</strong>
         <div className="segments" role="group" aria-label="片源筛选">
           <button aria-pressed={!scope} onClick={() => changeRecordings()}>全部 {selectedDeck.word_count}</button>
-          <button aria-pressed={scope === 'voices'} onClick={() => changeRecordings('voices')}>有原声 {voices.size}</button>
+          {!!seasonWords && <button aria-pressed={scope === 'season'} onClick={() => changeRecordings('season')}>正片 {seasonWords}</button>}
+          {!!voices.size && <button aria-pressed={scope === 'voices'} onClick={() => changeRecordings('voices')}>有原声 {voices.size}</button>}
           {!!biliCount && <button aria-pressed={scope === 'bili'} onClick={() => changeRecordings('bili')}>B 站 {biliCount}</button>}
         </div>
       </section>
@@ -813,6 +826,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
             return <button type="button" className={`word-row ${word.id === current?.id ? 'selected' : ''}`} key={word.id} aria-pressed={word.id === current?.id} onClick={() => { browseManually(); setPinned(undefined); setSelected(word.id); showDetail(); }}>
               <span className={`mastery-dot mastery-${mastery}`} title={masteryTitle} />
               <div><div className="inline-wrap"><LangBadge lang={word.lang} /><strong lang={word.lang}>{word.text}</strong>
+                {edition.byWord.has(word.text) && <small className="badge voice-badge">正片</small>}
                 {firstClip && (firstClip.bvid
                   ? <small className="badge voice-badge bv">B 站</small> : <small className="badge voice-badge">原声</small>)}</div><span>{word.meaning_zh}</span></div><ChevronRight size={16} /></button>;
           })}</div>}
@@ -848,6 +862,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
             <WordStage
               key={`${deck}-${current.id}-${scope ?? ''}`}
               clips={currentClips}
+              privateClipPlayer={editionClips && <PrivateExcerpt word={current.text} points={editionClips}/>}
               word={current} activeDeckId={deck} activeOwner={selectedDeck?.is_public === false ? userId : undefined}
               preferredExample={link && 'deck' in link && link.deck === deck && link.word === current.text ? link.example :
                 privateClip?.deck === deck && privateClip.word === current.id ? privateClip.example : undefined}

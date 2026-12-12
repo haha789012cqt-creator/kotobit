@@ -1,7 +1,7 @@
 import type { Deck, QuizVideoCue } from './api';
 
 export type Recording = QuizVideoCue & { hint?: string; work: string };
-export type RecordingScope = 'bili' | 'voices';
+export type RecordingScope = 'bili' | 'voices' | 'season';
 
 export function mediaUrls(clip: QuizVideoCue) {
   if (

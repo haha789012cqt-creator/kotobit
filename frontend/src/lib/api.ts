@@ -446,7 +446,7 @@ function query(params: object = {}) {
 }
 type PageFilters = { limit?: number; offset?: number };
 type ExampleFilters = PageFilters & { lang?: Lang; q?: string; source_type?: SourceType };
-type WordFilters = ExampleFilters & { deck_id?: string; recordings?: 'voices' | 'bili' };
+type WordFilters = ExampleFilters & { deck_id?: string; recordings?: 'voices' | 'bili' | 'season' };
 
 export const health = (signal?: AbortSignal) => request<Health>('/health', { signal });
 

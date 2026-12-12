@@ -1,5 +1,5 @@
 export type StudyLink =
-  { deck: string; word?: string; example?: number; view?: 'scenes' | 'voices' | 'bili' } | { invalid: true };
+  { deck: string; word?: string; example?: number; view?: 'scenes' | 'voices' | 'bili' | 'season' } | { invalid: true };
 
 export function studyHash(deck: string, word?: string, example?: number) {
   const params = new URLSearchParams({ deck });
@@ -20,7 +20,7 @@ export function parseStudyLink(hash: string): StudyLink | null {
     !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(deck) ||
     deck.length > 120 ||
     params.getAll('view').length > 1 ||
-    (view !== null && ((view !== 'scenes' && view !== 'voices' && view !== 'bili') || word !== null)) ||
+    (view !== null && ((view !== 'scenes' && view !== 'voices' && view !== 'bili' && view !== 'season') || word !== null)) ||
     params.getAll('example').length > 1 ||
     (example !== null && (!word || !/^[1-9]\d*$/.test(example) || !Number.isSafeInteger(Number(example)))) ||
     params.getAll('word').length > 1 ||
