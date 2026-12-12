@@ -76,3 +76,26 @@ def test_document_batch_enforces_identity_permission_limits_and_quota(client, ga
     assert peer.post(API, json=body).status_code == 200
     assert peer.post(API, json=body).status_code == 429
     assert len(calls) == 1
+
+
+def test_scan_crop_requires_vision_and_never_enters_history(client, gateway):
+    api = "/api/ai/translate-document-image"
+    calls = gateway({"original_text": "Deep sea", "detected_lang": "en", "translation": "深海"})
+    peer, user = register(client.app, "18217778911")
+    data = {"expected_user_id": str(user["id"]), "target_lang": "zh"}
+    files = {"image": ("region.jpg", b"\xff\xd8\xffsample", "image/jpeg")}
+    patch_user(client, user, permissions_override=["ai.translate"], daily_ai_quota_override=2)
+    assert peer.post(api, data=data, files=files).status_code == 403
+    patch_user(client, user, permissions_override=["ai.translate", "ai.vision"], daily_ai_quota_override=2)
+    assert peer.post(api, data=data | {"expected_user_id": "99999"}, files=files).status_code == 409
+    assert (
+        peer.post(api, data=data, files={"image": ("wrong.jpg", b"not a jpg", "image/jpeg")}).status_code == 400
+    )
+    assert not calls
+    result = peer.post(api, data=data, files=files)
+    assert result.json() == {"original_text": "Deep sea", "translation": "深海"}
+    assert len(calls) == 1 and peer.get("/api/auth/me").json()["ai_used_today"] == 1
+    assert peer.get("/api/ai/history").json()["total"] == 0
+    gateway({"original_text": "", "detected_lang": "en", "translation": ""})
+    assert peer.post(api, data=data, files=files).status_code == 502
+    assert peer.get("/api/auth/me").json()["ai_used_today"] == 1

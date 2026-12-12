@@ -127,6 +127,32 @@ async def translate_document(
     return {"translations": output}
 
 
+@router.post("/translate-document-image")
+async def translate_document_image(
+    image: Annotated[UploadFile, File()], target_lang: Annotated[TargetLanguage, Form()],
+    expected_user_id: Annotated[int, Form(gt=0)], conn: Db, user: VisionUser, response: Response,
+) -> dict[str, str]:
+    if "ai.translate" not in user.permissions:
+        raise HTTPException(403, "Permission denied")
+    if user.id != expected_user_id:
+        raise HTTPException(409, "Translation account changed")
+    data = await image.read(2 * 1024**2 + 1)
+    if len(data) > 2 * 1024**2:
+        raise HTTPException(413, "选区太大，请缩小选区。")
+    if image.content_type != "image/jpeg" or not data.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(400, "无效的选区图片。")
+    response.headers["Cache-Control"] = "private, no-store"
+
+    async def read_crop() -> dict[str, str]:
+        result = await llm.translate_image(data, "image/jpeg", target_lang)
+        source, translated = result["original_text"].strip(), result["translation"].strip()
+        if not source or not translated or len(translated) > 8000 or "\x00" in translated:
+            raise llm.LLMUpstreamError("未识别到完整文字，请调整选区。")
+        return {"original_text": source, "translation": translated}
+
+    return await _from_llm(conn, user, "vision", read_crop)
+
+
 async def _read_thumbnail(upload: UploadFile) -> tuple[bytes, str]:
     extension = THUMBNAIL_EXTENSIONS.get(upload.content_type or "")
     if extension is None:
