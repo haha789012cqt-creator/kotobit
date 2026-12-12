@@ -596,6 +596,18 @@ class WordPage(BaseModel):
     offset: int
 
 
+class MistakeWord(WordDetail):
+    wrong_count: int
+    last_wrong_at: str | None
+
+
+class MistakePage(BaseModel):
+    items: list[MistakeWord]
+    total: int
+    limit: int
+    offset: int
+
+
 class ReviewCard(WordDetail):
     interval_previews: dict[int, str]
 

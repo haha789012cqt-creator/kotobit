@@ -16,7 +16,7 @@ from ..fsrs import MASTERED_STABILITY_DAYS, NEW, RELEARNING, REVIEW, preview_int
 from ..schemas import (
     MAX_SQLITE_INTEGER, DeckProgress, ForecastDay, Lang, QuizCard, ReviewAnalytics, ReviewCard, ReviewForecast,
     ReviewState, ReviewSubmit,
-    ReviewWordRequest, StudyJournal, StudyPlanDetail, StudyPlanPatch, StudyPostcard, WordPage,
+    ReviewWordRequest, StudyJournal, StudyPlanDetail, StudyPlanPatch, StudyPostcard, MistakePage,
 )
 from ..video_quiz import select_video_example, verified_video_cues
 from . import Db, PageLimit, PageOffset
@@ -25,9 +25,15 @@ router = APIRouter(prefix="/review", tags=["review"])
 Reviewer = Annotated[User, Depends(require_permission("review.use"))]
 MASTERED_STATE = f"(r.state = {REVIEW} AND r.stability >= {MASTERED_STABILITY_DAYS})"
 LEARNING_STATE = f"(r.state > {NEW} AND NOT {MASTERED_STATE})"
-MISTAKE_STATE = f"(r.lapses >= 1 OR r.state = {RELEARNING})"
 DUE_STATE = f"(r.state > {NEW} AND r.due_at <= ?)"
 ZAP_DAYS = 3650
+# A failed first attempt does not increment FSRS lapses. Count the actual ratings too.
+MISTAKE_HISTORY = """LEFT JOIN (
+    SELECT word_id, count(*) AS misses, max(reviewed_at) AS last_wrong_at
+    FROM user_review_logs WHERE user_id = ? AND rating = 1 AND reviewed_at < ? GROUP BY word_id
+) m ON m.word_id = r.word_id"""
+MISTAKE_STATE = f"""(r.state > {NEW} AND NOT (r.state = {REVIEW} AND r.stability = {ZAP_DAYS})
+                     AND (r.lapses >= 1 OR r.state = {RELEARNING} OR m.misses > 0))"""
 DEFAULT_DAILY_NEW_GOAL = 20
 DEFAULT_DAILY_REVIEW_GOAL = 40
 # Stored timestamps are UTC. Remove fractions before SQLite can round a late review into the next day.
@@ -521,14 +527,19 @@ def unmaster_word(payload: ReviewWordRequest, conn: Db, user: Reviewer) -> Revie
         return ReviewState.model_validate(new_review_state(word["created_at"]))
 
 
-@router.get("/mistakes", response_model=WordPage)
+@router.get("/mistakes", response_model=MistakePage)
 def review_mistakes(
     conn: Db, user: Reviewer, lang: Lang | None = None, deck_id: str | None = None,
-    limit: PageLimit = 40, offset: PageOffset = 0,
+    limit: PageLimit = 40, offset: PageOffset = 0, scope: Literal["all", "recent", "due"] = "all",
+    q: Annotated[str, Query(max_length=200)] = "", expected_user_id: int | None = None,
 ) -> JsonObject:
+    _check_round_owner(user, expected_user_id)
+    now = datetime.now(UTC)
+    midnight = study_day_start(now)
     conn.execute("BEGIN")
-    filters = f"FROM user_review_states r JOIN words w ON w.id = r.word_id WHERE r.user_id = ? AND {VISIBLE_WORD} AND {MISTAKE_STATE}"
-    params: list[int | str] = [user.id, user.id]
+    filters = f"""FROM user_review_states r JOIN words w ON w.id = r.word_id {MISTAKE_HISTORY}
+                  WHERE r.user_id = ? AND {VISIBLE_WORD} AND {MISTAKE_STATE}"""
+    params: list[int | str] = [user.id, utc_timestamp(midnight + timedelta(days=1)), user.id, user.id]
     if deck_id is not None:
         filters += f""" AND EXISTS (SELECT 1 FROM deck_words dw JOIN decks d ON d.id = dw.deck_id
                                     WHERE dw.word_id = w.id AND dw.deck_id = ? AND {VISIBLE_DECK})"""
@@ -536,9 +547,22 @@ def review_mistakes(
     if lang is not None:
         filters += " AND w.lang = ?"
         params.append(lang)
+    if q.strip():
+        filters += " AND (instr(lower(w.text), ?) OR instr(lower(w.reading), ?) OR instr(lower(w.meaning_zh), ?))"
+        params.extend([q.strip().translate(SQLITE_LOWER)] * 3)
+    if scope == "recent":
+        filters += " AND m.last_wrong_at >= ?"
+        params.append(utc_timestamp(midnight - timedelta(days=6)))
+    elif scope == "due":
+        filters += " AND r.due_at <= ?"
+        params.append(utc_timestamp(now))
+    order = {"all": "wrong_count DESC", "recent": "last_wrong_at DESC", "due": "r.due_at"}[scope]
     total = conn.execute(f"SELECT count(*) {filters}", params).fetchone()[0]
-    rows = conn.execute(f"""SELECT w.* {filters} ORDER BY r.lapses DESC, r.difficulty DESC, r.last_review_at DESC, w.id
-                             LIMIT ? OFFSET ?""", (*params, limit, offset)).fetchall()
+    rows = conn.execute(
+        f"""SELECT w.*, max(r.lapses, coalesce(m.misses, 1)) AS wrong_count, m.last_wrong_at
+            {filters} ORDER BY {order}, r.difficulty DESC, r.last_review_at DESC, w.id LIMIT ? OFFSET ?""",
+        (*params, limit, offset),
+    ).fetchall()
     return dict(items=word_details(conn, rows, user.id), total=total, limit=limit, offset=offset)
 
 
@@ -575,8 +599,9 @@ def review_analytics(conn: Db, user: Reviewer, days: Annotated[int, Query(ge=7, 
         f"""SELECT count(*) FILTER (WHERE {MASTERED_STATE}) AS total_mastered,
                    count(*) FILTER (WHERE {LEARNING_STATE}) AS total_learning,
                    count(*) FILTER (WHERE {MISTAKE_STATE}) AS total_mistakes
-            FROM user_review_states r JOIN words w ON w.id = r.word_id WHERE r.user_id = ? AND {VISIBLE_WORD}""",
-        (user.id, user.id),
+            FROM user_review_states r JOIN words w ON w.id = r.word_id {MISTAKE_HISTORY}
+            WHERE r.user_id = ? AND {VISIBLE_WORD}""",
+        (user.id, end, user.id, user.id),
     ).fetchone()
     _, new_goal, _ = _study_preferences(conn, user.id)
     return ReviewAnalytics(
