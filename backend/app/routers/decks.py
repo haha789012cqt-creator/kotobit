@@ -11,6 +11,7 @@ from ..episode_library import EpisodeLesson, LearningEpisode, installed_episodes
 from ..db import SEED_DECK_IDS, reserved_deck_id, utc_timestamp
 from ..scene_library import scene_page
 from ..video_quiz import recording_index
+from ..private_library import available, indexed_words
 from ..schemas import DeckCreate, Lang, ScenePage, Slug
 from . import Db, PageLimit, PageOffset
 
@@ -29,17 +30,22 @@ def list_decks(conn: Db, user: Reader) -> list[JsonObject]:
            LEFT JOIN user_review_states r ON r.word_id = w.id AND r.user_id = ?
            WHERE {VISIBLE_DECK} GROUP BY d.id ORDER BY d.created_at, d.id""", (utc_timestamp(), user.id, user.id, user.id),
     )]
+    active = available(conn, user)
     for deck in decks:
         meta = deck["meta"]
         meta.pop("recordings", None)
+        meta.pop("private_series", None)
+        if active and active["deck_id"] == deck["id"] and deck["is_public"]:
+            meta["private_series"] = {"title": active["title"], "count": len(active["episodes"]),
+                                      "revision": active["revision"], "word_count": len(indexed_words(active))}
         if deck["is_public"] and deck["category"] == "anime":
             clips = recording_index(deck["id"], meta)
             if clips:
-                available = conn.execute(
+                available_words = conn.execute(
                     """SELECT w.text FROM words w JOIN deck_words dw ON dw.word_id=w.id
                        WHERE dw.deck_id=? AND w.owner_user_id IS NULL""", (deck["id"],)
                 )
-                meta["recordings"] = {w["text"]: clips[w["text"]] for w in available if w["text"] in clips}
+                meta["recordings"] = {w["text"]: clips[w["text"]] for w in available_words if w["text"] in clips}
     return decks
 
 

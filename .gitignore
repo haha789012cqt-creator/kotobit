@@ -26,3 +26,6 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# Local study video masters, subtitles and prepared rotation bundles
+/local-library/

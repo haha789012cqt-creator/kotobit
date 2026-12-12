@@ -14,6 +14,7 @@ from ..catalog import (
 from ..db import ensure_personal_deck
 from ..fsrs import MASTERED_STABILITY_DAYS, NEW, REVIEW
 from ..video_quiz import recording_index
+from ..private_library import available, indexed_words
 from ..schemas import (
     DictionarySave, ExampleCreate, ExampleDetail, ExampleSearchHit, Lang, MasteryBatchRequest, MasteryBatchResponse, MasteryStatus,
     SourceType, WordCreate, WordDetail, WordInput, WordLookupResult, WordPage, WordPatch, WordSaveResult, WordSummary,
@@ -51,7 +52,7 @@ def list_words(
     conn: Db, user: Reader, deck_id: str | None = None, lang: Lang | None = None,
     q: SearchQuery | None = None, source_type: SourceType | None = None,
     limit: PageLimit = 20, offset: PageOffset = 0,
-    recordings: Literal["voices", "bili"] | None = None,
+    recordings: Literal["voices", "bili", "season"] | None = None,
 ) -> JsonObject:
     clauses, params = [VISIBLE_WORD], [user.id]
     tables, order = "words w", "w.id"
@@ -68,9 +69,15 @@ def list_words(
         ).fetchone()
         if row is None:
             raise HTTPException(404, "Anime deck not found")
-        index = recording_index(deck_id, json.loads(row["meta_json"]))
-        terms = [term for term, clips in index.items()
-                 if recordings == "voices" or any(c.get("bvid") for c in clips)]
+        if recordings == "season":
+            edition = available(conn, user)
+            if not edition or edition["deck_id"] != deck_id:
+                raise HTTPException(404, "Unknown edition")
+            terms = indexed_words(edition)
+        else:
+            index = recording_index(deck_id, json.loads(row["meta_json"]))
+            terms = [term for term, clips in index.items()
+                     if recordings == "voices" or any(c.get("bvid") for c in clips)]
         clauses.append("w.owner_user_id IS NULL AND w.text IN (SELECT value FROM json_each(?))")
         params.append(json.dumps(terms, ensure_ascii=False))
     if lang:
