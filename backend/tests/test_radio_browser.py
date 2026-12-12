@@ -106,3 +106,29 @@ def test_blind_dictation_grades_the_real_line_and_allows_a_second_try(client, se
         pw.expect(player.locator(".station-count")).to_contain_text("2 / 55")
         assert "private extra" not in page.evaluate("JSON.stringify(localStorage)")
         assert client.get("/api/review/stats").json()["today_reviewed"] == 0
+
+
+def test_radio_opens_at_the_vocabulary_recording_and_search_is_blind_safe(client, settings, url, admin_credentials):
+    install(settings)
+    pw = pytest.importorskip("playwright.sync_api")
+    with pw.sync_playwright() as api, api.chromium.launch(channel="chrome") as browser:
+        page = browser.new_page(viewport={"width":390, "height":844})
+        page.set_default_timeout(4000)
+        assert page.request.post(url + "/api/auth/login", data=admin_credentials).ok
+        card = next(c for c in client.get("/api/arcade").json()["cards"] if c["text"] == "fault")
+        page.goto(url + "/#vocab?deck=en-scene-clips&word=fault&example=" + str(card["example_id"]))
+        page.get_by_role("link",name="去电台跟读").first.click()
+        pw.expect(page.locator(".station-line")).to_have_text(card["line"])
+        assert page.locator(".station audio").evaluate("a=>a.paused")
+        search = page.get_by_role("searchbox", name="搜索原声")
+        search.fill("  ROBOTICS ")
+        first = page.locator(".station-queue button").first
+        pw.expect(first).to_contain_text("robotics")
+        first.click()
+        pw.expect(page.locator(".station-line")).to_contain_text("robotics")
+        page.get_by_role("button",name="盲听",exact=True).click()
+        assert not search.count()
+        assert "robotics" not in page.locator(".station-queue").inner_text()
+        page.goto(url + "/#arcade?mode=radio&lang=en&clip=unknown")
+        pw.expect(page.get_by_role("status").filter(has_text="未找到这段原声")).to_be_visible()
+        assert page.locator(".station audio").evaluate("a=>a.paused")

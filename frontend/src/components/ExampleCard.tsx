@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Repeat2 } from 'lucide-react';
+import { Eye, EyeOff, Radio, Repeat2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Example, Token } from '../lib/api';
 import { audio, textKey, unloadVideo, urlKey } from '../lib/audio';
@@ -63,6 +63,7 @@ export function ExampleCard({ example, initialMask = '全显', display, onDispla
   const [loop, setLoop] = useState(false);
   const [brokenImage, setBrokenImage] = useState(false);
   const { settings } = useApp();
+  const recording = example.audio_url && originalDialogueLabel(example) ? example.audio_url : undefined;
   const key = example.audio_url ? urlKey(example.audio_url) : textKey(example.sentence, example.lang, settings.voices[example.lang] || undefined);
   const register = example.source_meta.register ?? example.source_meta.register_tag ?? example.source_meta.register_tags;
   const registers = (Array.isArray(register) ? register : [register]).filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
@@ -84,9 +85,15 @@ export function ExampleCard({ example, initialMask = '全显', display, onDispla
         {mask === '全显' || peek ? <p className="translation-line">{example.translation_zh}</p> : null}
         {mask !== '全显' && <button className="text-btn peek" onClick={() => setDisplay({ mask, peek: !peek })}>{peek ? <EyeOff size={14} /> : <Eye size={14} />}{peek ? '重新隐藏' : mask === '藏中文' ? '查看中文' : '偷看例句和中文'}</button>}
       </div></div>
-      <StudyTranslationButton text={example.sentence} origin={publicWord}
-        recording={example.audio_url && originalDialogueLabel(example) ? { url: example.audio_url, lang: example.lang } : undefined}
-        sources={[example.source_meta?.series, example.source_title || sceneLabels[example.source_type], example.source_meta?.scene]} />
+      <div className="inline-wrap">
+        {recording && <a className="text-btn small-copy"
+          href={`#arcade?mode=radio&lang=${example.lang}&clip=${encodeURIComponent(recording.split('/').pop()!)}`}>
+          <Radio size={15} />去电台跟读
+        </a>}
+        <StudyTranslationButton text={example.sentence} origin={publicWord}
+          recording={recording ? { url: recording, lang: example.lang } : undefined}
+          sources={[example.source_meta?.series, example.source_title || sceneLabels[example.source_type], example.source_meta?.scene]} />
+      </div>
       {example.video_url && <SceneCredit meta={example.source_meta} />}
     </div>
   </article>;

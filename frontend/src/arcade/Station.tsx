@@ -57,9 +57,17 @@ function remember(key: string, value: string) {
   }
 }
 
-export default function Station({ covered }: { covered: boolean }) {
+export default function Station({ covered, linked }: { covered: boolean; linked: string | null }) {
   const { home, deck, data, lang } = useArcade();
   const { user } = useApp();
+  const [destination, setDestination] = useState(linked);
+  const target = destination === null ? undefined : deck.find((c) => c.audio.split('/').pop() === destination);
+  function clearDestination() {
+    if (destination === null) return;
+    setDestination(null);
+    const params = new URLSearchParams({ mode: 'radio', lang });
+    window.history.replaceState(window.history.state, '', '#arcade?' + params);
+  }
   const [scope, setScope] = useState<Scope>('all');
   const prefix = 'kotobit:radio:v1:' + user!.id + ':' + lang;
   const [subtitle, setSubtitle] = useState<Subtitles>(
@@ -80,18 +88,28 @@ export default function Station({ covered }: { covered: boolean }) {
               key={id}
               aria-pressed={scope === id}
               className={scope === id ? 'on' : ''}
-              onClick={() => setScope(id)}
+              onClick={() => {
+                if (scope !== id) clearDestination();
+                setScope(id);
+              }}
             >
               {label}
             </button>
           ))}
         </div>
       </header>
+      {destination !== null && !target && (
+        <p role="status" className="notice">
+          未找到这段原声，可从播放列表选择其他片段。
+        </p>
+      )}
       {tracks.length ? (
         <Player
           key={scope}
           covered={covered}
           tracks={tracks}
+          entry={target?.example_id}
+          onTune={clearDestination}
           storageKey={prefix + ':' + scope}
           mode={mode}
           setMode={setMode}
@@ -122,6 +140,8 @@ export default function Station({ covered }: { covered: boolean }) {
 
 function Player({
   tracks,
+  entry,
+  onTune,
   storageKey,
   covered,
   mode,
@@ -130,6 +150,8 @@ function Player({
   setSubtitle,
 }: {
   tracks: Clip[][];
+  entry?: number;
+  onTune: () => void;
   storageKey: string;
   covered: boolean;
   mode: Mode;
@@ -139,13 +161,30 @@ function Player({
 }) {
   const { settings } = useApp();
   const { lang, video } = useArcade();
-  const [selected, select] = useState(() => Number(recall(storageKey)));
+  const [selected, select] = useState(() => entry ?? Number(recall(storageKey)));
   const index = Math.max(
     0,
     tracks.findIndex((group) => group.some((c) => c.example_id === selected)),
   );
   const group = tracks[index],
     clip = group[0];
+  const [search, setSearch] = useState('');
+  const query = subtitle === 'hidden' ? '' : search.trim().normalize('NFKC').toLowerCase();
+  const matches = useMemo(
+    () =>
+      tracks
+        .map((group, i) => ({ group, i }))
+        .filter(
+          ({ group }) =>
+            !query ||
+            group.some((c) =>
+              [c.line, c.text, c.source, c.yomi, ...(subtitle === 'both' ? [c.zh, c.meaning] : [])].some((text) =>
+                text.normalize('NFKC').toLowerCase().includes(query),
+              ),
+            ),
+        ),
+    [tracks, query, subtitle],
+  );
   const [writing, setWriting] = useState(false);
   const [reveal, setReveal] = useState(false);
   const [phase, setPhase] = useState<'paused' | 'playing' | 'wait' | 'done'>('paused');
@@ -204,7 +243,7 @@ function Player({
     ) {
       panel.scrollTop = item.offsetTop - panel.clientHeight / 3;
     }
-  }, [index, subtitle]);
+  }, [index, subtitle, query]);
 
   function tune(next: number, play: boolean, restart = true) {
     const target = tracks[next]?.[0];
@@ -213,6 +252,7 @@ function Player({
     stop();
     audio.stop();
     const sequence = request.current;
+    onTune();
     select(target.example_id);
     remember(storageKey, String(target.example_id));
     setFailed(false);
@@ -348,6 +388,7 @@ function Player({
                   aria-pressed={id === subtitle}
                   className={subtitle === id ? 'on' : ''}
                   onClick={() => {
+                    setSearch('');
                     setSubtitle(id);
                     setReveal(false);
                   }}
@@ -404,10 +445,20 @@ function Player({
       <aside className="station-queue">
         <h2>
           <ListMusic size={21} />
-          播放列表 <small>{tracks.length} 段</small>
+          播放列表 <small>{matches.length} 段</small>
         </h2>
+        {subtitle !== 'hidden' && (
+          <input
+            type="search"
+            value={search}
+            aria-label="搜索原声"
+            placeholder={subtitle === 'both' ? '搜索台词、词义或作品' : '搜索原文或作品'}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        )}
         <div ref={list}>
-          {tracks.map(([track], i) => (
+          {!matches.length && <p className="sub">没找到这段对白，换个词试试。</p>}
+          {matches.map(({ group: [track], i }) => (
             <button key={track.audio} aria-current={i === index} onClick={() => tune(i, true)}>
               <span>{i === index ? <AudioLines size={18} /> : String(i + 1).padStart(2, '0')}</span>
               <b lang={lang}>{subtitle === 'hidden' ? '第 ' + (i + 1) + ' 段' : track.line}</b>

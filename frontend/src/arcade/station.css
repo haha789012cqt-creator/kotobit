@@ -366,3 +366,8 @@
     padding-inline: 11px;
   }
 }
+.arcade .station-queue input {
+  width:calc(100% - 28px);margin:12px 14px;padding:9px 14px;
+  font-size:16px;background:#f4f7fd;color:var(--ink);border:1px solid #dae1ef;border-radius:10px;
+}
+.station-queue .sub {padding:20px}

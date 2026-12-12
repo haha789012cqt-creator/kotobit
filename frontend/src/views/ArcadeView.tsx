@@ -262,7 +262,7 @@ function Session({
         )}
         {radio ? (
           <Suspense fallback={<Loading label="正在打开电台…" />}>
-            <Station key={lang} covered={!!movie || !!dialog} />
+            <Station key={hash} linked={params.get('clip')} covered={!!movie || !!dialog} />
           </Suspense>
         ) : allowPractice ? (
           <Practice key={allowPractice.key} spec={allowPractice} covered={!!movie || !!dialog} />
