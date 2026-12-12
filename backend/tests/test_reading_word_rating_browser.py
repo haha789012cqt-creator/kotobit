@@ -112,7 +112,7 @@ def test_headword_actions_explain_failures_and_keep_the_last_confirmed_state(cli
         card=page.locator(".headword-card")
         errors=[]
         page.on("pageerror", lambda e: errors.append(str(e)))
-        for route, label, message in [("**/api/words/*/save","收入生词本","收藏状态尚未确认"),
+        for route, label, message in [("**/api/words/*/save?expected_user_id=*","收入生词本","收藏状态尚未确认"),
                                       ("**/api/review/master","斩词标熟","熟识状态尚未确认")]:
             page.route(route,lambda r:r.fulfill(status=503,json={"detail":"Temporary service failure"}))
             card.get_by_role("button",name=label).click()
