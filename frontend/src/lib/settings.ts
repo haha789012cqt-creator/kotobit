@@ -31,7 +31,11 @@ export interface StudyTranslationDraft {
   recording?: { url: string; lang: Lang };
 }
 
+export type PracticeStart = { kind: 'daily' | 'resume' | 'recovery' };
 export interface AppData {
+  practiceStart?: PracticeStart;
+  openPractice: (start: PracticeStart) => void;
+  consumePractice: () => void;
   studyTranslation?: StudyTranslationDraft;
   openStudyTranslation: (draft: StudyTranslationDraft) => void;
   consumeStudyTranslation: (draft: StudyTranslationDraft) => void;
@@ -48,6 +52,7 @@ export interface AppData {
   markSaved: (key: string) => void;
 }
 export const AppContext = createContext<AppData>({
+  openPractice() {}, consumePractice() {},
   settings: defaults,
   openStudyTranslation() {},
   consumeStudyTranslation() {},

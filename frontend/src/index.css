@@ -1129,3 +1129,28 @@ kbd { font: 600 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; bord
 .offline-definition select { max-width: 100%; }
 .dictionary-credit { overflow-wrap: anywhere; }
 .dictionary-credit a { text-decoration: underline; }
+
+/* Leave room for the daily home alongside permission-dependent tools. */
+@media(min-width:761px) {
+  .desktop-nav:has(a:nth-child(8)) a {padding-inline:7px}
+  .topbar:has(.desktop-nav a:nth-child(8)) .account-name {max-width:76px}
+  .topbar:has(.desktop-nav a:nth-child(8)) .account-quota {display:none}
+}
+@media(min-width:761px) and (max-width:1310px) {
+  .topbar:has(.desktop-nav a:nth-child(8)) .speed-control {display:none}
+  .topbar:has(.desktop-nav a:nth-child(8)) .panel-speed {display:flex}
+}
+@media(min-width:761px) and (max-width:1190px) {
+  .desktop-nav:has(a:nth-child(8)) a svg {display:none}
+}
+@media(min-width:761px) and (max-width:990px) {
+  .desktop-nav:has(a:nth-child(7)) a span {display:none}
+  .desktop-nav:has(a:nth-child(7)) a::after {content:attr(data-short)}
+  .desktop-nav:has(a:nth-child(7)) a svg {display:block}
+  .desktop-nav:has(a:nth-child(7)) a {padding-inline:6px;gap:4px}
+}
+@media(max-width:760px) {
+  .mobile-nav:has(a:nth-child(6)) a span {display:none}
+  .mobile-nav:has(a:nth-child(6)) a::after {content:attr(data-short)}
+  .mobile-nav:has(a:nth-child(8)) a {font-size:10px;letter-spacing:-.02em;padding-inline:0}
+}

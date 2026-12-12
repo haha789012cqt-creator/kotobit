@@ -275,6 +275,15 @@ function PlaylistStage({ cards, deck, onExit }: { cards: QuizCard[]; deck?: Deck
   );
 }
 
+function PostcardReceipt({ owner }: { owner: number }) {
+  const load = useCallback((signal: AbortSignal) => review.journal(owner, signal), [owner]);
+  const { data } = useLoad(load);
+  const ready = data && data.week[6] >= 5;
+  return <a className="btn primary" href={ready ? '#today?postcard=' + data.study_date : '#today'}>
+    {ready ? '查看今日明信片' : data ? `回到今日学习 · 还差 ${5 - data.week[6]} 词收信` : '回到今日学习'} <ArrowRight size={16} />
+  </a>;
+}
+
 export default function ReviewView() {
   const { user } = useApp();
   return user ? <ReviewPractice key={user.id} owner={user.id} /> : null;
@@ -286,8 +295,9 @@ function ReviewPractice({ owner }: { owner: number }) {
   const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>('practice');
   const [deck, setDeck] = useState('');
   const [lang, setLang] = useState<Lang | ''>('');
-  const [limit, setLimit] = useState<10 | 15 | 20>(15);
-  const [mode, setMode] = useState<PracticeMode>('mix');
+  const [start] = useState(app.practiceStart);
+  const [limit, setLimit] = useState<ReviewRound['limit']>(start ? 5 : 15);
+  const [mode, setMode] = useState<PracticeMode>(start ? 'flashcard' : 'mix');
 
   const [active, setActive] = useState(false);
   const [loadingQuiz, setLoadingQuiz] = useState(false);
@@ -346,6 +356,14 @@ function ReviewPractice({ owner }: { owner: number }) {
     mounted.current = true;
     return () => { mounted.current = false; gradeRef.current = null; };
   }, []);
+
+  useEffect(() => {
+    if (!start) return;
+    app.consumePractice();
+    // Never replace a checkpoint (including an unacknowledged grade) on a shortcut.
+    if (latest.current?.remaining.length) void resumeSession();
+    else if (start.kind !== 'resume') void startSession(start.kind === 'daily' ? { dailyPlan: true } : { recovery: true });
+  }, [start]);
 
   function acceptExternal() {
     const saved = readRound(owner);
@@ -416,7 +434,7 @@ function ReviewPractice({ owner }: { owner: number }) {
     }
   }, [app.settings.rate, app.settings.voices, speakWord]);
 
-  async function startSession(override?: { dailyPlan?: boolean; wordIds?: number[] }) {
+  async function startSession(override?: { dailyPlan?: boolean; wordIds?: number[]; recovery?: boolean }) {
     audio.stop();
     story.reset();
     const sequence = ++loadingSequence.current;
@@ -424,10 +442,16 @@ function ReviewPractice({ owner }: { owner: number }) {
     setLoadError('');
     try {
       const dailyPlan = Boolean(override?.dailyPlan);
+      const ids = override?.recovery ? (await review.journal(owner)).recovery_ids : override?.wordIds;
+      if (!mounted.current || sequence !== loadingSequence.current) return;
+      if (override?.recovery && !ids?.length) {
+        setLoadError('游戏错词已练过或还没到复习时间。');
+        return;
+      }
       const params = dailyPlan
         ? { daily_plan: true, limit }
-        : override?.wordIds?.length
-          ? { word_ids: override.wordIds.join(',') }
+        : ids?.length
+          ? { word_ids: ids.join(',') }
           : { deck_id: deck || undefined, lang: lang || undefined, limit, video_only: mode === 'video' ? true : undefined };
       const cards = await review.quiz({ ...params, expected_user_id: owner });
       if (!mounted.current || sequence !== loadingSequence.current) return;
@@ -740,6 +764,8 @@ function ReviewPractice({ owner }: { owner: number }) {
     return <PlaylistStage cards={rawCards} deck={app.decks?.find(item => item.id === deck)} onExit={exitSession} />;
   }
 
+  if (start && loadingQuiz && !active) return <p className="notice" role="status">正在准备词卡…</p>;
+
   // Session Celebration
   if (complete) {
     const accuracy = firstPassTotal ? Math.round((firstPassCorrect / firstPassTotal) * 100) : 100;
@@ -754,6 +780,7 @@ function ReviewPractice({ owner }: { owner: number }) {
           <h2>太棒了！本轮 {rawCards.length} 词训练完成</h2>
           <p className="muted">FSRS 记忆曲线已自动为你更新下次复习时间。</p>
 
+          {app.hasPerm('vocab.read') && <PostcardReceipt owner={owner} />}
           <div className="celebration-metrics">
             <div><strong>{accuracy}%</strong><span>首次正确率</span></div>
             <div><strong>{maxStreak}</strong><span>最高连对</span></div>
@@ -1127,7 +1154,7 @@ function ReviewPractice({ owner }: { owner: number }) {
           <label className="compact-field">
             <span>本轮词量</span>
             <div className="segments">
-              {([10, 15, 20] as const).map(n => (
+              {([5, 10, 15, 20] as const).map(n => (
                 <button key={n} type="button" aria-pressed={limit === n} onClick={() => setLimit(n)}>{n} 词</button>
               ))}
             </div>

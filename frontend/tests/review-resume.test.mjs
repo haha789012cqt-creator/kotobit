@@ -46,3 +46,13 @@ test('if a pending write hits the storage limit the old resumable record is with
   assert.equal(writeRound(1,{...round,version:1,pending:{action:'grade',rating:2}},round), 'unavailable');
   assert.equal(readRound(1),null);
 });
+
+test('five-card daily rounds keep their mode and position after a refresh', async () => {
+  const { newRound, readRound, writeRound, finishQuestion } = await load();
+  let stored = null;
+  globalThis.localStorage = {getItem:()=>stored, setItem:(_,v)=>{stored=v}, removeItem:()=>{stored=null}};
+  const slots = [3,8,6,4,1].map(id=>({id,kind:'flashcard',retry:false}));
+  const next = finishQuestion(newRound(9, 'flashcard', '', '', 5, true, slots), 3);
+  assert.equal(writeRound(9, next, null), 'ok');
+  assert.deepEqual(readRound(9), JSON.parse(JSON.stringify(next)));
+});

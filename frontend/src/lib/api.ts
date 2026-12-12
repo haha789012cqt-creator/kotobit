@@ -247,6 +247,11 @@ export interface StudyPlanDetail {
   due_count: number;
   active_deck: DeckProgress | null;
 }
+export interface Postcard { day: string; count: number; ids: number[] }
+export interface StudyJournal {
+  study_date: string; expires_in: number; plan: StudyPlanDetail; next_count: number;
+  week: number[]; streak: number; cards: Postcard[]; card_count: number; recovery_ids: number[];
+}
 export interface ReviewHeatmapDay { date: string; count: number }
 export interface ReviewAnalytics {
   through_date: string;
@@ -497,6 +502,8 @@ export const words = {
 };
 export const searchExamples = (filters: ExampleFilters & { q: string }, signal?: AbortSignal) => request<Example[]>(`/examples/search${query(filters)}`, { signal });
 export const review = {
+  journal: (owner: number, signal?: AbortSignal, before?: string) =>
+    request<StudyJournal>(`/review/journal${query({ expected_user_id: owner, before })}`, { signal }),
   queue: (filters?: { deck_id?: string; lang?: Lang; limit?: number }, signal?: AbortSignal) => request<ReviewCard[]>(`/review/queue${query(filters)}`, { signal }),
   quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; daily_plan?: boolean; video_only?: boolean; resume?: boolean; expected_user_id?: number }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
   submit: (data: { word_id: number; rating: Rating; request_id?: string; expected_user_id?: number }) => request<ReviewResult>(
@@ -509,7 +516,7 @@ export const review = {
     request<WordPage>(`/review/mistakes${query(filters)}`, { signal }),
   plan: {
     get: (signal?: AbortSignal) => request<StudyPlanDetail>('/review/plan', { signal }),
-    patch: (data: { active_deck_id?: string; daily_new_goal?: number; daily_review_goal?: number }) =>
+    patch: (data: { expected_user_id?: number; active_deck_id?: string; daily_new_goal?: number; daily_review_goal?: number }) =>
       request<StudyPlanDetail>('/review/plan', json('PATCH', data)),
   },
   analytics: (days = 90, signal?: AbortSignal) => request<ReviewAnalytics>(`/review/analytics${query({ days })}`, { signal }),

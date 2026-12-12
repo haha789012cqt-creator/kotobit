@@ -3,7 +3,7 @@ import {
   Flame, Settings2, Sparkles, Target, Zap,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
+import { PlanEditor } from './PlanEditor';
 import { errorMessage, review } from '../lib/api';
 import type { Deck, Lang, ReviewAnalytics, StudyPlanDetail, Word } from '../lib/api';
 import { decksForLang, groupDecksByCategory } from '../lib/ui';
@@ -21,42 +21,11 @@ export function StudyPlanBanner({
 }) {
   const [plan, setPlan] = useState<StudyPlanDetail | null>(null);
   const [editing, setEditing] = useState(false);
-  const [deckId, setDeckId] = useState('');
-  const [newGoal, setNewGoal] = useState(20);
-  const [revGoal, setRevGoal] = useState(40);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-
-  const loadPlan = useCallback(async () => {
-    try {
-      const res = await review.plan.get();
-      setPlan(res);
-      setDeckId(res.active_deck_id);
-      setNewGoal(res.daily_new_goal);
-      setRevGoal(res.daily_review_goal);
-    } catch { /* ignore if not ready */ }
+  useEffect(() => {
+    const controller = new AbortController();
+    review.plan.get(controller.signal).then(setPlan, () => {});
+    return () => controller.abort();
   }, []);
-
-  useEffect(() => { void loadPlan(); }, [loadPlan]);
-
-  async function savePlan(event: FormEvent) {
-    event.preventDefault();
-    setSaving(true);
-    setError('');
-    try {
-      const updated = await review.plan.patch({
-        active_deck_id: deckId,
-        daily_new_goal: newGoal,
-        daily_review_goal: revGoal,
-      });
-      setPlan(updated);
-      setEditing(false);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  }
 
   if (!plan) return null;
 
@@ -69,7 +38,6 @@ export function StudyPlanBanner({
   const deckPct = plan.active_deck && plan.active_deck.total_words
     ? Math.round((plan.active_deck.mastered_count / plan.active_deck.total_words) * 100)
     : 0;
-  const groups = groupDecksByCategory(decks);
 
   return (
     <section className="card study-plan-card stack">
@@ -117,31 +85,7 @@ export function StudyPlanBanner({
         </div>
       </div>
 
-      {editing && (
-        <form className="plan-edit-form" onSubmit={savePlan}>
-          <label className="compact-field">
-            <span>主攻词书</span>
-            <select className="field" value={deckId} onChange={e => setDeckId(e.target.value)}>
-              <option value="">全部词库综合复习</option>
-              {groups.map(g => (
-                <optgroup key={g.category} label={g.label}>
-                  {g.decks.map(d => <option key={d.id} value={d.id}>{d.name}（{d.word_count} 词）</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-          <label className="compact-field">
-            <span>每日新词目标</span>
-            <input className="field" type="number" min={1} max={200} value={newGoal} onChange={e => setNewGoal(Number(e.target.value) || 20)} />
-          </label>
-          <label className="compact-field">
-            <span>每日复习目标</span>
-            <input className="field" type="number" min={5} max={500} value={revGoal} onChange={e => setRevGoal(Number(e.target.value) || 40)} />
-          </label>
-          <button className="btn primary" disabled={saving}>{saving ? '保存中…' : '保存计划'}</button>
-          {error && <ErrorNotice message={error} />}
-        </form>
-      )}
+      {editing && <PlanEditor plan={plan} decks={decks} onSaved={updated => { setPlan(updated); setEditing(false); }} />}
     </section>
   );
 }

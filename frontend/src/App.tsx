@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, BookOpenText, ChevronDown, Gamepad2, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { AudioLines, BookOpen, Home, BookOpenText, ChevronDown, Gamepad2, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError, auth, decks, health, tts } from './lib/api';
@@ -6,11 +6,12 @@ import type { Lang, PermissionKey, UserMe } from './lib/api';
 import { audio } from './lib/audio';
 import type { PlaybackRate } from './lib/audio';
 import { AppContext, loadSettings, saveSettings, useAudio } from './lib/settings';
-import type { Settings, StudyTranslationDraft } from './lib/settings';
+import type { PracticeStart, Settings, StudyTranslationDraft } from './lib/settings';
 import { useLoad } from './lib/ui';
 import { ErrorNotice, Loading } from './components/Ui';
 import AuthView from './views/AuthView';
-import VocabView from './views/VocabView';
+const VocabView = lazy(() => import('./views/VocabView'));
+const TodayView = lazy(() => import('./views/TodayView'));
 
 const ReviewView = lazy(() => import('./views/ReviewView'));
 const ArcadeView = lazy(() => import('./views/ArcadeView'));
@@ -19,12 +20,13 @@ const WorkbenchView = lazy(() => import('./views/WorkbenchView'));
 const PacksView = lazy(() => import('./views/PacksView'));
 const AdminView = lazy(() => import('./views/AdminView'));
 
-type Page = 'vocab' | 'review' | 'arcade' | 'reading' | 'workbench' | 'packs' | 'admin';
+type Page = 'today' | 'vocab' | 'review' | 'arcade' | 'reading' | 'workbench' | 'packs' | 'admin';
 const compactLabels: Record<Page, string> = {
-  vocab: '词汇', review: '复习', arcade: '游戏厅', reading: '阅读', workbench: '翻译', packs: '词库', admin: '管理',
+  today: '今日', vocab: '词汇', review: '复习', arcade: '游戏厅', reading: '阅读', workbench: '翻译', packs: '词库', admin: '管理',
 };
 
 const allNav = [
+  { id: 'today' as const, label: '今日学习', icon: Home, View: TodayView, check: (has: (p: PermissionKey) => boolean) => has('review.use') && has('vocab.read') },
   { id: 'vocab' as const, label: '词汇训练', icon: BookOpen, View: VocabView, check: (has: (p: PermissionKey) => boolean) => has('vocab.read') },
   { id: 'review' as const, label: '刷题复习', icon: RotateCcw, View: ReviewView, check: (has: (p: PermissionKey) => boolean) => has('review.use') },
   { id: 'arcade' as const, label: '游戏厅', icon: Gamepad2, View: ArcadeView, check: (has: (p: PermissionKey) => boolean) => has('vocab.read') },
@@ -157,6 +159,7 @@ export function App() {
   const requestedPage = hashPage(hash);
   const [settings, setSettings] = useState(loadSettings);
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
+  const [practice, setPractice] = useState<{ owner: number; start: PracticeStart }>();
   const [handoff, setHandoff] = useState<{ owner: number; draft: StudyTranslationDraft }>();
   const status = useLoad(health);
   const [profileUnavailable, setProfileUnavailable] = useState(false);
@@ -208,6 +211,7 @@ export function App() {
 
   useEffect(() => {
     function onNavigation(event: HashChangeEvent) {
+      if (hashPage(window.location.hash) !== 'review') setPractice(undefined);
       audio.stop();
       setHash(window.location.hash);
       if (hashPage(window.location.hash) !== 'workbench') setHandoff(undefined);
@@ -237,6 +241,8 @@ export function App() {
     setSaved(new Set());
   }, [logoutState]);
 
+  useEffect(() => { setPractice(undefined); }, [user?.id]);
+
   if (user === undefined) {
     return (
       <div className="auth-shell">
@@ -260,9 +266,9 @@ export function App() {
           setUser(me);
           setHandoff(undefined);
           setSaved(new Set());
-          const destination = allNav.find(item => item.id === hashPage(window.location.hash));
-          if (!destination?.check(perm => me.role_id === 'admin' || me.permissions.includes(perm))) {
-            window.location.hash = me.permissions.includes('vocab.read') ? '#vocab' : me.permissions.includes('admin.access') ? '#admin' : '';
+          const allowed = allNav.filter(item => item.check(perm => me.role_id === 'admin' || me.permissions.includes(perm)));
+          if (!allowed.some(item => item.id === hashPage(window.location.hash))) {
+            window.location.hash = allowed.length ? `#${allowed[0].id}` : '';
           }
         }}
       />
@@ -298,6 +304,13 @@ export function App() {
         health: status.data,
         user,
         hasPerm,
+        practiceStart: practice?.owner === user.id ? practice.start : undefined,
+        openPractice: start => {
+          if (!hasPerm('review.use')) return;
+          setPractice({ owner: user.id, start });
+          window.location.hash = '#review';
+        },
+        consumePractice: () => setPractice(undefined),
         studyTranslation: handoff?.owner === user.id && hasPerm('ai.translate') ? handoff.draft : undefined,
         openStudyTranslation: draft => {
           if (!hasPerm('ai.translate')) return;
