@@ -67,3 +67,42 @@ def test_radio_keeps_language_position_blind_mode_and_bookmarks(client, settings
         assert not any("/api/tts" in r and "/voices" not in r for r in requests)
         assert client.get("/api/arcade").json()["revision"] == 0
         assert client.get("/api/review/stats").json()["today_reviewed"] == 0
+
+
+def test_blind_dictation_grades_the_real_line_and_allows_a_second_try(client, settings, url, admin_credentials):
+    install(settings)
+    pw = pytest.importorskip("playwright.sync_api")
+    with pw.sync_playwright() as api, api.chromium.launch(channel="chrome") as browser:
+        page = browser.new_page(viewport={"width":320, "height":730})
+        page.set_default_timeout(4000)
+        assert page.request.post(url + "/api/auth/login", data=admin_credentials).ok
+        page.goto(url + "/#arcade?mode=radio&lang=en")
+        transcript = page.locator(".station-line").inner_text()
+        player = page.get_by_role("region",name="原声电台")
+        player.get_by_role("button",name="盲听",exact=True).click()
+        player.get_by_role("button",name="听写这句").click()
+        dialog = page.get_by_role("dialog",name="原声听写")
+        draft = dialog.get_by_role("textbox",name="听到的台词")
+        dialog.get_by_role("button",name="听原声").click()
+        page.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.endsWith('.mp3'))")
+        assert transcript not in dialog.inner_text()
+        draft.fill("private extra words")
+        dialog.get_by_role("button",name="对照原句").click()
+        pw.expect(dialog).to_contain_text(transcript)
+        assert dialog.locator(".dict-change").count() > 0
+        dialog.get_by_role("button",name="再听写一次").click()
+        pw.expect(draft).to_have_value("private extra words")
+        assert transcript not in dialog.inner_text()
+        draft.fill(transcript.swapcase())
+        dialog.get_by_role("button",name="对照原句").click()
+        pw.expect(dialog).to_contain_text("全部写对了")
+        assert dialog.evaluate("d=>d.scrollWidth <= d.clientWidth")
+        dialog.get_by_role("button",name="听写下一句").click()
+        pw.expect(draft).to_have_value("")
+        dialog.get_by_role("button",name="直接看原句").click()
+        pw.expect(dialog.get_by_role("status")).to_have_text("原句与翻译")
+        assert not dialog.locator(".dict-change").count()
+        page.keyboard.press("Escape")
+        pw.expect(player.locator(".station-count")).to_contain_text("2 / 55")
+        assert "private extra" not in page.evaluate("JSON.stringify(localStorage)")
+        assert client.get("/api/review/stats").json()["today_reviewed"] == 0

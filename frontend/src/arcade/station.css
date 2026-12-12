@@ -279,3 +279,90 @@
     gap: 12px;
   }
 }
+
+.arcade .station .dict-button {
+  font-size: 14px;
+  color: #284caa;
+  font-weight: 700;
+  padding: 7px 6px;
+}
+.arcade .station .dict-button:hover {
+  text-decoration: underline;
+}
+.arcade dialog[data-page='dictation'] {
+  width: min(570px, calc(100% - 24px));
+  overflow-wrap: anywhere;
+}
+.dict-audio,
+.dict-audio > span,
+.dict-change,
+.arcade .dict-result h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dict-audio {
+  justify-content: space-between;
+  background: #eef4ff;
+  padding: 18px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.arcade dialog[data-page='dictation'] textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cdd7e6;
+  border-radius: 10px;
+  display: block;
+  margin-top: 15px;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.arcade .dict-result h3 {
+  color: #3659a9;
+  font-size: 16px;
+}
+.arcade .dict-result p[lang] {
+  font-size: 20px;
+  font-weight: 690;
+}
+.dict-change {
+  padding: 9px 0;
+  border-bottom: 1px dashed #ccd3e7;
+  flex-wrap: wrap;
+}
+.dict-change small {
+  color: #5f6c88;
+  min-width: 57px;
+}
+.dict-change del {
+  color: #b2382a;
+}
+.dict-change ins {
+  color: #147457;
+  text-decoration: none;
+  font-weight: 680;
+}
+.arcade .dict-result ul {
+  max-height: 35dvh;
+  overflow: auto;
+}
+@media (max-width: 560px) {
+  .arcade .station-copy > .rail .station-source {
+    flex-basis: 100%;
+  }
+  .arcade dialog[data-page='dictation'] {
+    padding: 15px;
+  }
+  .dict-audio {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .arcade dialog[data-page='dictation'] .controls {
+    gap: 9px;
+  }
+  .arcade dialog[data-page='dictation'] button.btn {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+}

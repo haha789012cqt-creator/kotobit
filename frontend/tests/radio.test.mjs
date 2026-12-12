@@ -29,3 +29,39 @@ test('recording length and playback rate determine the time to repeat aloud', as
   assert.equal(shadowDelay(NaN, 1), 3000);
   assert.equal(shadowDelay(90, 1), 15000);
 });
+
+async function dictation() {
+  const path = new URL('../src/arcade/alignTranscript.ts', import.meta.url);
+  assert.ok(existsSync(path), 'Missing transcript alignment');
+  return import(path.href);
+}
+
+test('dictation ignores typography but does not accept a different word order', async () => {
+  const { compareLine } = await dictation();
+  const score = compareLine('It’s not my fault, you know.', " IT'S  not my fault YOU know！", 'en');
+  assert.equal(score.distance, 0);
+  assert.equal(score.total, 6);
+  assert.equal(compareLine('watch out', 'out watch', 'en').distance, 2);
+  assert.equal(compareLine('a red box', 'ared box', 'en').distance, 2);
+  assert.equal(compareLine('これはテストです！', 'これは てすと です', 'ja').distance, 0);
+  assert.equal(compareLine('電車です。', '電卓です', 'ja').distance, 1);
+});
+
+test('one extra or missed word leaves every following match intact', async () => {
+  const { compareLine } = await dictation();
+  const gap = compareLine('I can see the stars', 'I see a stars', 'en');
+  assert.deepEqual(gap.changes, [
+    { position: 2, expected: 'can', heard: '' },
+    { position: 4, expected: 'the', heard: 'a' },
+  ]);
+  assert.equal(gap.distance, 2);
+  assert.deepEqual(
+    compareLine('まだです。', 'まだまだです', 'ja').changes.map((c) => c.heard),
+    ['ま', 'だ'],
+  );
+  assert.deepEqual(
+    compareLine('Wait!', 'Wait Wait!', 'en').changes.map((c) => c.expected),
+    [''],
+  );
+  assert.equal(compareLine('今日は', '...', 'ja').distance, 3);
+});

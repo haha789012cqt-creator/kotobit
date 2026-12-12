@@ -5,6 +5,7 @@ import {
   Film,
   ListMusic,
   Pause,
+  PenLine,
   Play,
   Radio,
   RotateCcw,
@@ -15,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { studyHash } from '../lib/studyLinks';
+import { Dictation } from './Dictation';
 import { Save } from './Controls';
 import { useArcade } from './model';
 import type { Clip } from './model';
@@ -144,6 +146,7 @@ function Player({
   );
   const group = tracks[index],
     clip = group[0];
+  const [writing, setWriting] = useState(false);
   const [reveal, setReveal] = useState(false);
   const [phase, setPhase] = useState<'paused' | 'playing' | 'wait' | 'done'>('paused');
   const [failed, setFailed] = useState(false);
@@ -313,11 +316,31 @@ function Player({
           </div>
         </div>
         <progress aria-label="原声播放进度" max="1" value={progress} />
+        {writing && (
+          <Dictation
+            key={clip.audio}
+            clip={clip}
+            index={index}
+            count={tracks.length}
+            close={() => setWriting(false)}
+            next={() => tune(index + 1, false)}
+          />
+        )}
         <div className="station-copy">
           <div className="rail">
             <span className="station-source" role="status">
               {phase === 'wait' ? '轮到你跟读' : phase === 'done' ? '已播完本组' : clip.source}
             </span>
+            <button
+              className="dict-button"
+              onClick={() => {
+                stop();
+                setWriting(true);
+              }}
+            >
+              <PenLine size={16} />
+              听写这句
+            </button>
             <div className="pills" role="group" aria-label="字幕">
               {subtitles.map(([id, label]) => (
                 <button
