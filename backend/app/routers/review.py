@@ -2,7 +2,8 @@ import json
 import sqlite3
 from collections.abc import Collection
 from contextlib import closing
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from math import ceil
 from string import ascii_lowercase, ascii_uppercase
 from typing import Annotated, Literal
 
@@ -14,7 +15,7 @@ from ..db import utc_timestamp
 from ..fsrs import MASTERED_STABILITY_DAYS, NEW, RELEARNING, REVIEW, preview_intervals, schedule_review
 from ..schemas import (
     MAX_SQLITE_INTEGER, DeckProgress, Lang, QuizCard, ReviewAnalytics, ReviewCard, ReviewState, ReviewSubmit,
-    ReviewWordRequest, StudyPlanDetail, StudyPlanPatch, WordPage,
+    ReviewWordRequest, StudyJournal, StudyPlanDetail, StudyPlanPatch, StudyPostcard, WordPage,
 )
 from ..video_quiz import select_video_example, verified_video_cues
 from . import Db, PageLimit, PageOffset
@@ -175,8 +176,10 @@ def _batch_distractors(
     return answers
 
 
-def _daily_plan_words(conn: sqlite3.Connection, user_id: int, now: datetime, limit: int) -> list[sqlite3.Row]:
-    plan = _study_plan(conn, user_id, now)
+def _daily_plan_words(
+    conn: sqlite3.Connection, user_id: int, now: datetime, limit: int, plan: StudyPlanDetail | None = None,
+) -> list[sqlite3.Row]:
+    plan = plan or _study_plan(conn, user_id, now)
     deck_id = plan.active_deck_id or None
     previous_reviews = plan.today_reviewed - plan.today_new_learned
     due_limit = min(limit, plan.due_count, max(0, plan.daily_review_goal - previous_reviews))
@@ -359,6 +362,67 @@ def _study_plan(conn: sqlite3.Connection, user_id: int, now: datetime) -> StudyP
 def get_study_plan(conn: Db, user: Reviewer) -> StudyPlanDetail:
     conn.execute("BEGIN")
     return _study_plan(conn, user.id, datetime.now(UTC))
+
+
+def _arcade_recovery(conn: Db, user: User, now: datetime) -> list[int]:
+    if "vocab.read" not in user.permissions:
+        return []
+    # Respect the FSRS due date, even when an old game mistake is still in the arcade notebook.
+    rows = conn.execute(
+        """SELECT DISTINCT w.id FROM user_arcade a, json_each(a.data, '$.missed') m
+           JOIN words w ON w.id = m.value AND w.owner_user_id IS NULL
+           LEFT JOIN user_review_states r ON r.user_id = a.user_id AND r.word_id = w.id
+           WHERE a.user_id = ? AND (coalesce(r.state, 0) = 0 OR r.due_at <= ?)
+           ORDER BY m.key LIMIT 5""", (user.id, utc_timestamp(now)),
+    )
+    return [row[0] for row in rows]
+
+
+@router.get("/journal")
+def study_journal(
+    conn: Db, user: Reviewer, expected_user_id: int | None = None, before: date | None = None,
+) -> StudyJournal:
+    """Project the same confirmed reviews into both the home screen and the postcard album."""
+    _check_round_owner(user, expected_user_id)
+    now = datetime.now(UTC)
+    midnight = study_day_start(now)
+    today, tomorrow = midnight.date(), midnight + timedelta(days=1)
+    conn.execute("BEGIN")
+    plan = _study_plan(conn, user.id, now)
+    logs = f"FROM user_review_logs l JOIN words w ON w.id = l.word_id WHERE l.user_id = ? AND {VISIBLE_WORD}"
+    days = {
+        date.fromisoformat(row["day"]): row["n"]
+        for row in conn.execute(
+            f"""SELECT {LOCAL_REVIEW_DATE} AS day, count(DISTINCT l.word_id) AS n {logs}
+                AND reviewed_at < ? GROUP BY day ORDER BY day DESC""",
+            (user.id, user.id, utc_timestamp(tomorrow)),
+        )
+    }
+    streak = 0
+    latest = today if today in days else today - timedelta(days=1)
+    while latest - timedelta(days=streak) in days:
+        streak += 1
+    collected = [day for day, count in days.items() if count >= 5]
+    cards = []
+    for day in collected:
+        if before and day >= before:
+            continue
+        # Only load IDs for this page. Later ratings cannot displace the day's first five words.
+        start = midnight - (today - day)
+        rows = conn.execute(
+            f"""SELECT l.word_id {logs} AND reviewed_at >= ? AND reviewed_at < ?
+                GROUP BY l.word_id ORDER BY min(reviewed_at), min(l.id) LIMIT 5""",
+            (user.id, user.id, utc_timestamp(start), utc_timestamp(start + timedelta(days=1))),
+        )
+        cards.append(StudyPostcard(day=day, ids=[row[0] for row in rows], count=days[day]))
+        if len(cards) == 12:
+            break
+    return StudyJournal(
+        study_date=today, expires_in=ceil((tomorrow - now).total_seconds()),
+        plan=plan, next_count=len(_daily_plan_words(conn, user.id, now, 5, plan)),
+        week=[days.get(today - timedelta(days=i), 0) for i in range(6, -1, -1)],
+        streak=streak, cards=cards, card_count=len(collected), recovery_ids=_arcade_recovery(conn, user, now),
+    )
 
 
 @router.patch("/plan")

@@ -394,6 +394,24 @@ class StudyPlanDetail(BaseModel):
     active_deck: DeckProgress | None
 
 
+class StudyPostcard(BaseModel):
+    day: date
+    ids: list[int]
+    count: int
+
+
+class StudyJournal(BaseModel):
+    study_date: date
+    expires_in: int
+    plan: StudyPlanDetail
+    next_count: int
+    week: list[int]
+    streak: int
+    cards: list[StudyPostcard]
+    card_count: int
+    recovery_ids: list[int]
+
+
 class ReviewHeatmapDay(BaseModel):
     date: str
     count: int
