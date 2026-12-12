@@ -35,7 +35,7 @@ class StudyJsonCompression:
             await self.app(scope, receive, send)
             return
         path = scope["path"].split("/")
-        if len(path) < 3 or path[1] != "api" or path[2] not in {"words", "examples", "decks", "review", "reading"}:
+        if len(path) < 3 or path[1] != "api" or path[2] not in {"words", "examples", "decks", "review", "reading", "arcade"}:
             await self.app(scope, receive, send)
             return
         request = Headers(scope=scope)
