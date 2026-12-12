@@ -680,3 +680,8 @@ body:has(.trip) {
     transition: none !important;
   }
 }
+.trip-tile.radio {
+  background-image: url(./art/radio.webp);
+  background-size: cover;
+  background-position: 92% center;
+}

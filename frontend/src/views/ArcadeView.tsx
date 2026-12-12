@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { BookMarked, BookOpen, Star, Target, Volume2, VolumeX } from 'lucide-react';
 import { ApiError, errorMessage, request } from '../lib/api';
 import type { Lang } from '../lib/api';
@@ -16,6 +16,8 @@ import { Practice } from '../arcade/MiniGames';
 import type { RoundSpec } from '../arcade/MiniGames';
 import { Movie } from '../arcade/Controls';
 import { cue, enableSound } from '../arcade/sound';
+
+const Station = lazy(() => import('../arcade/Station'));
 
 interface Pending {
   body: string;
@@ -46,6 +48,7 @@ function Session({
   const roundNumber = useRef(0);
   const params = new URLSearchParams(hash.split('?')[1]);
   const lang: Lang = params.get('lang') === 'en' ? 'en' : 'ja';
+  const radio = params.get('mode') === 'radio';
   const quest = params.get('mode') === 'quest';
   const profile = data.profile;
   const campaign = profile.paths[lang],
@@ -239,7 +242,7 @@ function Session({
                   aria-pressed={lang === l}
                   className={lang === l ? 'on' : ''}
                   onClick={() => {
-                    if (l !== lang) go(quest ? 'quest' : '', l);
+                    if (l !== lang) go(quest ? 'quest' : radio ? 'radio' : '', l);
                   }}
                 >
                   {l === 'ja' ? '日语' : '英语'}
@@ -257,7 +260,11 @@ function Session({
             }}
           />
         )}
-        {allowPractice ? (
+        {radio ? (
+          <Suspense fallback={<Loading label="正在打开电台…" />}>
+            <Station key={lang} covered={!!movie || !!dialog} />
+          </Suspense>
+        ) : allowPractice ? (
           <Practice key={allowPractice.key} spec={allowPractice} covered={!!movie || !!dialog} />
         ) : quest && run ? (
           <Quest run={run} key={lang} quiet={!!movie || !!dialog} />

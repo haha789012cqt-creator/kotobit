@@ -362,3 +362,10 @@ body:has(.arcade) .main { padding-top:16px; }
  .arcade .arcade-toolbar .pills button{padding:4px 7px}
  .arcade .arcade-toolbar .row{gap:5px}
 }
+.arcade .radio-entry { display:inline-flex;align-items:center;gap:7px;background:#e3eaff;color:#354da5;padding:8px 14px;font-weight:700;border-radius:12px;text-decoration:none }
+.arcade .radio-entry:hover { background:#cedbfe }
+@media(max-width:550px) {
+ .arcade .free-head {flex-wrap:wrap;gap:10px}
+ .arcade .free-head .row {gap:9px}
+ .arcade .free-head .radio-entry {padding:6px 8px;font-size:13px}
+}

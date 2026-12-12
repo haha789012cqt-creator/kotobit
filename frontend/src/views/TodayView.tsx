@@ -12,7 +12,7 @@ import {
   Settings2,
   Star,
   Sun,
-  Ticket,
+  Radio,
   Trophy,
 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
@@ -137,7 +137,13 @@ function Explore({ lang }: { lang: string }) {
       art: 'coast',
       link: '#arcade?mode=quest' + (lang === 'en' ? '&lang=en' : ''),
     },
-    { title: '影视词库', detail: '从一句喜欢的台词开始', icon: Ticket, art: 'cinema', link: '#vocab' },
+    {
+      title: '原声电台',
+      detail: '连播、盲听与跟读',
+      icon: Radio,
+      art: 'radio',
+      link: '#arcade?mode=radio' + (lang === 'en' ? '&lang=en' : ''),
+    },
     { title: '阅读与听力', detail: '把学过的词放回故事里', icon: BookOpen, art: 'read', link: '#reading' },
   ];
   return (

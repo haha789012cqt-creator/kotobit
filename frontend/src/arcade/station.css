@@ -1,0 +1,281 @@
+.arcade .station {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.station header {
+  flex-wrap: wrap;
+}
+.station-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.station-deck,
+.station-queue,
+.station-empty {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.station-empty,
+.station-blind {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 18px;
+  min-height: 176px;
+  text-align: center;
+  padding: 20px;
+}
+.station-empty {
+  min-height: 350px;
+}
+.station-art {
+  color: #fff;
+  background: #0f1c71 url(./art/radio.webp) 72% 48% / cover;
+  aspect-ratio: 2.6;
+  display: flex;
+  align-items: center;
+  padding: 5%;
+  text-shadow: 0 2px 4px #0c184e;
+}
+.station-art small,
+.station-queue h2,
+.station-terms > div,
+.station-controls,
+.station-transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.station-art small {
+  color: #ffdc71;
+  letter-spacing: 1.5px;
+  font:
+    900 13px Bit,
+    sans-serif;
+}
+.arcade .station-art h1 {
+  font-size: clamp(32px, 3.5vw, 48px);
+  margin: 8px 0 14px;
+}
+.station-count {
+  font-weight: 650;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.station-controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 17px 4%;
+}
+.arcade .station-transport button {
+  height: 42px;
+  width: 38px;
+  border-radius: 50%;
+}
+.arcade .station-transport button:hover {
+  color: #3657bd;
+}
+.arcade .station-transport .station-play {
+  border: 2px solid var(--ink);
+  background: #ffdb52;
+  width: 52px;
+  height: 52px;
+  box-shadow: 0 3px var(--ink);
+}
+.arcade .station .pills button {
+  padding: 7px 12px;
+}
+.station-deck progress {
+  display: block;
+  width: 92%;
+  margin: 0 auto;
+  height: 5px;
+  background: #e8edf8;
+}
+.station-deck progress::-webkit-progress-bar {
+  background: #e8edf8;
+}
+.station-deck progress::-webkit-progress-value {
+  background: #647bea;
+}
+.station-copy {
+  padding: 18px 4% 22px;
+  overflow-wrap: anywhere;
+}
+.station-copy .rail {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.station-source {
+  font-size: 13px;
+  color: #566582;
+  font-weight: 600;
+}
+.station-copy [role='alert'] {
+  color: #b13723;
+  margin: 12px 0;
+}
+.arcade .station-line {
+  font-size: clamp(20px, 2.1vw, 26px);
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 18px 0 6px;
+}
+.arcade .station-zh {
+  font-size: 16px;
+  color: #51607a;
+}
+.station-terms {
+  border-top: 1px dashed #c9d3e7;
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.station-terms > div {
+  flex-wrap: wrap;
+  gap: 4px 9px;
+}
+.station-terms a {
+  font-weight: 750;
+  font-size: 17px;
+  text-decoration: none;
+}
+.station-terms small {
+  color: var(--muted);
+}
+.station-terms .minor {
+  justify-self: start;
+  min-height: 32px;
+}
+.station-terms > div .minor {
+  min-width: 32px;
+}
+.station-queue h2 {
+  padding: 18px;
+  font-size: 18px;
+  border-bottom: 1px solid #dce3ef;
+}
+.station-queue h2 small {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.station-queue > div {
+  overflow: auto;
+  position: relative;
+  max-height: 535px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.arcade .station-queue button {
+  width: 100%;
+  padding: 16px;
+  gap: 12px;
+  text-align: left;
+  font-size: 14px;
+  color: #3c5072;
+  border-bottom: 1px solid #eaf0fa;
+}
+.arcade .station-queue button:hover {
+  background: #f8faff;
+}
+.arcade .station-queue button[aria-current='true'] {
+  color: #2f4ebc;
+  background: #eaf0ff;
+}
+.arcade .station-queue button:focus-visible {
+  outline-offset: -4px;
+}
+.station-queue button b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.station-queue button span {
+  width: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.station-queue button small {
+  color: #687799;
+}
+@media (max-width: 980px) {
+  .station-grid {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .station-controls {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .arcade .station .pills button {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 730px) {
+  .station-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .station-art {
+    min-height: 155px;
+    aspect-ratio: 2.5;
+  }
+  .station-count {
+    font-size: 13px;
+  }
+  .station-queue > div {
+    max-height: 285px;
+  }
+  .station-transport {
+    gap: 20px;
+  }
+  .arcade .station .pills button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .station-copy .rail {
+    gap: 10px;
+  }
+  .station-controls .pills {
+    align-self: stretch;
+    justify-content: space-around;
+  }
+  .station-controls .pills button {
+    flex: 1;
+  }
+  .station-source {
+    font-size: 12px;
+  }
+  .station-queue h2 {
+    font-size: 16px;
+  }
+  .station header .link {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .arcade .station .pills button {
+    padding: 6px;
+  }
+  .station-art {
+    min-height: 132px;
+  }
+  .arcade .station-art h1 {
+    font-size: 25px;
+  }
+  .station-transport {
+    gap: 12px;
+  }
+}

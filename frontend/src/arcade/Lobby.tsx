@@ -10,6 +10,7 @@ import {
   Heart,
   Map,
   Music2,
+  Radio,
   ShieldCheck,
   Sparkles,
   Star,
@@ -103,11 +104,17 @@ export function Lobby() {
           <Gamepad2 size={30} strokeWidth={2.3} />
           自由练习
         </h2>
-        <button className="link" onClick={() => open('history')}>
-          <Trophy size={18} />
-          我的战绩
-          <ChevronRight size={16} />
-        </button>
+        <div className="row">
+          <a className="radio-entry" href={lang === 'ja' ? '#arcade?mode=radio' : '#arcade?mode=radio&lang=en'}>
+            <Radio size={19} />
+            原声电台
+          </a>
+          <button className="link" onClick={() => open('history')}>
+            <Trophy size={18} />
+            我的战绩
+            <ChevronRight size={16} />
+          </button>
+        </div>
       </div>
       <div className="gallery">
         {games.map(([mode, desc]) => (
@@ -338,8 +345,8 @@ export function Rules() {
           <CalendarDays size={18} /> 原片署名
         </h3>
         <p>
-          《こうしす！》© OPAP-JP contributors，CC BY 4.0。Tears of Steel © Blender Foundation，CC BY
-          3.0。Elephants Dream © Blender Foundation / Netherlands Media Art Institute，CC BY
+          《こうしす！》© OPAP-JP contributors，CC BY 4.0。Tears of Steel © Blender Foundation，CC BY 3.0。Elephants
+          Dream © Blender Foundation / Netherlands Media Art Institute，CC BY
           2.5。片段经节选、转码并配中译。点原片下的「词卡与素材来源」查看逐段署名和许可。
         </p>
       </div>
