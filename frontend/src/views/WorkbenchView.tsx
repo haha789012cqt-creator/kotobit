@@ -1,5 +1,5 @@
-import { ArrowRight, CheckCircle2, ChevronRight, Clipboard, Clock, ImagePlus, Languages, MessageSquareText, MousePointerClick, ScanLine, Search, Sparkles, Star, Trash2, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, CheckCircle2, ChevronRight, Clipboard, Clock, FileText, ImagePlus, Languages, MessageSquareText, MousePointerClick, ScanLine, Search, Sparkles, Star, Trash2, X } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { ClipboardEvent as ReactClipboardEvent, FormEvent, ReactNode } from 'react';
 import { ai, errorMessage } from '../lib/api';
 import type { AiHistoryItem, AiHistoryKind, Context, Correction, ImageTranslation, Lang, TargetLang, Translation, TranslationOptions, TranslationStyle, VocabItem } from '../lib/api';
@@ -13,8 +13,11 @@ import { SpeakButton } from '../components/SpeakButton';
 import { Empty, ErrorNotice, Loading, ViewHeading } from '../components/Ui';
 import { VocabSaveCard } from '../components/VocabSaveCard';
 
+const PdfLab = lazy(() => import('../pdf/PdfLab'));
+
 const tabs = [
   { id: 'translate', label: '文本翻译', icon: Languages, perm: 'ai.translate' as const },
+  { id: 'pdf', label: 'PDF 翻译', icon: FileText, perm: 'ai.translate' as const },
   { id: 'image', label: '截图翻译', icon: ScanLine, perm: 'ai.vision' as const },
   { id: 'correct', label: '表达纠错', icon: MessageSquareText, perm: 'ai.correct' as const },
 ] as const;
@@ -663,10 +666,15 @@ function HistoryPanel({
   );
 }
 
-export default function WorkbenchView() {
+export default function WorkbenchView({hash}: {hash:string}) {
   const { health, user, hasPerm } = useApp();
   const allowedTabs = tabs.filter(item => hasPerm(item.perm));
-  const [tab, setTab] = useState<Tab>(() => allowedTabs[0]?.id ?? 'translate');
+  const wantsPdf = new URLSearchParams(hash.split('?')[1]).get('tab') === 'pdf' && hasPerm('ai.translate');
+  const [tab, setTab] = useState<Tab>(() => wantsPdf ? 'pdf' : allowedTabs[0]?.id ?? 'translate');
+  const [visitedPdf, setVisitedPdf] = useState(wantsPdf);
+  useEffect(() => {
+    if (wantsPdf) { setVisitedPdf(true); setTab('pdf'); }
+  }, [wantsPdf]);
   const [historyTick, setHistoryTick] = useState(0);
   const [recalled, setRecalled] = useState<AiHistoryItem>();
   const activeTab = recalled?.kind === tab || allowedTabs.some(item => item.id === tab) ? tab : (allowedTabs[0]?.id ?? 'translate');
@@ -693,7 +701,7 @@ export default function WorkbenchView() {
       <ViewHeading
         marker="03 / LANGUAGE LAB"
         title="AI 工作台"
-        description="支持右键粘贴截图翻译、文本翻译与表达纠错，所有结果自动归档至个人历史。"
+        description="翻译文字、截图和 PDF，也可以校对表达。PDF 在浏览器里排版，译文不进入历史记录。"
         action={quotaBadge ? <span className={`badge quota-pill ${quotaExhausted ? 'scene-drama' : 'lang-en'}`}>{quotaBadge}</span> : undefined}
       />
       {llmDisabled && <div className="notice config-notice" role="status"><Sparkles size={18} /><div><strong>AI 服务尚未配置</strong><p>请在服务端配置模型地址和密钥。词汇训练、点读和复习仍可使用。</p></div></div>}
@@ -701,17 +709,22 @@ export default function WorkbenchView() {
 
       <div className="card work-tabs" aria-label="工作台功能">
         {allowedTabs.map(({ id, label, icon: Icon }) => (
-          <button className="btn" key={id} aria-pressed={activeTab === id} onClick={() => { if (activeTab !== id) audio.stop(); setTab(id); }}>
+          <button className="btn" key={id} aria-pressed={activeTab === id} onClick={() => { if (activeTab !== id) audio.stop(); if (id === 'pdf') setVisitedPdf(true); setTab(id); }}>
             <Icon size={16} />{label}
           </button>
         ))}
       </div>
 
+      {visitedPdf && hasPerm('ai.translate') && <div hidden={activeTab !== 'pdf'}>
+        <Suspense fallback={<Loading label="正在打开 PDF 工作台…"/>}>
+          <PdfLab disabled={llmDisabled || quotaExhausted}/>
+        </Suspense>
+      </div>}
       {(hasPerm('ai.translate') || recalled?.kind === 'translate') && <div hidden={activeTab !== 'translate'}><TextTranslation disabled={!hasPerm('ai.translate') || llmDisabled || quotaExhausted} recalled={recalled} onStarted={clearSelection} onCompleted={bumpHistory} /></div>}
       {(hasPerm('ai.vision') || recalled?.kind === 'image') && <div hidden={activeTab !== 'image'}><ScreenshotTranslation active={activeTab === 'image'} disabled={!hasPerm('ai.vision') || llmDisabled || quotaExhausted} recalled={recalled} onStarted={clearSelection} onCompleted={bumpHistory} /></div>}
       {(hasPerm('ai.correct') || recalled?.kind === 'correct') && <div hidden={activeTab !== 'correct'}><ExpressionCorrection disabled={!hasPerm('ai.correct') || llmDisabled || quotaExhausted} recalled={recalled} onStarted={clearSelection} onCompleted={bumpHistory} /></div>}
 
-      <HistoryPanel refreshTick={historyTick} selectedId={recalled?.kind === activeTab ? recalled.id : undefined} onSelect={handleSelectHistory} />
+      {activeTab !== 'pdf' && <HistoryPanel refreshTick={historyTick} selectedId={recalled?.kind === activeTab ? recalled.id : undefined} onSelect={handleSelectHistory} />}
     </div>
   );
 }
