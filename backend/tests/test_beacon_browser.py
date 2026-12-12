@@ -3,9 +3,8 @@
 import os
 
 import pytest
-
 from test_beacon import seed
-from test_review_resume_browser import url
+from test_review_resume_browser import url as url
 
 pytestmark = pytest.mark.skipif(
     os.getenv("KOTOBIT_BROWSER_TESTS") != "1", reason="Requires built SPA and Chrome"

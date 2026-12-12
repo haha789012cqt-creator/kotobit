@@ -295,7 +295,7 @@ function ReviewPractice({ owner }: { owner: number }) {
   const app = useApp();
   const audioSnap = useAudio();
   const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>('practice');
-  const [deck, setDeck] = useState(() => app.practiceStart?.kind === 'deck' ? app.practiceStart.deck : '');
+  const [deck, setDeck] = useState(() => app.practiceStart && 'deck' in app.practiceStart ? app.practiceStart.deck : '');
   const [lang, setLang] = useState<Lang | ''>('');
   const [start] = useState(app.practiceStart);
   const [limit, setLimit] = useState<ReviewRound['limit']>(start ? 5 : 15);
@@ -365,6 +365,7 @@ function ReviewPractice({ owner }: { owner: number }) {
     // Never replace a checkpoint (including an unacknowledged grade) on a shortcut.
     if (latest.current?.remaining.length) void resumeSession();
     else if (start.kind === 'deck') void startSession();
+    else if (start.kind === 'due') void startSession({ dueOnly: true });
     else if (start.kind !== 'resume') void startSession(start.kind === 'daily' ? { dailyPlan: true } : { recovery: true });
   }, [start]);
 
@@ -437,7 +438,7 @@ function ReviewPractice({ owner }: { owner: number }) {
     }
   }, [app.settings.rate, app.settings.voices, speakWord]);
 
-  async function startSession(override?: { dailyPlan?: boolean; wordIds?: number[]; recovery?: boolean }) {
+  async function startSession(override?: { dailyPlan?: boolean; wordIds?: number[]; recovery?: boolean; dueOnly?: boolean }) {
     audio.stop();
     story.reset();
     const sequence = ++loadingSequence.current;
@@ -455,11 +456,11 @@ function ReviewPractice({ owner }: { owner: number }) {
         ? { daily_plan: true, limit }
         : ids?.length
           ? { word_ids: ids.join(',') }
-          : { deck_id: deck || undefined, lang: lang || undefined, limit, video_only: mode === 'video' ? true : undefined };
+          : { deck_id: deck || undefined, lang: lang || undefined, limit, due_only: override?.dueOnly, video_only: mode === 'video' ? true : undefined };
       const cards = await review.quiz({ ...params, expected_user_id: owner });
       if (!mounted.current || sequence !== loadingSequence.current) return;
       if (!cards.length) {
-        setLoadError(dailyPlan ? '今天的计划里暂时没有待学词。你可以在下方自由练习。' : mode === 'video'
+        setLoadError(override?.dueOnly ? '目前已没有到期词，可以稍后再来。' : dailyPlan ? '今天的计划里暂时没有待学词。你可以在下方自由练习。' : mode === 'video'
           ? '这部作品目前没有到期或未学的视频词。可换一部作品继续。' : '当前筛选条件下没有可练习的词汇，试试换一个词库或语言。');
         return;
       }
@@ -476,6 +477,7 @@ function ReviewPractice({ owner }: { owner: number }) {
       if (sessionMode !== 'playlist') {
         const fresh = newRound(owner, sessionMode, params.deck_id ?? '', lang, limit, dailyPlan,
           items.map(item => ({ id: item.card.id, kind: item.kind, retry: false })));
+        if (override?.dueOnly) fresh.dueOnly = true;
         if (!remember(fresh)) return;
       }
       setQueue(items);
@@ -811,9 +813,13 @@ function ReviewPractice({ owner }: { owner: number }) {
                 <Sparkles size={16} />用刚练的词生成 AI 微短文
               </button>
             )}
-            {!planSession && <button className="btn" onClick={() => void startSession()}><RotateCcw size={15} />再来一轮</button>}
-            <button className="btn" onClick={exitSession}>{planSession ? '查看今日计划' : '返回训练大厅'}</button>
+            {!planSession && <button className="btn" disabled={loadingQuiz}
+              onClick={() => void startSession(round?.dueOnly ? { dueOnly: true } : undefined)}>
+              <RotateCcw size={15} />{loadingQuiz ? '正在出题…' : '再来一轮'}
+            </button>}
+            <button className="btn" disabled={loadingQuiz} onClick={exitSession}>{planSession ? '查看今日计划' : '返回训练大厅'}</button>
           </div>
+          {loadError && <p className="notice" role="status">{loadError}</p>}
         </div>
         <RoundRecap cards={rawCards} />
         <StoryPanel key={effectiveStoryLang} {...story} />

@@ -248,7 +248,13 @@ export interface StudyPlanDetail {
   active_deck: DeckProgress | null;
 }
 export interface Postcard { day: string; count: number; ids: number[] }
+interface ReviewForecast {
+  due_now: number; next_due_at: string | null;
+  days: { day: string; ja: number; en: number }[];
+}
 export interface StudyJournal {
+  forecast: ReviewForecast;
+  book_forecast: ReviewForecast | null;
   study_date: string; expires_in: number; plan: StudyPlanDetail; next_count: number;
   week: number[]; streak: number; cards: Postcard[]; card_count: number; recovery_ids: number[];
 }
@@ -505,7 +511,7 @@ export const review = {
   journal: (owner: number, signal?: AbortSignal, before?: string) =>
     request<StudyJournal>(`/review/journal${query({ expected_user_id: owner, before })}`, { signal }),
   queue: (filters?: { deck_id?: string; lang?: Lang; limit?: number }, signal?: AbortSignal) => request<ReviewCard[]>(`/review/queue${query(filters)}`, { signal }),
-  quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; daily_plan?: boolean; video_only?: boolean; resume?: boolean; expected_user_id?: number }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
+  quiz: (filters?: { deck_id?: string; lang?: Lang; limit?: number; word_ids?: string; due_only?: boolean; daily_plan?: boolean; video_only?: boolean; resume?: boolean; expected_user_id?: number }, signal?: AbortSignal) => request<QuizCard[]>(`/review/quiz${query(filters)}`, { signal }),
   submit: (data: { word_id: number; rating: Rating; request_id?: string; expected_user_id?: number }) => request<ReviewResult>(
     '/review/submit', json('POST', data, data.request_id ? AbortSignal.timeout(20_000) : undefined),
   ),

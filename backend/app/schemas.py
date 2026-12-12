@@ -401,7 +401,21 @@ class StudyPostcard(BaseModel):
     count: int
 
 
+class ForecastDay(BaseModel):
+    day: date
+    ja: int = 0
+    en: int = 0
+
+
+class ReviewForecast(BaseModel):
+    due_now: int
+    next_due_at: datetime | None
+    days: list[ForecastDay]
+
+
 class StudyJournal(BaseModel):
+    forecast: ReviewForecast
+    book_forecast: ReviewForecast | None
     study_date: date
     expires_in: int
     plan: StudyPlanDetail

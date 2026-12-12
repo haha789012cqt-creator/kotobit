@@ -31,7 +31,7 @@ export interface StudyTranslationDraft {
   recording?: { url: string; lang: Lang };
 }
 
-export type PracticeStart = { kind: 'daily' | 'resume' | 'recovery' } | { kind: 'deck'; deck: string };
+export type PracticeStart = { kind: 'daily' | 'resume' | 'recovery' } | { kind: 'deck' | 'due'; deck: string };
 export interface AppData {
   practiceStart?: PracticeStart;
   openPractice: (start: PracticeStart) => void;

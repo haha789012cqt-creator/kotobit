@@ -1,14 +1,13 @@
 """Delayed recall uses confirmed, visible study history and never reschedules FSRS cards."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, UTC
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
-
 from app.auth import study_day_start
 from app.db import connect, init_db, utc_timestamp
-from test_auth_rbac import register, patch_user
+from test_auth_rbac import patch_user, register
 
 URL = "/api/review/beacon"
 
@@ -35,18 +34,15 @@ def seed(client, ages=(1, 1, 2, 3, 8, 0), lang="en"):
 
 def move(client, board, action, text="", index=0, **override):
     item = board["items"][index]
-    return (
-        dict(
-            expected_user_id=client.get("/api/auth/me").json()["id"],
-            day=board["day"],
-            action=action,
-            word_id=item["id"],
-            revision=item["revision"],
-            request_id=uuid4().hex,
-            answer=text,
-        )
-        | override
-    )
+    return {
+        "expected_user_id": client.get("/api/auth/me").json()["id"],
+        "day": board["day"],
+        "action": action,
+        "word_id": item["id"],
+        "revision": item["revision"],
+        "request_id": uuid4().hex,
+        "answer": text,
+    } | override
 
 
 def test_first_day_offers_a_separate_warmup_without_faking_delayed_recall(client):
@@ -124,7 +120,7 @@ def test_hint_and_corrections_do_not_inflate_the_unassisted_score(client):
 def test_access_rollover_and_deleted_words(client, monkeypatch):
     from app.routers import beacon
 
-    words = seed(client, (1, 1, 2))
+    seed(client, (1, 1, 2))
     other, account = register(client.app, "18217778272")
     assert other.get(URL).status_code == 403
     patch_user(client, account, permissions_override=["review.use", "vocab.read"])
@@ -168,7 +164,9 @@ def test_only_earlier_days_participate_even_when_less_than_five_are_available(cl
     assert [item["id"] for item in board["items"]] == [list(words)[-1]]
     assert not board["warmup"]
     assert client.post(URL, json=move(client, board, "answer", " ")).status_code == 422
-    assert client.post(URL, json=move(client, board, "answer", "x", word_id=list(words)[0])).status_code == 409
+    assert (
+        client.post(URL, json=move(client, board, "answer", "x", word_id=next(iter(words)))).status_code == 409
+    )
     with connect() as db:
         assert db.execute("SELECT count(*) FROM user_beacon").fetchone()[0] == 0
 

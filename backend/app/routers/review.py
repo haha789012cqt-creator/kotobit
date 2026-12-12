@@ -14,7 +14,8 @@ from ..catalog import VISIBLE_DECK, VISIBLE_WORD, JsonObject, new_review_state, 
 from ..db import utc_timestamp
 from ..fsrs import MASTERED_STABILITY_DAYS, NEW, RELEARNING, REVIEW, preview_intervals, schedule_review
 from ..schemas import (
-    MAX_SQLITE_INTEGER, DeckProgress, Lang, QuizCard, ReviewAnalytics, ReviewCard, ReviewState, ReviewSubmit,
+    MAX_SQLITE_INTEGER, DeckProgress, ForecastDay, Lang, QuizCard, ReviewAnalytics, ReviewCard, ReviewForecast,
+    ReviewState, ReviewSubmit,
     ReviewWordRequest, StudyJournal, StudyPlanDetail, StudyPlanPatch, StudyPostcard, WordPage,
 )
 from ..video_quiz import select_video_example, verified_video_cues
@@ -194,12 +195,14 @@ def _daily_plan_words(
 def review_quiz(
     conn: Db, user: Reviewer, deck_id: str | None = None, lang: Lang | None = None, limit: PageLimit = 15,
     word_ids: str | None = None, daily_plan: bool = False, video_only: bool = False, resume: bool = False,
-    expected_user_id: int | None = None,
+    expected_user_id: int | None = None, due_only: bool = False,
 ) -> list[JsonObject]:
     _check_round_owner(user, expected_user_id)
     now = datetime.now(UTC)
     conn.execute("BEGIN")
     cues = None
+    if due_only and (word_ids is not None or daily_plan or video_only or resume):
+        raise HTTPException(422, "到期复习不能和其他出题范围一起使用。")
     if resume and (not word_ids or daily_plan):
         raise HTTPException(422, "A resumed quiz requires saved word IDs")
     if video_only:
@@ -214,6 +217,8 @@ def review_quiz(
         rows = _custom_words(conn, user.id, word_ids, deck_id)
     elif video_only:
         rows = _queue_words(conn, user.id, now, deck_id, lang, limit, video_cues=cues)
+    elif due_only:
+        rows = _queue_words(conn, user.id, now, deck_id, lang, limit, "due")
     elif daily_plan:
         if word_ids is not None or lang is not None or deck_id is not None:
             raise HTTPException(422, "A daily plan uses the learner's saved deck and goals")
@@ -378,6 +383,38 @@ def _arcade_recovery(conn: Db, user: User, now: datetime) -> list[int]:
     return [row[0] for row in rows]
 
 
+def _forecast(conn: Db, user_id: int, now: datetime, deck: str = "") -> ReviewForecast:
+    """Seven Shanghai calendar days. Include overdue cards in the first column only."""
+    midnight = study_day_start(now)
+    today = midnight.date()
+    days = {today + timedelta(days=i): ForecastDay(day=today + timedelta(days=i)) for i in range(7)}
+    now_text = utc_timestamp(now)
+    params = [now_text, today.isoformat(), now_text, now_text, user_id, user_id,
+              utc_timestamp(midnight + timedelta(days=7))]
+    scope = ""
+    if deck:
+        scope = f"""AND EXISTS (SELECT 1 FROM decks d JOIN deck_words dw ON dw.deck_id = d.id
+                                WHERE d.id = ? AND dw.word_id = w.id AND {VISIBLE_DECK})"""
+        params.extend([deck, user_id])
+    rows = conn.execute(
+        f"""SELECT CASE WHEN r.due_at <= ? THEN ? ELSE date(substr(r.due_at,1,19), '+8 hours') END AS day,
+                   count(*) FILTER (WHERE r.due_at <= ?) AS due_now,
+                   min(r.due_at) FILTER (WHERE r.due_at > ?) AS next_due,
+                   count(*) FILTER (WHERE w.lang='ja') AS ja, count(*) FILTER (WHERE w.lang='en') AS en
+            FROM user_review_states r JOIN words w ON w.id=r.word_id
+            WHERE r.user_id=? AND {VISIBLE_WORD} AND r.state>0 AND r.due_at < ? {scope}
+            GROUP BY day ORDER BY day""", params,
+    )
+    due_now, upcoming = 0, None
+    for row in rows:
+        day = days[date.fromisoformat(row["day"])]
+        day.en, day.ja = row["en"], row["ja"]
+        due_now += row["due_now"]
+        if upcoming is None and row["next_due"]:
+            upcoming = datetime.fromisoformat(row["next_due"])
+    return ReviewForecast(due_now=due_now, next_due_at=upcoming, days=list(days.values()))
+
+
 @router.get("/journal")
 def study_journal(
     conn: Db, user: Reviewer, expected_user_id: int | None = None, before: date | None = None,
@@ -417,8 +454,12 @@ def study_journal(
         cards.append(StudyPostcard(day=day, ids=[row[0] for row in rows], count=days[day]))
         if len(cards) == 12:
             break
+    forecast = _forecast(conn, user.id, now)
+    book = _forecast(conn, user.id, now, plan.active_deck_id) if plan.active_deck_id else None
+    refresh_at = min(tomorrow, forecast.next_due_at or tomorrow)
     return StudyJournal(
-        study_date=today, expires_in=ceil((tomorrow - now).total_seconds()),
+        study_date=today, expires_in=max(1, ceil((refresh_at - now).total_seconds())),
+        forecast=forecast, book_forecast=book,
         plan=plan, next_count=len(_daily_plan_words(conn, user.id, now, 5, plan)),
         week=[days.get(today - timedelta(days=i), 0) for i in range(6, -1, -1)],
         streak=streak, cards=cards, card_count=len(collected), recovery_ids=_arcade_recovery(conn, user, now),

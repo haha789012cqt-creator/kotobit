@@ -5,7 +5,7 @@ export type CardKind = 'listen' | 'cloze' | 'type' | 'flashcard' | 'video';
 export interface RoundSlot { id: number; kind: CardKind; retry: boolean }
 export interface ReviewRound {
   id: string; owner: number; version: number;
-  mode: Exclude<PracticeMode, 'playlist'>; deck: string; lang: Lang | ''; limit: 5 | 10 | 15 | 20; plan: boolean;
+  mode: Exclude<PracticeMode, 'playlist'>; deck: string; lang: Lang | ''; limit: 5 | 10 | 15 | 20; plan: boolean; dueOnly?: boolean;
   ids: number[]; remaining: RoundSlot[];
   done: number; firstPassTotal: number; firstPassCorrect: number; streak: number; best: number; retries: number;
   cardState?: { shownAt: number; hints: number; flipped: boolean };
@@ -42,7 +42,7 @@ function decode(raw: string | null, owner: number): ReviewRound | null {
   const integer = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
   if (!r || r.owner !== owner || typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,48}$/.test(r.id)
     || !['mix', ...cardKinds].includes(r.mode) || typeof r.deck !== 'string' || r.deck.length > 120
-    || !['', 'ja', 'en'].includes(r.lang) || ![5,10,15,20].includes(r.limit) || typeof r.plan !== 'boolean'
+    || !['', 'ja', 'en'].includes(r.lang) || ![5,10,15,20].includes(r.limit) || typeof r.plan !== 'boolean' || (r.dueOnly !== undefined && typeof r.dueOnly !== 'boolean')
     || !Array.isArray(r.ids) || !r.ids.length || r.ids.length > 30 || !r.ids.every(id => integer(id) && id > 0)
     || new Set(r.ids).size !== r.ids.length || !Array.isArray(r.remaining) || !r.remaining.length || r.remaining.length > r.ids.length
     || !r.remaining.every(s => s && r.ids.includes(s.id) && cardKinds.includes(s.kind) && typeof s.retry === 'boolean')

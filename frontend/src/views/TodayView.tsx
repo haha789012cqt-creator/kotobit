@@ -25,6 +25,7 @@ import { useLoad } from '../lib/ui';
 import { PlanEditor } from '../components/PlanEditor';
 import { ErrorNotice, Loading, Modal } from '../components/Ui';
 import { weekDates } from '../today/travel';
+import { Calendar, upcomingToday } from '../today/Forecast';
 import { PostPicture } from '../today/PostPicture';
 import { scenery } from '../today/scenery';
 import '../today/today.css';
@@ -34,7 +35,8 @@ const Album = lazy(() => import('../today/Album'));
 const weekday = (day: string) => '日一二三四五六'[new Date(day).getUTCDay()];
 const dateLabel = (day: string) => `${Number(day.slice(5, 7))} 月 ${Number(day.slice(8))} 日　星期${weekday(day)}`;
 
-function Progress({ data }: { data: StudyJournal }) {
+function Progress({ data, open }: { data: StudyJournal; open: () => void }) {
+  const upcoming = upcomingToday(data);
   const { plan, study_date, week, streak } = data;
   const metrics = [
     ['新学', plan.today_new_learned, plan.daily_new_goal, '词'],
@@ -85,6 +87,15 @@ function Progress({ data }: { data: StudyJournal }) {
             <progress aria-label={label} value={Math.min(value, max)} max={max} />
           </div>
         ))}
+      </div>
+      <div className="trip-log">
+        <small>
+          {plan.due_count ? `已到期 ${plan.due_count} 词` : upcoming ? `${upcoming.at} 有词到期` : '暂无到期词'}
+        </small>
+        <button className="trip-link" onClick={open}>
+          复习日历
+          <ChevronRight size={14} />
+        </button>
       </div>
     </section>
   );
@@ -181,6 +192,7 @@ function Journal({ owner, hash }: { owner: number; hash: string }) {
   const loader = useCallback((signal: AbortSignal) => review.journal(owner, signal), [owner]);
   const { data, refresh, error, retry } = useLoad(loader);
   const [checkpoint, setCheckpoint] = useState(() => readRound(owner));
+  const [calendar, setCalendar] = useState(false);
   const [edit, setEdit] = useState(false);
   const [album, setAlbum] = useState<string | null>(null);
   const linked = new URLSearchParams(hash.split('?')[1]).get('postcard');
@@ -210,6 +222,7 @@ function Journal({ owner, hash }: { owner: number; hash: string }) {
   if (error) return <ErrorNotice message={error} retry={retry} />;
   if (!data) return <Loading label="正在整理今日词卡…" />;
   const { next_count: count, plan, study_date: today, recovery_ids } = data;
+  const upcoming = upcomingToday(data);
   const next = checkpoint?.remaining.length ?? count;
   const reviewing = plan.today_reviewed - plan.today_new_learned;
   const due = Math.min(count, plan.due_count, Math.max(0, plan.daily_review_goal - reviewing));
@@ -233,6 +246,8 @@ function Journal({ owner, hash }: { owner: number; hash: string }) {
                 {checkpoint ? '还剩' : data.week[6] ? '再练' : '先学'} <em>{next}</em>{' '}
                 {checkpoint ? '道题' : '个词'}
               </>
+            ) : upcoming && reviewing < plan.daily_review_goal ? (
+              '稍后再来'
             ) : plan.today_reviewed ? (
               '今日计划已完成'
             ) : (
@@ -246,6 +261,8 @@ function Journal({ owner, hash }: { owner: number; hash: string }) {
                 <i> · </i>
                 {details}
               </>
+            ) : upcoming ? (
+              `${upcoming.at} 开始，今天还有 ${upcoming.remaining} 个词到期。`
             ) : (
               '计划中暂无待学词，可以换本词书或自由练习。'
             )}
@@ -289,10 +306,11 @@ function Journal({ owner, hash }: { owner: number; hash: string }) {
         </section>
       )}
       <div className="trip-columns">
-        <Progress data={data} />
+        <Progress data={data} open={() => setCalendar(true)} />
         <Mailbox data={data} open={(day) => setAlbum(day ?? '')} />
       </div>
       <Explore lang={plan.active_deck?.lang ?? ''} />
+      {calendar && <Calendar data={data} resume={!!checkpoint} close={() => setCalendar(false)} />}
       {edit && (
         <Modal title="调整学习计划" onClose={() => setEdit(false)}>
           <p className="muted">

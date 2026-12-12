@@ -1,0 +1,141 @@
+.schedule {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.trip .modal-body:has(.schedule) {
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--sea-ink);
+}
+.schedule .segments {
+  justify-self: start;
+}
+.schedule-now,
+.schedule-now strong,
+.schedule-info,
+.schedule-next,
+.schedule-info span,
+.trip-status .trip-log {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.schedule-now {
+  justify-content: space-between;
+}
+.schedule-now strong {
+  font-size: 17px;
+}
+.schedule-now span {
+  color: var(--sea-grey);
+  font-size: 13px;
+}
+.schedule-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.schedule-days button {
+  padding: 10px 0;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  color: var(--sea-grey);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.schedule-days b {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.schedule-days [aria-pressed='true'] {
+  background: #edf5ff;
+  color: #244da9;
+  border-color: #a8c4f2;
+}
+.schedule-days button:hover {
+  background: #f2f7fe;
+}
+.schedule-stack {
+  width: min(23px, 70%);
+  height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #eef0f7;
+}
+.schedule-stack i:first-child,
+.schedule-info span:first-of-type:before {
+  background: #755ac7;
+}
+.schedule-stack i + i,
+.schedule-info span + span:before {
+  background: #2caa90;
+}
+.schedule-info span:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.schedule-info {
+  gap: 15px;
+  background: #f6f8fd;
+  border-radius: 10px;
+  padding: 13px;
+  color: var(--sea-grey);
+}
+.schedule-info strong {
+  margin-right: auto;
+  color: var(--sea-ink);
+}
+.schedule-next {
+  font-size: 13px;
+  font-weight: 600;
+  color: #325595;
+}
+.schedule > .btn {
+  min-height: 44px;
+}
+.trip-status .trip-log {
+  justify-content: space-between;
+  margin-top: 1px;
+  gap: 5px;
+}
+.trip-log small {
+  color: #596b8a;
+  font-size: 12px;
+}
+.trip-status .trip-log button {
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .schedule-days {
+    gap: 0;
+    margin-inline: -6px;
+  }
+  .schedule-days button {
+    font-size: 10px;
+  }
+  .schedule-days b {
+    font-size: 12px;
+  }
+  .schedule-stack {
+    height: 85px;
+    width: 17px;
+  }
+  .schedule-info {
+    padding: 9px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .schedule-info span {
+    gap: 4px;
+  }
+}
