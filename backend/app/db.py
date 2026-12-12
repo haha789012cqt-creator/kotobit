@@ -150,6 +150,21 @@ CREATE TABLE IF NOT EXISTS user_arcade (
     data TEXT NOT NULL,
     receipt TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS user_beacon (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL CHECK(position BETWEEN 0 AND 4),
+    last_day TEXT NOT NULL,
+    hinted INTEGER NOT NULL DEFAULT 0,
+    result TEXT CHECK(result IN ('known', 'missed', 'helped')),
+    fixed INTEGER NOT NULL DEFAULT 0,
+    revision INTEGER NOT NULL DEFAULT 0,
+    request_id TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (user_id, day, word_id),
+    UNIQUE (user_id, day, position)
+);
+CREATE INDEX IF NOT EXISTS user_beacon_by_word ON user_beacon(word_id, user_id, day);
 CREATE TABLE IF NOT EXISTS user_review_states (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
