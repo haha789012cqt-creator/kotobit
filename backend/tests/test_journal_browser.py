@@ -73,3 +73,24 @@ def test_arcade_mistake_can_be_recalled_from_today(client, url, settings, admin_
         page.get_by_role("button", name="复习游戏错词").click()
         pw.expect(page.locator(".flashcard-headword")).to_contain_text(word)
         assert client.get("/api/review/stats").json()["today_reviewed"] == 0
+
+
+def test_daily_flashcards_offer_context_and_a_review_calendar(client, url, admin_credentials):
+    pw = pytest.importorskip("playwright.sync_api")
+    with pw.sync_playwright() as api, api.chromium.launch(channel="chrome") as browser:
+        page = browser.new_page(viewport={"width":320,"height":780})
+        page.set_default_timeout(3000)
+        page.route("**/api/tts",lambda r:r.fulfill(status=403,json={"detail":"Offline"}))
+        assert page.request.post(url+"/api/auth/login",data=admin_credentials).ok
+        client.patch("/api/review/plan",json={"daily_new_goal":1}).raise_for_status()
+        page.goto(url+"/#today")
+        page.get_by_role("button",name="开始学习").click()
+        page.get_by_role("button",name="看看例句").click()
+        pw.expect(page.locator(".flash-hint")).to_contain_text("figure out")
+        assert page.locator(".flashcard-back").count() == 0
+        page.keyboard.press("Space")
+        page.locator(".rating.rate-3").click()
+        page.get_by_text("本轮词汇",exact=False).first.click()
+        pw.expect(page.locator(".trip-recap")).to_contain_text("figure out")
+        pw.expect(page.locator(".trip-recap time")).to_have_count(1)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

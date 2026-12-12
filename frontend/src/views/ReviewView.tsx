@@ -11,6 +11,8 @@ import { audio } from '../lib/audio';
 import { finishQuestion, newRound, readRound, roundKey, writeRound } from '../lib/reviewResume';
 import type { CardKind, PracticeMode, ReviewRound } from '../lib/reviewResume';
 import { animeVideoDecks, originalDialogueLabel, reviewExample } from '../lib/sceneMedia';
+import { RoundRecap } from '../components/RoundRecap';
+import './practice.css';
 import { VideoQuestion } from '../components/VideoQuestion';
 import { useApp, useAudio } from '../lib/settings';
 import { decksForLang, groupDecksByCategory, registerLabel, useLoad } from '../lib/ui';
@@ -320,7 +322,7 @@ function ReviewPractice({ owner }: { owner: number }) {
   // Per-card interaction state
   const [answered, setAnswered] = useState<null | { correct: boolean; picked?: string }>(null);
   const [revealed, setRevealed] = useState(false);
-  const [showClozeHint, setShowClozeHint] = useState(false);
+  const [showContextHint, setShowContextHint] = useState(false);
   const [typed, setTyped] = useState('');
   const [typeHintLen, setTypeHintLen] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -480,7 +482,7 @@ function ReviewPractice({ owner }: { owner: number }) {
       setResumeOffset(0);
       setAnswered(null);
       setRevealed(false);
-      setShowClozeHint(false);
+      setShowContextHint(false);
       setTyped('');
       setTypeHintLen(0);
       setSubmitError(null);
@@ -554,7 +556,7 @@ function ReviewPractice({ owner }: { owner: number }) {
     setAnswerConfirmed(false);
     setAnswered(null);
     setRevealed(false);
-    setShowClozeHint(false);
+    setShowContextHint(false);
     setTyped('');
     setTypeHintLen(0);
     setSubmitError(null);
@@ -572,7 +574,7 @@ function ReviewPractice({ owner }: { owner: number }) {
       if (!saved.cardState && !remember({ ...saved, version: saved.version + 1, cardState: details })) return;
       cardShownAt.current = details.shownAt;
       setRevealed(currentItem.kind === 'flashcard' && details.flipped);
-      setShowClozeHint(currentItem.kind === 'cloze' && details.hints > 0);
+      setShowContextHint(['flashcard', 'cloze'].includes(currentItem.kind) && details.hints > 0);
       if (currentItem.kind === 'type' && details.hints) {
         setTypeHintLen(details.hints);
         setTyped(typingTarget(card).slice(0, details.hints));
@@ -626,7 +628,10 @@ function ReviewPractice({ owner }: { owner: number }) {
     const flashcard = currentItem.kind === 'flashcard';
     try {
       if (firstPass || flashcard) {
-        await review.submit({ word_id: card.id, rating: grade.rating, request_id: grade.requestId, expected_user_id: owner });
+        const state = await review.submit({ word_id: card.id, rating: grade.rating, request_id: grade.requestId, expected_user_id: owner });
+        if (gradeRef.current === grade && state.due_at) {
+          setRawCards(cards => cards.map(c => c.id === card.id ? { ...c, review_state: state } : c));
+        }
       }
     } catch (failure) {
       if (grade === gradeRef.current) {
@@ -677,8 +682,9 @@ function ReviewPractice({ owner }: { owner: number }) {
     if (!remember(pending)) return;
     setSubmitting(true); setSubmitError(null);
     try {
-      await review.master(card.id, owner);
+      const state = await review.master(card.id, owner);
       if (!mounted.current || latest.current !== pending || !remember(finishQuestion(pending, 4))) return;
+      setRawCards(cards => cards.map(c => c.id === card.id ? { ...c, review_state: state } : c));
       audio.stop();
       setCursor(c => c + 1);
     } catch (failure) {
@@ -751,7 +757,7 @@ function ReviewPractice({ owner }: { owner: number }) {
         const opt = choices[Number(event.key) - 1];
         if (opt) {
           event.preventDefault();
-          void recordOutcome(opt.isCorrect, showClozeHint, opt.id);
+          void recordOutcome(opt.isCorrect, showContextHint, opt.id);
         }
       }
     }
@@ -775,10 +781,11 @@ function ReviewPractice({ owner }: { owner: number }) {
     return (
       <div className="practice-shell">
         <div className="card celebration practice-celebration">
-          <div className="celebrate-icon"><Trophy size={30} /></div>
-          <p className="eyebrow">SESSION COMPLETE</p>
+          <div className="arrival-art" aria-hidden="true" />
+          <div className="celebrate-icon"><Trophy size={27} /></div>
+
           <h2>太棒了！本轮 {rawCards.length} 词训练完成</h2>
-          <p className="muted">FSRS 记忆曲线已自动为你更新下次复习时间。</p>
+          <p className="muted">已根据这轮的记忆评分安排下次复习。</p>
 
           {app.hasPerm('vocab.read') && <PostcardReceipt owner={owner} />}
           <div className="celebration-metrics">
@@ -807,6 +814,7 @@ function ReviewPractice({ owner }: { owner: number }) {
             <button className="btn" onClick={exitSession}>{planSession ? '查看今日计划' : '返回训练大厅'}</button>
           </div>
         </div>
+        <RoundRecap cards={rawCards} />
         <StoryPanel key={effectiveStoryLang} {...story} />
       </div>
     );
@@ -829,7 +837,7 @@ function ReviewPractice({ owner }: { owner: number }) {
           <button type="button" className="btn small" title="退出到大厅，保留本轮进度" onClick={exitSession}><ArrowLeft size={15} />退出</button>
           <div className="hud-progress">
             <span>第 <b>{resumeOffset + Math.min(cursor + 1, queue.length)}</b> / {resumeOffset + queue.length} 题</span>
-            <progress value={resumeOffset + cursor} max={resumeOffset + queue.length} />
+            <progress aria-label="本轮进度" value={resumeOffset + cursor} max={resumeOffset + queue.length} />
           </div>
           <div className="hud-badges">
             {streak >= 2 && <span className="badge streak-badge"><Flame size={12} /> {streak} 连对</span>}
@@ -881,10 +889,10 @@ function ReviewPractice({ owner }: { owner: number }) {
                 </span>
                 {cloze.after}
               </p>
-              {showClozeHint || answered ? (
+              {showContextHint || answered ? (
                 <p className="muted cloze-zh">{cloze.translation}</p>
               ) : (
-                <button type="button" className="text-btn small-copy" onClick={() => { if (rememberCard({ hints: 1 })) setShowClozeHint(true); }}>
+                <button type="button" className="text-btn small-copy" onClick={() => { if (rememberCard({ hints: 1 })) setShowContextHint(true); }}>
                   <HelpCircle size={13} /> 需要提示？查看中文意思
                 </button>
               )}
@@ -957,7 +965,12 @@ function ReviewPractice({ owner }: { owner: number }) {
               </div>
               {!revealed ? (
                 <div className="flashcard-front-actions">
-                  <p className="muted">先在脑中回想读音与意思，再点击翻面</p>
+                  <p className="muted">先回想读音和意思</p>
+                  {primaryExample && (showContextHint
+                    ? <div className="flash-hint" lang={card.lang}><span>{primaryExample.sentence}</span>{contextAudio}</div>
+                    : <button className="text-btn" onClick={() => {
+                        if (rememberCard({ hints: 1 })) setShowContextHint(true);
+                      }}><HelpCircle size={15} />看看例句</button>)}
                   <button type="button" className="btn primary" onClick={flipCard}>
                     <Eye size={16} />翻看答案 <kbd>Space</kbd>
                   </button>
@@ -987,7 +1000,7 @@ function ReviewPractice({ owner }: { owner: number }) {
                     type="button"
                     disabled={Boolean(answered)}
                     className={`choice-btn ${stateClass}`}
-                    onClick={() => void recordOutcome(opt.isCorrect, showClozeHint, opt.id)}
+                    onClick={() => void recordOutcome(opt.isCorrect, showContextHint, opt.id)}
                   >
                     <kbd>{idx + 1}</kbd>
                     <div className="choice-copy">

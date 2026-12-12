@@ -1,0 +1,57 @@
+body:has(.practice-shell) {
+  background: #f5f8fe radial-gradient(#dfe6f4 .9px, transparent .9px) center top / 19px 19px;
+}
+.practice-shell {
+  --line: #dbe3f0;
+  --ink: #16284c;
+  --muted: #5a6b85;
+  --paper-subtle: #f6f9ff;
+  color: var(--ink);
+  grid-template-columns: minmax(0,1fr);
+}
+.practice-hud, .practice-shell .practice-card, .practice-shell .practice-celebration, .trip-recap {
+  border: 1.5px solid #c8d6e8; box-shadow: 0 3px #dfe6f1; min-width: 0;
+}
+.practice-card, .quiz-prompt, .practice-shell .reveal-drawer, .practice-celebration {
+  grid-template-columns: minmax(0,1fr);
+}
+.practice-shell .hud-progress progress::-webkit-progress-bar { background:#e7ecf8 }
+.practice-shell .hud-progress progress::-webkit-progress-value { background:#3e79d8 }
+.practice-shell .quiz-flashcard {padding-block: 12px; gap: 10px}
+.practice-shell .flashcard-headword {max-width:100%; margin:20px 0}
+.practice-shell .flashcard-headword h2 {font-size:clamp(34px,4.5vw,56px);color:var(--ink)}
+.practice-shell .flashcard-headword h2 button {text-align:center;max-width:100%}
+.flashcard-front-actions {width:100%;grid-template-columns:minmax(0,1fr)}
+.flash-hint {display:grid;gap:10px;justify-items:center;max-width:100%;overflow-wrap:anywhere;font-size:17px}
+.practice-shell .flashcard-front-actions .btn.primary, .practice-shell .practice-celebration>a.btn {
+  border:2px solid var(--ink);background:#ffdb54;box-shadow:0 3px var(--ink);color:var(--ink);
+  font-size:16px;font-weight:700;min-height:48px;padding:9px 24px;margin:8px 0;
+}
+.practice-shell .rating {box-shadow:0 2px var(--line);min-width:0}
+.practice-shell .rating.rate-1 {background:#fff4f2}
+.practice-shell .rating.rate-2 {background:#fff9eb}
+.practice-shell .rating.rate-3 {background:#eef5ff}
+.practice-shell .rating.rate-4 {background:#f0faf6}
+.practice-shell .rating:hover {border-color:currentColor}
+.practice-shell .practice-celebration {padding:0 0 24px;overflow:hidden;gap:10px}
+.practice-celebration .arrival-art {width:100%;height:clamp(120px,17vw,169px);background:url(../today/art/train.webp) center 52%/cover;border-bottom:2px solid var(--ink)}
+.practice-celebration .celebrate-icon {margin-top:-42px;background:#ffdb54;border:2px solid var(--ink);box-shadow:0 3px var(--ink);color:var(--ink)}
+.practice-celebration> :is(h2,p,.inline-wrap) {padding-inline:14px}
+.practice-celebration .celebration-metrics {width:min(440px,95%);gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.practice-celebration .celebration-metrics>div {padding:10px 4px}
+.trip-recap {background:white;border-radius:14px;padding:15px 20px}
+.trip-recap summary {font-size:16px;font-weight:700}
+.trip-recap>p {padding:6px 0}
+.trip-recap>div {display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.trip-recap>div>span {display:grid;overflow-wrap:anywhere}
+.trip-recap time,.trip-recap small {color:var(--muted);font-size:13px}
+@media(max-width:520px) {
+  .practice-shell .practice-card {padding:16px 12px}
+  .practice-shell .flashcard-headword {margin:8px 0}
+  .practice-shell .rating-grid {gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .practice-shell .rating {padding:10px 3px;justify-items:center}
+  .practice-shell .rating kbd, .practice-shell .btn kbd {display:none}
+  .practice-shell .practice-celebration h2 {font-size:20px}
+  .trip-recap time {max-width:66px;font-size:12px}
+  .trip-recap {padding:12px}
+}
