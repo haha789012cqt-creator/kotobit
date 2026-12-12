@@ -20,6 +20,8 @@ export function reviewExample(examples: Example[], deck?: Pick<Deck, 'id' | 'cat
       url?.match(/^\/media\/(?:clips|private-clips\/\d+)\/([^/]+)\//)?.[1] === deck.id;
     const own = examples.filter(example => belongsToDeck(example.audio_url) || belongsToDeck(example.video_url));
     if (own.length) return own.find(originalDialogueLabel) ?? own.find(example => example.audio_url) ?? own[0];
+    const study = examples.find(example => example.source_meta?.exam_deck === deck.id);
+    if (study) return study;
     if (deck.category === 'anime' || deck.id === 'en-scene-clips' || deck.id === 'ja-scene-clips') {
       return examples.find(example => !example.audio_url && !example.video_url);
     }
@@ -30,13 +32,16 @@ export function reviewExample(examples: Example[], deck?: Pick<Deck, 'id' | 'cat
 export function videoExamplesFirst(examples: Example[], deckId?: string, preferredId?: number, ownerId?: number) {
   const root = ownerId === undefined ? 'clips' : `private-clips/${ownerId}`;
   const ownPrefix = deckId ? `/media/${root}/${deckId}/` : undefined;
-  const inWork = (example: Example) => Boolean(ownPrefix && example.video_url?.startsWith(ownPrefix));
+  const inWork = (example: Example) => Boolean(
+    (ownPrefix && example.video_url?.startsWith(ownPrefix)) ||
+    (deckId && example.source_meta?.exam_deck === deckId),
+  );
   const owned = examples.filter(inWork);
   return [
     ...owned.filter(example => example.id === preferredId),
     ...owned.filter(example => example.id !== preferredId),
     ...examples.filter(example => example.video_url && !inWork(example)),
-    ...examples.filter(example => !example.video_url),
+    ...examples.filter(example => !example.video_url && !inWork(example)),
   ];
 }
 

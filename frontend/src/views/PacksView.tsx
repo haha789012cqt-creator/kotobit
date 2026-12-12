@@ -8,6 +8,7 @@ import { categoryLabels } from '../lib/ui';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from '../components/Ui';
 import { RoomHeading } from '../rooms/RoomHeading';
 import { Pixel } from '../rooms/Pixel';
+import { studyHash } from '../lib/studyLinks';
 
 const schemaExample: ContentPack = {
   schema: 'kotobit-pack-v1',
@@ -52,8 +53,11 @@ function DeleteDeck({ deck, close }: { deck: Deck; close: () => void }) {
     <div className="form-actions"><button className="btn" disabled={busy} onClick={close}>取消</button><button className="btn danger" disabled={busy} onClick={() => void remove()}>{busy ? '正在删除…' : '删除词库'}</button></div></div></Modal>;
 }
 
-export default function PacksView() {
+export default function PacksView({ hash = '' }: { hash?: string }) {
   const app = useApp();
+  const examFilter = new URLSearchParams(hash.split('?')[1]).get('tab') === 'exams';
+  const exams = app.decks?.filter(deck => deck.is_public && typeof deck.meta?.exam === 'string') ?? [];
+  const onlyExams = examFilter && exams.length > 0;
   const canWrite = app.hasPerm('vocab.write');
   const canImport = app.hasPerm('packs.import');
   const isAdmin = app.hasPerm('admin.access');
@@ -81,8 +85,16 @@ export default function PacksView() {
       description="整理个人词本，浏览和导入更多词库。"
       action={canWrite ? <button className="btn primary" onClick={() => setCreating(true)}><FolderPlus size={17} />新建词库</button> : undefined}
     />
-    <div className="section-row"><div className="inline-wrap"><BookOpen size={18} /><h2>可用词库</h2></div><span className="muted small-copy">{app.decks ? `${app.decks.length} 套词库` : ''}</span></div>
-    {app.decksError ? <ErrorNotice message={app.decksError} retry={app.refreshCatalog} /> : !app.decks ? <div className="card"><Loading /></div> : !app.decks.length ? <div className="card"><Empty title="还没有词库" description="新建一个词库，或在下方导入内容包。" /></div> : <div className="decks-grid">{app.decks.map(deck => {
+    <div className="section-row library-heading">
+      <div className="inline-wrap"><BookOpen size={18} /><h2>可用词库</h2></div>
+      {exams.length ? (
+        <div className="segments" aria-label="浏览词库">
+          <button aria-pressed={!onlyExams} onClick={() => { window.location.hash = '#packs'; }}>全部 ({app.decks?.length})</button>
+          <button aria-pressed={onlyExams} onClick={() => { window.location.hash = '#packs?tab=exams'; }}>考试专项 ({exams.length})</button>
+        </div>
+      ) : <span className="muted small-copy">{app.decks ? `${app.decks.length} 套词库` : ''}</span>}
+    </div>
+    {app.decksError ? <ErrorNotice message={app.decksError} retry={app.refreshCatalog} /> : !app.decks ? <div className="card"><Loading /></div> : !app.decks.length ? <div className="card"><Empty title="还没有词库" description="新建一个词库，或在下方导入内容包。" /></div> : <div className="decks-grid">{(onlyExams ? exams : app.decks).map(deck => {
       const canDelete = canWrite && deck.id !== personalDeckId && ((deck.is_public === false && deck.category === 'custom') || (isAdmin && deck.id !== 'en-core-starter' && deck.id !== 'ja-core-starter'));
       return <article className={`card deck-card deck-${deck.lang} deck-cat-${deck.category}`} key={deck.id}>
         <div className="section-row">
@@ -102,7 +114,10 @@ export default function PacksView() {
         <h3>{deck.name}</h3>
         <p className="muted">{deck.description || '暂无简介。'}</p>
         <div className="deck-counts"><div><strong>{deck.word_count}</strong> 个词</div><div><strong>{deck.due_count}</strong> 待复习</div></div>
-        <div className="section-row">
+        <div className="section-row deck-actions">
+          {deck.is_public && deck.word_count > 0 && app.hasPerm('vocab.read') && (
+            <a className="btn small" href={studyHash(deck.id)}><BookOpen size={14} />学这本</a>
+          )}
           <a className="btn small" href={packs.exportPack(deck.id)} download={`${deck.id}.json`}><Download size={14} />导出 JSON</a>
           {canDelete && <button className="icon-btn delete-btn" title="删除词库" aria-label={`删除词库 ${deck.name}`} onClick={() => setDeleting(deck)}><Trash2 size={15} /></button>}
         </div>

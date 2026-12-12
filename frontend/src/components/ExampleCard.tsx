@@ -40,14 +40,15 @@ export function SceneVideo({ src, poster, loop, title }: { src: string; poster: 
 
 export function SceneCredit({ meta }: { meta: Example['source_meta'] }) {
   const attribution = typeof meta.attribution === 'string' ? meta.attribution.trim() : '';
+  const vocabulary = typeof meta.exam_deck === 'string' && !meta.episode;
   const source = attributionUrl(meta.source_url);
   const license = attributionUrl(meta.license_url);
   if (!attribution && !source && !license) return null;
   return <details className="scene-credit">
-    <summary>素材来源</summary>
+    <summary>{vocabulary ? '选词依据' : '素材来源'}</summary>
     {attribution && <p>{attribution}</p>}
     <div className="inline-wrap">
-      {source && <a href={source} target="_blank" rel="noopener noreferrer">原作品</a>}
+      {source && <a href={source} target="_blank" rel="noopener noreferrer">{vocabulary ? '查看资料' : '原作品'}</a>}
       {license && <a href={license} target="_blank" rel="noopener noreferrer">许可条款</a>}
     </div>
   </details>;
@@ -65,6 +66,8 @@ export function ExampleCard({ example, initialMask = '全显', display, onDispla
   const { settings } = useApp();
   const recording = example.audio_url && originalDialogueLabel(example) ? example.audio_url : undefined;
   const key = example.audio_url ? urlKey(example.audio_url) : textKey(example.sentence, example.lang, settings.voices[example.lang] || undefined);
+  const { exam_deck, collocation, collocation_zh } = example.source_meta;
+  const showHint = mask === '全显' || peek;
   const register = example.source_meta.register ?? example.source_meta.register_tag ?? example.source_meta.register_tags;
   const registers = (Array.isArray(register) ? register : [register]).filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
   return <article className="card example-card">
@@ -94,7 +97,10 @@ export function ExampleCard({ example, initialMask = '全显', display, onDispla
           recording={recording ? { url: recording, lang: example.lang } : undefined}
           sources={[example.source_meta?.series, example.source_title || sceneLabels[example.source_type], example.source_meta?.scene]} />
       </div>
-      {example.video_url && <SceneCredit meta={example.source_meta} />}
+      {showHint && typeof collocation === 'string' && typeof collocation_zh === 'string' && (
+        <p className="exam-phrase"><strong lang={example.lang}>{collocation}</strong> {collocation_zh}</p>
+      )}
+      {(example.video_url || (showHint && typeof exam_deck === 'string')) && <SceneCredit meta={example.source_meta} />}
     </div>
   </article>;
 }

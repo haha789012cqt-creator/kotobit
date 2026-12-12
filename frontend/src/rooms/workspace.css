@@ -208,3 +208,16 @@
     font-size: 12px;
   }
 }
+.main[data-room] .library-heading,
+.main[data-room] .deck-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.main[data-room] .deck-actions .delete-btn {
+  margin-left: auto;
+}
+.main[data-room] .deck-actions a:first-child:not([download]) {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--accent-line);
+}

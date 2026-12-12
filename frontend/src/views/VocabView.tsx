@@ -22,12 +22,13 @@ import { StudyShareButton } from '../components/StudyShareButton';
 import { SceneShelf } from '../components/SceneShelf';
 import { forgetSceneWord, sceneShelfBookmark } from '../lib/sceneShelfHistory';
 import { VocabBanner } from '../components/VocabBanner';
+import { RoomHeading } from '../rooms/RoomHeading';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 import './card-navigation.css';
 
 const LocalVideoStudy = lazy(() => import('../components/LocalVideoStudy'));
 const pageSize = 24;
-const sceneFilters = [['', '全部场景'], ['real_life', '现实'], ['drama', '影视'], ['anime', '动漫']] as const;
+const sceneFilters = [['', '全部场景'], ['real_life', '现实'], ['drama', '影视'], ['anime', '动漫'], ['text', '文本']] as const;
 const languageFilters = [['', '全部'], ['en', '英语'], ['ja', '日语']] as const;
 
 type TurnAudio = 'off' | 'word' | 'example';
@@ -198,6 +199,27 @@ function WordStage({
   }
 
   const items = videoExamplesFirst([...word.examples.filter(example => !extra.some(item => item.id === example.id)), ...extra], activeDeckId, preferredExample, activeOwner);
+  const examFirst = !!activeDeckId && items[0]?.source_meta?.exam_deck === activeDeckId;
+  const extras = <>
+    <MnemonicCard word={word} />
+    {!!related.length && (
+      <section className="card related-card">
+        <div className="section-row">
+          <div className="inline-wrap"><Link2 size={15} /><strong>{word.lang === 'ja' ? '同汉字关联词' : '同词族联想词'}</strong></div>
+          <span className="muted small-copy">点关联词查看释义</span>
+        </div>
+        <div className="related-grid">
+          {related.map(item => (
+            <button key={item.id} type="button" className="related-pill" onClick={() => onSelectWordId(item.id)}>
+              <strong lang={item.lang}>{item.text}</strong>
+              {item.reading && <small className="muted" lang={item.lang}>{item.reading}</small>}
+              <span>{item.meaning_zh.slice(0, 18)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    )}
+  </>;
   return <>
     <section className={`headword-card word-${word.lang}`}>
       <div className="section-row">
@@ -222,30 +244,14 @@ function WordStage({
       {word.dictionary_credit && <DictionaryCredit credit={word.dictionary_credit} />}
       {word.notes && <p className="word-notes">{word.notes}</p>}
     </section>
-    <MnemonicCard word={word} />
-    {!!related.length && (
-      <section className="card related-card">
-        <div className="section-row">
-          <div className="inline-wrap"><Link2 size={15} /><strong>{word.lang === 'ja' ? '同汉字关联词' : '同词族联想词'}</strong></div>
-          <span className="muted small-copy">点关联词查看释义</span>
-        </div>
-        <div className="related-grid">
-          {related.map(item => (
-            <button key={item.id} type="button" className="related-pill" onClick={() => onSelectWordId(item.id)}>
-              <strong lang={item.lang}>{item.text}</strong>
-              {item.reading && <small className="muted" lang={item.lang}>{item.reading}</small>}
-              <span>{item.meaning_zh.slice(0, 18)}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-    )}
+    {!examFirst && extras}
     <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div>{canWrite && <button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button>}</div>
     {adding && <AddExample word={word} close={() => setAdding(false)} onAdded={example => { setExtra(items => [...items, example]); setAdding(false); }} />}
     <div className="stack">{items.map(example => <ExampleCard key={example.id} example={example} onInspectToken={onInspectToken}
       publicWord={shareDeck && word.is_public ? { deck: shareDeck, word: word.text } : undefined} />)}
       {!items.length && !adding && <div className="card"><Empty title="还没有语境例句" description="添加一个自然的句子，让这个词更好记。" /></div>}
     </div>
+    {examFirst && extras}
   </>;
 }
 
@@ -298,6 +304,18 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const [openVideoDeck, setOpenVideoDeck] = useState<string | null>(null);
   const pendingScrollIdRef = useRef<number | undefined>(initialPos?.wordId);
   const selectedDeck = deckList.find(item => item.id === deck);
+  const examBook = selectedDeck?.is_public && typeof selectedDeck.meta?.exam === 'string' ? selectedDeck : undefined;
+  const shelfLabel = examBook ? '插画' : '推荐';
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    const active = tabs?.querySelector<HTMLButtonElement>('button[aria-pressed=true]');
+    if (!tabs || !active) return;
+    const delta = active.getBoundingClientRect().left - tabs.getBoundingClientRect().left;
+    if (delta < 0 || delta + active.offsetWidth > tabs.clientWidth) {
+      tabs.scrollLeft += delta - (tabs.clientWidth - active.offsetWidth) / 2;
+    }
+  }, [deck, mode, selectedDeck]);
   const hasShelf = !!selectedDeck && (selectedDeck.meta?.has_local_video === true ||
     selectedDeck.id === 'en-scene-clips' || selectedDeck.id === 'ja-scene-clips');
   const showShelf = mode === 'words' && hasShelf && (selectedDeck?.is_public
@@ -629,11 +647,14 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
 
   return <div className="view-stack">
     <div className="vocab-shelf" data-folded={compact}>
-      {!compact && <VocabBanner decks={deckList} activeId={mode === 'words' ? deck : ''} lang={lang}
-        total={catalog.data?.total} onOpen={openSceneDeck} />}
+      {!compact && (examBook ? (
+        <RoomHeading room="vocab" title={examBook.name.split(' · ')[0]}
+          description={`${examBook.word_count} 词 · ${examBook.description.split('。')[0]}。`} />
+      ) : <VocabBanner decks={deckList} activeId={mode === 'words' ? deck : ''} lang={lang}
+        total={catalog.data?.total} onOpen={openSceneDeck} />)}
       {compact && <h1>{selectedDeck?.name || '词汇训练'}</h1>}
       <button type="button" className="btn small shelf-trigger" aria-expanded={!compact} onClick={toggleShelf}>
-        {compact ? <>展开推荐<ChevronDown size={14}/></> : <>收起推荐<ChevronUp size={14}/></>}
+        {compact ? <>展开{shelfLabel}<ChevronDown size={14}/></> : <>收起{shelfLabel}<ChevronUp size={14}/></>}
       </button>
     </div>
     {link && linkResult?.hash === hash && linkResult.error && <ErrorNotice message={linkResult.error} retry={() => setLinkResult(null)} />}
@@ -682,7 +703,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         </div>
       </div>
       <div className="filter-top">
-        <div className="deck-tabs" aria-label="该语言下的词库">
+        <div className="deck-tabs" ref={tabsRef} aria-label="该语言下的词库">
           {[{ id: '', name: lang === 'en' ? '全部英语词库' : lang === 'ja' ? '全部日语词库' : '全部词库', word_count: undefined as number | undefined }, ...visibleDecks].map(item => (
             <button key={item.id} aria-pressed={deck === item.id && mode === 'words'} disabled={mode === 'examples'} onClick={() => selectDeck(item.id)}>
               <span>{item.name}</span>

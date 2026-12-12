@@ -251,3 +251,18 @@
     padding-inline: 6px;
   }
 }
+.main[data-room] .exam-phrase {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  background: var(--tint);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.main[data-room] .exam-phrase strong {
+  color: var(--accent);
+}
