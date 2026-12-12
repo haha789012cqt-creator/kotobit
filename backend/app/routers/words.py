@@ -1,6 +1,7 @@
+import json
 import re
 import sqlite3
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
@@ -12,6 +13,7 @@ from ..catalog import (
 )
 from ..db import ensure_personal_deck
 from ..fsrs import MASTERED_STABILITY_DAYS, NEW, REVIEW
+from ..video_quiz import recording_index
 from ..schemas import (
     DictionarySave, ExampleCreate, ExampleDetail, ExampleSearchHit, Lang, MasteryBatchRequest, MasteryBatchResponse, MasteryStatus,
     SourceType, WordCreate, WordDetail, WordInput, WordLookupResult, WordPage, WordPatch, WordSaveResult, WordSummary,
@@ -49,6 +51,7 @@ def list_words(
     conn: Db, user: Reader, deck_id: str | None = None, lang: Lang | None = None,
     q: SearchQuery | None = None, source_type: SourceType | None = None,
     limit: PageLimit = 20, offset: PageOffset = 0,
+    recordings: Literal["voices", "bili"] | None = None,
 ) -> JsonObject:
     clauses, params = [VISIBLE_WORD], [user.id]
     tables, order = "words w", "w.id"
@@ -57,6 +60,19 @@ def list_words(
         clauses.extend(("dw.deck_id = ?", VISIBLE_DECK))
         params.extend((deck_id, user.id))
         order = "dw.sort_order, w.id"
+    if recordings is not None:
+        if not deck_id:
+            raise HTTPException(422, "Choose an anime deck for the recording filter")
+        row = conn.execute(
+            "SELECT meta_json FROM decks WHERE id=? AND owner_user_id IS NULL AND category='anime'", (deck_id,)
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "Anime deck not found")
+        index = recording_index(deck_id, json.loads(row["meta_json"]))
+        terms = [term for term, clips in index.items()
+                 if recordings == "voices" or any(c.get("bvid") for c in clips)]
+        clauses.append("w.owner_user_id IS NULL AND w.text IN (SELECT value FROM json_each(?))")
+        params.append(json.dumps(terms, ensure_ascii=False))
     if lang:
         clauses.append("w.lang = ?")
         params.append(lang)

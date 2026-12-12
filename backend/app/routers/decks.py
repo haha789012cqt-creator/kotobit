@@ -10,6 +10,7 @@ from ..daily_scene import DailyScene, daily_scene
 from ..episode_library import EpisodeLesson, LearningEpisode, installed_episodes
 from ..db import SEED_DECK_IDS, reserved_deck_id, utc_timestamp
 from ..scene_library import scene_page
+from ..video_quiz import recording_index
 from ..schemas import DeckCreate, Lang, ScenePage, Slug
 from . import Db, PageLimit, PageOffset
 
@@ -20,7 +21,7 @@ Writer = Annotated[User, Depends(require_permission("vocab.write"))]
 
 @router.get("")
 def list_decks(conn: Db, user: Reader) -> list[JsonObject]:
-    return [deck_summary(row) for row in conn.execute(
+    decks = [deck_summary(row) for row in conn.execute(
         f"""SELECT d.*, count(w.id) AS word_count,
                   count(*) FILTER (WHERE r.state <> 0 AND r.due_at <= ?) AS due_count
            FROM decks d LEFT JOIN deck_words dw ON dw.deck_id = d.id
@@ -28,6 +29,18 @@ def list_decks(conn: Db, user: Reader) -> list[JsonObject]:
            LEFT JOIN user_review_states r ON r.word_id = w.id AND r.user_id = ?
            WHERE {VISIBLE_DECK} GROUP BY d.id ORDER BY d.created_at, d.id""", (utc_timestamp(), user.id, user.id, user.id),
     )]
+    for deck in decks:
+        meta = deck["meta"]
+        meta.pop("recordings", None)
+        if deck["is_public"] and deck["category"] == "anime":
+            clips = recording_index(deck["id"], meta)
+            if clips:
+                available = conn.execute(
+                    """SELECT w.text FROM words w JOIN deck_words dw ON dw.word_id=w.id
+                       WHERE dw.deck_id=? AND w.owner_user_id IS NULL""", (deck["id"],)
+                )
+                meta["recordings"] = {w["text"]: clips[w["text"]] for w in available if w["text"] in clips}
+    return decks
 
 
 @router.get("/daily-scene")

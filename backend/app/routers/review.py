@@ -218,7 +218,7 @@ def review_quiz(
                             (deck_id,)).fetchone()
         if deck is None:
             raise HTTPException(404, "Anime deck not found")
-        cues = verified_video_cues(json.loads(deck["meta_json"]))
+        cues = verified_video_cues(json.loads(deck["meta_json"]), deck_id)
     if resume and word_ids:
         rows = _custom_words(conn, user.id, word_ids, deck_id)
     elif video_only:

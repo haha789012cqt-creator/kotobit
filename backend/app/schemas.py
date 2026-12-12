@@ -620,7 +620,8 @@ class QuizDistractor(BaseModel):
 
 
 class QuizVideoCue(BaseModel):
-    youtube_id: str
+    youtube_id: str | None = None
+    bvid: str | None = None
     title: str
     source_url: str
     start: int
