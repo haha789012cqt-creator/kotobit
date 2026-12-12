@@ -427,6 +427,7 @@ def study_journal(
 
 @router.patch("/plan")
 def patch_study_plan(payload: StudyPlanPatch, conn: Db, user: Reviewer) -> StudyPlanDetail:
+    _check_round_owner(user, payload.expected_user_id)
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         active_id, new_goal, review_goal = _study_preferences(conn, user.id)

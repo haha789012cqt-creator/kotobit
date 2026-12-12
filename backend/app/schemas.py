@@ -379,6 +379,7 @@ class DeckProgress(BaseModel):
 
 
 class StudyPlanPatch(BaseModel):
+    expected_user_id: int | None = Field(default=None, strict=True, gt=0, le=MAX_SQLITE_INTEGER)
     active_deck_id: str | None = Field(default=None, max_length=120)
     daily_new_goal: int | None = Field(default=None, strict=True, ge=1, le=200)
     daily_review_goal: int | None = Field(default=None, strict=True, ge=5, le=500)

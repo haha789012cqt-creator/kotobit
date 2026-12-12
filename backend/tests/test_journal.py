@@ -79,3 +79,13 @@ def test_arcade_recovery_only_offers_due_or_fresh_words_without_changing_the_gam
     client.post("/api/review/submit", json={"word_id":wrong, "rating":3}).raise_for_status()
     assert client.get(API).json()["recovery_ids"] == []
     assert client.get("/api/arcade").json()["profile"]["missed"] == [wrong]
+
+
+def test_a_stale_plan_editor_cannot_change_another_learners_goals(client):
+    other, profile = register(client.app, "18217778249")
+    patch_user(client, profile, permissions_override=["review.use"])
+    user_id = client.get("/api/auth/me").json()["id"]
+    payload = {"expected_user_id":user_id, "daily_new_goal":6}
+    assert other.patch("/api/review/plan", json=payload).status_code == 409
+    assert other.get("/api/review/plan").json()["daily_new_goal"] == 20
+    assert client.patch("/api/review/plan", json=payload).json()["daily_new_goal"] == 6
