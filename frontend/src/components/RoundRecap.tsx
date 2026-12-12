@@ -1,4 +1,5 @@
 import type { QuizCard } from '../lib/api';
+import { HistoryButton } from './WordHistory';
 import { SpeakButton } from './SpeakButton';
 
 const calendar = new Intl.DateTimeFormat('zh-CN', {
@@ -18,6 +19,7 @@ export function RoundRecap({cards}:{cards:QuizCard[]}) {
         <span><b lang={word.lang}>{word.text}</b><small>{word.meaning_zh}</small></span>
         {zapped ? <small>已标熟</small> : Number.isFinite(timestamp) &&
           <time dateTime={state.due_at}>{calendar.format(timestamp)}</time>}
+        <HistoryButton word={word} compact/>
       </div>;
     })}
   </details>;

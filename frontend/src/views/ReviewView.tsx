@@ -1,6 +1,6 @@
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Eye, Flame, Headphones,
-  Film, HelpCircle, Keyboard, Layers3, ListMusic, Pause, PenLine, Play, Repeat,
+  Film, HelpCircle, Keyboard, NotebookPen, Layers3, ListMusic, Pause, PenLine, Play, Repeat,
   RotateCcw, Shuffle, SkipBack, SkipForward, Sparkles, Trophy, Volume2, XCircle, Zap,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,6 +11,7 @@ import { audio } from '../lib/audio';
 import { finishQuestion, newRound, readRound, roundKey, writeRound } from '../lib/reviewResume';
 import type { CardKind, PracticeMode, ReviewRound } from '../lib/reviewResume';
 import { animeVideoDecks, originalDialogueLabel, reviewExample } from '../lib/sceneMedia';
+import { HistoryButton, Notebook } from '../components/WordHistory';
 import { RoundRecap } from '../components/RoundRecap';
 import './practice.css';
 import { VideoQuestion } from '../components/VideoQuestion';
@@ -287,16 +288,22 @@ function PostcardReceipt({ owner }: { owner: number }) {
   </a>;
 }
 
-export default function ReviewView() {
+type ReviewTab = 'practice' | 'mistakes' | 'analytics' | 'notes';
+
+export default function ReviewView({ hash }: { hash: string }) {
   const { user } = useApp();
-  return user ? <ReviewPractice key={user.id} owner={user.id} /> : null;
+  const tab = new URLSearchParams(hash.split('?')[1]).get('tab');
+  const subTab = tab === 'mistakes' || tab === 'notes' || tab === 'analytics' ? tab : 'practice';
+  return user ? <ReviewPractice key={user.id} owner={user.id} subTab={subTab} /> : null;
 }
 
-function ReviewPractice({ owner }: { owner: number }) {
+function setSubTab(tab: ReviewTab) {
+  window.location.hash = tab === 'practice' ? '#review' : '#review?tab=' + tab;
+}
+
+function ReviewPractice({ owner, subTab }: { owner: number; subTab: ReviewTab }) {
   const app = useApp();
   const audioSnap = useAudio();
-  const [subTab, setSubTab] = useState<'practice' | 'mistakes' | 'analytics'>(() =>
-    new URLSearchParams(window.location.hash.split('?')[1]).get('tab') === 'mistakes' ? 'mistakes' : 'practice');
   const [deck, setDeck] = useState(() => app.practiceStart && 'deck' in app.practiceStart ? app.practiceStart.deck : '');
   const [lang, setLang] = useState<Lang | ''>('');
   const [start] = useState(app.practiceStart);
@@ -370,6 +377,13 @@ function ReviewPractice({ owner }: { owner: number }) {
     else if (start.kind === 'due') void startSession({ dueOnly: true });
     else if (start.kind !== 'resume') void startSession(start.kind === 'daily' ? { dailyPlan: true } : { recovery: true });
   }, [start]);
+
+  useEffect(() => {
+    if (subTab === 'practice') return;
+    loadingSequence.current++;
+    setLoadingQuiz(false);
+    if (active) exitSession();
+  }, [subTab]);
 
   function acceptExternal() {
     const saved = readRound(owner);
@@ -726,6 +740,7 @@ function ReviewPractice({ owner }: { owner: number }) {
   useEffect(() => {
     if (!active || mode === 'playlist' || complete || !currentItem || !card) return;
     function onKey(event: KeyboardEvent) {
+      if (document.querySelector('dialog[open]')) return;
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
       const inInput = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
       if (!inInput && (event.key === 'r' || event.key === 'R')) {
@@ -1057,6 +1072,7 @@ function ReviewPractice({ owner }: { owner: number }) {
                 </div>
               )}
 
+              <div className="inline-wrap"><HistoryButton word={card}/></div>
               <MnemonicCard word={card} compact />
 
               {submitting && <p role="status" className="muted small-copy">正在保存评分…</p>}
@@ -1090,8 +1106,8 @@ function ReviewPractice({ owner }: { owner: number }) {
     <div className="view-stack">
       <ViewHeading
         marker="02 / PRACTICE STUDIO"
-        title={subTab === 'mistakes' ? '我的错题本' : subTab === 'analytics' ? '学习进度' : '刷题与间隔复习'}
-        description={subTab === 'mistakes' ? '收录评过「忘记」的词。遮住释义试一试，勾选想再练的词。' :
+        title={subTab === 'notes' ? '我的笔记' : subTab === 'mistakes' ? '我的错题本' : subTab === 'analytics' ? '学习进度' : '刷题与间隔复习'}
+        description={subTab === 'notes' ? '只保存在你的账号里，按最近修改时间排列。' : subTab === 'mistakes' ? '收录评过「忘记」的词。遮住释义试一试，勾选想再练的词。' :
           subTab === 'analytics' ? '回顾近 90 天的练习，查看各本词书的掌握进度。' :
           '先复习到期词，再学新词。选择喜欢的题型，或从上次停下的地方继续。'}
       />
@@ -1103,12 +1119,15 @@ function ReviewPractice({ owner }: { owner: number }) {
         <button type="button" className="btn" aria-pressed={subTab === 'mistakes'} onClick={() => setSubTab('mistakes')}>
           <AlertTriangle size={15} />顽固错题本
         </button>
+        <button type="button" className="btn" aria-pressed={subTab === 'notes'} onClick={() => setSubTab('notes')}>
+          <NotebookPen size={15} />我的笔记
+        </button>
         <button type="button" className="btn" aria-pressed={subTab === 'analytics'} onClick={() => setSubTab('analytics')}>
           <BarChart3 size={15} />学习进度
         </button>
       </div>
 
-      {subTab === 'mistakes' ? (
+      {subTab === 'notes' ? <Notebook/> : subTab === 'mistakes' ? (
         <MistakeBookPanel
           hasRound={!!round?.remaining.length}
           onResume={() => { setSubTab('practice'); void resumeSession(); }}

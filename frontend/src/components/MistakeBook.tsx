@@ -6,6 +6,7 @@ import { audio } from '../lib/audio';
 import { useApp } from '../lib/settings';
 import { decksForLang, groupDecksByCategory, useLoad } from '../lib/ui';
 import { DictionaryCredit } from './DictionaryCredit';
+import { HistoryButton } from './WordHistory';
 import { SpeakButton } from './SpeakButton';
 import { Empty, ErrorNotice, LangBadge, Loading, Modal } from './Ui';
 import './mistakes.css';
@@ -49,6 +50,7 @@ function Entry({
           />
           <strong lang={word.lang}>{word.text}</strong>
         </label>
+        <HistoryButton word={word} compact/>
         <SpeakButton text={word.text} lang={word.lang} reading={word.reading} label={'播放 ' + word.text} />
       </div>
       {masked && !revealed ? (

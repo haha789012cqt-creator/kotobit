@@ -8,6 +8,7 @@ import { animeVideoDecks, videoExamplesFirst } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
+import { HistoryButton } from '../components/WordHistory';
 import { DeckPractice } from '../components/DeckPractice';
 import { DictionaryCredit } from '../components/DictionaryCredit';
 import { MnemonicCard } from '../components/MnemonicCard';
@@ -195,6 +196,7 @@ function WordStage({
       <div className="section-row">
         <div className="inline-wrap"><LangBadge lang={word.lang} full /><span className="micro-label">HEADWORD</span></div>
         <div className="inline-wrap">
+          <HistoryButton word={word}/>
           {shareDeck && word.is_public && <StudyShareButton deck={shareDeck} word={word.text} />}
           <button type="button" className={`btn small ${saved ? 'primary' : ''}`} disabled={actionBusy} onClick={() => void toggleSave()}>
             {saved ? <><BookmarkCheck size={14} />已在生词本</> : <><Bookmark size={14} />收入生词本</>}
