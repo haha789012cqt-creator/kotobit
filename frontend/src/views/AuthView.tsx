@@ -1,4 +1,4 @@
-import { ArrowRight, AudioLines, Lock, Phone, UserRound } from 'lucide-react';
+import { ArrowRight, Headphones, Lock, Phone, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { auth, errorMessage } from '../lib/api';
@@ -44,9 +44,9 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
   return (
     <div className="auth-shell">
       <div className="auth-layout">
-        <section className="auth-showcase">
+        <header className="auth-showcase">
           <div className="auth-brand">
-            <span className="brand-icon"><AudioLines size={22} strokeWidth={2.2} /></span>
+            <span className="brand-icon"><img src="/bit.svg" alt="" width="40" height="40" /></span>
             <div>
               <strong>Kotobit</strong>
               <small>言葉 × Bit · 英日语境学习室</small>
@@ -54,9 +54,12 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
             <button type="button" className="text-btn auth-mobile-login" onClick={() => document.getElementById('auth-phone')?.focus()}>{mode === 'login' ? '前往登录' : '前往注册'}</button>
           </div>
           <div className="auth-hero-copy">
-            <h1>从一段动画，<br />听懂一句日语。</h1>
-            <p className="auth-lead">先看一段，猜猜词义。登录后可选喜欢的动漫词库，也可以用英语电影对白练听力。</p>
+            <p className="guest-label"><Headphones size={16}/> 英语电影 · 日语动画</p>
+            <h1>听懂台词，<br/>记住单词。</h1>
+            <p className="auth-lead">听段原声，猜猜词义。</p>
           </div>
+        </header>
+
           <GuestScene onContinue={(deck, word) => {
             setContinueWord(word);
             const target = studyHash(deck, word);
@@ -67,7 +70,6 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
               window.location.hash = target;
             }
           }} />
-        </section>
 
         <section className="card auth-card" aria-label={mode === 'login' ? '登录' : '注册'}>
           <div className="auth-tabs" role="tablist">
@@ -94,7 +96,7 @@ export default function AuthView({ onAuthenticated }: { onAuthenticated: (user: 
               <h2>{mode === 'login' ? '欢迎回来' : '创建学习账号'}</h2>
               <p className="muted">
                 {continueWord ? `进入账号后打开「${continueWord}」词卡。` : mode === 'login'
-                  ? '输入手机号和密码进入你的个人学习空间。'
+                  ? '登录后继续背词，收集旅行明信片。'
                   : '注册后默认分配为「普通用户」，由管理员为你配置功能权限与 AI 额度。'}
               </p>
             </div>

@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, Home, BookOpenText, ChevronDown, Gamepad2, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { BookOpen, Home, BookOpenText, ChevronDown, Gamepad2, Headphones, Layers3, Lock, LogOut, RefreshCw, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError, auth, decks, health, tts } from './lib/api';
@@ -334,7 +334,7 @@ export function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <a href={visibleNav[0] ? `#${visibleNav[0].id}` : '#'} className="brand">
-            <span className="brand-icon"><AudioLines size={20} strokeWidth={2.3} /></span>
+            <span className="brand-icon"><img src="/bit.svg" alt="" width="36" height="36" /></span>
             <span>Kotobit<small>言葉 × Bit</small></span>
           </a>
 

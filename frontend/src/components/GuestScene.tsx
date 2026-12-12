@@ -1,3 +1,4 @@
+import { Headphones, Pause, Play, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { decks } from '../lib/api';
 import { parseStudyLink } from '../lib/studyLinks';
@@ -67,6 +68,9 @@ const byLanguage: Record<Language, Sample[]> = { ja: [
 export function GuestScene({ onContinue }: { onContinue: (deck: string, word: string) => void }) {
   const links = useLoad(decks.guestSamples);
   const localVideo = useRef<HTMLVideoElement>(null);
+  const [blind,setBlind] = useState(false);
+  const [started,setStarted] = useState(false);
+  const [playing,setPlaying] = useState(false);
   const [showOfficial, setShowOfficial] = useState(false);
   const [lang, setLang] = useState<Language>('ja');
   const [index, setIndex] = useState(() => {
@@ -77,7 +81,21 @@ export function GuestScene({ onContinue }: { onContinue: (deck: string, word: st
   const [unavailable, setUnavailable] = useState(false);
   const scenes = byLanguage[lang];
   const scene = scenes[index];
+  const hidden = blind && picked === null && !scene.official;
+  function play(restart = false) {
+    const video = localVideo.current;
+    if (!video) return;
+    if (!video.paused && !restart) { video.pause(); return; }
+    if (restart) video.currentTime = 0;
+    setUnavailable(false);
+    void video.play().catch(err => {
+      if (err.name !== 'AbortError' && video === localVideo.current) setUnavailable(true);
+    });
+  }
   function choose(nextLang: Language, nextIndex: number) {
+    localVideo.current?.pause();
+    setPlaying(false);
+    setStarted(false);
     setLang(nextLang);
     setIndex(nextIndex);
     setPicked(null);
@@ -95,6 +113,8 @@ export function GuestScene({ onContinue }: { onContinue: (deck: string, word: st
           {scenes.map(item => <option value={item.id} key={item.id}>{item.film} · {item.audioLabel}</option>)}
         </select>
       </label>
+      {!scene.official && <button type="button" className="btn small guest-blind" aria-pressed={blind}
+        onClick={() => {setBlind(!blind);setPicked(null);}}><Headphones size={15}/>盲听</button>}
     </div>
     {scene.official ? <div className="guest-official">
       {showOfficial
@@ -104,10 +124,19 @@ export function GuestScene({ onContinue }: { onContinue: (deck: string, word: st
         : <button type="button" className="btn primary" onClick={() => setShowOfficial(true)}>播放官方片段</button>}
       <a href={`https://www.youtube.com/watch?v=${scene.official.youtubeId}&t=${scene.official.start}s`}
         target="_blank" rel="noreferrer">在 YouTube 观看此处</a>
-    </div> : <video ref={localVideo} key={scene.video} aria-label={`${scene.film} 视频练习`} controls playsInline preload="none"
+    </div> : <div className="guest-screen" data-hidden={hidden}>
+      <video ref={localVideo} aria-hidden={hidden} tabIndex={hidden ? -1 : 0} onPlaying={() => {setStarted(true); setPlaying(true);}} onPause={() => setPlaying(false)} key={scene.video} aria-label={`${scene.film} 视频练习`} controls={started && !hidden} playsInline preload="none"
       poster={scene.poster} src={scene.video} onError={() => setUnavailable(true)}>
       {scene.captions && <track kind="captions" label="日中双语" srcLang="ja" src={scene.captions} />}
-    </video>}
+    </video>
+      {!hidden && !started && <button className="guest-start" aria-label="播放试听片段" onClick={() => play()}>
+        <span><Play size={23} fill="currentColor"/></span>
+      </button>}
+      {hidden && <button className="guest-blind-play" onClick={() => play()}>
+        <span>{playing ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}</span>
+        {playing ? '暂停播放' : scene.voiceLicense ? '播放合成旁白' : '播放原声'}
+      </button>}
+    </div>}
     <div className="guest-scene-body">
       {unavailable && <p role="status">视频暂时无法播放。原句为 <span lang={lang}>{scene.line}</span></p>}
       <h2>{scene.question}</h2>
@@ -118,6 +147,7 @@ export function GuestScene({ onContinue }: { onContinue: (deck: string, word: st
         <strong>{picked === scene.answer ? '答对了' : `答案是「${scene.choices[scene.answer]}」`}</strong>
         <p lang={lang}>{scene.line}</p><p>{scene.lesson}</p>
         <div className="inline-wrap">
+          {scene.video && <button className="text-btn" type="button" onClick={() => play(true)}><RotateCcw size={14}/>重播片段</button>}
           <button className="text-btn" type="button" onClick={() => choose(lang, (index + 1) % scenes.length)}>换一道</button>
           {Array.isArray(links.data) && links.data.some(link => link.deck === scene.deck && link.word === scene.word) &&
             <button type="button" className="btn small" onClick={() => {

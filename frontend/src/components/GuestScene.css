@@ -27,3 +27,32 @@
 .guest-official { display: grid; gap: 8px; align-content: center; justify-items: center; min-height: 120px; background: #eceef8; }
 .guest-official iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .guest-official a { font-size: 12px; text-decoration: underline; padding-bottom: 5px; }
+
+.guest-scene { border-color:#cbd6e8;box-shadow:0 3px #dee6f2;min-width:0 }
+.guest-scene-heading { align-items:center;flex-wrap:wrap }
+.guest-picker { flex:1;text-align:right }
+.guest-picker select {text-overflow:ellipsis;min-width:0;max-width:100%}
+.guest-screen { position:relative;isolation:isolate;overflow:hidden }
+.guest-screen[data-hidden=true] {background:#17284b url(../today/art/train.webp) center/cover}
+.guest-screen[data-hidden=true] video {opacity:0;pointer-events:none}
+.guest-blind-play {position:absolute;inset:0;background:#10204399;color:white;display:grid;place-content:center;justify-items:center;gap:10px;font-weight:700}
+.guest-blind-play span {width:58px;height:58px;color:#162846;display:grid;place-items:center;border-radius:50%;background:#ffdb54;border:2px solid currentColor;box-shadow:0 3px #162846}
+.guest-scene-choices .btn {min-height:36px;font-size:13px;border-color:#d0d9e7}
+.guest-scene-choices [data-correct=true] {background:var(--jade-soft);border-color:var(--jade)}
+.guest-scene-choices [aria-pressed=true][data-correct=false] {background:var(--terra-soft);color:var(--terra);border-color:var(--terra);opacity:1}
+@media(max-width:480px) {
+  .guest-scene-heading,.guest-scene-body {padding:11px 12px}
+  .guest-scene-heading {gap:6px}
+  .guest-scene-heading .segments {flex:none}
+  .guest-blind {padding:4px 7px!important;gap:4px!important}
+  .guest-picker {order:3;flex-basis:100%;text-align:left}
+  .guest-scene-choices {gap:6px}
+  .guest-scene-choices .btn {flex:auto}
+}
+
+.guest-start { position:absolute;inset:0;width:100% }
+.guest-start span {
+  position:absolute;bottom:14px;left:16px;display:grid;place-items:center;width:50px;height:50px;
+  padding-left:3px;background:#ffdb54;color:#17284b;border:2px solid currentColor;box-shadow:0 3px currentColor;border-radius:50%;
+}
+.guest-start:hover span { background:#ffe575;transform:translateY(-2px) }
