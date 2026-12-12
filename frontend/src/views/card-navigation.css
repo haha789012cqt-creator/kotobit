@@ -1,0 +1,220 @@
+.vocab-shelf {
+  position: relative;
+  min-width: 0;
+}
+.vocab-shelf .shelf-trigger {
+  position: absolute;
+  right: 16px;
+  top: 15px;
+  z-index: 3;
+  box-shadow: 0 2px 5px #14244412;
+}
+.vocab-shelf[data-folded='true'] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.vocab-shelf[data-folded='true'] h1 {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.vocab-shelf[data-folded='true'] .shelf-trigger {
+  position: static;
+  flex: none;
+}
+.vocab-shelf .film-banner {
+  color: #fff;
+  background: #111f75;
+  isolation: isolate;
+  min-height: 225px;
+  padding: 30px 4%;
+  border: 2px solid #17284b;
+  box-shadow: 0 3px #17284b;
+}
+.film-banner:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url(../arcade/art/radio.webp) 80% 45% / cover;
+}
+.film-banner:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #101d72de 8%, #10216dbf 34%, transparent 66%);
+}
+.film-banner h1 {
+  font-size: clamp(27px, 3.5vw, 44px);
+  font-weight: 850;
+  line-height: 1.3;
+  text-shadow: 0 2px #0c145a;
+}
+.film-banner p {
+  color: #f6f7ff;
+  margin: 7px 0 20px;
+  text-shadow: 0 1px 2px #0c145a;
+}
+.film-banner .inline-wrap {
+  gap: 12px;
+}
+.film-banner button.btn {
+  background: #ffde69;
+  border-color: #ffd349;
+  color: #15233f;
+}
+.word-nav {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 12px;
+  min-width: 0;
+  color: #3a5173;
+}
+.word-nav-index {
+  margin-right: auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  padding-left: 4px;
+}
+.word-nav .btn {
+  min-height: 38px;
+}
+.word-nav .btn:disabled {
+  opacity: 0.5;
+}
+@media (min-width: 761px) {
+  .vocab-grid > .word-list {
+    position: sticky;
+    top: 80px;
+  }
+  .vocab-grid .word-rows {
+    position: relative;
+    max-height: calc(100dvh - 225px);
+    min-height: 190px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .word-nav:not(:has(.word-nav-index)) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .vocab-grid .word-nav {
+    position: sticky;
+    top: 61px;
+    z-index: 3;
+    background: #fffffff7;
+    box-shadow: 0 3px 10px #17284b15;
+    padding: 4px;
+    border: 1px solid #d9dfea;
+    gap: 6px;
+  }
+  .vocab-grid .word-nav .mobile-back {
+    position: static;
+    min-height: 40px;
+    box-shadow: none;
+    border-color: transparent;
+  }
+  .vocab-grid .word-nav button {
+    min-height: 40px;
+  }
+  .word-nav-index {
+    font-size: 12px;
+    margin-inline: auto;
+  }
+  .vocab-shelf .shelf-trigger {
+    right: 10px;
+    top: 12px;
+    padding-inline: 7px;
+    gap: 3px;
+  }
+  .vocab-shelf .anime-banner h1 {
+    padding-right: 77px;
+  }
+  .vocab-shelf .film-banner {
+    min-height: 208px;
+    padding: 18px 16px;
+  }
+  .film-banner:before {
+    background-position: 77% 50%;
+  }
+  .film-banner p {
+    max-width: 55%;
+    font-size: 13px;
+  }
+  .film-banner .inline-wrap {
+    gap: 7px;
+  }
+}
+@media (max-width: 425px) {
+  .vocab-shelf .banner-content .eyebrow {
+    max-width: 63%;
+  }
+  .vocab-shelf .film-banner {
+    padding-top: 27px;
+  }
+  .film-banner h1 {
+    font-size: 24px;
+  }
+  .film-banner .btn {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+.turn-audio {
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #d5ddea;
+  background: #fff;
+  padding: 6px 7px;
+  min-height: 38px;
+  border-radius: 10px;
+  color: #344969;
+}
+@media (max-width: 480px) {
+  .word-nav button.btn:not(.mobile-back) {
+    width: 42px;
+  }
+  .word-nav button.btn:not(.mobile-back) span {
+    display: none;
+  }
+  .turn-audio {
+    font-size: 12px;
+    padding-inline: 5px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 390px) {
+  .vocab-grid .word-nav .mobile-back {
+    width: 33px;
+    padding-inline: 0;
+  }
+  .word-nav .mobile-back span {
+    display: none;
+  }
+  .vocab-grid .word-nav {
+    gap: 4px;
+  }
+  .word-nav-index {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .word-nav button.btn:not(.mobile-back) {
+    width: 36px;
+  }
+}
+@media (min-width: 1000px) {
+  .film-banner:before {
+    background-position: 100% 44%;
+    background-size: auto 171%;
+    background-repeat: no-repeat;
+  }
+  .film-banner:after {
+    background: linear-gradient(90deg, #101d72 12%, #101d72cc 30%, transparent 65%);
+  }
+}

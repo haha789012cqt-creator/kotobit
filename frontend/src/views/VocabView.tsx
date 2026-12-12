@@ -1,10 +1,10 @@
-import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Headphones, Link2, Plus, RotateCcw, Search, Sparkles, Zap } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError, decks as deckApi, errorMessage, review, searchExamples, words } from '../lib/api';
 import type { Category, Deck, Example, Lang, SourceType, Token, Word, WordInput, WordSummary } from '../lib/api';
 import { audio } from '../lib/audio';
-import { animeVideoDecks, videoExamplesFirst } from '../lib/sceneMedia';
+import { animeVideoDecks, reviewExample, videoExamplesFirst } from '../lib/sceneMedia';
 import { useApp } from '../lib/settings';
 import { decksForLang, findExactWord, groupDecksByCategory, registerLabel, sceneLabels, useLoad } from '../lib/ui';
 import { ExampleCard } from '../components/ExampleCard';
@@ -23,12 +23,14 @@ import { SceneShelf } from '../components/SceneShelf';
 import { forgetSceneWord, sceneShelfBookmark } from '../lib/sceneShelfHistory';
 import { VocabBanner } from '../components/VocabBanner';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
+import './card-navigation.css';
 
 const LocalVideoStudy = lazy(() => import('../components/LocalVideoStudy'));
 const pageSize = 24;
 const sceneFilters = [['', '全部场景'], ['real_life', '现实'], ['drama', '影视'], ['anime', '动漫']] as const;
 const languageFilters = [['', '全部'], ['en', '英语'], ['ja', '日语']] as const;
 
+type TurnAudio = 'off' | 'word' | 'example';
 interface DeckBookmark { offset: number; wordId?: number }
 interface VocabStateCache {
   lang: Lang | '';
@@ -271,7 +273,17 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [offset, setOffset] = useState(initialPos?.offset ?? 0);
-  const [selected, setSelected] = useState<number | undefined>(initialPos?.wordId);
+  const [selected, setSelected] = useState<number | 'last' | undefined>(initialPos?.wordId);
+  const shelfKey = `kotobit:shelf:v1:u${userId}`;
+  const [compact, setCompact] = useState(() => {
+    try { return localStorage.getItem(shelfKey) === 'folded'; } catch { return false; }
+  });
+  const turning = useRef(false);
+  const [turnAudio, setTurnAudio] = useState<TurnAudio>('off');
+  function toggleShelf() {
+    try { localStorage.setItem(shelfKey, compact ? 'open' : 'folded'); } catch { /* Keep this view available. */ }
+    setCompact(!compact);
+  }
   const [pinned, setPinned] = useState<Word>();
   const [mobileDetail, setMobileDetail] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -362,7 +374,90 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const catalog = useLoad(loadWords);
   const matches = useLoad(loadExamples);
   const entries = catalog.data?.items ?? [];
-  const current = pinned ?? entries.find(word => word.id === selected) ?? entries[0];
+  const current = pinned ?? (selected === 'last' ? entries.at(-1) : entries.find(word => word.id === selected)) ?? entries[0];
+  const ordinal = current && !pinned ? entries.indexOf(current) : -1;
+  const position = offset + ordinal;
+  const total = catalog.data?.total ?? 0;
+  const canTurn = ordinal >= 0 && mode === 'words' && !showShelf && search.trim() === query;
+
+  const readCard = useCallback((word: Word, choice: TurnAudio) => {
+    if (choice === 'off' || document.hidden) return;
+    const options = { rate: app.settings.rate, voice: app.settings.voices[word.lang] || undefined };
+    const preferred = link && 'deck' in link && link.word === word.text && link.deck === deck ? link.example : undefined;
+    const example = choice === 'example' ? word.examples.find(e => e.id === preferred) ?? reviewExample(word.examples, selectedDeck) : undefined;
+    if (example?.audio_url) void audio.playUrl(example.audio_url, options);
+    else if (example) void audio.playText(example.sentence, word.lang, options);
+    else void audio.playText(word.text, word.lang, { ...options, reading: word.reading });
+  }, [app.settings.rate, app.settings.voices, link, deck, selectedDeck]);
+
+  function turnCard(delta: -1 | 1) {
+    const next = position + delta;
+    if (!canTurn || next < 0 || next >= total || turning.current) return;
+    audio.stop();
+    browseManually();
+    setOpenVideoDeck(null);
+    setLookupToken(null);
+    setPrivateClip(null);
+    turning.current = true;
+    if (entries[ordinal + delta]) {
+      setSelected(entries[ordinal + delta].id);
+    } else {
+      setSelected(delta === -1 ? 'last' : undefined);
+      setOffset(Math.floor(next / pageSize) * pageSize);
+    }
+  }
+  useEffect(() => {
+    if (!turning.current) return;
+    if (catalog.error || (catalog.data && !current)) { turning.current = false; return; }
+    // Leaving a shared word fires hashchange, which stops the old audio in App.
+    if (!current || !catalog.data || hash !== window.location.hash) return;
+    turning.current = false;
+    readCard(current, turnAudio);
+    if (selected === 'last') setSelected(current.id);
+    const detail = detailRef.current;
+    if (!detail) return;
+    detail.focus({preventScroll:true});
+    if (detail.getBoundingClientRect().top < 59 || detail.getBoundingClientRect().top > window.innerHeight / 2) {
+      detail.scrollIntoView({block:'start'});
+    }
+    const list = listRef.current?.querySelector<HTMLElement>('.word-rows');
+    const row = list?.querySelector<HTMLElement>('.word-row.selected');
+    if (list && row && (row.offsetTop < list.scrollTop || row.offsetTop+row.offsetHeight > list.scrollTop+list.clientHeight)) {
+      list.scrollTop = row.offsetTop - list.clientHeight/2;
+    }
+  }, [catalog.data, catalog.error, current, selected, hash, turnAudio, readCard]);
+
+  const touch = useRef<{ id: number; x: number; y: number; word: number } | undefined>(undefined);
+  function beginSwipe(event: React.TouchEvent) {
+    touch.current = undefined;
+    const target = event.target;
+    if (!canTurn || !current || event.touches.length !== 1 || !(target instanceof Element)) return;
+    if (!target.closest('.headword-card') || target.closest('button, a, dialog, input, select, textarea')) return;
+    const point = event.touches[0];
+    // Leave the edges to browser history gestures.
+    if (point.clientX < 32 || point.clientX > innerWidth - 32) return;
+    touch.current = { id: point.identifier, x: point.clientX, y: point.clientY, word: current.id };
+  }
+  function endSwipe(event: React.TouchEvent) {
+    const start = touch.current;
+    touch.current = undefined;
+    const point = event.changedTouches[0];
+    if (!start || !point || start.id !== point.identifier || start.word !== current?.id ||
+        event.touches.length || window.getSelection()?.toString()) return;
+    const dx = point.clientX - start.x;
+    if (Math.abs(dx) >= 65 && Math.abs(dx) > 1.8 * Math.abs(point.clientY - start.y)) {
+      turnCard(dx < 0 ? 1 : -1);
+    }
+  }
+
+  function onCardKey(e: React.KeyboardEvent) {
+    if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.nativeEvent.isComposing || !canTurn) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.target instanceof Element && e.target.closest('dialog,video,audio,input,textarea,select,[contenteditable=true]')) return;
+    if (document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    turnCard(e.key === 'ArrowLeft' ? -1 : 1);
+  }
   const rangeCount = mode === 'words' ? entries.length : Math.min(matches.data?.length ?? 0, pageSize);
   const hasNext = mode === 'words' ? offset + rangeCount < (catalog.data?.total ?? 0) : (matches.data?.length ?? 0) > pageSize;
 
@@ -379,7 +474,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     if (!catalog.data || (link && (linkResult?.hash !== hash || linkResult.error))
       || mode !== 'words' || query || scene || pinned) return;
     const key = positionKey(deck, lang);
-    const activeWordId = entries.some(w => w.id === selected) ? selected : (current?.id ?? selected);
+    const activeWordId = current?.id ?? (typeof selected === 'number' ? selected : undefined);
     positionsRef.current = {
       ...positionsRef.current,
       [key]: { offset, wordId: activeWordId },
@@ -427,9 +522,10 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     if (window.location.hash.startsWith('#vocab?')) window.location.hash = '#vocab';
   }
 
-  function clearDetail() { browseManually(); setOpenVideoDeck(null); setSelected(undefined); setPinned(undefined); setMobileDetail(false); setOpenError(''); }
+  function clearDetail() { turning.current = false; browseManually(); setOpenVideoDeck(null); setSelected(undefined); setPinned(undefined); setMobileDetail(false); setOpenError(''); }
   function resetFilters() { setOffset(0); clearDetail(); }
   function restoreDeckBookmark(nextDeck: string, nextLang: Lang | '') {
+    turning.current = false;
     browseManually();
     setOpenVideoDeck(null);
     const saved = positionsRef.current[positionKey(nextDeck, nextLang)];
@@ -445,6 +541,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     requestAnimationFrame(() => { if (window.matchMedia('(max-width: 760px)').matches) { detailRef.current?.focus({ preventScroll: true }); detailRef.current?.scrollIntoView({ block: 'start' }); } });
   }
   function showList() {
+    audio.stop();
+    turning.current = false;
     setMobileDetail(false);
     requestAnimationFrame(() => {
       const row = listRef.current?.querySelector<HTMLButtonElement>('.word-row.selected');
@@ -530,7 +628,14 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   }
 
   return <div className="view-stack">
-    <VocabBanner decks={deckList} activeId={mode === 'words' ? deck : ''} total={catalog.data?.total} onOpen={openSceneDeck} />
+    <div className="vocab-shelf" data-folded={compact}>
+      {!compact && <VocabBanner decks={deckList} activeId={mode === 'words' ? deck : ''} lang={lang}
+        total={catalog.data?.total} onOpen={openSceneDeck} />}
+      {compact && <h1>{selectedDeck?.name || '词汇训练'}</h1>}
+      <button type="button" className="btn small shelf-trigger" aria-expanded={!compact} onClick={toggleShelf}>
+        {compact ? <>展开推荐<ChevronDown size={14}/></> : <>收起推荐<ChevronUp size={14}/></>}
+      </button>
+    </div>
     {link && linkResult?.hash === hash && linkResult.error && <ErrorNotice message={linkResult.error} retry={() => setLinkResult(null)} />}
     {app.decksError && <ErrorNotice message={app.decksError} retry={app.refreshCatalog} />}
     <section className="card filter-card" aria-label="词汇筛选">
@@ -612,7 +717,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
       {openError && <ErrorNotice message={openError} />}
       {!query ? <div className="card"><Empty title="搜索完整例句" description="输入一个单词、短语或场景名称。" /></div> : matches.error ? <ErrorNotice message={matches.error} retry={matches.retry} /> : !matches.data ? <div className="card"><Loading /></div> : !matches.data.length ? <div className="card"><Empty title="找不到匹配的例句" description="试试更短的关键词，或清除场景筛选。" /></div> : matches.data.slice(0, pageSize).map(example => <div className="stack match-card" key={example.id}><ExampleCard example={example} /><button className="text-btn" disabled={opening} onClick={() => void openMatch(example.word_id)}>查看所属词条 <ChevronRight size={16} /></button></div>)}{pages}
     </section> : <>
-      <div className={`vocab-grid ${mobileDetail ? 'mobile-detail' : ''}`}>
+      <div className={`vocab-grid ${mobileDetail ? 'mobile-detail' : ''}`} onKeyDown={onCardKey}>
         <aside className="card word-list" aria-label="词汇列表" ref={listRef} tabIndex={-1}>
           <div className="word-list-heading">
             <div className="inline-wrap"><BookOpen size={17} /><h2>词汇列表</h2></div>
@@ -634,8 +739,31 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           {pages}
         </aside>
         <div className="vocab-work-area stack">
-        <section className="detail-stage" aria-label="词汇详情" ref={detailRef} tabIndex={-1}>
-          <button className="btn small mobile-back" onClick={showList}><ArrowLeft size={16} />返回词汇列表</button>
+        <section className="detail-stage" aria-label="词汇详情" ref={detailRef} tabIndex={-1}
+          onTouchStart={beginSwipe} onTouchEnd={endSwipe} onTouchCancel={() => { touch.current = undefined; }}>
+          <div className="word-nav" role="group" aria-label="词卡导航">
+            <button className="btn small mobile-back" aria-label="返回词汇列表" onClick={showList}><ArrowLeft size={16}/><span>词表</span></button>
+            {canTurn && <>
+              <span className="word-nav-index" aria-live="polite">{position+1} / {total}</span>
+              <select className="turn-audio" aria-label="翻词朗读" value={turnAudio}
+                title="翻词时自动朗读。没有例句时读单词。" onChange={event => {
+                  const choice = event.target.value as TurnAudio;
+                  audio.stop();
+                  setTurnAudio(choice);
+                  if (current) readCard(current, choice);
+                }}>
+                <option value="off">不朗读</option>
+                <option value="word">读单词</option>
+                <option value="example">听例句</option>
+              </select>
+              <button className="btn small" aria-label="上一个词" title="上一个词（←）" disabled={position<=0} onClick={()=>turnCard(-1)}>
+                <ChevronLeft size={17}/><span>上一词</span>
+              </button>
+              <button className="btn small" aria-label="下一个词" title="下一个词（→）" disabled={position+1>=total} onClick={()=>turnCard(1)}>
+                <span>下一词</span><ChevronRight size={17}/>
+              </button>
+            </>}
+          </div>
           {current ? (
             <WordStage
               key={current.id}
@@ -652,7 +780,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
               onSelectWordId={id => void openMatch(id)}
               onInspectToken={token => setLookupToken({ lang: current.lang, token })}
             />
-          ) : <div className="card"><Empty title="选择一个词开始练习" description="点读发音，再听听它在不同场景中的用法。" /></div>}
+          ) : catalog.error ? <ErrorNotice message={catalog.error} retry={catalog.retry}/> :
+            !catalog.data ? <Loading label="正在翻页…"/> : <div className="card"><Empty title="选择一个词开始练习" description="点读发音，再听听它在不同场景中的用法。" /></div>}
         </section>
         {canStory && <section className="stack" aria-label="阅读微短文">
           <div className="story-callout"><div className="callout-icon"><Sparkles size={19} /></div><div><strong>把词汇串成一段故事</strong><p>从当前词库抽取最多 8 个同语言词汇，生成可点读的短文。</p></div></div>

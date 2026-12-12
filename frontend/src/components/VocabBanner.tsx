@@ -1,17 +1,17 @@
-import { ArrowRight, Film, Waves } from 'lucide-react';
+import { ArrowRight, Film, Radio, Waves } from 'lucide-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import kosysCab from '../assets/anime-covers/kosys-cab.webp';
 import { decks as catalog } from '../lib/api';
-import type { Deck } from '../lib/api';
+import type { Deck, Lang } from '../lib/api';
 import { studyHash } from '../lib/studyLinks';
 import { useLoad } from '../lib/ui';
 import { animeVideoDecks, sceneClipDecks } from '../lib/sceneMedia';
 
-export function VocabBanner({ decks, activeId, total, onOpen }: {
-  decks: Deck[]; activeId: string; total?: number; onOpen: (deck: Deck) => void;
+export function VocabBanner({ decks, activeId, total, lang, onOpen }: {
+  decks: Deck[]; lang: Lang | ''; activeId: string; total?: number; onOpen: (deck: Deck) => void;
 }) {
   const anime = useMemo(() => animeVideoDecks(decks), [decks]);
-  const hasLocal = anime.some(deck => deck.meta?.has_local_video === true);
+  const hasLocal = lang !== 'en' && anime.some(deck => deck.meta?.has_local_video === true);
   const loadDaily = useCallback((signal: AbortSignal) => hasLocal ? catalog.dailyScene(signal) : Promise.resolve(null), [hasLocal]);
   const daily = useLoad(loadDaily);
   const today = daily.data;
@@ -27,9 +27,22 @@ export function VocabBanner({ decks, activeId, total, onOpen }: {
       onClick={() => onOpen(item)}><Film size={14} />{item.id === 'ja-scene-clips' ? '日语实拍场景' : '英语电影原声'}</button>)}
   </div> : null;
 
+  const film = clips.find(item => item.id === 'en-scene-clips');
+  if (lang === 'en' && film) return <section className="vocab-banner film-banner" aria-label="英语电影词库">
+    <div>
+      <h1>看电影学英语</h1>
+      <p>听原声，跟读台词，记住片中的表达。</p>
+      <div className="inline-wrap">
+        <button className="btn small" onClick={() => onOpen(film)} aria-pressed={activeId===film.id}>
+          <Film size={15}/>英语电影原声
+        </button>
+        <a className="btn small" href="#arcade?mode=radio&lang=en"><Radio size={15}/>听英语电台</a>
+      </div>
+    </div>
+  </section>;
   const featured = anime.find(item => item.id === 'anime-kosys');
   const otherWorks = featured ? anime.filter(item => item !== featured) : anime;
-  if (anime.length > 0) return <section className="vocab-banner anime-banner" aria-label="视频词库">
+  if (lang !== 'en' && anime.length > 0) return <section className="vocab-banner anime-banner" aria-label="视频词库">
     <div className="banner-content">
       <h1>看动漫学日语</h1>
       <div className={`anime-works${featured ? ' has-cover' : ''}`} role="group" aria-label="动漫作品">
