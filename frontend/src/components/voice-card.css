@@ -1,0 +1,142 @@
+.main[data-room] .voice-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 20px;
+  border-color: #9dcbdc;
+  background: linear-gradient(110deg, #fff 35%, #edfaff);
+}
+.voice-title,
+.voice-bar,
+.voice-cue,
+.voice-footer,
+.listen-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.voice-bar,
+.voice-footer,
+.voice-cue,
+.listen-tools {
+  justify-content: space-between;
+}
+.voice-title {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.voice-title strong {
+  color: var(--accent);
+}
+.voice-bar select.field {
+  width: min(100%, 290px);
+  text-overflow: ellipsis;
+}
+.voice-cue {
+  padding-block: 11px;
+  border-block: 1px dashed #bfd8e6;
+  gap: 12px;
+}
+.voice-cue > div {
+  flex: 1 1 185px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.voice-cue p,
+.voice-card small {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.voice-cue p {
+  margin-top: 3px;
+}
+.voice-player {
+  display: block;
+  border: 0;
+  border-radius: 10px;
+  width: 100%;
+  aspect-ratio: 16/9;
+  min-height: 210px;
+  background: #132442;
+}
+.voice-footer .text-btn {
+  font-size: 12px;
+  min-height: 30px;
+}
+.listen-tools {
+  padding: 12px 16px;
+  scroll-margin-top: 82px;
+}
+.listen-tools > strong {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+.voice-archive summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+.voice-archive[open] summary {
+  margin-bottom: 11px;
+}
+.voice-archive[open] summary svg {
+  transform: rotate(180deg);
+}
+.main[data-room] .voice-badge {
+  padding: 2px 5px;
+  font-size: 10px;
+  background: #e1f3ff;
+  color: #165d81;
+  box-shadow: none;
+  flex: none;
+}
+.main[data-room] .voice-badge.bv {
+  background: #ffe6ef;
+  color: #993557;
+}
+.main[data-room] .anime-work .audio-count {
+  font-size: 11px;
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .main[data-room] .voice-card {
+    padding: 13px 14px;
+    gap: 8px;
+  }
+  .voice-cue > .btn {
+    flex: 1 0 auto;
+  }
+  .voice-cue > div {
+    flex-basis: 100%;
+  }
+  .voice-bar select.field {
+    width: 100%;
+    max-width: 100%;
+  }
+  .listen-tools {
+    padding: 10px;
+    gap: 8px;
+  }
+  .listen-tools .segments {
+    display: flex;
+    width: 100%;
+  }
+  .main[data-room] .listen-tools .segments button {
+    flex: 1;
+    padding-inline: 4px;
+    min-height: 35px;
+  }
+  .voice-title {
+    font-size: 14px;
+  }
+}

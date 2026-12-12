@@ -1,5 +1,6 @@
 import { ArrowRight, Film, Radio } from 'lucide-react';
 import { RoomHeading } from '../rooms/RoomHeading';
+import { recordingsFor } from '../lib/recordings';
 import { Pixel } from '../rooms/Pixel';
 import { useCallback, useEffect, useMemo } from 'react';
 import kosysCab from '../assets/anime-covers/kosys-cab.webp';
@@ -13,6 +14,7 @@ export function VocabBanner({ decks, activeId, total, lang, onOpen }: {
   decks: Deck[]; lang: Lang | ''; activeId: string; total?: number; onOpen: (deck: Deck) => void;
 }) {
   const anime = useMemo(() => animeVideoDecks(decks), [decks]);
+  const counts = useMemo(() => new Map(anime.map(item => [item.id, recordingsFor(item).size])), [anime]);
   const hasLocal = lang !== 'en' && anime.some(deck => deck.meta?.has_local_video === true);
   const loadDaily = useCallback((signal: AbortSignal) => hasLocal ? catalog.dailyScene(signal) : Promise.resolve(null), [hasLocal]);
   const daily = useLoad(loadDaily);
@@ -73,7 +75,9 @@ export function VocabBanner({ decks, activeId, total, lang, onOpen }: {
             return <button type="button" className="anime-work" key={item.id} aria-pressed={current}
               title={item.name} onClick={() => onOpen(item)}>
               <strong>{title}</strong>
-              <span>{current ? '继续学习' : `${item.word_count} 词`}<ArrowRight size={15} /></span>
+              <span>{counts.get(item.id) ? <small className="audio-count">原声 {counts.get(item.id)} / {item.word_count} 词</small>
+                : current ? '继续学习' : `${item.word_count} 词`}
+                <ArrowRight size={15} /></span>
             </button>;
           })}
         </div>}

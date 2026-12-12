@@ -174,7 +174,7 @@ export type MistakeScope = 'all' | 'recent' | 'due';
 export interface WordPage { items: Word[]; total: number; limit: number; offset: number }
 export interface ReviewCard extends Word { interval_previews: Record<Rating, string> }
 export interface QuizVideoCue {
-  youtube_id: string; title: string; source_url: string; start: number; end: number; kind?: 'spoken' | 'onscreen' | null;
+  youtube_id?: string | null; bvid?: string | null; title: string; source_url: string; start: number; end: number; kind?: 'spoken' | 'onscreen' | null;
 }
 export interface QuizCard extends ReviewCard { distractors: QuizDistractor[]; video_cue?: QuizVideoCue | null }
 export interface ReviewResult extends ReviewState { word_id: number; interval_previews: Record<Rating, string> }
@@ -446,7 +446,7 @@ function query(params: object = {}) {
 }
 type PageFilters = { limit?: number; offset?: number };
 type ExampleFilters = PageFilters & { lang?: Lang; q?: string; source_type?: SourceType };
-type WordFilters = ExampleFilters & { deck_id?: string };
+type WordFilters = ExampleFilters & { deck_id?: string; recordings?: 'voices' | 'bili' };
 
 export const health = (signal?: AbortSignal) => request<Health>('/health', { signal });
 

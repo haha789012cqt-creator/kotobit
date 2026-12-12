@@ -23,6 +23,9 @@ import { SceneShelf } from '../components/SceneShelf';
 import { forgetSceneWord, sceneShelfBookmark } from '../lib/sceneShelfHistory';
 import { VocabBanner } from '../components/VocabBanner';
 import { RoomHeading } from '../rooms/RoomHeading';
+import { Pixel } from '../rooms/Pixel';
+import { VoiceCard } from '../components/VoiceCard';
+import { recordingsFor, type Recording, type RecordingScope } from '../lib/recordings';
 import { WordLookupDrawer } from '../components/WordLookupDrawer';
 import './card-navigation.css';
 
@@ -132,7 +135,7 @@ function AddExample({ word, onAdded, close }: { word: Word; onAdded: (example: E
 }
 
 function WordStage({
-  word, shareDeck, activeDeckId, activeOwner, preferredExample,
+  word, shareDeck, activeDeckId, activeOwner, preferredExample, clips,
   onSelectWordId,
   onUpdate,
   onInspectToken,
@@ -142,6 +145,7 @@ function WordStage({
   activeDeckId?: string;
   activeOwner?: number;
   preferredExample?: number;
+  clips?: Recording[];
   onSelectWordId: (id: number) => void;
   onUpdate: (word: Word) => void;
   onInspectToken: (token: Token) => void;
@@ -244,6 +248,7 @@ function WordStage({
       {word.dictionary_credit && <DictionaryCredit credit={word.dictionary_credit} />}
       {word.notes && <p className="word-notes">{word.notes}</p>}
     </section>
+    {!!clips?.length && <VoiceCard word={word.text} clips={clips} />}
     {!examFirst && extras}
     <div className="section-row examples-heading"><div className="inline-wrap"><BookOpen size={18} /><h2>语境例句</h2><span className="badge neutral">{items.length}</span></div>{canWrite && <button className="btn small" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus size={16} />添加例句</button>}</div>
     {adding && <AddExample word={word} close={() => setAdding(false)} onAdded={example => { setExtra(items => [...items, example]); setAdding(false); }} />}
@@ -261,7 +266,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const focusLinkedWord = useRef<number | null>(null);
   const app = useApp();
   const userId = app.user?.id;
-  const deckList = app.decks ?? [];
+  const deckList = useMemo(() => app.decks ?? [], [app.decks]);
   const initialCacheRef = useRef<VocabStateCache | null>(null);
   if (!initialCacheRef.current) initialCacheRef.current = readVocabCache(userId);
   const initialCache = initialCacheRef.current;
@@ -271,6 +276,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const [lang, setLang] = useState<Lang | ''>(initialCache.lang);
   const [category, setCategory] = useState<Category | ''>(initialCache.category);
   const [scene, setScene] = useState<SourceType | ''>('');
+  const [recordingScope, setRecordingScope] = useState<RecordingScope>();
   const [showLocalVideo, setShowLocalVideo] = useState(false);
   const [privateShelf, setPrivateShelf] = useState(() => sceneShelfBookmark(initialCache.deck, userId) ? initialCache.deck : '');
   const [privateClip, setPrivateClip] = useState<{ deck: string; word: number; example: number } | null>(null);
@@ -316,6 +322,16 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
       tabs.scrollLeft += delta - (tabs.clientWidth - active.offsetWidth) / 2;
     }
   }, [deck, mode, selectedDeck]);
+  const byWork = useMemo(() => new Map(deckList.map(book => [book.id, recordingsFor(book)])), [deckList]);
+  const voices = useMemo(() => byWork.get(deck) ?? new Map<string, Recording[]>(), [byWork, deck]);
+  function clipsFor(word: Word) {
+    if (!word.is_public || word.lang !== 'ja') return;
+    if (voices.size) return voices.get(word.text);
+    // The same public word can be reached through a JLPT book or the reader's saved list.
+    return word.deck_ids.flatMap(id => byWork.get(id)?.get(word.text) ?? []);
+  }
+  const biliCount = useMemo(() => [...voices.values()].filter(clips => clips.some(c => c.bvid)).length, [voices]);
+  const scope = mode === 'words' && voices.size ? recordingScope : undefined;
   const hasShelf = !!selectedDeck && (selectedDeck.meta?.has_local_video === true ||
     selectedDeck.id === 'en-scene-clips' || selectedDeck.id === 'ja-scene-clips');
   const showShelf = mode === 'words' && hasShelf && (selectedDeck?.is_public
@@ -343,6 +359,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     }
     const controller = new AbortController();
     const term = link.word;
+    const linkView = link.view;
     const nextLang = target.lang === 'mixed' ? '' : target.lang;
     async function open(targetDeck: Deck) {
       try {
@@ -350,15 +367,17 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         if (controller.signal.aborted || window.location.hash !== hash) return;
         const bookmark = positionsRef.current[positionKey(targetDeck.id, nextLang)];
         setMode('words');
+        const scoped = (linkView === 'bili' || linkView === 'voices') && recordingsFor(targetDeck).size ? linkView : undefined;
+        setRecordingScope(scoped);
         setDeck(targetDeck.id);
         setCategory(targetDeck.category);
         setLang(nextLang);
         setScene(''); setSearch(''); setQuery(''); setPinned(undefined); setOpenError('');
-        setOffset(located ? Math.floor(located.position / pageSize) * pageSize : bookmark?.offset ?? 0);
-        setSelected(located?.word_id ?? bookmark?.wordId);
+        setOffset(scoped ? 0 : located ? Math.floor(located.position / pageSize) * pageSize : bookmark?.offset ?? 0);
+        setSelected(scoped ? undefined : located?.word_id ?? bookmark?.wordId);
         pendingScrollIdRef.current = undefined;
         focusLinkedWord.current = located?.word_id ?? null;
-        setMobileDetail(Boolean(located || targetDeck.meta?.has_local_video));
+        setMobileDetail(Boolean(scoped || located || targetDeck.meta?.has_local_video));
         setOpenVideoDeck(!located && targetDeck.category === 'anime' ? targetDeck.id : null);
         setLinkResult({ hash });
       } catch (error) {
@@ -384,8 +403,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   }, [deck, deckList, lang]);
 
   const loadWords = useCallback((signal: AbortSignal) => mode === 'words' && !showShelf
-    ? words.list({ deck_id: deck || undefined, lang: lang || undefined, q: query || undefined, source_type: scene || undefined, limit: pageSize, offset }, signal)
-    : Promise.resolve(null), [deck, lang, mode, offset, query, scene, showShelf]);
+    ? words.list({ deck_id: deck || undefined, recordings: scope, lang: lang || undefined, q: query || undefined, source_type: scene || undefined, limit: pageSize, offset }, signal)
+    : Promise.resolve(null), [deck, lang, mode, offset, query, scene, showShelf, scope]);
   const loadExamples = useCallback((signal: AbortSignal) => mode === 'examples' && query
     ? searchExamples({ q: query, lang: lang || undefined, source_type: scene || undefined, limit: pageSize + 1, offset }, signal)
     : Promise.resolve([]), [lang, mode, offset, query, scene]);
@@ -490,7 +509,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   // Persist current deck / language / category and per-deck bookmark position
   useEffect(() => {
     if (!catalog.data || (link && (linkResult?.hash !== hash || linkResult.error))
-      || mode !== 'words' || query || scene || pinned) return;
+      || mode !== 'words' || query || scene || scope || pinned) return;
     const key = positionKey(deck, lang);
     const activeWordId = current?.id ?? (typeof selected === 'number' ? selected : undefined);
     positionsRef.current = {
@@ -498,7 +517,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
       [key]: { offset, wordId: activeWordId },
     };
     writeVocabCache(userId, { lang, category, deck, positions: positionsRef.current });
-  }, [userId, mode, query, scene, pinned, deck, lang, category, offset, selected, current?.id, entries, catalog.data, hash, link, linkResult]);
+  }, [userId, mode, query, scene, pinned, deck, lang, category, offset, selected, current?.id, entries, catalog.data, hash, link, linkResult, scope]);
 
   // Smoothly scroll restored bookmark row into view once entries load
   useEffect(() => {
@@ -530,11 +549,13 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
         return;
       }
     }
-    const target = (local && video) || document.getElementById('official-deck-videos') || detailRef.current;
+    if (voices.size && !catalog.data && !catalog.error) return;
+    const panel = document.getElementById('listening-tools');
+    const target = (local && video) || panel || document.getElementById('official-deck-videos') || detailRef.current;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'center' });
+    target?.scrollIntoView({ block: panel ? 'start' : 'center' });
     setOpenVideoDeck(null);
-  }, [openVideoDeck, selectedDeck, selected, current?.id, entries, catalog.data, catalog.error]);
+  }, [openVideoDeck, selectedDeck, selected, current?.id, entries, catalog.data, catalog.error, voices]);
 
   function browseManually() {
     if (window.location.hash.startsWith('#vocab?')) window.location.hash = '#vocab';
@@ -571,6 +592,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   }
   async function openMatch(id: number) {
     browseManually();
+    setRecordingScope(undefined);
     setOpening(true); setOpenError('');
     try { const word = await words.get(id); setMode('words'); setDeck(''); setSearch(''); setQuery(''); setOffset(0); setPinned(word); setSelected(id); showDetail(); }
     catch (failure) { setOpenError(errorMessage(failure)); }
@@ -586,7 +608,22 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   const deckGroups = groupDecksByCategory(langDecks);
   const visibleDecks = category ? langDecks.filter(d => d.category === category) : langDecks;
 
+  function changeRecordings(next?: RecordingScope) {
+    audio.stop();
+    setScene('');
+    setRecordingScope(next);
+    resetFilters();
+    setMobileDetail(Boolean(next));
+  }
+
   function openSceneDeck(item: Deck) {
+    if (byWork.get(item.id)?.size) {
+      const target = studyHash(item.id) + '&view=bili';
+      if (window.location.hash !== target) window.location.hash = target;
+      else setOpenVideoDeck(item.id);
+      return;
+    }
+    setRecordingScope(undefined);
     setPrivateShelf('');
     const nextLang = item.lang === 'mixed' ? '' : item.lang;
     setMode('words');
@@ -606,6 +643,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   }
 
   function selectLang(nextLang: Lang | '') {
+    setRecordingScope(undefined);
     setLang(nextLang);
     const allowed = decksForLang(deckList, nextLang);
     if (category && !allowed.some(d => d.category === category)) setCategory('');
@@ -617,6 +655,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   }
 
   function selectCategory(nextCat: Category | '') {
+    setRecordingScope(undefined);
     setCategory(nextCat);
     const nextDeck = deck && nextCat && langDecks.find(d => d.id === deck)?.category !== nextCat ? '' : deck;
     setDeck(nextDeck);
@@ -626,6 +665,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   }
 
   function selectDeck(nextDeck: string) {
+    setRecordingScope(undefined);
     setDeck(nextDeck);
     if (!query && !scene) restoreDeckBookmark(nextDeck, lang);
     else resetFilters();
@@ -633,6 +673,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
   }
 
   function selectCueWord(wordId: number, position: number) {
+    setRecordingScope(undefined);
     browseManually();
     setSearch('');
     setQuery('');
@@ -645,6 +686,9 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     setMobileDetail(true);
   }
 
+  const previews = !showShelf && mode === 'words' && selectedDeck && <OfficialDeckVideos key={`trailers:${selectedDeck.id}`} deck={selectedDeck}
+    word={current?.text} lang={lang || undefined} onPick={selectCueWord} />;
+  const currentClips = current && clipsFor(current);
   return <div className="view-stack">
     <div className="vocab-shelf" data-folded={compact}>
       {!compact && (examBook ? (
@@ -715,12 +759,12 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
       {!showShelf && <div className="filter-bottom">
         <div className="inline-wrap filter-options">
           <label className="sr-only" htmlFor="scene-filter">场景筛选</label>
-          <select className="field" id="scene-filter" value={scene} onChange={event => { setScene(event.target.value as SourceType | ''); resetFilters(); }}>
+          <select className="field" id="scene-filter" value={scene} onChange={event => { setRecordingScope(undefined); setScene(event.target.value as SourceType | ''); resetFilters(); }}>
             {sceneFilters.map(([id, label]) => <option value={id} key={id}>{label}</option>)}
           </select>
         </div>
         <div className="search-group"><label className="search-input"><Search size={17} /><input aria-label={mode === 'words' ? '搜索词汇' : '搜索例句全文'} placeholder={mode === 'words' ? '搜索词汇、读音或释义' : '输入想找的词或句子'} value={search} maxLength={200} onChange={event => { setSearch(event.target.value); resetFilters(); }} /></label>
-        <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
+        <button className="btn search-mode" aria-pressed={mode === 'examples'} onClick={() => { setRecordingScope(undefined); setMode(mode === 'words' ? 'examples' : 'words'); resetFilters(); }}>{mode === 'examples' ? '例句全文 ✓' : '例句全文'}</button></div>
       </div>}
     </section>
     {showLocalVideo && app.hasPerm('vocab.read') && <Suspense fallback={<Loading label="正在打开本地学习…" />}>
@@ -729,8 +773,20 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
     </Suspense>}
     {!showShelf && mode === 'words' && selectedDeck?.is_public && selectedDeck.meta?.has_episode_library === true &&
       <EpisodeStudy key={`episodes:${selectedDeck.id}`} deckId={selectedDeck.id} />}
-    {!showShelf && mode === 'words' && selectedDeck && <OfficialDeckVideos key={`trailers:${selectedDeck.id}`} deck={selectedDeck}
-      word={current?.text} lang={lang || undefined} onPick={selectCueWord} />}
+    {voices.size > 0 && mode === 'words' && selectedDeck ? <>
+      <section id="listening-tools" className="card listen-tools" tabIndex={-1} aria-label="原声词表">
+        <strong><Pixel name="ticket" size={26} />{selectedDeck.name.match(/《[^》]+》/)?.[0] ?? selectedDeck.name}</strong>
+        <div className="segments" role="group" aria-label="片源筛选">
+          <button aria-pressed={!scope} onClick={() => changeRecordings()}>全部 {selectedDeck.word_count}</button>
+          <button aria-pressed={scope === 'voices'} onClick={() => changeRecordings('voices')}>有原声 {voices.size}</button>
+          {!!biliCount && <button aria-pressed={scope === 'bili'} onClick={() => changeRecordings('bili')}>B 站 {biliCount}</button>}
+        </div>
+      </section>
+      <details className="voice-archive" key={deck} onToggle={event => { if (!event.currentTarget.open && event.currentTarget.querySelector('iframe')) audio.stop(); }}>
+        <summary><ChevronDown size={14}/>更多官方预告与画面词</summary>
+        {previews}
+      </details>
+    </> : previews}
     {showShelf && selectedDeck ? <SceneShelf key={selectedDeck.id} deck={selectedDeck} owner={userId}
       onToken={(token, sourceLang) => setLookupToken({token, lang: sourceLang})}
       onPrivateWord={(id, pos, example) => { setPrivateShelf(''); setPrivateClip({deck, word:id, example}); selectCueWord(id, pos); }} /> : mode === 'examples' ? <section className="stack">
@@ -751,11 +807,14 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           </div>
           {catalog.error ? <ErrorNotice message={catalog.error} retry={catalog.retry} /> : !catalog.data ? <Loading /> : !entries.length ? <Empty title="没有匹配的词汇" description="试试切换筛选条件，或添加一个生词。" /> : <div className="word-rows">{entries.map(word => {
             const st = word.review_state;
+            const firstClip = clipsFor(word)?.[0];
             const mastery = st.state === 2 && st.stability >= 21 ? 'mastered' : st.state > 0 ? 'learning' : 'new';
             const masteryTitle = mastery === 'mastered' ? '已掌握' : mastery === 'learning' ? '学习中' : '新词';
             return <button type="button" className={`word-row ${word.id === current?.id ? 'selected' : ''}`} key={word.id} aria-pressed={word.id === current?.id} onClick={() => { browseManually(); setPinned(undefined); setSelected(word.id); showDetail(); }}>
               <span className={`mastery-dot mastery-${mastery}`} title={masteryTitle} />
-              <div><div className="inline-wrap"><LangBadge lang={word.lang} /><strong lang={word.lang}>{word.text}</strong></div><span>{word.meaning_zh}</span></div><ChevronRight size={16} /></button>;
+              <div><div className="inline-wrap"><LangBadge lang={word.lang} /><strong lang={word.lang}>{word.text}</strong>
+                {firstClip && (firstClip.bvid
+                  ? <small className="badge voice-badge bv">B 站</small> : <small className="badge voice-badge">原声</small>)}</div><span>{word.meaning_zh}</span></div><ChevronRight size={16} /></button>;
           })}</div>}
           {pages}
         </aside>
@@ -787,7 +846,8 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
           </div>
           {current ? (
             <WordStage
-              key={current.id}
+              key={`${deck}-${current.id}-${scope ?? ''}`}
+              clips={currentClips}
               word={current} activeDeckId={deck} activeOwner={selectedDeck?.is_public === false ? userId : undefined}
               preferredExample={link && 'deck' in link && link.deck === deck && link.word === current.text ? link.example :
                 privateClip?.deck === deck && privateClip.word === current.id ? privateClip.example : undefined}
@@ -817,7 +877,7 @@ export default function VocabView({ hash = '' }: { hash?: string }) {
       <div className="view-footnote"><Headphones size={15} /> 点击例句中的词即可朗读。<ArrowDown size={13} /> 从「全显」逐步过渡到「盲听」。</div>
     </>}
     {adding && <AddWord decks={deckList} defaultDeck={deckList.some(d => d.id === deck && d.is_public === false) ? deck : personalDeckId} lang={lang || (deckLang === 'ja' ? 'ja' : 'en')} onClose={() => setAdding(false)} onSaved={word => {
-      setAdding(false); setMode('words'); setLang(word.lang); setScene(''); setDeck(word.deck_ids.includes(deck) ? deck : ''); setSearch(''); setQuery(''); setOffset(0); setPinned(word); setSelected(word.id); app.refreshCatalog(); catalog.retry(); showDetail();
+      setRecordingScope(undefined); setAdding(false); setMode('words'); setLang(word.lang); setScene(''); setDeck(word.deck_ids.includes(deck) ? deck : ''); setSearch(''); setQuery(''); setOffset(0); setPinned(word); setSelected(word.id); app.refreshCatalog(); catalog.retry(); showDetail();
     }} />}
     {lookupToken && <WordLookupDrawer lang={lookupToken.lang} token={lookupToken.token} onClose={() => setLookupToken(null)} />}
   </div>;
