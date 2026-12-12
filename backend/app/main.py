@@ -19,7 +19,7 @@ from .db import connect, init_db, seed_if_empty
 from .import_reading import backfill_scene_timings
 from .media_storage import MediaCapacityError
 from .response_transfer import StudyJsonCompression, accepts_gzip
-from .routers import Db, admin, ai, arcade, auth, beacon, decks, nlp, packs, reading, review, tts, words
+from .routers import Db, admin, ai, arcade, auth, beacon, decks, nlp, notebook, packs, reading, review, tts, words
 
 VERSION = "0.1.0"
 
@@ -131,7 +131,7 @@ def create_app(frontend_dir: Path = PROJECT_DIR / "frontend" / "dist") -> FastAP
             allow_methods=["*"],
             allow_headers=["*"],
         )
-    for module in (auth, admin, decks, words, review, tts, nlp, ai, packs, reading, arcade, beacon):
+    for module in (auth, admin, decks, words, review, tts, nlp, ai, packs, reading, arcade, beacon, notebook):
         app.include_router(module.router, prefix="/api")
 
     @app.get("/api/health")

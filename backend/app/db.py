@@ -150,6 +150,16 @@ CREATE TABLE IF NOT EXISTS user_arcade (
     data TEXT NOT NULL,
     receipt TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS user_word_notes (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    body TEXT NOT NULL CHECK(length(body) <= 1000),
+    version INTEGER NOT NULL CHECK(version > 0),
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(user_id, word_id)
+);
+CREATE INDEX IF NOT EXISTS word_notes_by_word ON user_word_notes(word_id);
+CREATE INDEX IF NOT EXISTS word_notes_by_time ON user_word_notes(user_id, updated_at DESC, word_id DESC);
 CREATE TABLE IF NOT EXISTS user_beacon (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     day TEXT NOT NULL,
